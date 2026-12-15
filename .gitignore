@@ -1,0 +1,14 @@
+# macOS / editor noise
+.DS_Store
+Thumbs.db
+
+# volatile workspace (screenshots, validation outputs, large local caches)
+tmp/
+**/__pycache__/
+*.py[cod]
+
+# local env / secrets
+.env
+.env.*
+.venv/
+node_modules/

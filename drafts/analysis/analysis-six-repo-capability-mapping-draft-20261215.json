@@ -1,0 +1,2887 @@
+{
+  "meta": {
+    "title": "六仓 MECE 能力供给映射草案（拟议 D-61）",
+    "doc_type": "analysis",
+    "module": "sage-native-soul",
+    "topic": "six-repo-capability-mapping",
+    "status": "draft",
+    "created": "2026-12-15",
+    "updated": "2026-12-15",
+    "owner": "self",
+    "source": "human+ai",
+    "proposal_id": "proposed-D-61"
+  },
+  "snapshot": {
+    "repository": "paper_to_skills",
+    "path": "../../paper_to_skills",
+    "git_head": "6098b8cd6a4a2e69740b562a8ee9f217d1a9ae2e",
+    "git_status_clean": true,
+    "checked_on": "2026-12-15",
+    "build_report_generated_at": "2026-12-13T06:45:22",
+    "build_report_skill_pages": 1660,
+    "build_report_domains": 25,
+    "build_report_edges": 11879,
+    "build_report_playbook_targets": 37,
+    "workflow_definitions": 32,
+    "orgmap_experts": 53,
+    "expert_matrix_snapshot": {
+      "seats": 53,
+      "legacy_slots": 167,
+      "explicit_cards": 250,
+      "source": "drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json",
+      "note": "D-59 前日期快照，仅作候选线索；不表示 Sage 胜任或生产证据。"
+    },
+    "p2s_deep_dive_snapshot": {
+      "source": "sage-prd-native-operating-system-blueprint-stable.html#p2s-data",
+      "counts": {
+        "works": 117,
+        "selectedSkillRefs": 576,
+        "uniqueSelectedSkills": 330,
+        "indexedSkills": 484,
+        "workflowRefs": 165,
+        "playbookRefs": 69,
+        "worksWithWorkflow": 110,
+        "worksWithPaperGap": 27,
+        "evidenceClassRefs": {
+          "direct-candidate": 279,
+          "chain": 161,
+          "supporting": 136
+        },
+        "worksWithDirectCandidate": 103,
+        "workflowMissingUniqueSkillIds": 66,
+        "labelSource": {
+          "llm": 481,
+          "human": 2,
+          "unmapped": 1
+        },
+        "cardIntegrity": {
+          "ok": 474,
+          "stub_prod_sync": 3,
+          "thin": 6,
+          "unmapped": 1
+        }
+      },
+      "caveat": "paper2skills 卡片是候选业务能力与论文萃取材料。WF 链和 playbook 链是候选作业路径，不是企业已验证 SOP。业务节点映射几乎全部由 LLM 标注。卡片中的 ROI、效果和论文结论未在本次运行。不得当作生产可用能力或真实经营效果。"
+    },
+    "key_file_sha256_12": {
+      "playbook/build-report.json": "c618e349afe9",
+      "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json": "e36596064188",
+      "paper2skills-skills/paper-workflow/definitions/wf-d-选品扫描.yaml": "1e18e0876233"
+    },
+    "vault_domain_dirs": 27,
+    "vault_numeric_top_level_dirs": [
+      "00-项目管理",
+      "01-因果推断",
+      "02-A_B实验",
+      "03-时间序列",
+      "04-供应链",
+      "05-推荐系统",
+      "06-增长模型",
+      "07-NLP-VOC",
+      "07-资源库",
+      "08-知识图谱",
+      "09-DataAgent-LLM",
+      "10-MAS",
+      "11-AI人文",
+      "12-ML基础",
+      "13-广告分析",
+      "14-用户分析",
+      "15-营销投放分析",
+      "16-智能体工程",
+      "17-价格优化",
+      "18-物流履约",
+      "19-风控反欺诈",
+      "20-AI视频生成",
+      "21-合规决策",
+      "22-数据采集工程",
+      "23-运营财务",
+      "24-标签工程",
+      "25-搜索流量工程"
+    ],
+    "note": "build-report 为 2026-12-13 生成快照（provenance.commit 8ecf532，dirty=true）；当前仓库 HEAD 与文件计数在落盘前以本快照核验，不把 README 数字直接当成企业实绩。"
+  },
+  "summary": {
+    "total_capabilities": 108,
+    "fit_counts": {
+      "candidate": 13,
+      "supporting": 57,
+      "context": 20,
+      "none": 18
+    },
+    "mapped_capabilities": 90,
+    "p_added_capabilities": 90,
+    "evidence_counts_unchanged": {
+      "IMPL-GATE": 8,
+      "IMPL-PART": 27,
+      "SPEC-ONLY": 6,
+      "DESIGN": 39,
+      "GAP": 28
+    },
+    "priority_counts_unchanged": {
+      "P0": 69,
+      "P1": 36,
+      "P2": 3
+    },
+    "note": "P 标注仅为 paper_to_skills 候选/支撑/场景供给线索；不改变证据态、优先级、108 项能力或 D-59/D-60 职责槽基线。"
+  },
+  "mapping": [
+    {
+      "capability_id": "D01-01",
+      "name": "企业租户独立治理单元与多品牌/法人/经营主体映射",
+      "fit": "none",
+      "sources_existing": "S(identity-policy), O(Shopify六域), C(C-323)",
+      "sources_with_p2s": "S(identity-policy), O(Shopify六域), C(C-323)",
+      "p_display": "",
+      "refs": [],
+      "basis": "平台级租户治理能力，paper_to_skills 未见明确对应方法资产。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-16"
+    },
+    {
+      "capability_id": "D01-02",
+      "name": "本地数据根归属绑定与跨主体访问隔离（BR-02）",
+      "fit": "none",
+      "sources_existing": "S(ADR-0543, root-ownership-spec)",
+      "sources_with_p2s": "S(ADR-0543, root-ownership-spec)",
+      "p_display": "",
+      "refs": [],
+      "basis": "本地数据根与跨主体隔离属 Sage 平台实现，未见明确对应候选。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-15,D-16"
+    },
+    {
+      "capability_id": "D01-03",
+      "name": "最小必要共享记录＋Claim-Check 证据引用与数据驻留策略",
+      "fit": "supporting",
+      "sources_existing": "S(data-governance), V(BOS2.0§4), N(book3)",
+      "sources_with_p2s": "S(data-governance), V(BOS2.0§4), N(book3), P(支撑:22-数据采集工程/Skill-Privacy-Safe-Identity-Resolution)",
+      "p_display": "P(支撑:22-数据采集工程/Skill-Privacy-Safe-Identity-Resolution)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "22-数据采集工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Privacy-Safe-Identity-Resolution"
+        }
+      ],
+      "basis": "隐私安全身份解析与数据采集工程可作最小必要共享与数据驻留设计参考。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-15"
+    },
+    {
+      "capability_id": "D01-04",
+      "name": "长期经营对象主数据与身份跨跳映射（ASIN/SKU/站点/店铺）",
+      "fit": "supporting",
+      "sources_existing": "C(C-318..320), O(AGT-045), S(commerce)",
+      "sources_with_p2s": "C(C-318..320), O(AGT-045), S(commerce), P(支撑:24-标签工程/Skill-Competitor-SKU-Ontology)",
+      "p_display": "P(支撑:24-标签工程/Skill-Competitor-SKU-Ontology)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Competitor-SKU-Ontology"
+        }
+      ],
+      "basis": "标签工程与竞品 SKU 本体可支撑经营对象与身份映射设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-02,D-22"
+    },
+    {
+      "capability_id": "D01-05",
+      "name": "经营对象跨事项长期档案（历史决策、行动、结果时间线）",
+      "fit": "none",
+      "sources_existing": "C(CONTEXT), S(business-matter)",
+      "sources_with_p2s": "C(CONTEXT), S(business-matter)",
+      "p_display": "",
+      "refs": [],
+      "basis": "跨事项长期档案属事项内核能力，未见 paper_to_skills 直接对应资产。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-02,D-30"
+    },
+    {
+      "capability_id": "D01-06",
+      "name": "多维经营范围模型（品牌×市场×渠道×商品×期间×活动）",
+      "fit": "supporting",
+      "sources_existing": "C(LENS-01), V(DimensionBinding), S(workspace)",
+      "sources_with_p2s": "C(LENS-01), V(DimensionBinding), S(workspace), P(支撑:24-标签工程/Skill-Multi-Market-Compliance-Matrix-Ontology)",
+      "p_display": "P(支撑:24-标签工程/Skill-Multi-Market-Compliance-Matrix-Ontology)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Multi-Market-Compliance-Matrix-Ontology"
+        }
+      ],
+      "basis": "标签体系与多市场合规矩阵本体可支撑多维经营范围建模参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-16,D-43"
+    },
+    {
+      "capability_id": "D01-07",
+      "name": "多维配置按性质组合引擎（底线取严/参数选配/方案成组）",
+      "fit": "none",
+      "sources_existing": "S(deterministic-merger), O(MDC/GOC)",
+      "sources_with_p2s": "S(deterministic-merger), O(MDC/GOC)",
+      "p_display": "",
+      "refs": [],
+      "basis": "多维配置组合引擎属平台治理能力，未见明确对应候选。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-32,D-43"
+    },
+    {
+      "capability_id": "D01-08",
+      "name": "按经营问题路由决定权与冲突升级（禁止单一全局覆盖序）",
+      "fit": "none",
+      "sources_existing": "O(ADR-0014, ENFORCEMENT), C(C-300)",
+      "sources_with_p2s": "O(ADR-0014, ENFORCEMENT), C(C-300)",
+      "p_display": "",
+      "refs": [],
+      "basis": "决定权路由与冲突升级属 Sage 治理规则，未见明确对应候选。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-43"
+    },
+    {
+      "capability_id": "D01-09",
+      "name": "企业经营目标体系（GMV/利润率/现金流/品牌资产双层口径）",
+      "fit": "supporting",
+      "sources_existing": "O(FLOW-09 Dual-KPI, SCN-001), N(book2)",
+      "sources_with_p2s": "O(FLOW-09 Dual-KPI, SCN-001), N(book2), P(支撑:23-运营财务/Skill-Forecast-to-PL-Bridge)",
+      "p_display": "P(支撑:23-运营财务/Skill-Forecast-to-PL-Bridge)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Forecast-to-PL-Bridge"
+        }
+      ],
+      "basis": "预测到损益桥接方法可支撑目标与 KPI 口径设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-20"
+    },
+    {
+      "capability_id": "D01-10",
+      "name": "跨事项经营组合权衡与资源配额重分配（CEO/CGO/CGOv 视图）",
+      "fit": "supporting",
+      "sources_existing": "O(MGT-001..003, ADR-0014), C(OM-01/05)",
+      "sources_with_p2s": "O(MGT-001..003, ADR-0014), C(OM-01/05), P(支撑:15-营销投放分析/wf-aa-多渠道协同增长/Skill-Multi-Objective-Budget-Allocation)",
+      "p_display": "P(支撑:15-营销投放分析/wf-aa-多渠道协同增长/Skill-Multi-Objective-Budget-Allocation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "15-营销投放分析"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-aa-多渠道协同增长"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Multi-Objective-Budget-Allocation"
+        }
+      ],
+      "basis": "多渠道预算与多目标预算分配候选方法可支撑组合权衡与配额测算参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-19,D-20"
+    },
+    {
+      "capability_id": "D01-11",
+      "name": "经营规则分类（红线/底线/默认）与版本化受控切换引擎",
+      "fit": "supporting",
+      "sources_existing": "O(G1P-03 Ruleset), S(workspace-rules)",
+      "sources_with_p2s": "O(G1P-03 Ruleset), S(workspace-rules), P(支撑:21-合规决策/Skill-Compliance-Scored-Guardrail-Orchestration/Skill-Agent-Safety-Guardrails)",
+      "p_display": "P(支撑:21-合规决策/Skill-Compliance-Scored-Guardrail-Orchestration/Skill-Agent-Safety-Guardrails)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Scored-Guardrail-Orchestration"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "合规护栏编排与安全护栏可支撑规则分级与受控切换设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-33,D-34"
+    },
+    {
+      "capability_id": "D02-01",
+      "name": "外部平台/ERP/舆情/人工多通道经营信号接入与标准化",
+      "fit": "candidate",
+      "sources_existing": "V(Signal层), S(main/inbox, patrol-sqlite)",
+      "sources_with_p2s": "V(Signal层), S(main/inbox, patrol-sqlite), P(候选:22-数据采集工程/07-NLP-VOC/wf-e-review监控)",
+      "p_display": "P(候选:22-数据采集工程/07-NLP-VOC/wf-e-review监控)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "22-数据采集工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "07-NLP-VOC"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-e-review监控"
+        }
+      ],
+      "basis": "多源数据采集与评论监控方法直接支撑多通道经营信号接入与标准化。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-21"
+    },
+    {
+      "capability_id": "D02-02",
+      "name": "信号真伪、新鲜度与权威源身份校验（防伪造与脏信号触发）",
+      "fit": "supporting",
+      "sources_existing": "V(BOS2.0§6), O(STG-01), C(C-320)",
+      "sources_with_p2s": "V(BOS2.0§6), O(STG-01), C(C-320), P(支撑:19-风控反欺诈/Skill-VOC-Fraud-Review-Detection/Skill-Click-Fraud-Detection)",
+      "p_display": "P(支撑:19-风控反欺诈/Skill-VOC-Fraud-Review-Detection/Skill-Click-Fraud-Detection)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-VOC-Fraud-Review-Detection"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Click-Fraud-Detection"
+        }
+      ],
+      "basis": "虚假评论/点击欺诈检测可支撑信号真伪与来源校验参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-21,D-23"
+    },
+    {
+      "capability_id": "D02-03",
+      "name": "`case_dedupe_key` 幂等去重与 `correlation_id` 跨流关联",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0007, COLLABORATION-GRAPH)",
+      "sources_with_p2s": "O(ADR-0007, COLLABORATION-GRAPH), P(支撑:24-标签工程/Skill-Cross-System-Data-Reconciliation)",
+      "p_display": "P(支撑:24-标签工程/Skill-Cross-System-Data-Reconciliation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-System-Data-Reconciliation"
+        }
+      ],
+      "basis": "跨系统数据对账可支撑去重键与跨流关联规则设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-21"
+    },
+    {
+      "capability_id": "D02-04",
+      "name": "受影响在途事项检索：追加原事项 vs 新立项分流器",
+      "fit": "none",
+      "sources_existing": "S(inbox-message-store, ADR-0464)",
+      "sources_with_p2s": "S(inbox-message-store, ADR-0464)",
+      "p_display": "",
+      "refs": [],
+      "basis": "受影响在途事项检索与分流属事项内核，未见明确对应候选。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-21,D-30"
+    },
+    {
+      "capability_id": "D02-05",
+      "name": "主动建议与预授权范围内的受控自主立项（立项≠授权执行）",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-002, CaseControl), S(automation)",
+      "sources_with_p2s": "O(AGT-002, CaseControl), S(automation), P(支撑:00-项目管理/wf-e-review监控)",
+      "p_display": "P(支撑:00-项目管理/wf-e-review监控)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-e-review监控"
+        }
+      ],
+      "basis": "项目管理与监控工作流可支撑信号到建议/立项流转的参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-21,D-55"
+    },
+    {
+      "capability_id": "D02-06",
+      "name": "定时巡检调度引擎（暂停/恢复/退出安全与巡检台账）",
+      "fit": "none",
+      "sources_existing": "S(automation-scheduler, patrol-sqlite)",
+      "sources_with_p2s": "S(automation-scheduler, patrol-sqlite)",
+      "p_display": "",
+      "refs": [],
+      "basis": "定时巡检调度引擎属平台运行能力，未见明确对应候选。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-55"
+    },
+    {
+      "capability_id": "D02-07",
+      "name": "模型外确定性保护电路（FLOW-07 Emergency Guard 互斥规则）",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0008, FLOW-07)",
+      "sources_with_p2s": "O(ADR-0008, FLOW-07), P(支撑:21-合规决策/Skill-Amazon-ToS-Compliance-Guardrail/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "p_display": "P(支撑:21-合规决策/Skill-Amazon-ToS-Compliance-Guardrail/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Amazon-ToS-Compliance-Guardrail"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Scored-Guardrail-Orchestration"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-k-全域风险防御"
+        }
+      ],
+      "basis": "平台规则护栏与全域风险防御可支撑保护条件与互斥规则候选参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-55"
+    },
+    {
+      "capability_id": "D02-08",
+      "name": "建单前歧义保护：`Pre-Case Exception` 冻结受影响信号范围",
+      "fit": "context",
+      "sources_existing": "O(ADR-0008)",
+      "sources_with_p2s": "O(ADR-0008), P(场景:19-风控反欺诈/Skill-Compliance-Violation-Auto-Escalation)",
+      "p_display": "P(场景:19-风控反欺诈/Skill-Compliance-Violation-Auto-Escalation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Violation-Auto-Escalation"
+        }
+      ],
+      "basis": "异常升级场景仅作建单前歧义保护背景，不含冻结实现。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-40,D-55"
+    },
+    {
+      "capability_id": "D02-09",
+      "name": "保护动作原子建单 `Outbox` 与强制补走 STG-03～08 审计链",
+      "fit": "none",
+      "sources_existing": "O(ADR-0008, ADR-0010)",
+      "sources_with_p2s": "O(ADR-0008, ADR-0010)",
+      "p_display": "",
+      "refs": [],
+      "basis": "保护动作原子建单 Outbox 与审计链属执行网关实现，未见明确对应候选。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-55"
+    },
+    {
+      "capability_id": "D03-01",
+      "name": "只追加事件溯源账本与确定性严格重放引擎",
+      "fit": "none",
+      "sources_existing": "S(business-matter.ts, event-store.ts)",
+      "sources_with_p2s": "S(business-matter.ts, event-store.ts)",
+      "p_display": "",
+      "refs": [],
+      "basis": "事件溯源账本属 Sage 内核，未见 paper_to_skills 直接对应资产。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-02,D-51"
+    },
+    {
+      "capability_id": "D03-02",
+      "name": "「事项层＋工单层」双层状态机（拆分交付验收与结果复核）",
+      "fit": "none",
+      "sources_existing": "S(待升级 business-matter), O(CaseContract)",
+      "sources_with_p2s": "S(待升级 business-matter), O(CaseContract)",
+      "p_display": "",
+      "refs": [],
+      "basis": "双层状态机属 Sage 内核设计，未见直接对应候选。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-01,D-29,D-51"
+    },
+    {
+      "capability_id": "D03-03",
+      "name": "事项观察期计时器、结果复核事件与未结义务台账",
+      "fit": "context",
+      "sources_existing": "C(C-329), S(待扩 event schema)",
+      "sources_with_p2s": "C(C-329), S(待扩 event schema), P(场景:23-运营财务/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "p_display": "P(场景:23-运营财务/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "财务证据对账仅可作观察期与结果复核指标口径参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-01,D-29,D-51"
+    },
+    {
+      "capability_id": "D03-04",
+      "name": "不可变领域事件：`AssuranceDecision` / `RuleException` / `RiskRelease`",
+      "fit": "supporting",
+      "sources_existing": "O(STG-06, ADR-0014), S(ledger-sqlite)",
+      "sources_with_p2s": "O(STG-06, ADR-0014), S(ledger-sqlite), P(支撑:21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "p_display": "P(支撑:21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Audit-Trail-Variance-Narrative-Generator"
+        }
+      ],
+      "basis": "审计留痕与差异叙事可支撑不可变事件展示与审计参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-33,D-47,D-51"
+    },
+    {
+      "capability_id": "D03-05",
+      "name": "八阶段产物门禁协同协议（STG-01～08）与三类异常态",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0006, COLLABORATION-GRAPH)",
+      "sources_with_p2s": "O(ADR-0006, COLLABORATION-GRAPH), P(支撑:16-智能体工程/wf-i-智能体工程/10-MAS)",
+      "p_display": "P(支撑:16-智能体工程/wf-i-智能体工程/10-MAS)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        }
+      ],
+      "basis": "智能体工程与 MAS 流程方法可支撑阶段门禁与异常态设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-05,D-55"
+    },
+    {
+      "capability_id": "D03-06",
+      "name": "`ArtifactEnvelope` ＋ `StageAcceptanceRecord` 跨工单交接验签",
+      "fit": "context",
+      "sources_existing": "O(ADR-0007, case-record-contract)",
+      "sources_with_p2s": "O(ADR-0007, case-record-contract), P(场景:00-项目管理/wf-i-智能体工程)",
+      "p_display": "P(场景:00-项目管理/wf-i-智能体工程)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        }
+      ],
+      "basis": "仅提供跨阶段协作场景参考，不含交接验签实现。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-06,D-08"
+    },
+    {
+      "capability_id": "D03-07",
+      "name": "按具体用途核验的业务依赖就绪检查（步骤完成≠业务就绪）",
+      "fit": "context",
+      "sources_existing": "C(LENS-04, C-327), S(playbook-store)",
+      "sources_with_p2s": "C(LENS-04, C-327), S(playbook-store), P(场景:00-项目管理/16-智能体工程)",
+      "p_display": "P(场景:00-项目管理/16-智能体工程)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        }
+      ],
+      "basis": "项目管理/工程流程提供依赖与交接场景参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-06,D-28"
+    },
+    {
+      "capability_id": "D03-08",
+      "name": "节点工作流三模式运行（标准/受控调整/探索）与计划版本留痕",
+      "fit": "supporting",
+      "sources_existing": "S(playbook-store, collaboration)",
+      "sources_with_p2s": "S(playbook-store, collaboration), P(支撑:16-智能体工程/wf-i-智能体工程/10-MAS)",
+      "p_display": "P(支撑:16-智能体工程/wf-i-智能体工程/10-MAS)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        }
+      ],
+      "basis": "Agent 工作流方法可支撑节点工作流运行与版本留痕设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P1",
+      "decisions": "D-05"
+    },
+    {
+      "capability_id": "D03-09",
+      "name": "跨事项时限动态倒排、未决风险预警与预授权应急预案",
+      "fit": "supporting",
+      "sources_existing": "O(MECH-04), N(agent-field)",
+      "sources_with_p2s": "O(MECH-04), N(agent-field), P(支撑:19-风控反欺诈/wf-k-全域风险防御)",
+      "p_display": "P(支撑:19-风控反欺诈/wf-k-全域风险防御)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-k-全域风险防御"
+        }
+      ],
+      "basis": "风险防御与告警方法可支撑时限倒排与未决风险预警参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-38"
+    },
+    {
+      "capability_id": "D03-10",
+      "name": "跨事项联合排程与真实容量约束（真人审阅/仓容/资金配额）",
+      "fit": "supporting",
+      "sources_existing": "C(C-358), O(ENFORCEMENT)",
+      "sources_with_p2s": "C(C-358), O(ENFORCEMENT), P(支撑:04-供应链/wf-a-智能补货/Skill-Supplier-Capacity-Planning)",
+      "p_display": "P(支撑:04-供应链/wf-a-智能补货/Skill-Supplier-Capacity-Planning)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "04-供应链"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-a-智能补货"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Supplier-Capacity-Planning"
+        }
+      ],
+      "basis": "供应链产能与补货优化方法可支撑容量约束与排程参考。",
+      "evidence": "GAP",
+      "priority": "P2",
+      "decisions": "D-39"
+    },
+    {
+      "capability_id": "D03-11",
+      "name": "按范围确认接责＋前置条件生效＋跨时区交班责任续接",
+      "fit": "context",
+      "sources_existing": "S(inbox, collaboration-store), C(C-329)",
+      "sources_with_p2s": "S(inbox, collaboration-store), C(C-329), P(场景:00-项目管理/wf-c-客服分诊)",
+      "p_display": "P(场景:00-项目管理/wf-c-客服分诊)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-c-客服分诊"
+        }
+      ],
+      "basis": "交班/分诊场景仅作参考，不含接责生效机制。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-11,D-27"
+    },
+    {
+      "capability_id": "D03-12",
+      "name": "结案后晚到证据/数据更正受控重开与关联新立项分流",
+      "fit": "supporting",
+      "sources_existing": "C(C-329), S(ADR-0227 仅归档)",
+      "sources_with_p2s": "C(C-329), S(ADR-0227 仅归档), P(支撑:23-运营财务/09-DataAgent-LLM/Skill-Cross-System-Data-Reconciliation)",
+      "p_display": "P(支撑:23-运营财务/09-DataAgent-LLM/Skill-Cross-System-Data-Reconciliation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-System-Data-Reconciliation"
+        }
+      ],
+      "basis": "跨系统对账与异常分析可支撑晚到更正重核流程参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-30,D-51"
+    },
+    {
+      "capability_id": "D04-01",
+      "name": "三大经营主链相交/接续编排与五语义对照面（LENS-01..05）",
+      "fit": "supporting",
+      "sources_existing": "C(chain-01..03, capability-inventory)",
+      "sources_with_p2s": "C(chain-01..03, capability-inventory), P(支撑:06-增长模型/wf-d-选品扫描)",
+      "p_display": "P(支撑:06-增长模型/wf-d-选品扫描)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "06-增长模型"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-d-选品扫描"
+        }
+      ],
+      "basis": "增长模型与选品扫描工作流可支撑主链与语义对照参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-03"
+    },
+    {
+      "capability_id": "D04-02",
+      "name": "九条业务经营流（BVS-01～09）端到端模板与分支定义",
+      "fit": "supporting",
+      "sources_existing": "O(e2e-value-streams.json, PB-001..009)",
+      "sources_with_p2s": "O(e2e-value-streams.json, PB-001..009), P(支撑:06-增长模型/wf-d-选品扫描/wf-a-智能补货)",
+      "p_display": "P(支撑:06-增长模型/wf-d-选品扫描/wf-a-智能补货)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "06-增长模型"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-d-选品扫描"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-a-智能补货"
+        }
+      ],
+      "basis": "端到端工作流候选可支撑经营流模板与分支设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-03,D-05"
+    },
+    {
+      "capability_id": "D04-03",
+      "name": "四条正交能力供应流（CVS-01～04，含岗位与场景产品化）模板与版本供应治理",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0011, e2e-value-streams.json)",
+      "sources_with_p2s": "O(ADR-0011, e2e-value-streams.json), P(支撑:16-智能体工程/wf-i-智能体工程/专家组织图53席)",
+      "p_display": "P(支撑:16-智能体工程/wf-i-智能体工程/专家组织图53席)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        }
+      ],
+      "basis": "专家组织图与智能体工程资产可支撑岗位/能力供应流候选参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-10,D-12,D-59"
+    },
+    {
+      "capability_id": "D04-04",
+      "name": "20 核心场景（SCN-001～020）× 10 类/52 细分/117 任务双向映射",
+      "fit": "context",
+      "sources_existing": "S(business-scenarios-catalog.ts), O(SCN), V(55场景)",
+      "sources_with_p2s": "S(business-scenarios-catalog.ts), O(SCN), V(55场景), P(场景:00-项目管理/07-NLP-VOC)",
+      "p_display": "P(场景:00-项目管理/07-NLP-VOC)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "domain",
+          "ref": "07-NLP-VOC"
+        }
+      ],
+      "basis": "项目与评论素材仅作场景背景，不替代 Sage 117 任务映射。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-03,D-49"
+    },
+    {
+      "capability_id": "D04-05",
+      "name": "卖家 UI 命名隔离（隐藏内部 `SCN-*`/`subId`，按平台标签筛选）",
+      "fit": "none",
+      "sources_existing": "S(ADR-0659, WP13.5/C4)",
+      "sources_with_p2s": "S(ADR-0659, WP13.5/C4)",
+      "p_display": "",
+      "refs": [],
+      "basis": "卖家 UI 命名隔离属 Sage 产品规则，未见对应候选。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-49"
+    },
+    {
+      "capability_id": "D04-06",
+      "name": "B01 机会洞察与商业论证能力包（VOC/竞品/需求证据/反证）",
+      "fit": "candidate",
+      "sources_existing": "C(B01 254可竞聘, C-340..347), V(K3闭环)",
+      "sources_with_p2s": "C(B01 254可竞聘, C-340..347), V(K3闭环), P(候选:04-供应链/06-增长模型/07-NLP-VOC…)",
+      "p_display": "P(候选:04-供应链/06-增长模型/07-NLP-VOC…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "04-供应链"
+        },
+        {
+          "kind": "domain",
+          "ref": "06-增长模型"
+        },
+        {
+          "kind": "domain",
+          "ref": "07-NLP-VOC"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-d-选品扫描"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-VOC-New-Product-Gap-Scoring"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Competitor-SKU-Ontology"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Bass-Diffusion-New-Product-Forecasting"
+        }
+      ],
+      "basis": "VOC 机会评分、竞品本体与新品扩散预测直接对应机会洞察与商业论证候选方法。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-04,D-57"
+    },
+    {
+      "capability_id": "D04-07",
+      "name": "B02 新品定义、工程实现与质量验证能力包（实物回执分离）",
+      "fit": "supporting",
+      "sources_existing": "C(B02 91可竞聘), O(FLOW-02, AGT-008..013)",
+      "sources_with_p2s": "C(B02 91可竞聘), O(FLOW-02, AGT-008..013), P(支撑:wf-m-新品上市全链路/10-MAS/16-智能体工程)",
+      "p_display": "P(支撑:wf-m-新品上市全链路/10-MAS/16-智能体工程)",
+      "refs": [
+        {
+          "kind": "workflow",
+          "ref": "wf-m-新品上市全链路"
+        },
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        }
+      ],
+      "basis": "新品上市工作流与智能体工程资产可支撑定义/实现/验证流程参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-04,D-28"
+    },
+    {
+      "capability_id": "D04-08",
+      "name": "B03 市场准入、合规隐私与新市场上市能力包（五问闭合）",
+      "fit": "candidate",
+      "sources_existing": "C(B03 146可竞聘, C-314..352), O(FLOW-04)",
+      "sources_with_p2s": "C(B03 146可竞聘, C-314..352), O(FLOW-04), P(候选:21-合规决策/23-运营财务/wf-s-跨境数据合规…)",
+      "p_display": "P(候选:21-合规决策/23-运营财务/wf-s-跨境数据合规…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-s-跨境数据合规"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-p-关税危机应对"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-x-tiktok-shop冷启动"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-Border-Compliance-Framework"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-Border-Tax-Tariff-Modeling"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-Border-Storefront-Compliance-Readiness"
+        }
+      ],
+      "basis": "跨境合规、关税与新市场冷启动资产直接对应市场准入与合规隐私候选方法。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-04,D-57"
+    },
+    {
+      "capability_id": "D04-09",
+      "name": "B04 品牌定位、内容创意、社媒达人与投放转化能力包",
+      "fit": "candidate",
+      "sources_existing": "C(B04 242可竞聘), O(FLOW-09, AGT-029..033), N(book2)",
+      "sources_with_p2s": "C(B04 242可竞聘), O(FLOW-09, AGT-029..033), N(book2), P(候选:13-广告分析/15-营销投放分析/20-AI视频生成…)",
+      "p_display": "P(候选:13-广告分析/15-营销投放分析/20-AI视频生成…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "13-广告分析"
+        },
+        {
+          "kind": "domain",
+          "ref": "15-营销投放分析"
+        },
+        {
+          "kind": "domain",
+          "ref": "20-AI视频生成"
+        },
+        {
+          "kind": "domain",
+          "ref": "11-AI人文"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-b-广告优化"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-l-内容营销增长"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-ab-视频电商全链路"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AI-Content-Marketing-Growth"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Brand-Video-Generation"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Short-Video-Commerce-Attribution"
+        }
+      ],
+      "basis": "品牌内容、社媒与投放转化候选方法直接对应品牌与增长能力包。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-04,D-57"
+    },
+    {
+      "capability_id": "D04-10",
+      "name": "B05 定价、促销组合、折扣叠加与经营经济性能力包",
+      "fit": "candidate",
+      "sources_existing": "C(B05 103可竞聘), O(SCN-010, AGT-026/041)",
+      "sources_with_p2s": "C(B05 103可竞聘), O(SCN-010, AGT-026/041), P(候选:17-价格优化/02-A_B实验/23-运营财务…)",
+      "p_display": "P(候选:17-价格优化/02-A_B实验/23-运营财务…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "17-价格优化"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        },
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-f-动态定价"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-ac-因果定价决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Bundle-Pricing-Strategy"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Dynamic-Pricing-Elasticity"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliant-Dynamic-Pricing-Guard"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Loss-Aversion-Promotion-Design"
+        }
+      ],
+      "basis": "动态定价、组合与促销实验候选方法直接对应定价/促销能力包。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-32,D-43"
+    },
+    {
+      "capability_id": "D04-11",
+      "name": "B06 需求预测、补货供需、库存分配与跨境履约联动能力包",
+      "fit": "candidate",
+      "sources_existing": "C(B06 183可竞聘, C-353..374), O(FLOW-03)",
+      "sources_with_p2s": "C(B06 183可竞聘, C-353..374), O(FLOW-03), P(候选:04-供应链/03-时间序列/18-物流履约…)",
+      "p_display": "P(候选:04-供应链/03-时间序列/18-物流履约…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "04-供应链"
+        },
+        {
+          "kind": "domain",
+          "ref": "03-时间序列"
+        },
+        {
+          "kind": "domain",
+          "ref": "18-物流履约"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-a-智能补货"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-n-库存危机响应"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-w-退货根因修复"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Demand-Forecasting-Supply-Chain"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Forecast-Driven-Inventory"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-FDC-RDC-Inventory-Allocation"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Multi-Channel-Inventory-Pooling"
+        }
+      ],
+      "basis": "需求预测、补货、库存分配与跨境履约候选方法直接对应供需能力包。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-19,D-57"
+    },
+    {
+      "capability_id": "D04-12",
+      "name": "B07 经营监测、增长实验、增量诊断与客服留存复购能力包",
+      "fit": "candidate",
+      "sources_existing": "C(B07 254可竞聘), O(FLOW-05, AGT-034..039)",
+      "sources_with_p2s": "C(B07 254可竞聘), O(FLOW-05, AGT-034..039), P(候选:01-因果推断/02-A_B实验/14-用户分析…)",
+      "p_display": "P(候选:01-因果推断/02-A_B实验/14-用户分析…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "01-因果推断"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        },
+        {
+          "kind": "domain",
+          "ref": "14-用户分析"
+        },
+        {
+          "kind": "domain",
+          "ref": "06-增长模型"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-h-复购增长"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-t-用户分层精细运营"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-e-review监控"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AB-Experimental-Design"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Causal-Attribution-Bridge"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Customer-Churn-Prediction"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cohort-Retention-Analysis"
+        }
+      ],
+      "basis": "因果归因、A/B 实验、留存复购候选方法直接对应监测与增长能力包。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-24"
+    },
+    {
+      "capability_id": "D04-13",
+      "name": "跨渠道实战治理基座（Shopify 六域十产物 / Amazon / TikTok）",
+      "fit": "candidate",
+      "sources_existing": "O(Shopify治理/绿地路线), S(commerce, 15平台细分)",
+      "sources_with_p2s": "O(Shopify治理/绿地路线), S(commerce, 15平台细分), P(候选:21-合规决策/22-数据采集工程/13-广告分析…)",
+      "p_display": "P(候选:21-合规决策/22-数据采集工程/13-广告分析…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "22-数据采集工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "13-广告分析"
+        },
+        {
+          "kind": "domain",
+          "ref": "25-搜索流量工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-j-独立站增长"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-x-tiktok-shop冷启动"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-r-amazon-seo优化"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Amazon-Compliance-Error-Auto-Resolver"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-SEO-Organic-Ranking-Optimization"
+        }
+      ],
+      "basis": "跨渠道治理、合规与搜索优化候选方法直接对应跨渠道经营基座。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-56,D-57"
+    },
+    {
+      "capability_id": "D05-01",
+      "name": "3+50 行业标准专家目录（3 MGT＋四平面 50 AGT，权威中文名号）与 D-59 职责槽基线",
+      "fit": "supporting",
+      "sources_existing": "S(expert-registry.generated.ts), O(ROSTER), C(C-354)",
+      "sources_with_p2s": "S(expert-registry.generated.ts), O(ROSTER), C(C-354), P(支撑:专家组织图53席/16-智能体工程/wf-i-智能体工程)",
+      "p_display": "P(支撑:专家组织图53席/16-智能体工程/wf-i-智能体工程)",
+      "refs": [
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        }
+      ],
+      "basis": "53 席专家组织图是 D-59/D-60 的历史种子候选池，不是 Sage 权威职责基线。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-07,D-53,D-59"
+    },
+    {
+      "capability_id": "D05-02",
+      "name": "管理决策权平面（1 CEO＋2 官，只读聚合/不入 Case/无写权）与 MGT P0 补证边界",
+      "fit": "context",
+      "sources_existing": "O(ADR-0014, MGT-001..003, ENFORCEMENT)",
+      "sources_with_p2s": "O(ADR-0014, MGT-001..003, ENFORCEMENT), P(场景:专家组织图53席)",
+      "p_display": "P(场景:专家组织图53席)",
+      "refs": [
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        }
+      ],
+      "basis": "组织图仅提供专家角色历史参考，不证明管理决策权或 P0 证据。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-07,D-20,D-59"
+    },
+    {
+      "capability_id": "D05-03",
+      "name": "企业 AI 专家长期身份库（同标多专、一专多域、独立于会话/模型）",
+      "fit": "context",
+      "sources_existing": "S(待建 enterprise-expert store), O(ADR-0012)",
+      "sources_with_p2s": "S(待建 enterprise-expert store), O(ADR-0012), P(场景:16-智能体工程/专家组织图53席)",
+      "p_display": "P(场景:16-智能体工程/专家组织图53席)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        }
+      ],
+      "basis": "智能体工程与专家组织图仅作长期身份设计背景。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-45,D-53"
+    },
+    {
+      "capability_id": "D05-04",
+      "name": "企业专家长期资产归属（Soul 偏好/企业 SOP/知识绑定/工作视图）",
+      "fit": "supporting",
+      "sources_existing": "O(role-playbooks, souls), S(expert-bindings)",
+      "sources_with_p2s": "O(role-playbooks, souls), S(expert-bindings), P(支撑:16-智能体工程/09-DataAgent-LLM/Skill-Long-Term-Preference-Memory)",
+      "p_display": "P(支撑:16-智能体工程/09-DataAgent-LLM/Skill-Long-Term-Preference-Memory)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Long-Term-Preference-Memory"
+        }
+      ],
+      "basis": "偏好记忆与 DataAgent 方法可支撑长期资产与知识绑定设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-45,D-53"
+    },
+    {
+      "capability_id": "D05-05",
+      "name": "专家生命周期变更引擎（拆分切片/合并隔离/退任三阶段封存）",
+      "fit": "none",
+      "sources_existing": "C(C-311), O(AGENT-LIFECYCLE)",
+      "sources_with_p2s": "C(C-311), O(AGENT-LIFECYCLE)",
+      "p_display": "",
+      "refs": [],
+      "basis": "专家生命周期变更引擎属 Sage 身份平台，未见明确对应候选。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-48"
+    },
+    {
+      "capability_id": "D05-06",
+      "name": "五份版本化契约与不可变 `RoleReleaseBundle` 七态发布门禁",
+      "fit": "context",
+      "sources_existing": "O(ADR-0004, ADR-0005)",
+      "sources_with_p2s": "O(ADR-0004, ADR-0005), P(场景:16-智能体工程/wf-i-智能体工程)",
+      "p_display": "P(场景:16-智能体工程/wf-i-智能体工程)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        }
+      ],
+      "basis": "智能体发布与流程治理仅作发布门禁设计背景。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-10,D-44,D-59"
+    },
+    {
+      "capability_id": "D05-07",
+      "name": "模型外 `Case Control` 受控组队（唯一 Lead＋有限 Worker＋禁互聊）",
+      "fit": "context",
+      "sources_existing": "O(ADR-0012, ADR-0013), S(collaboration.ts)",
+      "sources_with_p2s": "O(ADR-0012, ADR-0013), S(collaboration.ts), P(场景:10-MAS/wf-i-智能体工程)",
+      "p_display": "P(场景:10-MAS/wf-i-智能体工程)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        }
+      ],
+      "basis": "MAS/智能体流程提供受控组队背景，不含 Case Control 实现。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-08,D-53,D-59"
+    },
+    {
+      "capability_id": "D05-08",
+      "name": "独立 `Preset Resolver`（工单期版本绑定，DSH 仅作运行载体）",
+      "fit": "context",
+      "sources_existing": "O(ADR-0013, MAGPIE-RP-M2), S(dsh-package-identities)",
+      "sources_with_p2s": "O(ADR-0013, MAGPIE-RP-M2), S(dsh-package-identities), P(场景:16-智能体工程/10-MAS)",
+      "p_display": "P(场景:16-智能体工程/10-MAS)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        }
+      ],
+      "basis": "仅作运行装配场景参考，不提供 Preset Resolver 实现证据。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-45,D-53"
+    },
+    {
+      "capability_id": "D05-09",
+      "name": "专家运行实例弹性调度与并发配额上限（MECH-04，不绕防重）",
+      "fit": "none",
+      "sources_existing": "C(MECH-04), O(CAPACITY-AND-COST)",
+      "sources_with_p2s": "C(MECH-04), O(CAPACITY-AND-COST)",
+      "p_display": "",
+      "refs": [],
+      "basis": "专家运行实例弹性调度与并发配额属平台运行能力。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-42,D-45"
+    },
+    {
+      "capability_id": "D05-10",
+      "name": "按「范围＋方法＋支持条件」分域胜任力台账（禁止跨站伪继承）",
+      "fit": "context",
+      "sources_existing": "O(SHADOW-VERIFICATION), N(agent-field/af-eval)",
+      "sources_with_p2s": "O(SHADOW-VERIFICATION), N(agent-field/af-eval), P(场景:专家组织图53席/02-A_B实验)",
+      "p_display": "P(场景:专家组织图53席/02-A_B实验)",
+      "refs": [
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        }
+      ],
+      "basis": "组织图与实验方法仅作胜任评估背景，不提供胜任台账实现证据。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-26,D-48,D-59"
+    },
+    {
+      "capability_id": "D05-11",
+      "name": "四阶胜任爬坡门禁（L0 观察 → 影子对照 → L1 审批 → L2 自主）",
+      "fit": "context",
+      "sources_existing": "O(ORG-G0..G5, PILOT-G0..G4), S(evo-admission)",
+      "sources_with_p2s": "O(ORG-G0..G5, PILOT-G0..G4), S(evo-admission), P(场景:专家组织图53席/02-A_B实验)",
+      "p_display": "P(场景:专家组织图53席/02-A_B实验)",
+      "refs": [
+        {
+          "kind": "orgmap",
+          "ref": "orgmap_experts_3plus50.json"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        }
+      ],
+      "basis": "仅提供专家目录与实验方法参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-26,D-57"
+    },
+    {
+      "capability_id": "D05-12",
+      "name": "行业专家能力版本升级的「采用关系」与受控接续评估器",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0005), C(C-363/367 版本权威边界)",
+      "sources_with_p2s": "O(ADR-0005), C(C-363/367 版本权威边界), P(支撑:16-智能体工程/00-项目管理)",
+      "p_display": "P(支撑:16-智能体工程/00-项目管理)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        }
+      ],
+      "basis": "智能体工程与项目管理方法可支撑版本升级/接续流程参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-44,D-59"
+    },
+    {
+      "capability_id": "D06-01",
+      "name": "权威指标与经营口径字典（提案权与冻结权分离，防口径漂移）",
+      "fit": "supporting",
+      "sources_existing": "O(FLOW-09 Dual-KPI, AGT-045), V(MetricDef), N(semantic)",
+      "sources_with_p2s": "O(FLOW-09 Dual-KPI, AGT-045), V(MetricDef), N(semantic), P(支撑:23-运营财务/24-标签工程/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "p_display": "P(支撑:23-运营财务/24-标签工程/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "财务口径与标签治理方法可支撑指标口径字典设计参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-22,D-54"
+    },
+    {
+      "capability_id": "D06-02",
+      "name": "维度成员快照、币种与时间粒度绑定（Dimension Binding）",
+      "fit": "supporting",
+      "sources_existing": "V(DimensionBinding 9维度, 0/321 complete)",
+      "sources_with_p2s": "V(DimensionBinding 9维度, 0/321 complete), P(支撑:24-标签工程/Skill-Cross-System-Data-Reconciliation/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "p_display": "P(支撑:24-标签工程/Skill-Cross-System-Data-Reconciliation/Skill-Financial-Evidence-Graph-Reconciliation-Trace)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-System-Data-Reconciliation"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "标签与跨系统对账方法可支撑维度/粒度一致性检查参考。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-22,D-54"
+    },
+    {
+      "capability_id": "D06-03",
+      "name": "运行时语义一致性校验与跨版本口径回放对照",
+      "fit": "supporting",
+      "sources_existing": "N(ch04-zhishi-bianma, book3), O(SEMANTIC-LAYER)",
+      "sources_with_p2s": "N(ch04-zhishi-bianma, book3), O(SEMANTIC-LAYER), P(支撑:08-知识图谱/12-ML基础/Skill-Ontology-Guided-Enterprise-Analytics-Feedback-Loop)",
+      "p_display": "P(支撑:08-知识图谱/12-ML基础/Skill-Ontology-Guided-Enterprise-Analytics-Feedback-Loop)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "domain",
+          "ref": "12-ML基础"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Ontology-Guided-Enterprise-Analytics-Feedback-Loop"
+        }
+      ],
+      "basis": "本体引导的分析反馈闭环可支撑语义一致性校验参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-22,D-44"
+    },
+    {
+      "capability_id": "D06-04",
+      "name": "K0–K8 来源准入、SHA-256 锚定、解析清洗与多模态隔离管线",
+      "fit": "candidate",
+      "sources_existing": "V(K0-K8方案, 10,418 Candidate), C(FOUND-001)",
+      "sources_with_p2s": "V(K0-K8方案, 10,418 Candidate), C(FOUND-001), P(候选:08-知识图谱/09-DataAgent-LLM/wf-i-智能体工程…)",
+      "p_display": "P(候选:08-知识图谱/09-DataAgent-LLM/wf-i-智能体工程…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-DocRE-Document-Level-Relation-Extraction"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-KGQA-Question-Answering"
+        }
+      ],
+      "basis": "论文解析、知识图谱与 KGQA 候选方法可支撑 K0–K8 知识准入/清洗管线参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P1",
+      "decisions": "D-09,D-54,D-59"
+    },
+    {
+      "capability_id": "D06-05",
+      "name": "知识候选双人审核原子发布链（`ReviewPacket v2` / Migration 128）",
+      "fit": "supporting",
+      "sources_existing": "V(ReviewPacket v2, source-knowledge-review)",
+      "sources_with_p2s": "V(ReviewPacket v2, source-knowledge-review), P(支撑:08-知识图谱/09-DataAgent-LLM/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "p_display": "P(支撑:08-知识图谱/09-DataAgent-LLM/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Audit-Trail-Variance-Narrative-Generator"
+        }
+      ],
+      "basis": "知识图谱与审计叙事方法可支撑双人审核与留痕参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P1",
+      "decisions": "D-09,D-54"
+    },
+    {
+      "capability_id": "D06-06",
+      "name": "正式经营知识与方法库（版本、适用边界、行业采用关系、核验态）",
+      "fit": "candidate",
+      "sources_existing": "S(knowledge/bases, playbook-store), C(B09)",
+      "sources_with_p2s": "S(knowledge/bases, playbook-store), C(B09), P(候选:08-知识图谱/09-DataAgent-LLM/Skill-GraphRAG-Knowledge-Enhanced-Retrieval…)",
+      "p_display": "P(候选:08-知识图谱/09-DataAgent-LLM/Skill-GraphRAG-Knowledge-Enhanced-Retrieval…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-GraphRAG-Knowledge-Enhanced-Retrieval"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-CausalRAG-Knowledge-Retrieval"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-KGQA-Question-Answering"
+        }
+      ],
+      "basis": "知识库资产与图谱检索方法直接对应正式方法库/检索候选。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-09,D-44,D-54"
+    },
+    {
+      "capability_id": "D06-07",
+      "name": "经营经验候选池与四步分离晋级（候选→整理→验证→使用决定）",
+      "fit": "supporting",
+      "sources_existing": "C(C-050..055), V(Experience层), N(book4-ch09)",
+      "sources_with_p2s": "C(C-050..055), V(Experience层), N(book4-ch09), P(支撑:01-因果推断/08-知识图谱/Skill-Causal-Attribution-Bridge)",
+      "p_display": "P(支撑:01-因果推断/08-知识图谱/Skill-Causal-Attribution-Bridge)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "01-因果推断"
+        },
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Causal-Attribution-Bridge"
+        }
+      ],
+      "basis": "因果归因与知识图谱方法可支撑经验验证/晋级参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-25,D-54,D-59"
+    },
+    {
+      "capability_id": "D06-08",
+      "name": "按经营范围打标的专家经营记忆（支持切片、逻辑隔离、封存）",
+      "fit": "supporting",
+      "sources_existing": "S(main/memory, recall-index-sqlite), C(memory-graph)",
+      "sources_with_p2s": "S(main/memory, recall-index-sqlite), C(memory-graph), P(支撑:16-智能体工程/14-用户分析/Skill-Long-Term-Preference-Memory…)",
+      "p_display": "P(支撑:16-智能体工程/14-用户分析/Skill-Long-Term-Preference-Memory…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "14-用户分析"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Long-Term-Preference-Memory"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-User-Profile-Long-Memory"
+        }
+      ],
+      "basis": "长期偏好记忆与用户画像方法可支撑范围化记忆设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-09,D-48,D-54"
+    },
+    {
+      "capability_id": "D06-09",
+      "name": "本地 Hybrid RAG v4 与六路径检索（exact/struct/fts/vec/rrf/rerank）",
+      "fit": "candidate",
+      "sources_existing": "S(2026-12-07 RAG spec), V(Stage3 六路径骨架)",
+      "sources_with_p2s": "S(2026-12-07 RAG spec), V(Stage3 六路径骨架), P(候选:08-知识图谱/Skill-GraphRAG-Knowledge-Enhanced-Retrieval/Skill-CausalRAG-Knowledge-Retrieval…)",
+      "p_display": "P(候选:08-知识图谱/Skill-GraphRAG-Knowledge-Enhanced-Retrieval/Skill-CausalRAG-Knowledge-Retrieval…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "08-知识图谱"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-GraphRAG-Knowledge-Enhanced-Retrieval"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-CausalRAG-Knowledge-Retrieval"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-KGQA-Question-Answering"
+        }
+      ],
+      "basis": "GraphRAG/CausalRAG/KGQA 直接对应 RAG 检索与知识问答候选方法。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-54"
+    },
+    {
+      "capability_id": "D06-10",
+      "name": "外部 MCP 知识库双形态索引、专家绑定覆盖与安全上下文注入",
+      "fit": "supporting",
+      "sources_existing": "S(2026-12-01 MCP-KB-binding spec, NA-04)",
+      "sources_with_p2s": "S(2026-12-01 MCP-KB-binding spec, NA-04), P(支撑:09-DataAgent-LLM/16-智能体工程/Skill-AgentRouter-KG-Guided)",
+      "p_display": "P(支撑:09-DataAgent-LLM/16-智能体工程/Skill-AgentRouter-KG-Guided)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AgentRouter-KG-Guided"
+        }
+      ],
+      "basis": "Agent 路由与 DataAgent 方法可支撑知识注入与路由参考。",
+      "evidence": "SPEC-ONLY",
+      "priority": "P0",
+      "decisions": "D-53,D-54"
+    },
+    {
+      "capability_id": "D06-11",
+      "name": "数据质量保障与按判断用途的证据充分性分级校验",
+      "fit": "supporting",
+      "sources_existing": "V(requiredData gap), O(AGT-046), C(C-340..373)",
+      "sources_with_p2s": "V(requiredData gap), O(AGT-046), C(C-340..373), P(支撑:24-标签工程/23-运营财务/Skill-Cross-System-Data-Reconciliation…)",
+      "p_display": "P(支撑:24-标签工程/23-运营财务/Skill-Cross-System-Data-Reconciliation…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-System-Data-Reconciliation"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "跨系统对账与证据图谱可支撑数据质量/证据充分性判断参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-23"
+    },
+    {
+      "capability_id": "D07-01",
+      "name": "按场景风险分级的四维独立复核引擎（权限/原证据/口径/同源）",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-005, ADR-0014, STG-06), C(MECH-01)",
+      "sources_with_p2s": "O(AGT-005, ADR-0014, STG-06), C(MECH-01), P(支撑:21-合规决策/19-风控反欺诈/Skill-Compliance-ML-Risk-Scoring…)",
+      "p_display": "P(支撑:21-合规决策/19-风控反欺诈/Skill-Compliance-ML-Risk-Scoring…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-ML-Risk-Scoring"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "合规风险评分与安全护栏可作独立复核的评测/方法候选参考。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-46"
+    },
+    {
+      "capability_id": "D07-02",
+      "name": "证据血缘追踪与「同源敞口」显式自动披露器",
+      "fit": "supporting",
+      "sources_existing": "V(lineage-guard), C(FOUND-001)",
+      "sources_with_p2s": "V(lineage-guard), C(FOUND-001), P(支撑:23-运营财务/09-DataAgent-LLM/Skill-Financial-Evidence-Graph-Reconciliation-Trace…)",
+      "p_display": "P(支撑:23-运营财务/09-DataAgent-LLM/Skill-Financial-Evidence-Graph-Reconciliation-Trace…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Audit-Trail-Variance-Narrative-Generator"
+        }
+      ],
+      "basis": "财务证据图谱与审计叙事可支撑证据血缘/同源敞口披露参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-46,D-59"
+    },
+    {
+      "capability_id": "D07-03",
+      "name": "证伪门禁（Falsification Gate）与跨专业分歧记录（Conflict Record）",
+      "fit": "supporting",
+      "sources_existing": "C(MECH-01, MECH-02, CAP-006 反例检索)",
+      "sources_with_p2s": "C(MECH-01, MECH-02, CAP-006 反例检索), P(支撑:01-因果推断/19-风控反欺诈/wf-e-review监控…)",
+      "p_display": "P(支撑:01-因果推断/19-风控反欺诈/wf-e-review监控…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "01-因果推断"
+        },
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-e-review监控"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Causal-Attribution-Bridge"
+        }
+      ],
+      "basis": "因果反事实与监控方法可支撑反例与替代解释检查参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-23,D-46,D-59"
+    },
+    {
+      "capability_id": "D07-04",
+      "name": "保障结论不可篡改守卫（禁任何 AI 或真人改写原 `HOLD/REJECT`）",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0014), S(待加 ledger 守卫)",
+      "sources_with_p2s": "O(ADR-0014), S(待加 ledger 守卫), P(支撑:21-合规决策/16-智能体工程/Skill-Agent-Safety-Guardrails)",
+      "p_display": "P(支撑:21-合规决策/16-智能体工程/Skill-Agent-Safety-Guardrails)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "安全护栏与合规审计可作不可改写守卫的候选参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-47,D-51"
+    },
+    {
+      "capability_id": "D07-05",
+      "name": "三类拦停分流器（外部红线硬拒 / 算账错先纠偏 / 敞口可承接）",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-005, STG-06)",
+      "sources_with_p2s": "O(AGT-005, STG-06), P(支撑:21-合规决策/19-风控反欺诈/wf-k-全域风险防御…)",
+      "p_display": "P(支撑:21-合规决策/19-风控反欺诈/wf-k-全域风险防御…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-k-全域风险防御"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Violation-Auto-Escalation"
+        }
+      ],
+      "basis": "合规升级与风险防御方法可支撑三类拦停分诊参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-47"
+    },
+    {
+      "capability_id": "D07-06",
+      "name": "限定经营规则例外引擎（限对象/限期/限额/退出条件＋审计）",
+      "fit": "supporting",
+      "sources_existing": "O(G1P-03), S(workspace-rules)",
+      "sources_with_p2s": "O(G1P-03), S(workspace-rules), P(支撑:21-合规决策/17-价格优化/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "p_display": "P(支撑:21-合规决策/17-价格优化/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "17-价格优化"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Scored-Guardrail-Orchestration"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliant-Dynamic-Pricing-Guard"
+        }
+      ],
+      "basis": "合规护栏与动态定价合规护栏可支撑有限例外规则设计参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-33,D-47"
+    },
+    {
+      "capability_id": "D07-07",
+      "name": "真人「风险承接放行」签发、止损触发与事后强制补证监控",
+      "fit": "supporting",
+      "sources_existing": "S(action-confirmations 待扩展)",
+      "sources_with_p2s": "S(action-confirmations 待扩展), P(支撑:19-风控反欺诈/wf-k-全域风险防御/Skill-Compliance-Violation-Auto-Escalation)",
+      "p_display": "P(支撑:19-风控反欺诈/wf-k-全域风险防御/Skill-Compliance-Violation-Auto-Escalation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-k-全域风险防御"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Violation-Auto-Escalation"
+        }
+      ],
+      "basis": "风险处置与升级流程可支撑风险承接/止损监控参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-47,D-52"
+    },
+    {
+      "capability_id": "D07-08",
+      "name": "`收件` 四轨分轨决策包（红线拦停/审批例外/交班接责/信号复核）",
+      "fit": "supporting",
+      "sources_existing": "S(main/inbox, reviews), V(ReviewPacket v2)",
+      "sources_with_p2s": "S(main/inbox, reviews), V(ReviewPacket v2), P(支撑:10-MAS/wf-c-客服分诊/Skill-MAS-Customer-Service-Intelligent-Escalation)",
+      "p_display": "P(支撑:10-MAS/wf-c-客服分诊/Skill-MAS-Customer-Service-Intelligent-Escalation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-c-客服分诊"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-MAS-Customer-Service-Intelligent-Escalation"
+        }
+      ],
+      "basis": "MAS 客服分级升级可支撑分轨决策包设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-52"
+    },
+    {
+      "capability_id": "D07-09",
+      "name": "决策包强制超时升级路由（绝不静默通过、防聊天框混批）",
+      "fit": "supporting",
+      "sources_existing": "S(notifications, attention), O(ENFORCEMENT)",
+      "sources_with_p2s": "S(notifications, attention), O(ENFORCEMENT), P(支撑:19-风控反欺诈/Skill-Chargeback-Alert-Preemption-Router)",
+      "p_display": "P(支撑:19-风控反欺诈/Skill-Chargeback-Alert-Preemption-Router)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Chargeback-Alert-Preemption-Router"
+        }
+      ],
+      "basis": "异常前置路由可支撑超时升级路径设计参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-38,D-52"
+    },
+    {
+      "capability_id": "D07-10",
+      "name": "高频特批/高频风险承接自动触发独立治理审计机制",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-005), N(agent-field/af-discipline)",
+      "sources_with_p2s": "O(AGT-005), N(agent-field/af-discipline), P(支撑:09-DataAgent-LLM/21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "p_display": "P(支撑:09-DataAgent-LLM/21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Audit-Trail-Variance-Narrative-Generator"
+        }
+      ],
+      "basis": "审计叙事与合规评分可支撑高频治理审计候选参考。",
+      "evidence": "GAP",
+      "priority": "P2",
+      "decisions": "D-33,D-47"
+    },
+    {
+      "capability_id": "D08-01",
+      "name": "双轨授权模型（个人委托 vs 企业委托）与即时撤权失效",
+      "fit": "context",
+      "sources_existing": "S(identity-policy, approval-grants), O(AGT-050)",
+      "sources_with_p2s": "S(identity-policy, approval-grants), O(AGT-050), P(场景:21-合规决策/Skill-Agent-Safety-Guardrails)",
+      "p_display": "P(场景:21-合规决策/Skill-Agent-Safety-Guardrails)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "合规/安全策略仅作双轨委托边界背景。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-17,D-59"
+    },
+    {
+      "capability_id": "D08-02",
+      "name": "L0–L4 五级行动控制分级与预授权参数白名单核验",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0010), S(protected-effect-admission)",
+      "sources_with_p2s": "O(ADR-0010), S(protected-effect-admission), P(支撑:21-合规决策/Skill-Compliant-Dynamic-Pricing-Guard/Skill-Amazon-ToS-Compliance-Guardrail)",
+      "p_display": "P(支撑:21-合规决策/Skill-Compliant-Dynamic-Pricing-Guard/Skill-Amazon-ToS-Compliance-Guardrail)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliant-Dynamic-Pricing-Guard"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Amazon-ToS-Compliance-Guardrail"
+        }
+      ],
+      "basis": "合规护栏与平台 ToS 规则可支撑分级与白名单参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-18,D-56"
+    },
+    {
+      "capability_id": "D08-03",
+      "name": "模型外 `Policy Gate`（`ALLOW / DENY / HOLD / NO_ACTION`）",
+      "fit": "supporting",
+      "sources_existing": "O(ADR-0010, STG-07), S(tool-authorization)",
+      "sources_with_p2s": "O(ADR-0010, STG-07), S(tool-authorization), P(支撑:21-合规决策/16-智能体工程/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "p_display": "P(支撑:21-合规决策/16-智能体工程/Skill-Compliance-Scored-Guardrail-Orchestration…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Scored-Guardrail-Orchestration"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Amazon-ToS-Compliance-Guardrail"
+        }
+      ],
+      "basis": "策略护栏编排与安全护栏可提供 Policy Gate 方法候选参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-18,D-56"
+    },
+    {
+      "capability_id": "D08-04",
+      "name": "跨事项组合约束校验（折扣叠加/累计额度/多动作联合底线）",
+      "fit": "supporting",
+      "sources_existing": "S(deterministic-merger), O(GOC)",
+      "sources_with_p2s": "S(deterministic-merger), O(GOC), P(支撑:17-价格优化/15-营销投放分析/wf-ac-因果定价决策…)",
+      "p_display": "P(支撑:17-价格优化/15-营销投放分析/wf-ac-因果定价决策…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "17-价格优化"
+        },
+        {
+          "kind": "domain",
+          "ref": "15-营销投放分析"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-ac-因果定价决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Bundle-Pricing-Strategy"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Multi-Objective-Budget-Allocation"
+        }
+      ],
+      "basis": "组合定价与多目标预算约束可支撑跨事项组合约束校验参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-31,D-32"
+    },
+    {
+      "capability_id": "D08-05",
+      "name": "分域权威受理与资源预留/消耗/释放账本（`REC-RESERVATION`）",
+      "fit": "none",
+      "sources_existing": "O(ADR-0007, ENFORCEMENT), C(C-358)",
+      "sources_with_p2s": "O(ADR-0007, ENFORCEMENT), C(C-358)",
+      "p_display": "",
+      "refs": [],
+      "basis": "分域权威受理与资源预留账本属执行网关核心实现，未见直接对应候选。",
+      "evidence": "DESIGN",
+      "priority": "P0",
+      "decisions": "D-19,D-42"
+    },
+    {
+      "capability_id": "D08-06",
+      "name": "`Execution Broker` 独立 Service Identity 派发与幂等 `Outbox`",
+      "fit": "context",
+      "sources_existing": "O(ADR-0010, FLOW-09 ServiceIdentity), S(mcp-audit)",
+      "sources_with_p2s": "O(ADR-0010, FLOW-09 ServiceIdentity), S(mcp-audit), P(场景:16-智能体工程/Skill-Agent-Observability-Tracing)",
+      "p_display": "P(场景:16-智能体工程/Skill-Agent-Observability-Tracing)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Observability-Tracing"
+        }
+      ],
+      "basis": "可观测追踪仅作派发与 Outbox 审计背景。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-42,D-56"
+    },
+    {
+      "capability_id": "D08-07",
+      "name": "平行未受控写入口探测与该范围 L1 自动封顶守卫",
+      "fit": "none",
+      "sources_existing": "S(待建 parallel-entry guard)",
+      "sources_with_p2s": "S(待建 parallel-entry guard)",
+      "p_display": "",
+      "refs": [],
+      "basis": "平行未受控写入口探测属 Sage 执行网关能力，未见直接对应候选。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-42,D-56,D-59"
+    },
+    {
+      "capability_id": "D08-08",
+      "name": "外部结果未知态按经营影响受控中断＋停止与释资源分核",
+      "fit": "supporting",
+      "sources_existing": "S(protected-effect-admission, session-channel)",
+      "sources_with_p2s": "S(protected-effect-admission, session-channel), P(支撑:19-风控反欺诈/wf-k-全域风险防御/Skill-Compliance-Violation-Auto-Escalation)",
+      "p_display": "P(支撑:19-风控反欺诈/wf-k-全域风险防御/Skill-Compliance-Violation-Auto-Escalation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-k-全域风险防御"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-Violation-Auto-Escalation"
+        }
+      ],
+      "basis": "风险/异常升级与受控处置可支撑未知态中断设计参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-40"
+    },
+    {
+      "capability_id": "D08-09",
+      "name": "经营缺口统一核算与「先行补救」独立风险授权＋联合复核",
+      "fit": "context",
+      "sources_existing": "S(待建 gap-remediation ledger)",
+      "sources_with_p2s": "S(待建 gap-remediation ledger), P(场景:21-合规决策/Skill-Chargeback-Dispute-Evidence-Scoring)",
+      "p_display": "P(场景:21-合规决策/Skill-Chargeback-Dispute-Evidence-Scoring)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Chargeback-Dispute-Evidence-Scoring"
+        }
+      ],
+      "basis": "争议证据评分仅作先行补救/索赔背景。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-41"
+    },
+    {
+      "capability_id": "D08-10",
+      "name": "能力登记七维独立事实治理与扩展市场官方源准入（Skills/MCP）",
+      "fit": "supporting",
+      "sources_existing": "S(security/capability-registry*, evo-admission)",
+      "sources_with_p2s": "S(security/capability-registry*, evo-admission), P(支撑:16-智能体工程/10-MAS/wf-i-智能体工程…)",
+      "p_display": "P(支撑:16-智能体工程/10-MAS/wf-i-智能体工程…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "10-MAS"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "智能体工程、安全护栏与 MAS 可支撑工具准入与能力目录治理参考。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-10,D-53"
+    },
+    {
+      "capability_id": "D08-11",
+      "name": "跨境商业连接器适配层（Shopify/Amazon/TikTok/Ads/ERP/WMS）与幂等回执适配",
+      "fit": "supporting",
+      "sources_existing": "S(commerce-mcp-server, cloud-commerce), O(BVS数据契约)",
+      "sources_with_p2s": "S(commerce-mcp-server, cloud-commerce), O(BVS数据契约), P(支撑:22-数据采集工程/18-物流履约/wf-j-独立站增长…)",
+      "p_display": "P(支撑:22-数据采集工程/18-物流履约/wf-j-独立站增长…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "22-数据采集工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "18-物流履约"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-j-独立站增长"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-Platform-Listing-Sync-Optimizer"
+        }
+      ],
+      "basis": "数据采集、物流与跨平台同步候选可支撑连接器/回执适配参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-56,D-59"
+    },
+    {
+      "capability_id": "D09-01",
+      "name": "业务动作回执与经营对象真实状态双轨核验（回执≠现态）",
+      "fit": "supporting",
+      "sources_existing": "O(STG-08, NoActionRecord), S(acceptance)",
+      "sources_with_p2s": "O(STG-08, NoActionRecord), S(acceptance), P(支撑:23-运营财务/24-标签工程/Skill-Cross-System-Data-Reconciliation…)",
+      "p_display": "P(支撑:23-运营财务/24-标签工程/Skill-Cross-System-Data-Reconciliation…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "24-标签工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-System-Data-Reconciliation"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "跨系统对账与财务证据图谱可支撑回执/对象真态核验参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-28"
+    },
+    {
+      "capability_id": "D09-02",
+      "name": "经营事项整体结果复核（对照原目标/约束/观察期与偏差记录）",
+      "fit": "supporting",
+      "sources_existing": "S(成果页待扩复核视图), C(LENS-05)",
+      "sources_with_p2s": "S(成果页待扩复核视图), C(LENS-05), P(支撑:23-运营财务/00-项目管理/Skill-Agentic-PnL-Analyst…)",
+      "p_display": "P(支撑:23-运营财务/00-项目管理/Skill-Agentic-PnL-Analyst…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agentic-PnL-Analyst"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Forecast-to-PL-Bridge"
+        }
+      ],
+      "basis": "经营分析与损益桥接方法可支撑结果复核视图参考。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-01,D-29"
+    },
+    {
+      "capability_id": "D09-03",
+      "name": "经营结果独立核算（严禁由单一渠道报表直接顶替全盘利润）",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-040/041/003), C(C-351)",
+      "sources_with_p2s": "O(AGT-040/041/003), C(C-351), P(支撑:23-运营财务/Skill-Agentic-PnL-Analyst/Skill-TwoLedger-Agentic-Cost-Reconciliation)",
+      "p_display": "P(支撑:23-运营财务/Skill-Agentic-PnL-Analyst/Skill-TwoLedger-Agentic-Cost-Reconciliation)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agentic-PnL-Analyst"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-TwoLedger-Agentic-Cost-Reconciliation"
+        }
+      ],
+      "basis": "经营损益分析与双账对账可支撑独立核算候选参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-24"
+    },
+    {
+      "capability_id": "D09-04",
+      "name": "有对照证据的增量贡献评估与「无法归因」诚实保留",
+      "fit": "candidate",
+      "sources_existing": "O(AGT-035, FLOW-09 Dual-KPI), C(B07)",
+      "sources_with_p2s": "O(AGT-035, FLOW-09 Dual-KPI), C(B07), P(候选:01-因果推断/02-A_B实验/Skill-Causal-Attribution-Bridge…)",
+      "p_display": "P(候选:01-因果推断/02-A_B实验/Skill-Causal-Attribution-Bridge…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "01-因果推断"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Causal-Attribution-Bridge"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AB-Experimental-Design"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Intelligent-Attribution-Causal-Forest"
+        }
+      ],
+      "basis": "因果归因、实验设计与归因模型直接对应增量贡献与反事实候选方法。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-24"
+    },
+    {
+      "capability_id": "D09-05",
+      "name": "财务/绩效管理分摊单独记录（严禁与因果增量混账）",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-003/040)",
+      "sources_with_p2s": "O(AGT-003/040), P(支撑:23-运营财务/18-物流履约/Skill-Logistics-Cost-PL-Attribution…)",
+      "p_display": "P(支撑:23-运营财务/18-物流履约/Skill-Logistics-Cost-PL-Attribution…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "domain",
+          "ref": "18-物流履约"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Logistics-Cost-PL-Attribution"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-TwoLedger-Agentic-Cost-Reconciliation"
+        }
+      ],
+      "basis": "成本分摊与双账对账可支撑管理分摊单独记录参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-24"
+    },
+    {
+      "capability_id": "D09-06",
+      "name": "双向「经营承诺」独立业务对象与跨事项履约关联台账",
+      "fit": "supporting",
+      "sources_existing": "O(AGT-015/037/043)",
+      "sources_with_p2s": "O(AGT-015/037/043), P(支撑:04-供应链/18-物流履约/21-合规决策…)",
+      "p_display": "P(支撑:04-供应链/18-物流履约/21-合规决策…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "04-供应链"
+        },
+        {
+          "kind": "domain",
+          "ref": "18-物流履约"
+        },
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Supplier-Delivery-Quality-Rate-KPI"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-MOQ-Payment-Terms-Optimization"
+        }
+      ],
+      "basis": "供应商履约与付款条款方法可支撑承诺/履约台账参考。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-35"
+    },
+    {
+      "capability_id": "D09-07",
+      "name": "对外沟通权与经营承诺权分离（标准预授权 vs 非标复批）",
+      "fit": "context",
+      "sources_existing": "S(tool-authorization 待扩承诺分级)",
+      "sources_with_p2s": "S(tool-authorization 待扩承诺分级), P(场景:21-合规决策/11-AI人文)",
+      "p_display": "P(场景:21-合规决策/11-AI人文)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "domain",
+          "ref": "11-AI人文"
+        }
+      ],
+      "basis": "合规与沟通场景仅作沟通权/承诺权分离背景。",
+      "evidence": "GAP",
+      "priority": "P1",
+      "decisions": "D-36"
+    },
+    {
+      "capability_id": "D09-08",
+      "name": "企业经营权利识别（索赔/保价/拒付举证）与行使时限监控",
+      "fit": "candidate",
+      "sources_existing": "O(AGT-015/023/043)",
+      "sources_with_p2s": "O(AGT-015/023/043), P(候选:19-风控反欺诈/23-运营财务/Skill-Chargeback-Dispute-Evidence-Scoring…)",
+      "p_display": "P(候选:19-风控反欺诈/23-运营财务/Skill-Chargeback-Dispute-Evidence-Scoring…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "19-风控反欺诈"
+        },
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Chargeback-Dispute-Evidence-Scoring"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Chargeback-Alert-Preemption-Router"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Cross-Border-Tax-Tariff-Modeling"
+        }
+      ],
+      "basis": "拒付争议、索赔证据与税费方法直接对应经营权利识别与时限监控候选。",
+      "evidence": "GAP",
+      "priority": "P2",
+      "decisions": "D-37,D-38"
+    },
+    {
+      "capability_id": "D09-09",
+      "name": "全链路血缘追踪（信号→知识调用→策略→执行→回执→复核）",
+      "fit": "supporting",
+      "sources_existing": "V(KnowledgeCall trace), S(run-log, ledger-sqlite)",
+      "sources_with_p2s": "V(KnowledgeCall trace), S(run-log, ledger-sqlite), P(支撑:09-DataAgent-LLM/23-运营财务/Skill-Agent-Observability-Tracing…)",
+      "p_display": "P(支撑:09-DataAgent-LLM/23-运营财务/Skill-Agent-Observability-Tracing…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "domain",
+          "ref": "23-运营财务"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Observability-Tracing"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Financial-Evidence-Graph-Reconciliation-Trace"
+        }
+      ],
+      "basis": "可观测追踪与证据图谱可支撑全链路血缘参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P0",
+      "decisions": "D-01,D-28"
+    },
+    {
+      "capability_id": "D09-10",
+      "name": "合规审计导出与历史决定在原口径/原证据下的完整重放",
+      "fit": "supporting",
+      "sources_existing": "S(diagnostics/export, business-matter-codec)",
+      "sources_with_p2s": "S(diagnostics/export, business-matter-codec), P(支撑:09-DataAgent-LLM/21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator…)",
+      "p_display": "P(支撑:09-DataAgent-LLM/21-合规决策/Skill-Audit-Trail-Variance-Narrative-Generator…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "domain",
+          "ref": "21-合规决策"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Audit-Trail-Variance-Narrative-Generator"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Compliance-ML-Risk-Scoring"
+        }
+      ],
+      "basis": "审计叙事与合规风险评分可支撑审计导出/重放参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P1",
+      "decisions": "D-30,D-51"
+    },
+    {
+      "capability_id": "D10-01",
+      "name": "Stitch SageOS 2.7 13 页壳层＋三级对象投影（事项→工单→会话）",
+      "fit": "none",
+      "sources_existing": "S(stitch-27-surface-contract, 2026-12-14 spec)",
+      "sources_with_p2s": "S(stitch-27-surface-contract, 2026-12-14 spec)",
+      "p_display": "",
+      "refs": [],
+      "basis": "Stitch SageOS 2.7 壳层属 Sage 产品实现，未见对应候选。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-49"
+    },
+    {
+      "capability_id": "D10-02",
+      "name": "企业权威控制面服务（托管云＋私有化双部署拓扑）",
+      "fit": "none",
+      "sources_existing": "S(cloud-commerce-contracts, billing-accounts), N(pb-n7)",
+      "sources_with_p2s": "S(cloud-commerce-contracts, billing-accounts), N(pb-n7)",
+      "p_display": "",
+      "refs": [],
+      "basis": "企业权威控制面部署拓扑属 Sage 平台能力，未见直接对应候选。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-13,D-14,D-50"
+    },
+    {
+      "capability_id": "D10-03",
+      "name": "端云双向增量同步、乐观锁与离线禁高危外部写守卫",
+      "fit": "none",
+      "sources_existing": "S(local-system-admission, draft-custody)",
+      "sources_with_p2s": "S(local-system-admission, draft-custody)",
+      "p_display": "",
+      "refs": [],
+      "basis": "端云双向同步与离线守卫属 Sage 内核，未见直接对应候选。",
+      "evidence": "GAP",
+      "priority": "P0",
+      "decisions": "D-13,D-50"
+    },
+    {
+      "capability_id": "D10-04",
+      "name": "DSH `0.2.2-rc.5` 运行时适配、Seatbelt 沙盒与凭据仅写桥",
+      "fit": "context",
+      "sources_existing": "S(2026-12-01 spec, ADR-0008), N(pb-n5c DSH解剖)",
+      "sources_with_p2s": "S(2026-12-01 spec, ADR-0008), N(pb-n5c DSH解剖), P(场景:16-智能体工程/wf-i-智能体工程/Skill-Agent-Safety-Guardrails)",
+      "p_display": "P(场景:16-智能体工程/wf-i-智能体工程/Skill-Agent-Safety-Guardrails)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Safety-Guardrails"
+        }
+      ],
+      "basis": "智能体工程与安全护栏仅作运行时安全背景。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-10,D-53"
+    },
+    {
+      "capability_id": "D10-05",
+      "name": "上下文工程、前缀缓存治理与模型能力感知路由（托管＋BYOK）",
+      "fit": "supporting",
+      "sources_existing": "S(2026-11-22 spec, model-config), N(book4-ch02/08)",
+      "sources_with_p2s": "S(2026-11-22 spec, model-config), N(book4-ch02/08), P(支撑:09-DataAgent-LLM/16-智能体工程/Skill-AgentRouter-KG-Guided)",
+      "p_display": "P(支撑:09-DataAgent-LLM/16-智能体工程/Skill-AgentRouter-KG-Guided)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AgentRouter-KG-Guided"
+        }
+      ],
+      "basis": "DataAgent 与知识路由可支撑上下文与模型路由候选参考。",
+      "evidence": "IMPL-PART",
+      "priority": "P1",
+      "decisions": "D-14"
+    },
+    {
+      "capability_id": "D10-06",
+      "name": "统一产物交付工作台（文档/表格 Diff/图表预览/写回确认）",
+      "fit": "context",
+      "sources_existing": "S(artifacts/*, edit-drafts/*, excel-diff/*)",
+      "sources_with_p2s": "S(artifacts/*, edit-drafts/*, excel-diff/*), P(场景:09-DataAgent-LLM/Skill-Data-to-Dashboard-Multi-Agent-Visualization)",
+      "p_display": "P(场景:09-DataAgent-LLM/Skill-Data-to-Dashboard-Multi-Agent-Visualization)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "09-DataAgent-LLM"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Data-to-Dashboard-Multi-Agent-Visualization"
+        }
+      ],
+      "basis": "数据可视化与 Agent 产出仅作产物工作台背景。",
+      "evidence": "IMPL-GATE",
+      "priority": "P0",
+      "decisions": "D-04,D-49"
+    },
+    {
+      "capability_id": "D10-07",
+      "name": "Agent 全链路可观测性、离线评测集与 Skill 盲测回归门禁",
+      "fit": "supporting",
+      "sources_existing": "N(af-eval, book4-ch07), V(Stage3 120用例), C(blind-tests)",
+      "sources_with_p2s": "N(af-eval, book4-ch07), V(Stage3 120用例), C(blind-tests), P(支撑:16-智能体工程/02-A_B实验/Skill-Agent-Observability-Tracing…)",
+      "p_display": "P(支撑:16-智能体工程/02-A_B实验/Skill-Agent-Observability-Tracing…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "16-智能体工程"
+        },
+        {
+          "kind": "domain",
+          "ref": "02-A_B实验"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-Agent-Observability-Tracing"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-LLM-as-Judge-Evaluator"
+        },
+        {
+          "kind": "skill",
+          "ref": "Skill-AB-Experimental-Design"
+        }
+      ],
+      "basis": "Agent 观测、LLM 评测与实验设计可支撑评测集/盲测门禁参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-25,D-26,D-59"
+    },
+    {
+      "capability_id": "D10-08",
+      "name": "三级产品化交付（行业预设包＋企业受控配置＋企业专属扩展）",
+      "fit": "context",
+      "sources_existing": "S(evo-registry), N(product.json v5 四档), C(B01-B11)",
+      "sources_with_p2s": "S(evo-registry), N(product.json v5 四档), C(B01-B11), P(场景:00-项目管理/wf-i-智能体工程)",
+      "p_display": "P(场景:00-项目管理/wf-i-智能体工程)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "00-项目管理"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-i-智能体工程"
+        }
+      ],
+      "basis": "项目管理/智能体工程仅作三级产品化交付背景。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-12,D-44"
+    },
+    {
+      "capability_id": "D10-09",
+      "name": "单主线冷启动引导与 3 套标准首发行业包（增长/新品/新市场）",
+      "fit": "supporting",
+      "sources_existing": "O(Shopify/FLOW-09试点章程), C(FLOW-02四席试点)",
+      "sources_with_p2s": "O(Shopify/FLOW-09试点章程), C(FLOW-02四席试点), P(支撑:06-增长模型/04-供应链/wf-d-选品扫描…)",
+      "p_display": "P(支撑:06-增长模型/04-供应链/wf-d-选品扫描…)",
+      "refs": [
+        {
+          "kind": "domain",
+          "ref": "06-增长模型"
+        },
+        {
+          "kind": "domain",
+          "ref": "04-供应链"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-d-选品扫描"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-m-新品上市全链路"
+        },
+        {
+          "kind": "workflow",
+          "ref": "wf-x-tiktok-shop冷启动"
+        }
+      ],
+      "basis": "选品、新品上市与新市场冷启动工作流可支撑行业包/冷启动路径参考。",
+      "evidence": "DESIGN",
+      "priority": "P1",
+      "decisions": "D-57"
+    }
+  ]
+}
