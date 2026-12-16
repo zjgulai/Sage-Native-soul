@@ -1,0 +1,118 @@
+---
+title: GitHub 全仓→Sage 生态贡献指针（114 仓蒸馏摘要）
+doc_type: knowledge
+module: sage-native-soul
+topic: repo-contribution-pointer
+status: stable
+created: 2026-12-16
+updated: 2026-12-16
+owner: self
+source: ai
+---
+
+# GitHub 全仓 → Sage 生态贡献指针
+
+> 全量施工单（114 卡、108 反向索引、GAP、Top-10）：`外部来源文档：sage-ecosystem-repo-contribution-map-stable.md`。本文件只放接入摘要与指针，不复制全量卡。
+
+## 覆盖概览
+- 114 卡：T1 31 / T2 35 / T3 48；能力映射 1102 条。
+- 反向覆盖：strong 88 / partial 13 / gap 7。
+- GAP：`D01-01, D01-05, D01-07, D01-08, D02-04, D02-09, D05-09`（其中 P0：D01-01, D01-05, D01-07, D02-04）。
+
+## Top-10 优先抽取
+1. `kb` — 全域外部证据面最广：7 条非基线 verified candidate 全部落在 P0 且 entry risk=none，覆盖 7 条互不重复的能力插槽——D03-01 只追加 JSONL 账本写入器（no-follow fd 绑定、逐事件字节上限、前缀 SHA-256 连续校验、operation_id 去重，本能力唯一 candidate）、D06-0…
+2. `audits` — D01-02 跨主体隔离在本能力域唯一可执行的归属绑定参考实现：DSH Host 构造期五类私有数据根两两 disjoint + 与 workspace cwd disjoint，且每次 I/O 前复验 mode 0700/0600、nlink==1、非 symlink、uid 一致——D01 审计自己判定这是「值得马上抽」的两件之一。另三条独立插槽：D03…
+3. `mas_router_method` — 把「跨主体读不得」变成可跑测试的唯一来源：store-contract.ts 的 describeStoreContract 九组断言（未知 id 不臆造、跨品牌读拒、跨品牌列不泄漏、写入即校验、同内容跨品牌不碰撞）可整体移植为 Sage 存储适配器一致性套件与 BR-02 验收门，是 D01 审计的两大优先抽取件之一。同仓另有 D02-01 双通道入站归一…
+4. `Reddit_VOC` — 6 条非基线 verified candidate 全在 P0 且 risk=none，跨 D02/D06/D08/D07 四条线且彼此不重叠：D02-02 v3_explicit_automation 权威源自述指纹（六项边界全 false + self_disclosed_bot 模式串）是本域唯一可执行的合成/自动化探测件；D06-01 版本化 JSO…
+5. `SV-Agent` — 按「P0 + verified + 无品牌标记 + 非基线」打分权重最高的外部仓（3 candidate + 13 supporting，共 16 条），且件件是可直接接线的门禁：D03-02 entities.py Task/Run 双层状态机与迁移白名单（candidate）、D07-04 human_approval 的 ApprovalAlready…
+6. `data_achieve` — D03-05 八阶段字段合同的唯一结构化 candidate：五段式（accept/fail_closed/rollback/machine_checks/human_decision + actor=human|code 分流）可直接作 STG-01..08 的机器可读规格；D06-11 运行侧 L0–L4 与结论侧成熟度双轴（candidate）；D08…
+7. `pmo` — 本域唯一把「回执有效性」写成可单测的五道检查：D09-01 gate_engine.verify_gate_receipt（格式→存在→到期→status→content_hash）+ 到期/hash 漂移自动作废（candidate）；D06-11 判断用途 × 证据 tier 的放行矩阵（第一方证据只允许限时 CONDITIONAL，否则 BLOCK，c…
+8. `kgraph` — 直接修掉一条 P0 假覆盖缺口：D10-06（P0/IMPL-GATE，卡面 10 行全 context、零 supporting）唯一的实现级候选其实在它手里——lib/markdown/sections.ts + lib/sync/precise-sync.ts + lib/server/file-ops.ts 的 section 级 CAS 写入器（a…
+9. `lute-dsh-platform` — 补三条目前只有设计条款、没有可运行台账的 P0/P1 空洞：D07-06 checkExemptions 是 114 仓内唯一可运行的例外台账（基线锚定只减不增、新增豁免一律拒、必填 deadline、期限不得延后、到期即最高优先级不得续豁）——注意 exemptions.json 现为 3 字节空文件，抽的是判据不是数据；D03-07 四条就绪判据（只判已…
+10. `plugin_hub` — 唯一零 blocker 记录的高权重外部仓（T2、contribution_level=candidate、0 条 blockers），可直接开工：D02-03 以 (collection_run_id, source_kind, source_object_id) 唯一索引 + 重复采集整体重放比对构成幂等入库契约（candidate，D02-03 五种互…
+
+## 按域最强来源（candidate 优先，最多 5）
+
+### D01
+- `D01-02`: mas_router_method(D01 域·租户/数据主权：抽成 Sage 的「存储适配器一致性套件」——任何 Sage 存储实现（含评测 fake）必须通过同一组跨主体读…), audits(D01 域·本地数据根归属绑定与跨主体访问隔离（catalog 现为 SPEC-ONLY，本仓是可执行参考实现）。抽两块：(a) Host …)
+- `D01-03`: GEO-Agent(D01 域·数据主权下的 Claim-Check 证据引用：把「候选证据 span 必须与原快照 answer_text 逐字节相等」「cl…), Jev-dsh(D01 域，锚点 D01-03：把「按用途声明的出境白名单 + 稳定占位符(Claim-Check) + 存活字符串二次洗 + append…)
+- `D01-04`: pmo(D01 域 · D01 域·经营对象主数据与档案。抽五条可直接落进 Sage 主键契约的通用规范：编码三型（R 可读 / U 单调 ULID…)
+- `D01-11`: audit_brand_content(Sage 经营规则分类与版本化受控切换——抽 sync_rules 的 authority/direction/enforcement 必填…)
+
+### D02
+- `D02-01`: Sanbao(D02 域·信号采集与归一化：抽出 (channelId, externalId) 幂等消息落库 + 指数退避轮询 + webhook HM…), paper_to_skills(D02 域·：抽 YAML 步骤为 workflow 草稿，经 D02 域·以该 ID 登记；Sage 侧接自身信号源（锚点 D02-01）)
+- `D02-02`: GEO-Agent(D02 域·信号采集与归一化：把 validate_manifest 的真伪/防伪造校验簇抽成 Sage 入站预检规则库——占位符集合拦截（…), Reddit_VOC(D02 域·归一化之上的校验层（D02-02 真伪/权威源身份，catalog 现 DESIGN）：抽两条可直接移植判定 —— (a) 权威…)
+- `D02-03`: AD-Agent(D02 域·信号去重与事项归并 + D02 域·执行网关幂等写入：移植内容指纹幂等提案层的完整实现——指纹 sha256(filename …), GEO-Agent(D02 域·信号去重与事项归并：merge_captures 的复合幂等键 (observation_id, prompt_id, cont…)
+- `D02-06`: lute-momcozy-audit(D02 域·巡检调度与确定性保护电路（锚点 D02-06）：抽三段——(1) 月度巡检的两 job 权限切分（collector 只 con…)
+- `D02-07`: data_achieve(D02 域·保护电路：作为 Sage「模型外网络外访硬门」的实现参照——执行方式四分类(offline/guarded_http/provi…), lute-momcozy-platform(D02 域（锚点 D02-07，基线 DESIGN）：抽取为 Sage 模型外 Emergency Guard 模板 —— 多条件人工前置门…)
+
+### D03
+- `D03-01`: kb(落点 D03（锚点 D03-01）：抽取只追加 JSONL 账本写入器（no-follow fd 绑定、逐事件字节上限、剩余容量预留、不完整…)
+- `D03-02`: mas_router_method(D03 域·/D03 域·双层状态机：取「事项层(requirement/design)＋工单层(ticket)＋计划外层(incident…), audits(D03 域·双层状态机。抽 AuditTask(stage/revision/latestRunId) + AuditRun(六态) 的五条…)
+- `D03-05`: data_achieve(D03 域·八阶段产物门禁：采纳其字段合同（accept / fail_closed / rollback / machine_checks…)
+- `D03-06`: hot-article-csrf-r2-builder-20260809(D03 域，锚点 D03-06：抽两件——(a) ArtifactEnvelope：规范 JSON manifest 携带全量文件账（pat…)
+- `D03-07`: Signal-Agent(D03 域 · 锚点 D03-07：把 P-1~P-7 条件分级、硬否决项与三档判定（满足/部分满足/不满足 → LIVE/受限试点/回落）…)
+
+### D04
+- `D04-02`: ABI-Shopify(D04 主链与价值流模板（锚点 D04-02）：蓝图给出「阶段→触发→AI/能力→人审点」的端到端经营流表（11 节点全链路+09→01/0…)
+- `D04-06`: Career_map(把 B01 五项候选（D01 VOC 方面、D02 搜索需求、D03 缺口评分、C01 情景比较、V01 长期验证）及其 I/O/验收抽为 …), paper_to_skills(D04 域·B01：抽三卡 §③ 为 skill 草稿，wf-d 为 workflow 组装（锚点 D04-06）)
+- `D04-08`: Career_map(把 B03 准入/合规条目和「准入判断绑定产品版本、市场、用途、宣称」门禁抽成 D04 域·B03 五问闭合候选；红线：缺 DoC/宣称包不…), AI-Native-Organization(按catalog p_ref落位（domain:21-合规决策; domain:23-运营财务; workflow:wf-s-跨境数据合规;…)
+- `D04-09`: Career_map(把 B04 的 242 个可竞聘条目按品牌/内容/投放分组导入 D04 域·B04 候选池，仅做索引与边界注释，不复制第三方正文。（锚点 D…), Native-ai-organ(D04 域·B04 能力包→ D13-广告分析/D15-营销投放分析/D11-AI人文 与 wf-b-广告优化/wf-l-内容营销增长：把书…)
+- `D04-10`: Career_map(把 B05 定价/促销/经济性 103 个可竞聘条目作为 D04 域·B05 候选索引，接入 D02/D17 时只引用边界，不把示例收益当真…), paper_to_skills(D04 域·B05：抽四卡 §③ 为 skill 草稿，wf-f/wf-ac 为 workflow，底线由 D04 域·守卫（锚点 D04-…)
+
+### D05
+- `D05-01`: data_analysis_expert(D05 域（锚点 D05-01）：作为「母婴/婴幼儿跨境」这一行业标准席位的候选内容包——行业特性、生命周期阶段划分、专属指标、专属数据字段…)
+- `D05-11`: Jev-dsh(D05 域，锚点 D05-11：抽影子对照阶段的可执行装置——三件套门槛(分歧率 / 延迟 p50&p95 / 单步成本) + 两个平凡基线…)
+
+### D06
+- `D06-01`: AD-Agent(D06 域·权威口径与语义本体：抽「冲突四段台账（口径A/口径B/性质判定/卡片现状）+ 裁决分级（证据权重可裁=多源一致或源内 3:1 →…), SI-Agent(D06 域·权威口径与语义本体：把 214 条指标的 20 字段 schema（definition/formula/population/…)
+- `D06-04`: BOS(D06 域·K0–K8 入库管线：抽取 canonicalJson→SHA-256 校验→分格式语义单元切分→ParseArtifact 的…), Career_map(把字段抽取规则、脱敏归档和 source_id/sha256/version 清单抽成 D06 域·来源准入→清洗→锚定管线候选；第三方正文…)
+- `D06-05`: kb(落点 D06（锚点 D06-05）：把这条 candidate→QA→promotion→canonical 的 17 段 schema 链…)
+- `D06-06`: Sanbao(D06 域·/D06 域·正式知识库：抽取 bases/index.json 的六层归属、范围/MCP binding 与 playbook…), Career_map(以 B09 知识/方法包为索引，把带适用范围、版本、核验态的经营知识条目结构导入 D06 域·知识库；正式晋级由领域责任方决定，不由本仓文档…)
+- `D06-07`: inverse_engineer(D06 域·正式知识与经验晋级：抽 LessonStatus 四态 + verify_lesson 前置断言 + counterexampl…), kb-nativo(落 D06 域·（正式知识与经验晋级）：experience_drafter 的 SIGNAL_DEF 信号分类（no-hit/low-sc…)
+
+### D07
+- `D07-01`: kb(落点 D07（锚点 D07-01）：抽独立复核的结构判据——复核主体摘要必须在 registry / roster / bundle / 每…)
+- `D07-02`: audits(D07 域·证据血缘追踪。把 EvidenceRecord 的字段闭包（taskId/runId/materialId/materialVe…)
+- `D07-03`: mas_router_method(D07 域·/D07 域·证伪门禁：取「结论必须携带可执行证伪条件＋周期性执行＋三态退出＋已推翻结论不重报」四规则接入 Sage Falsi…), inverse_engineer(D07 域·/D07 域·证伪门禁与分歧记录：取五类反证强制齐备断言（同源/替代解释/因果跳跃/时间口径错配/合规风险）作为 Sage 反证…)
+- `D07-04`: audit_brand_content(Sage 结论不可篡改守卫（catalog 现为 GAP，本仓是可执行参考实现）：抽 (a) LedgerValidation——decis…), SV-Agent(D07 域·保障结论不可篡改 — 已决不可重复改+陈旧拒绝+actor kind 校验+digest 守卫，接入 Sage「禁 AI/真人改…)
+
+### D08
+- `D08-01`: lute-ai-company-control-plane(D08 域，锚点 D08-01（短时委托→即时撤权失效的可运行参考），配套 D08-03（模型外 Policy Gate 的 DENY 分支…)
+- `D08-02`: Reddit_VOC(D08 域·权限委托与策略门禁 → D08 域·五级行动控制分级与预授权参数白名单：移植 one-use permit 凭证形状（autho…), Kb2Agent(D08 受理与执行网关域 · 锚点 D08-02（五级行动控制分级与预授权参数白名单核验）—— E0–E4 分级加公开面上限与工具 mode…)
+- `D08-05`: ai-nlp-voc(D08 域·分域权威受理：作为 REC-RESERVATION 资源预留/消耗/释放账本的可运行实现（Decimal 成本、乐观版本、结算冲…), Reddit_VOC(分域权威受理与资源预留/消耗/释放账本（catalog 现 DESIGN，本仓是可移植参考实现）：把 hash-chained JSONL …)
+- `D08-06`: Reddit_VOC(Execution Broker 与幂等 Outbox：把「prepare 只生成一次、send 只消费冻结字节」抽成执行契约 —— out…)
+- `D08-08`: Reddit_VOC(外部结果未知态按经营影响受控中断（停止与释资源分核）：把 unknown_delivery_state 作一等终态（阻断后续、需人工核验、禁…)
+
+### D09
+- `D09-01`: pmo(D09 域 · D09 域·核验与结果复核。把 receipt 有效性五道检查（格式→存在性→到期→status→content_hash）…), Reddit_VOC(D09 域·业务动作回执与经营对象真实状态双轨核验（catalog IMPL-PART）：(a) verify_daily_run.py 的…)
+- `D09-04`: Career_map(把 CB01 六维评分表、A/B/N 不行动基线和硬门禁抽成 D09 域·增量贡献/无法归因评估候选；状态固定「准备完成，待独立复核人，尚未…), AI-Native-Organization(按catalog p_ref落位（domain:01-因果推断; domain:02-A_B实验; skill:Skill-Causal-A…)
+- `D09-05`: data_analysis_expert(D09 域（锚点 D09-05）：作为「结构/管理分摊」分解算子的参考实现——输入指标公式与各期因素值，输出各因素一阶贡献、弹性系数、贡献占…)
+- `D09-08`: paper_to_skills(D09 域·：抽三卡 §③ 为权利识别/时限台账草稿（锚点 D09-08）)
+- `D09-10`: Jev-dsh(D09 域，锚点 D09-10：抽「已发表数字 → 产生它的那次运行」的对账契约与发布清洗声明——每数字挂原始 jsonl + 行数 + S…), adk(D09 域 · 锚点 D09-10：作为可重放执行回执的原型 schema + 规范序列化助手，补 Sage 审计重放所需的「运行时/依赖锁…)
+
+### D10
+- `D10-04`: adk(D10 域 · 锚点 D10-04：作为「凭据仅写桥」的静态可证形态（无值句柄 + 四项 sha256 绑定 + value_status …), kb(落点 D10（锚点 D10-04）：两级可复现门（workspace 级校验收据绑定的工件候选；fresh-clone 级要求 code/c…)
+- `D10-07`: mas_router_method(可观测性与回归门禁：四块直接可取——①评测三态判分（pass/fail/无法判断）②LLM rubric 单维度调用且 judge 故障记 …), inverse_engineer(D10 域·/ Skill 盲测回归门禁：取三态 gate 引擎（PASS/FAIL/NOT_EVALUATED，零样本/零分母/未跑真实 …)
+- `D10-08`: ABI-Shopify(D10 三级产品化交付（锚点 D10-08）＋D08 域 能力登记：一个 marketplace.json + plugin.json + …)
+
+## 抽取前置：授权与剥离决策清单
+
+许可门与内容门已摊清，全量版：`外部来源文档：sage-extraction-license-strip-decision-stable.md`。
+- 17 仓开放许可可抽（Sanbao 29 行 / lute-dsh-platform 13 / GEO-Agent 8 先行）
+- 44 仓无 LICENSE，需 owner 逐仓授权（高权重 13 仓已列成打勾表：paper_to_skills / AI-Native-Organization / Career_map / Reddit_VOC 等）
+- 2 仓禁抽：`red`（git 历史含 API token）、`BOS`（专有许可）
+- 剥离规则 5 条（brand-specific 226 行 / mock-only 130 / license 121 / stale-history 113 / pii 39）抽任何行前必套
+
+## 第 8 节施工对照矩阵（可寻址对照层）
+
+全量文档 `docs/knowledge/sage-ecosystem-repo-contribution-map-stable.md` 第 8 节已追加 337 行施工对照矩阵：
+每行闭合「源仓 → 源资产（文件+行号）→ 资产形态 → Sage 该原子能力下要补的具体部件 → 抽取动作 → 落位接口 → 风险门 → 验收判据」。
+10 域 × 108 原子能力全量覆盖；每能力恰好一个 primary（SAGE-CORE 行 = 真 GAP 从零实现）；行内子模块号仅用 catalog 真实存在的 Dxx.y。
+开发者按行开工，无需重读源仓；源仓只在验收/复核时回看。
+
+- 本指针不替代全量施工单；每条贡献的 asset/evidence/风险门/cross_refs 在全量文档与 `tmp/sage-distill-build/all-cards.json`。
+- "有贡献源"≠"Sage 已实现"；所有 fit 为建议接入级，工程需复核。
+- 子模块映射未权威指定；落点只到域级 + 能力 ID。
+
+> **发布归一化**：已获用户授权公开贡献映射；本机绝对路径改为外部文档定位。原摘要与原卡/矩阵存在差异，不将“可直接开工”或source primary等同已获许可、已采用或生产可用；详见[设计总章的差异与前置门](../../drafts/docs/sage-design-dual-product-atlas-draft-20261216.html#traceability)。

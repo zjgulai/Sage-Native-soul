@@ -1,0 +1,632 @@
+{
+  "metadata": {
+    "title": "Schema 与合成跨字段规则校验记录",
+    "status": "draft",
+    "created": "2026-12-16",
+    "schema_file": "store-contracts-schema-draft-20261216.json",
+    "examples_file": "store-contracts-examples-draft-20261216.json",
+    "scope": "local-schema-and-explicit-synthetic-semantic-checks",
+    "no_live_execution": true,
+    "date_time_checker": "本地显式注册日期/时区检查；无可选rfc3339模块。拒绝无效日期，闰秒保守不支持；不是对所有RFC3339表示的完备性声明。",
+    "notice": "仅校验固定合成上下文的字段与跨记录规则；签发方为标识比对、权限为合成布尔值、期限为合成时间区间、依赖为已声明无条件候选。未解析真实对象或验证签名、实际授权、隔离、兼容及运行；通过不构成放行。",
+    "coverage_revision": "synthetic-coverage-r2",
+    "error_aggregation": "结构失败不运行语义检查；结构通过后收集所有已实现合成规则的唯一错误类并排序。不是完整产品错误聚合策略。",
+    "synthetic_validity": "固定合成起止时间仅供过期边界用例，不定义默认有效期；历史回执不因当前确认已过期自动失效。",
+    "descriptive_context_not_asserted": [
+      "expected_confirmed_configuration_ref 是旧样例说明值；实际配置关联以 confirmation_configuration_refs 和 configuration_snapshots 检查，不将说明字段计为独立门禁。"
+    ],
+    "design_review": {
+      "decision_ref": "D-12/E78",
+      "user_answer": "认可 Schema 与样例",
+      "reviewed_on": "2026-12-16",
+      "scope": "Schema 表达与合成样例设计基线；不扩大校验覆盖，不代表真实接入或运行放行。"
+    }
+  },
+  "summary": {
+    "cases": 80,
+    "expected_matched": 80,
+    "structural_negative": 23,
+    "semantic_negative": 35,
+    "valid_examples": 22
+  },
+  "results": [
+    {
+      "case_id": "valid-catalog_workflow",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-catalog_workbench",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-catalog_skill",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-catalog_knowledge_base",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-catalog_extension_package",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-catalog_tool_service",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-capability",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-release",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-plan_received",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-plan_confirmed",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-plan_single_asset",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-plan_snapshot",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-receipt_success",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-receipt_unknown",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-error",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-schema-version",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-extra-authorization",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-secret-field",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-empty-id",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-id-whitespace",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-control-character",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-null-version",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-latest-config",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-no-config-version",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-missing-config",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-operating-action",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-xor-both",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-xor-neither",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-confirmation-no-preflight",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-confirmation-empty-resolution",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-success-no-evidence",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-unknown-no-reason",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-date",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-date-no-zone",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-declaration-boolean",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-object-kind",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-empty-candidates",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "invalid-conflicting-declaration-shape",
+      "structural": "fail",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-plan-revision-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "plan-revision-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-duplicate-operation-id",
+      "structural": "pass",
+      "semantic_errors": [
+        "duplicate-operation-id"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-component-not-resolved",
+      "structural": "pass",
+      "semantic_errors": [
+        "component-not-resolved",
+        "dependency-selection-not-resolved",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-composite-ref-duplicate",
+      "structural": "pass",
+      "semantic_errors": [
+        "duplicate-reference-identity"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-untrusted-authority",
+      "structural": "pass",
+      "semantic_errors": [
+        "untrusted-authority"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-version-outside-release",
+      "structural": "pass",
+      "semantic_errors": [
+        "release-reference-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-config-content-replaced",
+      "structural": "pass",
+      "semantic_errors": [
+        "configuration-content-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-config-revision-drift",
+      "structural": "pass",
+      "semantic_errors": [
+        "configuration-confirmation-mismatch",
+        "configuration-snapshot-unavailable"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-current-access-denied",
+      "structural": "pass",
+      "semantic_errors": [
+        "current-access-denied"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-target-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-target-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-plan-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-plan-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-unrequested-operation",
+      "structural": "pass",
+      "semantic_errors": [
+        "unrequested-operation"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-configuration-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-configuration-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-duplicate-results",
+      "structural": "pass",
+      "semantic_errors": [
+        "duplicate-operation-result"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-declaration-missing-contract",
+      "structural": "pass",
+      "semantic_errors": [
+        "declaration-reference-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-dependency-unknown",
+      "structural": "pass",
+      "semantic_errors": [
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-unresolved-confirmed-plan",
+      "structural": "pass",
+      "semantic_errors": [
+        "confirmed-plan-not-covered"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-new-key-while-old-unknown",
+      "structural": "pass",
+      "semantic_errors": [
+        "prior-result-unknown"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-unknown-receipt-claimed-complete",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-incomplete"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-plan-two-operations",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-partial-receipt",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-partial-receipt-claimed-complete",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-incomplete"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-wrong-issuer",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-issuer-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-action-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-operation-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-component-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-operation-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-resolved-version-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-resolution-mismatch"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-confirmation-expired",
+      "structural": "pass",
+      "semantic_errors": [
+        "confirmation-expired"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-confirmation-not-yet-valid",
+      "structural": "pass",
+      "semantic_errors": [
+        "confirmation-not-yet-valid"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-confirmation-before-expiry",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-historical-receipt-after-confirmation-expiry",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-all-dependencies-selected",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-all-dependencies-incomplete",
+      "structural": "pass",
+      "semantic_errors": [
+        "dependency-selection-mismatch",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-one-of-two-candidates",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "valid-alternate-candidate-selected",
+      "structural": "pass",
+      "semantic_errors": [],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-one-selection-empty",
+      "structural": "pass",
+      "semantic_errors": [
+        "dependency-selection-mismatch",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-one-selection-multiple",
+      "structural": "pass",
+      "semantic_errors": [
+        "dependency-selection-mismatch",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-selected-candidate-not-declared",
+      "structural": "pass",
+      "semantic_errors": [
+        "dependency-candidate-mismatch",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-duplicate-dependency-evaluation",
+      "structural": "pass",
+      "semantic_errors": [
+        "duplicate-dependency-evaluation",
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-unrequested-dependency-evaluation",
+      "structural": "pass",
+      "semantic_errors": [
+        "unexpected-dependency-evaluation"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-missing-required-evaluation",
+      "structural": "pass",
+      "semantic_errors": [
+        "required-dependency-unmet"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-current-access-denied",
+      "structural": "pass",
+      "semantic_errors": [
+        "current-access-denied"
+      ],
+      "expected_matched": true
+    },
+    {
+      "case_id": "semantic-receipt-attempt-mismatch",
+      "structural": "pass",
+      "semantic_errors": [
+        "receipt-attempt-mismatch"
+      ],
+      "expected_matched": true
+    }
+  ],
+  "remaining_runtime_gates": [
+    "真实引用解析、可信签发与签名链",
+    "真实当前主体权限、许可、服务端工具隔离及副作用幂等",
+    "条件性依赖、按适用成员求值及多源一致性",
+    "实际版本兼容与整方案验收覆盖",
+    "真实确认有效期与撤销策略",
+    "多签发方部分回执、实际查询对账与异常恢复",
+    "数据驻留保留、外部传输及第三方成本"
+  ],
+  "coverage": {
+    "synthetic_issuer_identity": [
+      "semantic-receipt-wrong-issuer"
+    ],
+    "receipt_action_component_attempt_versions": [
+      "semantic-receipt-action-mismatch",
+      "semantic-receipt-component-mismatch",
+      "semantic-receipt-attempt-mismatch",
+      "semantic-receipt-resolved-version-mismatch"
+    ],
+    "synthetic_confirmation_validity": [
+      "semantic-confirmation-expired",
+      "semantic-confirmation-not-yet-valid",
+      "valid-confirmation-before-expiry",
+      "valid-historical-receipt-after-confirmation-expiry"
+    ],
+    "declared_unconditional_all_one_selection": [
+      "valid-all-dependencies-selected",
+      "semantic-all-dependencies-incomplete",
+      "valid-one-of-two-candidates",
+      "valid-alternate-candidate-selected",
+      "semantic-one-selection-empty",
+      "semantic-one-selection-multiple",
+      "semantic-selected-candidate-not-declared"
+    ],
+    "dependency_evaluation_association": [
+      "semantic-duplicate-dependency-evaluation",
+      "semantic-unrequested-dependency-evaluation",
+      "semantic-missing-required-evaluation"
+    ]
+  }
+}

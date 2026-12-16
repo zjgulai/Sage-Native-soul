@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repository-readme
 status: stable
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 owner: self
 source: human+ai
 ---
@@ -28,7 +28,12 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 ## 在线浏览（GitHub Pages）
 
 - 入口：[https://zjgulai.github.io/Sage-Native-soul/](https://zjgulai.github.io/Sage-Native-soul/)
-- 离线蓝图页面：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)
+- 双产品设计总章：[Sage × Store 设计图册](https://zjgulai.github.io/Sage-Native-soul/drafts/docs/sage-design-dual-product-atlas-draft-20261216.html)
+- [首批18个工作包与启动条件](drafts/docs/sage-plan-dual-product-development-draft-20261216.md#first-batch)：人工有权受理/交接与只读供给发现；具体采用、源码版本及编码授权仍待确认。
+- [完整链 PRD](drafts/docs/sage-design-dual-product-atlas-draft-20261216.md) · [机器追溯底稿](drafts/docs/sage-design-dual-product-trace-draft-20261216.json)：25页、67动作、108能力、114仓/1102边、337来源对照、116个规划工作包。
+- 原离线蓝图：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)
+
+设计总章继续保留 `draft`。来源映射已获公开授权，发布稿移除个人信息、本机路径与私有业务标识；原材料引用及 hash 不证明来源采用、产品运行或生产就绪。网站发布不授权执行首批工作包。
 
 离线蓝图是单文件自包含 HTML，也可直接双击本地文件打开，无需构建或外部网络。
 
