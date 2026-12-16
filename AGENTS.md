@@ -17,7 +17,7 @@ source: human+ai
 ## 正式四件套交付入口
 
 1. **[《Sage Native 经营系统全景架构与 PRD 总纲》（MD）](docs/product/sage-prd-native-operating-system-master-stable.md)**：十二条架构不变量、六层与端云控制面、25 个核心领域实体 Schema、双层闭环状态机（9 态事项＋8 阶段工单）、权限/四维独立复核/三类拦停风险承接规则与七大重放验收门禁。
-2. **[《Sage 全模块与专业节点详细设计方案》（MD）](docs/product/sage-prd-modules-and-nodes-spec-stable.md)**：Stitch SageOS 2.7 全部 13 个壳层页面模块（M01～M13）、企业控制面 8 大核心后台服务（SVC-01～SVC-08）、3 条主链 × 13 条 MECE 价值流 × 20 场景 / 52 卖家细分与八阶段门禁、全量 3+50（53 席）行业标准专家节点、D-59 已确认 16 个职责槽 / 9 个 MGT P0 补证槽、D-60 已裁定 legacy 槽基线 / 16 槽 68 个 fixture 任务 / 3 个独立核心实体、D-61 六仓能力来源基线、3 套冷启动行业包、117 项 `W-*` 工作的六仓方法基线与 paper2skills 深挖补充索引。
+2. **[《Sage 全模块与专业节点详细设计方案》（MD）](docs/product/sage-prd-modules-and-nodes-spec-stable.md)**：Stitch SageOS 2.7 全部 13 个壳层页面模块（M01～M13）、企业控制面 8 大核心后台服务（SVC-01～SVC-08）、3 条主链 × 13 条 MECE 价值流 × 20 场景 / 52 卖家细分与八阶段门禁、全量 3+50（53 席）行业标准专家节点、D-59 已确认 16 个职责槽 / 9 个 MGT P0 补证槽、D-60 已裁定 legacy 槽基线 / 16 槽 68 个 fixture 任务 / 3 个独立核心实体、D-61 六仓能力来源基线、D-62～D-64 首批 18 包分波 / 来源三查 / 治理验收安排、D-65 跨租户协作授权、3 套冷启动行业包、117 项 `W-*` 工作的六仓方法基线与 paper2skills 深挖补充索引。
 3. **[《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（MD）](docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md)**：`Career / VOA / Native-ai-organ / AI组织变革 / Sage / paper_to_skills` 六仓 10 大域、36 子模块、108 项原子能力全量 MECE 抽取、8 项跨仓冲突裁决、三维完整性核验与 P0/P1/P2 实施路线。
 4. **[《Sage Native 经营系统完整 PRD 参照蓝图》（自包含离线 HTML）](docs/product/sage-prd-native-operating-system-blueprint-stable.html)**：首页是[经营地图](docs/product/sage-prd-native-operating-system-blueprint-stable.html#sec-atlas)。保留完整详案、架构图、状态机图与全局检索。双击文件即可离线查阅。
 
@@ -32,7 +32,7 @@ source: human+ai
 
 ## 决策总册与术语真源
 
-- **[决策、案例与方案总册（D-01～D-61）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 61 项已确认经营与产品决策的唯一权威正文（含案例、算例、备选取舍与来源索引）。
+- **[决策、案例与方案总册（D-01～D-65）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 65 项已确认经营与产品决策的唯一权威正文（含案例、算例、备选取舍与来源索引）。
 - **[标准经营术语表](CONTEXT.md)**：统一产品、设计、研发与经营语言（103 项已澄清术语）。
 - 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
 
