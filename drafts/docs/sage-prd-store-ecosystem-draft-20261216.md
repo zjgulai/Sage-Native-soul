@@ -5,7 +5,7 @@ module: sage-store
 topic: capability-ecosystem-and-app-integration
 status: draft
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-17
 owner: self
 source: human+ai
 ---
@@ -496,3 +496,16 @@ E 编号是 D-12 内的访谈补充标识，不代表按编号新增同数量的
 - [全仓能力贡献指针](../../docs/integration/sage-repo-contribution-pointer-stable.md)：串联其他产品贡献与设计依据，不把映射记录等同已集成能力或商品。
 
 **整体评审结论**：2026-12-16 用户原答「认可整体结构」，结构评审通过，记录真源见 [D-12 E75](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-12)。文件保持草稿；商业/隐私/责任事项及具体类型判据、登记和接入协议继续细化，工作包与验收场景不自动成为正式单项决策。整体评审不等于授权实现、提交、发布或真实经营操作。
+
+
+<a id="engineering-handover"></a>
+## 15. 工程化交接复核（2026-12-17）
+
+> 复核结论，不是新决策或开工授权；详见《SageOS依赖产品定位》工作簿「14 Store 重构交接」与[设计总章 §11](sage-design-dual-product-atlas-draft-20261216.md#store-rebuild)。
+
+- **后端保留 Django 5.2 + PostgreSQL**：既有 OIDC/Google、Session/CSRF、桌面 Bearer、设备码 OAuth、运行/报价/申诉账本、`/mcp/v1`、19 个 Store* 模型（迁移 0017–0023）。不换栈。
+- **前端同源增量（待裁，推荐）**：Sage-2.0 是 Python-only 静态构建（`build.py`），无 Node 构建链；首批只切 `store-discover` + `store-gap` 2 页（4 动作）。如选 Next.js 独立前端，域名/Cookie/CSRF/构建链/nginx/旧 URL 重定向/回滚须同批裁定。
+- **首批范围**：18 包触及 9 个 Store 页 / 13 个 Store 动作；`store-official` 不进公开路由；`store-entitlements`、`store-remote` 不在首批。
+- **现状**：代码 RUNNABLE 6 条；线上 8 条 workflow 全部 preparing、runnable=false（2026-12-17 实测）；现有 Store 模型只有 `StoreWorkflow` 单表，六类资产/方案/权益/接入计划/回执尚无模型。
+- **Stitch SageWeb_Store**：43 张画面 + Design System，按现行 Store/官网 IA 绘制，未按本稿 11 个 Store 页面 ID 组织，需要映射/补画。
+- **禁止边界（首批）**：真实扣费、外部经营写、远程真实运行、正式售卖发布、第三方自由上架、AccessPlan 实现；7 项运行时门禁未闭合，52 场景 0/52 执行。

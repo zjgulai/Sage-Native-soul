@@ -191,6 +191,33 @@
 </section>
 <section class="section" id="traceability" aria-labelledby="traceTitle"><div class="section-head"><div><h2 id="traceTitle">从愿景到原子能力，再到来源与施工</h2><p>这是双产品共同的追溯模型，不是仓库名单附录。每个页面动作关联对象、规则、原子能力、来源资产与验收工作包；经营结果和有权反馈回到需求与供给修订。</p></div></div><div class="trace-chain"><a href="#top">愿景与价值目标<small>经营责任 / 适配供给 / 持续成长 / 信任边界</small></a><a href="#journey">场景与产品职责<small>三主链及供给、远程路径；一个事项可跨链</small></a><a href="#page-studio">功能页面与动作<small>25页 / 对象状态 / 前置条件 / 交接与反馈</small></a><a href="#traceExplorer">原子能力与施工<small>108能力 / 114仓 / 337对照 / 116工作包</small></a></div><div class="note">规划分母，不是实施完成度：114张贡献卡和1102条原边全部保留；337条筛选对照来自62个实际源仓及SAGE-CORE占位。52仓未进筛选矩阵仍可查。所有来源采用、版本、许可与工作包实施门仍待裁。</div><div class="trace-counts" id="traceCounts"></div><div class="spec-tabs trace-tabs" id="traceModes" role="group" aria-label="追溯视图"><button data-trace-view="caps" aria-pressed="true">原子能力</button><button data-trace-view="repos" aria-pressed="false">逐仓贡献</button><button data-trace-view="work" aria-pressed="false">施工工作包</button><button data-trace-view="differences" aria-pressed="false">差异与前置门</button></div><div class="trace-controls"><label for="traceDomain">能力域<select id="traceDomain"></select></label><label for="traceCap">原子能力<select id="traceCap"></select></label><label for="traceRepo">来源仓库<select id="traceRepo"></select></label></div><div class="trace-result" id="traceExplorer" aria-live="polite"></div><p class="trace-caption">用户已授权公开来源映射；个人信息、本机路径已归一化，原hash/指针仍绑定外部原快照。完整机器底稿：<a href="sage-design-dual-product-trace-draft-20261216.json">设计追溯 JSON</a>。原来源资产、拟议目标和验收条目只供阅读，不执行其命令。新页面/能力关系是设计提议；primary、verified、risk:none不产生采用或授权。</p></section>
 <section class="section" id="first-batch" aria-labelledby="batchTitle"><div class="section-head"><div><h2 id="batchTitle">首批18个工作包与启动条件</h2><p>先建立安全的双产品办事骨架：Sage人工有权受理与交接，Store只读发现声明供给。不是外部经营写、收费或远程运行上线。</p></div></div><div class="table-wrap"><table><thead><tr><th>并行支线</th><th>工作包能力坐标</th><th>先后与启动门</th></tr></thead><tbody><tr><td>范围与信任 · 5包</td><td>D01-01 / 02 / 03 / 06；D08-01</td><td>主体、数据根、最小共享、范围及委托各有原权威</td></tr><tr><td>事项与交接 · 6包</td><td>D03-01 / 02 / 05 / 06 / 07 / 11</td><td>账本→状态；阶段→交接；登记→就绪；账本＋授权→接责</td></tr><tr><td>经营口径 · 2包</td><td>D06-01 / 02</td><td>口径、维度版本及冻结责任与提案分离</td></tr><tr><td>Store发现 · 4包</td><td>D04-04 / 05；D08-10；ST-DISCOVERY</td><td>分类/命名/登记→问题与类型发现；不假亮可用</td></tr><tr><td>页面投影 · 1包</td><td>D10-01</td><td>原十三页承载，继续保留旧风格和上下文</td></tr></tbody></table></div><div class="note">18包已记录的直接依赖均在本批内，实际依赖尚未穷尽。逐包冻结目标差异、合法来源及版本、对象/接口/权限、正反例、负责人和隔离验证条件后，另行确认编码范围。全部包仍engineering_ready=false。</div><p class="inherit-note"><a href="sage-plan-dual-product-development-draft-20261216.md#first-batch">查看首批完整启动门与退出验收</a> · 本次发布的是产品设计材料，不是Sage/Store生产产品发布。</p></section>
+<section class="section" id="store-rebuild" aria-labelledby="storeRebuildTitle">
+<div class="section-head"><div><h2 id="storeRebuildTitle">Store 前后端重构：现状复核与首切片（2026-12-17）</h2><p>工程落地前的最新核对：后端沿用 Django，前端同源增量；本段是复核建议，不是新决策或开工授权。完整证据与步骤见工作簿「14 Store 重构交接」。</p></div></div>
+<div class="grid2">
+<div class="card"><h3>已核现状</h3><ul>
+<li>Sage-2.0 = Python-only 静态构建（<code>build.py</code>）+ Django 5.2 + PostgreSQL；无 Node 构建链；Store 前端为 <code>src/pages/store*</code> 静态 HTML/JS（19 个文件）。</li>
+<li>只有 <code>StoreWorkflow</code> 单表，目录硬编码 8 条工作流（代码 RUNNABLE 6 条）；2026-12-17 实测线上 <code>/api/store/workflows</code> 8 条全部 <code>preparing</code>、<code>runnable=false</code>。</li>
+<li>Stitch <code>SageWeb_Store</code> 有 43 张画面与 Design System「Sage Store Web — Design System」，按现行 Store/官网 IA 绘制，尚未按 PRD 11 个 Store 页面 ID 组织。</li>
+<li>Sage 桌面 = GitHub <code>zjgulai/Sanbao</code> 的 <code>apps/sage-shell</code>；本地工作 clone 为 Sage 目录，本地 Sanbao 目录是 2026-09 历史快照。</li>
+</ul></div>
+<div class="card"><h3>首批切片（建议）</h3><ul>
+<li><strong>同源增量重构</strong>：保留构建与登录态，不做整站 Next.js 重写；若重写须同批裁 6 项运维边界。</li>
+<li>首批只切 2 页：<code>store-discover</code> + <code>store-gap</code>（4 个动作：ACT-store-discover-search / ACT-store-discover-compare / ACT-store-gap-classify / ACT-store-gap-feedback；对应 WP-ST-DISCOVERY）。</li>
+<li>18 包共触及 9 个 Store 页 / 13 个 Store 动作；<code>store-official</code> 为官方内部面，不进公开路由；<code>store-entitlements</code>、<code>store-remote</code> 不在首批。</li>
+<li>波 1：workflow-only 只读目录投影 API（投影 8 条 workflow，其余五类以显式 gap 呈现）→ 2 页 → 回归；波 2：六类资产模型、方案/接入/权益、版本/退出、7 项运行时门禁与 52 场景验收。</li>
+</ul></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>待裁</th><th>建议默认</th></tr></thead><tbody>
+<tr><td>A 前端形态</td><td>同源增量（保留 Python 静态构建 + Django 同源 session/CSRF）；Next.js 独立前端需同批裁 6 项。</td></tr>
+<tr><td>B 域名与登录态</td><td>保持「不跨域共享登录、同源部署」；扩 nginx 放行路径先核实现状。</td></tr>
+<tr><td>C Sage 代码基线</td><td>以本地 Sage clone（zjgulai/Sanbao）为基线；先处置 main 领先 2 提交与未提交改动、release/0.2.11 分叉。</td></tr>
+<tr><td>D UD-29 经营数值</td><td>首批只用功能性/状态机判据；数值口径未定保持待裁，不阻塞开工。</td></tr>
+<tr><td>E D-63 来源门</td><td>WP-D01-06 clean-room 原生实现（6 维元组），禁看/复制 BOS SRC-015；56 行三查与版本冻结由有权方签认。</td></tr>
+<tr><td>F 测试数据</td><td>首期只允许合成 fixture；不用真实租户导出（与 D-64 一致）；ENV/账号只阻塞 EX-06 联合验证。</td></tr>
+<tr><td>G AccessPlan 归属</td><td>首批不实现，先出协议归属 ADR；Store 不自签宿主回执。</td></tr>
+</tbody></table></div>
+<p class="small muted seam">依据：工作簿「14 Store 重构交接」「13 闭环台账」、Sage-2.0 与 Sage 仓库实测、Stitch SageWeb_Store、决策总册 D-62～D-65。禁止边界不变：不开放真实扣费、外部经营写、远程真实运行、正式售卖发布、第三方自由上架。</p>
+</section>
 <section id="sources" class="section">
 <div class="section-head"><div><h2>图纸有依据，提议有边界</h2><p>本HTML是本轮设计评审载体。已有原则继续引用真源，新增功能分区、页面样板和布局不提前宣布定稿。</p></div></div>
 <div class="grid2"><div class="card"><h3>已确认要求</h3><ul><li>已有企业办事为默认阅读主线。</li><li>用户与产研团队双视角。</li><li>架构全景、功能全景和宏观到微观表达。</li><li>Sage与Store领头，其他产品形成供给。</li></ul></div><div class="card"><h3>本轮待评审提议</h3><ul><li>总图—功能平面—节点详图组织已采用；具体节点、关系与交互继续评审。</li><li>五个Sage区、六个Store区与旧模块映射。</li><li>主案例六节点、25张页面图纸、完整来源追溯与施工工作包。</li><li>页面与既有十三页壳层如何共存。</li></ul></div></div>
