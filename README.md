@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repository-readme
 status: stable
 created: 2026-12-15
-updated: 2026-12-16
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
@@ -18,7 +18,7 @@ Sage 跨境品牌 **Native AgenticOS** 的官方 PRD、决策总册、六仓 MEC
 
 Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信号与立项 → 事项与工单 → 3+50 专业责任节点 → 语义与四层知识 → 独立复核与风险承接 → 受控执行与对象真态核验 → 经营结果复核与经验沉淀”的端到端闭环，沉淀可追溯、可审计、可版本化的经营系统标准。
 
-本仓库以三份 Markdown 正式文档和一份自包含离线 HTML 蓝图承载这套标准：覆盖 65 项已确认决策（D-01～D-65）、103 项标准术语、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与候选供给映射。
+本仓库以三份 Markdown 正式文档和一份自包含离线 HTML 蓝图承载这套标准：覆盖 84 项已确认决策（D-01～D-84）、103 项标准术语、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与候选供给映射。
 
 - **服务对象**：产品经理、经营负责人、架构师、研发与测试团队、治理/合规角色，以及参与 Sage 生态协作的外部伙伴。
 - **使用方式**：先打开 GitHub Pages 上的离线蓝图建立全局认识，再按需查阅决策总册、模块详案、六仓审计报告与对应章节。
@@ -50,7 +50,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 ## 决策与术语
 
-- [决策、案例与方案总册（D-01～D-65）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 65 项已确认决策的唯一权威正文。
+- [决策、案例与方案总册（D-01～D-84）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 84 项已确认决策的唯一权威正文。
 - [标准经营术语表（103 项）](CONTEXT.md)：统一产品、设计、研发与经营语言。
 - **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 已确认共用交付、六类专项、组合覆盖、专业判据、四项责任与参数规则；工作簿和 HTML 是派生视图，实际接入及运行验收仍须提供证据。
 - 最近落盘：
@@ -58,12 +58,31 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
   - **D-61**：将 `paper_to_skills` 纳入为第六仓关联能力来源与候选供给层（来源缩写 `P`）；108 项能力、证据态、优先级与 P0/P1/P2 数量保持不变。
   - **D-62 / D-63 / D-64**：首批 18 包分波与目标仓、首批来源三查与 BOS 禁抽替代（含 UD-24 版本冻结口径）、具名负责人与独立验收及测试数据模版授权。
   - **D-65**：跨租户协作双向授权、最小必要共享、责任不跨租户转移与撤回清退（原 OD-01 升格）。
+  - **D-66**：跨仓基线有条件追认——灵魂仓为唯一语义权威、产品仓 ADR 降为实现记录；Store `store-refactor` 与 Sage ADR-0681/0682 逐项转正或驳回，被实现覆盖的待裁项关闭回填，越波 `WP-D03-02` 保留实现、补 DEV-00 手续、不扩面。追认清单已按 Q66-1 确认：Store ADR-001～006、Sage ADR-0681/0682、ADR-0679 D1～D7 追认，4 份 SPEC 与 12 张 TKT 作附属实现记录；待裁 7 项 A/B/G 关闭，C 部分关闭，D/E/F 条件关闭。
+  - **D-67**：DEV-00 三份口头转达 PASS（WP-D03-01、WP-D03-02、WP-D04-05）记为 `signoff_mode: oral-relayed` 临时授权，保留实现、不再扩大范围；由 D-64 具名独立验收人限期补可核验签认记录；DEV-00 门禁对未签或仅口头签的包出现代码改动判红。
+  - **D-68**：跨产品机器可读契约以灵魂仓 `docs/contracts/` 为唯一家，JSON Schema 2020-12 版本化；两端 pin 同版本各跑 consumer test；Sage 与 Store 各一名接口 owner 共同签版本；破坏性变更走 D 编号。
+  - **D-69**：桌面首登静默建档——对尚未建档的已验证 `(issuer, sub)` 按网站同一 `identity_link` 逻辑建档与绑定；无已验证 email 或触发防滥用闸门时回退 browser-first；记审计并更新隐私条款。
+  - **D-70**：独立治理租户 `Tenant` / `TenantMembership` / `OrgUnit` + 唯一 `resolve_account_context`（显式、无静默回退）；`BillingAccount` 只作付款方；桌面显式支持个人/企业账户切换；SVC-01～08 以独立 `control_plane` 模块承载。
+  - **D-71**：桌面 scope 按动词三分（`desktop.commerce.read` / `desktop.store` / 新增 `desktop.governance.write`）；打包与运行时校验统一、生产 compose 显式配 `SAGE_DESKTOP_STORE_SCOPE`；过渡期接受旧读 scope + owner/billing_admin 角色并记审计，下个强制更新版本收紧。
+  - **D-72**：三条鉴权通路各归其位 + 统一审计 + 即时撤销——交互=桌面 bearer，自动化=绑定创建者与用途标签的 API key，无头执行器改用户 bearer 派生短期凭据或可撤销 key；「立即踢下线」为硬需求，最小实现为会话/键登记表 + 每请求查停用位。
+  - **D-73**：目录真源与连接键——运行时目录以 Store v2 API 为唯一真源，桌面静态表由 D-68 契约生成仅作离线 fallback；灵魂仓维护 `capability-binding` 与 `seat-bindings.v1.json`（`AGT-0xx` / `DUTY-AGT-xxx` ↔ 内部 `seat_ref`）；Store 资产记录引用 `capability_refs`；不再硬编码 workflow slug。
+  - **D-74**：AccessPlan 桌面实现时机——不扩首批 18 包；D-68 契约包先冻结 `access-plan` / `access-receipt` 与拒绝码；桌面拉取 + 宿主四态回执与 `user-sentiment-analysis` 全链同波、排在首批之后；同期补跨系统引用校验。
+  - **D-75**：UD-29 验收判据——首批 18 包只用功能性判据与确定性状态机判据，不设经营收益数值门禁；VAL-01～04 数值、基线、观察期与责任延后到真实企业采用验收前，由企业方与数据治理方共同签署。
+  - **D-76**：被测物与环境冻结——授权纯合成 B/C 测试（费用上限 0）；被测物 = Sage 0.2.11 测试构建 + Store 当前提交；2 合成租户、TEST-01～03、4 角色账号；填 DR-01～17；先跑 8 个高价值场景（C01/C10/C12/W01/W03/H02/H10/L02）。
+  - **D-77**：四项验收责任——制作维护=制作方（AI 起草须具名）、Sage 接入=Sage 研发、独立验收=D-64 具名独立验收人（不得自签、不同会话）、发布=用户以企业方名义签认；允许制作兼接入；签认按 D-67 字段并接入 `acceptance-ledger.v1` 复验人字段。
+  - **D-78**：SRC-015 clean-room 替代路径——认定 Store 已写的 `store_operating_scope.py` / `operating-scope.ts` 为独立非侵权设计；立即补齐替代来源/独立设计记录（许可、内容边界、数据范围、SRC-015 隔离核对、审查人签认）写入 D-63 待确认 1；记录入仓前不扩展该包。
+  - **D-79**：Store CI 路线——启用 GitHub Actions（PR quick / main full，与 Sage 同模板）；先建枚举式 `scripts/gate.sh` 覆盖 42 个测试模块 + `tests/` 审计 + `build.py --release` + web-store，输出与 Sage gate-result 同构；`requirements-dev` 加 pytest/ruff/mypy，ruff 仅改动文件阻塞；命名迁移后做。
+  - **D-80**：Store 公开策略与根依赖可复现——Store 仓与 Sage 一致公开并写公开边界；根 `pnpm-lock.yaml` 入库，恢复 `deps-reproducible` 门禁并纳入注册表，锁住 `@poyoapi/cli`。
+  - **D-81**：DEV-10 平台运营与合规底座——新增第 10 条横切工作流与 15 个平台包 P-01～P-15（合规保留、数据安全、AI 安全拦停、企业身份生命周期、多市场多语言、开发者生态、平台财税、FinOps、运营后台、数据迁移、可观测、灾备、灰度、SLA、RACI），不新增原子能力或核心实体。
+  - **D-82**：D-65 跨租户授权落点——在首批 B1 的 `WP-D01-02/03` 内补 `CrossTenantGrant` 数据模型（双向签署、字段级白名单、范围、有效期、责任、撤回观察期），同批交付最小跨租户拒绝门与验收场景；B1 范围扩大、启动门提高。
+  - **D-83**：数据迁移与零遥测边界——一次性导入 + 迁移事件 + 本地只读归档 + 《数据迁移与回填标准》（P-10）；零遥测门禁不改，客户端用本地诊断包，服务端指标/日志/告警归 P-11。
+  - **D-84**：三仓拓扑——`Sage` / `Sage-2.0` / `Sage-Native-soul` 保持三仓独立，不合并 monorepo；契约随灵魂仓 `docs/contracts/` 版本化、两端 pin 消费；配根级开发脚本与联调说明（含 devkit）。
 
 ## 当前基线速览
 
 | 项目 | 基线 |
 |---|---|
-| 正式决策 | 65 项（D-01～D-65） |
+| 正式决策 | 84 项（D-01～D-84） |
 | 经营术语 | 103 项 |
 | 核心领域实体 | 25 个 |
 | 能力来源仓 | 6 个：`Career` / `VOA` / `Native-ai-organ` / `AI组织变革` / `Sage` / `paper_to_skills` |

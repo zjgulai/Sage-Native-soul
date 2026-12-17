@@ -18,6 +18,25 @@ source: human+ai
 
 > **证据声明**：本报告严格区分「源码已实现」「设计契约」「规划蓝图」与「待建缺口」。任何静态目录、设计合同、本地演示或未接通门禁的骨架均不构成生产就绪证据。本报告不授予代码修改、发布或真实经营动作权限。
 > **2026-12-18 标准补充**：D-12 E86～E88 确认六类新旧能力过渡、实际 Sage 接入验收及六组交付材料；[执行规范](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard)与[声明规则](../../drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)已成文。E89～E94 六类最低专项已确认，见[第15章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)，E95～E98 已确认组合、判据、责任和参数规则，见[第16～17章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)，六类标准已由E99确认定稿，尚无新增实跑证据。该补充不改变108项能力、优先级或证据状态，不把标准认可视为实现通过。
+> **2026-12-18 D-66 补记**：跨仓基线有条件追认已落盘为 [D-66](sage-decisions-native-agenticos-stable.md#d-66)；§5.1 的 D-01～D-65 覆盖检验保持落盘时快照。D-66 是治理与基线裁决，不新增原子能力或核心实体，其逐项追认清单登记后另行补入。
+> **2026-12-18 D-67 补记**：DEV-00 口头签认处置已落盘为 [D-67](sage-decisions-native-agenticos-stable.md#d-67)（三份口头 PASS 记 `signoff_mode: oral-relayed` 临时授权、限期补签、补签前不扩面、DEV-00 门禁判红）；不新增原子能力或核心实体。
+> **2026-12-18 D-68 补记**：跨产品契约真源已落盘为 [D-68](sage-decisions-native-agenticos-stable.md#d-68)（灵魂仓 `docs/contracts/` 为唯一家，JSON Schema 2020-12 版本化，双端 pin 同版本跑 consumer test，各一名接口 owner 共签）；不新增原子能力或核心实体。
+> **2026-12-18 D-69 补记**：桌面首登建档已落盘为 [D-69](sage-decisions-native-agenticos-stable.md#d-69)（已验证 `(issuer, sub)` 静默建档，复用 `identity_link`，无已验证 email 回退 browser-first）；不新增原子能力或核心实体。
+> **2026-12-18 D-70 补记**：企业账户与治理租户已落盘为 [D-70](sage-decisions-native-agenticos-stable.md#d-70)（独立 `Tenant` / `TenantMembership` / `OrgUnit`，`BillingAccount` 只作付款方，唯一 `resolve_account_context`，桌面显式账户切换，`control_plane` 独立模块承载 SVC-01～08）；不新增原子能力或核心实体。
+> **2026-12-18 D-71 补记**：桌面 scope 拆分已落盘为 [D-71](sage-decisions-native-agenticos-stable.md#d-71)（`desktop.commerce.read` / `desktop.store` / 新增 `desktop.governance.write` 三分；打包与运行时校验统一；存量 token 过渡双放 + 审计，下个强制更新版本收紧）；不新增原子能力或核心实体。
+> **2026-12-18 D-72 补记**：鉴权通路收敛已落盘为 [D-72](sage-decisions-native-agenticos-stable.md#d-72)（交互 bearer、自动化 API key 绑定创建者与用途标签、无头执行器改用户 bearer 派生凭据；统一审计；即时撤销登记表）；不新增原子能力或核心实体。
+> **2026-12-18 D-73 补记**：目录真源与连接键已落盘为 [D-73](sage-decisions-native-agenticos-stable.md#d-73)（Store v2 API 为运行时目录真源，桌面静态表由契约生成；灵魂仓 `capability-binding` 与 `seat-bindings.v1.json`；Store 资产引用 `capability_refs`）；不新增原子能力或核心实体。
+> **2026-12-18 D-74 补记**：AccessPlan 桌面实现时机已落盘为 [D-74](sage-decisions-native-agenticos-stable.md#d-74)（不扩首批 18 包；契约包先冻结 access-plan / access-receipt；桌面实现与 `user-sentiment-analysis` 全链同波排在首批之后）；不新增原子能力或核心实体。
+> **2026-12-18 D-75 补记**：UD-29 验收判据已落盘为 [D-75](sage-decisions-native-agenticos-stable.md#d-75)（首批只用功能与状态机判据；VAL-01～04 数值延后至真实企业采用验收前由企业方与数据治理方签署；UD-29 转为已裁）；不新增原子能力或核心实体。
+> **2026-12-18 D-76 补记**：被测物与环境冻结已落盘为 [D-76](sage-decisions-native-agenticos-stable.md#d-76)（Sage 0.2.11 测试构建 + Store 当前提交；2 合成租户 + TEST-01～03；DR-01～17；先跑 8 个高价值场景）；不新增原子能力或核心实体。
+> **2026-12-18 D-77 补记**：四项验收责任已落盘为 [D-77](sage-decisions-native-agenticos-stable.md#d-77)（制作=制作方、接入=Sage 研发、独立验收=D-64 具名验收人、发布=企业方签认；制作可兼接入，独立验收不得自签；签认接入 `acceptance-ledger.v1`）；不新增原子能力或核心实体。
+> **2026-12-18 D-78 补记**：SRC-015 clean-room 替代路径已落盘为 [D-78](sage-decisions-native-agenticos-stable.md#d-78)（认定 Store `store_operating_scope.py` / `operating-scope.ts` 为独立非侵权设计；补齐替代来源/独立设计记录写入 D-63 待确认 1；记录入仓前不扩面）；不新增原子能力或核心实体。
+> **2026-12-18 D-79 补记**：Store CI 路线已落盘为 [D-79](sage-decisions-native-agenticos-stable.md#d-79)（GitHub Actions 同 Sage 模板；枚举式 `gate.sh` 覆盖 42 个测试模块与审计；`requirements-dev` 加 pytest/ruff/mypy；命名迁移后做）；不新增原子能力或核心实体。
+> **2026-12-18 D-80 补记**：Store 公开策略与根依赖可复现已落盘为 [D-80](sage-decisions-native-agenticos-stable.md#d-80)（Store 与 Sage 一致公开并写公开边界；根 `pnpm-lock.yaml` 入库，恢复 `deps-reproducible` 门禁并锁住 `@poyoapi/cli`）；不新增原子能力或核心实体。
+> **2026-12-18 D-81 补记**：DEV-10 平台运营与合规底座已落盘为 [D-81](sage-decisions-native-agenticos-stable.md#d-81)（新增第 10 条横切流与 15 个平台包 P-01～P-15，纳入 8 个未查维度）；不新增原子能力或核心实体。
+> **2026-12-18 D-82 补记**：D-65 跨租户授权落点已落盘为 [D-82](sage-decisions-native-agenticos-stable.md#d-82)（`CrossTenantGrant` 挂 `WP-D01-02/03`，纳入首批 B1，同批交付最小拒绝门与验收场景）；不新增原子能力或核心实体。
+> **2026-12-18 D-83 补记**：数据迁移与零遥测边界已落盘为 [D-83](sage-decisions-native-agenticos-stable.md#d-83)（一次性导入 + 回填标准归 P-10；严格零遥测 + 本地诊断包 + 服务端告警归 P-11）；不新增原子能力或核心实体。
+> **2026-12-18 D-84 补记**：三仓拓扑已落盘为 [D-84](sage-decisions-native-agenticos-stable.md#d-84)（三仓独立 + 灵魂仓契约，不合并 monorepo；根级开发脚本与联调说明）；不新增原子能力或核心实体。
 
 [决策总册](sage-decisions-native-agenticos-stable.md) · [PRD 总纲](../product/sage-prd-native-operating-system-master-stable.md) · [全模块与节点详案](../product/sage-prd-modules-and-nodes-spec-stable.md) · [业务术语](../../CONTEXT.md)
 

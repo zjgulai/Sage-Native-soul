@@ -422,7 +422,9 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 <a id="store-rebuild"></a>
 ## 11. Store 前后端重构交接（2026-12-17 复核）
 
-> 复核结论，不是新决策或开工授权。机器可读明细见《SageOS依赖产品定位》工作簿「14 Store 重构交接」；决策真源仍为决策总册（D-01～D-65）。
+> 复核结论，不是新决策或开工授权。机器可读明细见《SageOS依赖产品定位》工作簿「14 Store 重构交接」；决策真源仍为决策总册（D-01～D-84）。
+
+**2026-12-18 回填（[D-66](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-66) 追认清单，Q66-1）**：待裁 7 项中 A 前端形态、B 域名/登录态经 Store ADR-001 关闭；G AccessPlan/回执归属经 Store ADR-006 关闭（契约成立，桌面实现仍为零，首批纳入另按 D-62）；C Sage 代码基线部分关闭（Store ADR-005、Sage ADR-0681；版本冻结仍按 DEV-00）；D UD-29 数值口径、E D-63 来源门、F 测试数据条件关闭（Store ADR-005 F-02/F-01/F-03，须补 D-63 待确认 1 的替代来源/独立设计记录与签认）。
 
 **后端保留**：Django 5.2 + PostgreSQL 16（psycopg 3）+ Gunicorn；已有 OIDC/Google、Session/CSRF、桌面 Bearer、设备码 OAuth、运行/报价/申诉账本、`/mcp/v1` 与 19 个 Store* 模型（迁移 0017–0023）。不换栈。
 **前端路线（待裁，推荐）**：Sage-2.0 为 Python-only 静态构建（`build.py`），无 Node 构建链；推荐同源增量重构，保留构建与登录态。首批只切 2 页：`store-discover` + `store-gap`（4 动作，对应 WP-ST-DISCOVERY）。若改 Next.js 独立前端，须同批裁定域名、Cookie/CSRF、构建链、nginx、旧 URL 重定向、回滚 6 项。
@@ -431,6 +433,6 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 **Stitch**：`SageWeb_Store`（15574316014728000822）有 43 张画面 + Design System「Sage Store Web — Design System」，按现行 Store/官网 IA 绘制，未按 PRD 11 个 Store 页面 ID 组织；需映射/补画。
 **仓库**：Sage 桌面 = `zjgulai/Sanbao` 的 `apps/sage-shell`；本地工作 clone 为 `Sage/`；本地 `Sanbao/` 是 2026-09 历史快照（非 git），不得在此开发。
 **接缝**：桌面 `api/desktop/store/<path>`（Bearer JWKS + X-Billing-Account）；Web 同源 `api/store/*`（session+CSRF）；外部 AI 客户端 `oauth/device`、`oauth/token`、`/mcp/v1`（浏览器不直连 `/mcp/v1`）。
-**待裁 7 项**：A 前端形态；B 域名/登录态；C Sage 代码基线；D UD-29 数值口径（功能判据先行）；E D-63 来源门（clean-room + 签认）；F 测试数据（只用合成 fixture）；G AccessPlan/回执归属（首批不实现，先 ADR）。
+**待裁 7 项**：A 前端形态；B 域名/登录态；C Sage 代码基线；D UD-29 数值口径（功能判据先行）；E D-63 来源门（clean-room + 签认）；F 测试数据（只用合成 fixture）；G AccessPlan/回执归属（首批不实现，先 ADR）。〔2026-12-18 已按 D-66 追认清单回填：A/B/G 关闭，C 部分关闭，D/E/F 条件关闭；见本节上方回填段与决策总册 D-66。〕
 **禁止边界（首批）**：真实扣费、外部经营写、远程真实运行、正式售卖发布、第三方自由上架、AccessPlan 实现；7 项运行时门禁未闭合，52 场景 0/52 执行。
 **步骤**：波 0 = 工作簿清理（已完成）+ Store 架构 ADR + Sage 基线处置；波 1 = workflow-only 只读目录投影 API + `store-discover`/`store-gap` 同源页 + 回归；波 2 = 六类资产模型、方案/接入/权益、版本/退出、7 项门禁、52 场景验收。
