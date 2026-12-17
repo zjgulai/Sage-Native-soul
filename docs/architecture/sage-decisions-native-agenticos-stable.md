@@ -2287,7 +2287,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### D-80｜Store 仓公开策略与根依赖可复现如何确定？
 
-**决定**：采用推荐组合 A1 + A2：① Store 仓（Sage-2.0）与 Sage 仓一致公开，并在灵魂仓写明公开边界（仓库名、设计契约可公开；凭据、运营数据、私有配置不入库）；② 根 `pnpm-lock.yaml` 入库，恢复 `deps-reproducible` 门禁并纳入 79 项门禁注册表，锁住 `@poyoapi/cli`，同步修正 `gate.yml` 的旧计数注释。
+**决定**：采用推荐组合 A1 + A2：① Store 仓（Sage-2.0）与 Sage 仓一致公开，并在灵魂仓写明公开边界（仓库名、设计契约可公开；凭据、运营数据、私有配置不入库）；② 根 `pnpm-lock.yaml` 入库，恢复 `deps-reproducible` 门禁并纳入门禁注册表（原 79 项；成对新增 `deps-reproducible` 与 selftest 后注册表 81 项、quick 79 项、full 80 项），锁住 `@poyoapi/cli`，同步修正 `gate.yml` 的旧计数注释。
 
 **案例**：Sage 仓公开且配零 secret、零遥测门禁；Store 仓有 upstream 与两个个人 fork 共 3 个 remote。根锁文件被 `.gitignore` 白名单排除；`gate.yml:92` 声称的 `deps-reproducible` 门禁不在注册表里。
 

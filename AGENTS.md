@@ -34,6 +34,7 @@ source: human+ai
 
 - **[决策、案例与方案总册（D-01～D-84）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 84 项已确认经营与产品决策的唯一权威正文（含案例、算例、备选取舍与来源索引）。
 - **[标准经营术语表](CONTEXT.md)**：统一产品、设计、研发与经营语言（103 项已澄清术语）。
+- **[跨产品契约之家](docs/contracts/README.md)**：D-68 裁定的跨产品契约唯一真源；当前含 Store 注册/访问 v1 与桌面 Bearer v1，共享 fixture 由两端 consumer test 读取。
 - 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
 
 ## 六类能力接入与验收标准
