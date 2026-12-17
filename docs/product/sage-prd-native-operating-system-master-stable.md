@@ -5,11 +5,13 @@ module: sage-native-soul
 topic: native-operating-system-prd-master
 status: stable
 created: 2026-12-15
-updated: 2026-12-16
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
 
+
+> **正式标准入口（2026-12-18）**：[六类能力面向 Sage 的接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)已按 D-12 E86～E99 定稿；具体能力参数、实际适配及运行验收仍由对应责任方完成，未据此提升证据态。
 # Sage Native 经营系统｜全景架构与 PRD 总纲
 
 本总纲固化 [决策总册（D-01～D-65）](../architecture/sage-decisions-native-agenticos-stable.md) 的全部架构、产品与治理决策，作为 **Sage 跨境品牌 Native AgenticOS** 的官方 PRD 总基准与工程开发参照。
@@ -249,5 +251,7 @@ D-60 不新增端到端重放门禁。D-60 确认 167 个 legacy 职责槽基线
 D-61 不新增端到端重放门禁。D-61 将 `paper_to_skills` 纳入为第六仓关联能力来源与候选供给层（来源缩写 `P`），保持 10 大域、36 子模块、108 项原子能力、证据态、优先级与 P0/P1/P2 数量不变；`P(...)` 仅作候选/支撑/场景供给线索，不证明 Sage 已实现、专家已胜任或生产可用；官方审计报告同步更名为《六仓 MECE 能力规划抽取与一致性/完整性审计报告》。
 
 D-62～D-64 不新增端到端回放门禁。D-62 裁定首批 18 包 / 5 轨道分两波（波 1 拓扑层 0 的 13 包，波 2 层 1 的 5 包），目标仓先定 Sage 壳层/内核与 Store 目录；波次不等于开工授权。D-63 裁定首批 56 条来源行 / 198 条边逐项「许可 / 内容剥离 / 数据范围」三查，BOS 3 行（`SRC-009`、`SRC-015` 主源、`SRC-179`）不采用且 `SRC-015` 必须替换，red 维持禁抽，首批 56 行施工前冻结源版本/构建指纹（含 UD-24 口径）。D-64 落实制作与验收分离：具名负责人与独立验收角色，测试授权限隔离环境＋合成数据集＋3 个冻结实例（按 DR-01～DR-17 模版填写后生效）。D-65 裁定跨租户协作双向治理签署、最小必要共享、责任不跨租户转移与可撤回可审计（撤回后 30 天观察期并清退），为 WP-D01-02/03 的治理前提。
+
+**六类接入共用标准（2026-12-18，D-12 E86～E88）**：新开发能力强制遵循，存量在新发布/重大变更/新增 Sage 接入时补齐；“已通过 Sage 接入验收”须有冻结实际 Sage 测试构建中的正向、权限拒绝、异常及适用更新/退出证据；发布前提供六组材料，复用原契约和真源。执行条目见[接入规格第14章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard)与[验收矩阵第10章](../../drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)。六类最低专项 E89～E94 已确认，见[第15章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)；组合覆盖、专业判据、四项责任及参数规则 E95～E98 已确认，见[第16～17章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)，六类标准已由E99确认定稿；不新增原子能力、核心实体或第八个端到端门禁，不改变现有证据态，也不授权产品实现或真实接入。
 
 [决策总册](../architecture/sage-decisions-native-agenticos-stable.md) · [全模块与节点详案](sage-prd-modules-and-nodes-spec-stable.md) · [六仓 MECE 审计报告](../architecture/sage-audit-six-repo-mece-capabilities-stable.md)

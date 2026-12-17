@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: reading-guide
 status: stable
 created: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
@@ -35,6 +35,12 @@ source: human+ai
 - **[决策、案例与方案总册（D-01～D-65）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 65 项已确认经营与产品决策的唯一权威正文（含案例、算例、备选取舍与来源索引）。
 - **[标准经营术语表](CONTEXT.md)**：统一产品、设计、研发与经营语言（103 项已澄清术语）。
 - 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
+
+## 六类能力接入与验收标准
+
+- **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 确认新旧能力过渡、六组开发交付材料、实际 Sage 接入验收、六类专项、组合覆盖、专业判据、四项责任及参数管理；具体能力实例和实跑证据仍须提供。
+- [Sage 接入验收声明](drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)：复用已有52场景，绑定实际版本、环境与范围，区分契约、人工交接、实际接入和专业交付；不将标准认可当运行通过。
+- [开发交付登记清单](docs/api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist)与[组合验收签认清单](drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#release-signoff-checklist)：供能力制作、Sage接入、独立验收和发布四项责任方填写实际版本、覆盖、专业判据、参数和证据，未知不补成功。
 
 ## 增量维护与授权边界
 

@@ -5,16 +5,19 @@ module: sage-ecosystem
 topic: dual-product-macro-micro-atlas
 status: draft
 created: 2026-12-16
-updated: 2026-12-17
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
 
+
+> **正式标准入口（2026-12-18）**：[六类能力面向 Sage 的接入与验收标准](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md)已按 D-12 E86～E99 定稿；具体能力参数、实际适配及运行验收仍由对应责任方完成，未据此提升证据态。
 # Sage × Store 双产品生态设计总章
 
 > **设计草稿**：默认从“已有企业办一件经营工作”展开，同时回答用户怎样使用、产研怎样设计。用户已采用“总图—功能平面—节点详图”的组织结构；用户进一步确认按完整追溯链补齐；具体页面、映射、来源采用、依赖和施工条件仍为待评审设计。
 > **图纸入口**：[离线 HTML 设计总章](sage-design-dual-product-atlas-draft-20261216.html)，含生态架构总图、双产品功能平面图、跨产品节点详图与25张可切换页面图纸、完整能力来源与施工工作包。继承旧蓝图的视觉与浏览元素，不是正在运行的 Sage/Store，也不是最终 UI。
 > **真源**：[D-12 E80–E85](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-12)记录默认情境、双视角及宏微全景要求；[Store 详规](sage-prd-store-ecosystem-draft-20261216.md)承载已确认的分类、图谱、供给和接入规则。
+> **六类共用标准补充（2026-12-18）**：D-12 E86～E88 已确认新旧能力过渡、实际 Sage 接入验收和六组交付材料；[接入规格第14章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard)与[验收矩阵第10章](sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)为当前成文入口。E89～E94 六类最低专项标准已按「六类按推荐」确认，见[第15章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)；E95～E98 已确认组合覆盖、专业判据、责任及参数规则，见[第16～17章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)；六类标准已由E99确认定稿，不表示已实现或已执行验收。
 
 <a id="reading"></a>
 ## 1. 总章怎样读：同一座房子，两种读法

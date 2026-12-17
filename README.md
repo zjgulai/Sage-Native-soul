@@ -52,6 +52,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 - [决策、案例与方案总册（D-01～D-65）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 65 项已确认决策的唯一权威正文。
 - [标准经营术语表（103 项）](CONTEXT.md)：统一产品、设计、研发与经营语言。
+- **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 已确认共用交付、六类专项、组合覆盖、专业判据、四项责任与参数规则；工作簿和 HTML 是派生视图，实际接入及运行验收仍须提供证据。
 - 最近落盘：
   - **D-59 / D-60**：专家职责槽基线、fixture 评测设计、9 个 MGT P0 证据规格与 `DutySlot` / `CapabilityCandidate` / `CompetencyEvidence` 三类独立核心实体（22→25）。
   - **D-61**：将 `paper_to_skills` 纳入为第六仓关联能力来源与候选供给层（来源缩写 `P`）；108 项能力、证据态、优先级与 P0/P1/P2 数量保持不变。

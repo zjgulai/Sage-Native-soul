@@ -5,11 +5,13 @@ module: sage-store
 topic: capability-ecosystem-and-app-integration
 status: draft
 created: 2026-12-16
-updated: 2026-12-17
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
 
+
+> **正式标准入口（2026-12-18）**：[六类能力面向 Sage 的接入与验收标准](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md)已按 D-12 E86～E99 定稿；具体能力参数、实际适配及运行验收仍由对应责任方完成，未据此提升证据态。
 # Sage Store 完整规划评审稿
 
 > **评审状态**：2026-12-16 用户原答「认可整体结构」，整体结构评审通过；具体规格继续细化，文件保留 `draft`。不是新的决策总册、实施授权或上线证明。
@@ -18,6 +20,7 @@ source: human+ai
 > **新总章阅读定位（E80/E81）**：新产品设计总章默认从「已有企业办一件经营工作」展开，首次进入与配置保留独立引导；此为阅读主线，不限制产品服务范围或将单个案例当全部生态。 总章同时面向用户与产研团队：同一业务路径关联用户操作说明和产研设计图纸，串联页面、对象、规则、状态、交接、能力来源及验收边界；旧版十三页保留为工程参照，不锁死新产品页面。设计规格不是开发施工授权。
 
 > **宏微全景（E82）**：架构与功能全景的双视角设计草稿见[《Sage × Store 产品设计总章》](sage-design-dual-product-atlas-draft-20261216.md)，与本稿的 Store 详规互相引用，不以图层替代原有架构或分类。
+> **六类共用开发标准（2026-12-18）**：用户确认新能力强制执行、存量按新发布/重大变更/新增 Sage 接入补齐、实际冻结 Sage 测试构建中的接入验收及六组最小交付材料；正文见 D-12 E86～E88，执行规范见[接入规格第14章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard)和[验收矩阵第10章](sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)。六类最低专项标准 E89～E94 已按「六类按推荐」确认，见[第15章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)；E95～E98 已确认组合覆盖、专业判据、四项责任及参数管理规则，见[第16～17章](sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)；六类标准已由E99确认定稿，不把标准认可等同实际接入通过。
 
 ## 阅读导航
 

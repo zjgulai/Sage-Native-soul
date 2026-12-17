@@ -5,7 +5,7 @@ module: sage-store
 topic: registration-and-access-contracts
 status: draft
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
@@ -13,6 +13,7 @@ source: human+ai
 # Sage Store 登记与接入契约规格草案
 
 > **状态**：2026-12-16 用户已认可契约结构、字段校验规格，并答「认可 Schema 与样例」；逻辑校验及 JSON Schema 序列化设计基线认可，文件保留 `draft`。80例仍属合成静态校验，实际字段/状态适配、容量期限及协议安全机制仍待细化；不授予产品实现或真实接入权限。
+> **六类标准定稿**：D-12 E99 已确认通用/专项及验收规则，[正式规范](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md)是唯一规范正文；本草稿仍记录原逻辑契约及待适配细节，不把定稿扩展为生产协议已部署。
 > **设计真源**：[D-12 生态决策](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-12)，重点 E11–E15、E26、E32–E36、E48–E62、E66–E78；[整体评审稿](sage-prd-store-ecosystem-draft-20261216.md)的结构已认可，但不等于本稿规格已定案。
 > **范围**：六类供给登记、方案发布引用集合、接入计划、环境预检、有权确认、组件操作、权威回执与类型适配。不是产品源码、迁移脚本或已部署 API。
 > **规格认可范围**：E77 明确认可字段类型、条件必填、引用一致性、校验顺序、错误分流、分项回执、幂等与配置冻结规则；不是仅认可结构。后续具体协议、安全机制、数值限制与专业验收阈值仍须核对并评审，不将规格认可视为已实现。
@@ -32,6 +33,10 @@ source: human+ai
 - [11. 现有契约映射与核验边界](#existing-contracts)
 - [12. 验收用例与待确认项](#acceptance-open)
 - [13. JSON Schema 与合成样例包](#schema-examples)
+- [14. 六类开发交付与接入验收共用标准](#developer-standard)
+- [15. 六类专项最低接入与验收标准](#type-minimum-standard)
+- [16. 组合覆盖、专业判据、责任与参数](#standard-closure)
+- [17. 开发交付与验收登记清单](#handover-checklist)
 
 <a id="record-ownership"></a>
 ## 1. 权威对象与记录归属
@@ -470,3 +475,23 @@ Store 的最小补充应是原资产/接口引用与能力、用途、方案依�
 语义错误按已实现合成规则去重并排序，不是完整产品聚合策略。新增依赖检查使原 `semantic-component-not-resolved` 反例同时命中组件未解析、依赖选择未解析和必需依赖未满足；保留原输入及全部检出错误，更新期望而不压制检测。实际查询对账、多签发方及其他真实门禁仍见校验记录的剩余清单。
 
 本轮未编写产品实现或持久化执行脚本、未调用真实服务、读取客户数据、安装能力或扣费。样例与校验记录是可丢弃/可修订的草稿契约资产，正式供给仍回到原 manifest、接口和权威记录，不新建平行注册表。
+
+<a id="developer-standard"></a>
+## 14. 六类开发交付与接入验收共用标准（正式标准入口）
+
+2026-12-18 用户确认整体定稿，原第14～17章规范正文晋升为[正式标准](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md#developer-standard)，不在草稿保留第二份规范正文。决策真源为 D-12 E86～E99；本稿第1～13章的逻辑契约和历史合成材料仍保留，实际协议与产品适配未因此通过。
+
+<a id="type-minimum-standard"></a>
+## 15. 六类专项最低接入与验收标准（正式标准入口）
+
+已定稿正文见[正式标准第2章](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md#type-minimum-standard)：工作流、工作台、Skill、知识库、扩展包、连接与工具服务六类分别规定交付、接入、验收及边界。
+
+<a id="standard-closure"></a>
+## 16. 组合、专业判据、责任与参数（正式标准入口）
+
+已定稿正文见[正式标准第3章](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md#standard-closure)。具体能力参数、具名签认与实跑证据仍由对应权威方提供，定稿不代填实例或关闭实现GAP。
+
+<a id="handover-checklist"></a>
+## 17. 开发交付与验收登记清单（正式标准入口）
+
+见[正式标准第4章](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist)。每项能力填写实际身份版本、适配、交付与依赖、生命周期、测试覆盖、责任和参数；不得把标准认可写成运行通过。
