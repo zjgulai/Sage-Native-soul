@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Deterministic GitHub Pages full-asset site assembler for Sage-Native-soul.
+
+Assembles all public constitutional documents, pinned contracts, interactive offline
+HTML blueprints, and public planning/analysis drafts into `--out <target_dir>` while
+supporting BOTH:
+  1. Repository-root relative paths (`docs/...`, `drafts/...`, `CONTEXT.md`, `README.md`)
+  2. Portal-root & historical Pages relative paths (`index.html`, `product/...`, `api/...`,
+     `architecture/...`, `contracts/...`, `workflows/...`, `integration/...`)
+
+Strictly excludes volatile/local noise (`tmp/`, `.impeccable/`, `__pycache__/`,
+`*.pyc`, `.DS_Store`, `Thumbs.db`) and writes `.nojekyll`.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+from pathlib import Path
+
+DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+
+ROOT_FILES: tuple[str, ...] = (
+    "CONTEXT.md",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE",
+)
+
+DOCS_SUBDIRS: tuple[str, ...] = (
+    "api",
+    "architecture",
+    "contracts",
+    "integration",
+    "product",
+    "workflows",
+)
+
+DRAFTS_SUBDIRS: tuple[str, ...] = (
+    "docs",
+    "analysis",
+)
+
+EXCLUDED_NAMES: frozenset[str] = frozenset({
+    "tmp",
+    ".impeccable",
+    "__pycache__",
+    ".DS_Store",
+    "Thumbs.db",
+    ".git",
+    ".kiro",
+    "_site",
+    "node_modules",
+    ".venv",
+})
+
+EXCLUDED_SUFFIXES: tuple[str, ...] = (".pyc", ".pyo", ".pyd")
+
+ROOT_BOUND_TARGETS: tuple[str, ...] = (
+    "CONTEXT.md",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE",
+    "drafts/",
+    "docs/",
+)
+
+
+def is_excluded(rel_parts: tuple[str, ...]) -> bool:
+    for part in rel_parts:
+        if part in EXCLUDED_NAMES:
+            return True
+    if rel_parts and rel_parts[-1].endswith(EXCLUDED_SUFFIXES):
+        return True
+    return False
+
+
+def iter_clean_files(base_dir: Path) -> list[Path]:
+    if not base_dir.is_dir():
+        raise FileNotFoundError(f"required source directory missing: {base_dir}")
+    files: list[Path] = []
+    for candidate in sorted(base_dir.rglob("*")):
+        rel = candidate.relative_to(base_dir)
+        if is_excluded(rel.parts):
+            continue
+        if candidate.is_file():
+            files.append(candidate)
+    return files
+
+
+def rewrite_portal_root_links(html_text: str) -> str:
+    """Adapt `docs/index.html` links when hoisted one directory up to `<site>/index.html`."""
+    out = html_text
+    for target in ROOT_BOUND_TARGETS:
+        out = out.replace(f'href="../{target}', f'href="{target}')
+        out = out.replace(f"href='../{target}", f"href='{target}")
+    return out
+
+
+def rewrite_hoisted_docs_links(text: str, depth_under_docs: int) -> str:
+    """Adapt `../../<root_target>` links when `docs/<subdir>/...` is mirrored at `<site>/<subdir>/...`."""
+    old_prefix = "../" * (depth_under_docs + 1)
+    new_prefix = "../" * depth_under_docs
+    targets_alt = "|".join(re.escape(t) for t in ROOT_BOUND_TARGETS)
+    md_pat = re.compile(r"(\]\()" + re.escape(old_prefix) + f"({targets_alt})")
+    html_pat = re.compile(r"""(\b(?:href|src)=["'])""" + re.escape(old_prefix) + f"({targets_alt})")
+    out = md_pat.sub(r"\1" + new_prefix + r"\2", text)
+    out = html_pat.sub(r"\1" + new_prefix + r"\2", out)
+    return out
+
+
+def validate_output_path(root: Path, out_dir: Path) -> None:
+    resolved_root = root.resolve()
+    resolved_out = out_dir.resolve()
+    if resolved_out in (resolved_root, Path("/"), resolved_root / ".git", resolved_root / "docs"):
+        raise ValueError(f"refusing unsafe --out target directory: {resolved_out}")
+    if resolved_root in resolved_out.parents and resolved_out.parent == resolved_root:
+        if resolved_out.name in ("docs", "drafts", "scripts", ".git", ".github"):
+            raise ValueError(f"refusing to overwrite tracked directory: {resolved_out}")
+
+
+def build_site(root: Path, out_dir: Path) -> dict[str, object]:
+    root = root.resolve()
+    out_dir = out_dir.resolve()
+    validate_output_path(root, out_dir)
+
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    copied_count = 0
+    total_bytes = 0
+
+    def write_bytes(dest: Path, payload: bytes) -> None:
+        nonlocal copied_count, total_bytes
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(payload)
+        copied_count += 1
+        total_bytes += len(payload)
+
+    def copy_verbatim(src: Path, dest: Path) -> None:
+        write_bytes(dest, src.read_bytes())
+
+    # 1. Root constitutional entry files
+    for fname in ROOT_FILES:
+        src = root / fname
+        if not src.is_file():
+            raise FileNotFoundError(f"missing required root file: {src}")
+        copy_verbatim(src, out_dir / fname)
+
+    # 2. Portal homepage at both `<site>/docs/index.html` (verbatim) and `<site>/index.html` (hoisted)
+    portal_src = root / "docs" / "index.html"
+    if not portal_src.is_file():
+        raise FileNotFoundError(f"missing portal index: {portal_src}")
+    portal_text = portal_src.read_text(encoding="utf-8")
+    write_bytes(out_dir / "docs" / "index.html", portal_text.encode("utf-8"))
+    write_bytes(out_dir / "index.html", rewrite_portal_root_links(portal_text).encode("utf-8"))
+
+    # 3. All `docs/<subdir>/**` at both `<site>/docs/<subdir>/**` (verbatim) and `<site>/<subdir>/**` (hoisted)
+    for subdir in DOCS_SUBDIRS:
+        src_base = root / "docs" / subdir
+        for src_file in iter_clean_files(src_base):
+            rel_in_subdir = src_file.relative_to(src_base)
+            # Verbatim under `<site>/docs/<subdir>/...` (preserves contracts-pin.json SHA-256 100%)
+            copy_verbatim(src_file, out_dir / "docs" / subdir / rel_in_subdir)
+
+            # Hoisted compatibility mirror under `<site>/<subdir>/...`
+            hoisted_dest = out_dir / subdir / rel_in_subdir
+            if src_file.suffix in (".md", ".html"):
+                depth_under_docs = len(rel_in_subdir.parts)
+                adapted = rewrite_hoisted_docs_links(
+                    src_file.read_text(encoding="utf-8"),
+                    depth_under_docs=depth_under_docs,
+                )
+                write_bytes(hoisted_dest, adapted.encode("utf-8"))
+            else:
+                copy_verbatim(src_file, hoisted_dest)
+
+    # 4. Public drafts (`drafts/docs/**` and `drafts/analysis/**`)
+    for subdir in DRAFTS_SUBDIRS:
+        src_base = root / "drafts" / subdir
+        for src_file in iter_clean_files(src_base):
+            rel = src_file.relative_to(src_base)
+            copy_verbatim(src_file, out_dir / "drafts" / subdir / rel)
+
+    # 5. Disable Jekyll processing on GitHub Pages
+    write_bytes(out_dir / ".nojekyll", b"")
+
+    html_files = sorted(str(p.relative_to(out_dir)) for p in out_dir.rglob("*.html"))
+    md_files = sorted(str(p.relative_to(out_dir)) for p in out_dir.rglob("*.md"))
+    json_files = sorted(str(p.relative_to(out_dir)) for p in out_dir.rglob("*.json"))
+
+    return {
+        "out_dir": str(out_dir),
+        "total_files": copied_count,
+        "total_bytes": total_bytes,
+        "html_count": len(html_files),
+        "md_count": len(md_files),
+        "json_count": len(json_files),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Assemble Sage-Native-soul GitHub Pages artifact directory.")
+    parser.add_argument("--out", required=True, help="Target output directory (e.g. _site)")
+    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root directory")
+    args = parser.parse_args()
+
+    summary = build_site(Path(args.root), Path(args.out))
+    print(json.dumps(summary, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

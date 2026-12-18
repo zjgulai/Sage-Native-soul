@@ -1,9 +1,11 @@
 # macOS / editor noise
 .DS_Store
 Thumbs.db
+.impeccable/
 
 # volatile workspace (screenshots, validation outputs, large local caches)
 tmp/
+_site/
 **/__pycache__/
 *.py[cod]
 
