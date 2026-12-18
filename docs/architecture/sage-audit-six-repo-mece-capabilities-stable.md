@@ -37,6 +37,7 @@ source: human+ai
 > **2026-12-18 D-82 补记**：D-65 跨租户授权落点已落盘为 [D-82](sage-decisions-native-agenticos-stable.md#d-82)（`CrossTenantGrant` 挂 `WP-D01-02/03`，纳入首批 B1，同批交付最小拒绝门与验收场景）；不新增原子能力或核心实体。
 > **2026-12-18 D-83 补记**：数据迁移与零遥测边界已落盘为 [D-83](sage-decisions-native-agenticos-stable.md#d-83)（一次性导入 + 回填标准归 P-10；严格零遥测 + 本地诊断包 + 服务端告警归 P-11）；不新增原子能力或核心实体。
 > **2026-12-18 D-84 补记**：三仓拓扑已落盘为 [D-84](sage-decisions-native-agenticos-stable.md#d-84)（三仓独立 + 灵魂仓契约，不合并 monorepo；根级开发脚本与联调说明）；不新增原子能力或核心实体。
+> **2026-12-18 D-85 补记**：专家 Bundle 定义与首链落地已落盘为 [D-85](sage-decisions-native-agenticos-stable.md#d-85)（席位级专家模板、职责槽装配与上架门槛、双轨波次、VOC→Shopify 首链、必需能力来源、运行真源与数据入口）；不新增原子能力或核心实体。
 
 [决策总册](sage-decisions-native-agenticos-stable.md) · [PRD 总纲](../product/sage-prd-native-operating-system-master-stable.md) · [全模块与节点详案](../product/sage-prd-modules-and-nodes-spec-stable.md) · [业务术语](../../CONTEXT.md)
 
