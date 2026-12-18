@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "binding_set": "first-chain-seats",
+  "generated_at": "2026-12-18",
+  "source_of_truth": "docs/contracts/bindings/seat-bindings.v1.json",
+  "notes": "AGT 编号与职责槽对 Store 内部受控 seat_ref 的映射；store_seat_ref 不得向卖家展示（D-73）。specialist-seat-NN 由 Store sage-catalog.js 中 people 数组位置确定。",
+  "seats": [
+    {
+      "seat_id": "AGT-006",
+      "display_name": "听澜",
+      "role": "消费者需求与 VOC 研究",
+      "store_seat_ref": "specialist-seat-06",
+      "template_version": "1.0",
+      "duty_slot_ids": [
+        "SKILL-AGT-006-01",
+        "SKILL-AGT-006-02",
+        "SKILL-AGT-006-03"
+      ],
+      "capability_refs": [
+        {
+          "capability_id": "D02-01",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D04-06",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D06-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D08-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
+      ],
+      "status": "first_chain",
+      "internal_only": true
+    },
+    {
+      "seat_id": "AGT-023",
+      "display_name": "自航",
+      "role": "独立站经营与转化",
+      "store_seat_ref": "specialist-seat-23",
+      "template_version": "1.0",
+      "duty_slot_ids": [
+        "SKILL-AGT-023-01",
+        "SKILL-AGT-023-02",
+        "SKILL-AGT-023-03"
+      ],
+      "capability_refs": [
+        {
+          "capability_id": "D04-06",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D04-12",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D08-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
+      ],
+      "status": "first_chain",
+      "internal_only": true
+    },
+    {
+      "seat_id": "AGT-030",
+      "display_name": "叙事",
+      "role": "内容与创意策划",
+      "store_seat_ref": "specialist-seat-30",
+      "template_version": "1.0",
+      "duty_slot_ids": [
+        "SKILL-AGT-030-01",
+        "SKILL-AGT-030-02",
+        "SKILL-AGT-030-03"
+      ],
+      "capability_refs": [
+        {
+          "capability_id": "D04-09",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
+      ],
+      "status": "first_chain",
+      "internal_only": true
+    }
+  ]
+}

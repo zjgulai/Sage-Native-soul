@@ -395,3 +395,26 @@ L8 生态联合发布：52 场景按适用子集执行 + ecosystem-release-evide
 **下一步第一动作**：由产品/技术/许可责任方选定具体批次，按DEV-00闭合其版本、来源采用、对象/依赖、正反例及负责人；然后在另行明确编码范围后启动DEV-01/02/03/04/07的相应并行任务。无需先搬114仓，也不在当前会话继续自动写代码。
 
 **诚实边界**：这是一套已有可追溯依据、可用于评审和拆任务的施工规划草稿，不是全部规格已冻结或生产就绪。116包当前均`engineering_ready=false`；本轮未修改产品源码、运行真实接入/商家测试、处理客户数据、扣费、提交、推送或发布。
+
+<a id="first-chain-wp"></a>
+## 10. 首链 7 个并发工作包（D-86，2026-12-18）
+
+> **定位**：D-85 首链（持续经营 VOC → Shopify 商品页说明与使用指引改善 → 有权真人采用回填 → 转化复核）的可并发施工切分。每包一个 DRI、一组文件边界与一条退出判据；DRI 具名由 D-64 负责人按线登记，G 线由独立验收人担任。本表是施工输入，不授予编码、提交、发布或真实经营动作权限。
+>
+> **已落盘契约与清单（2026-12-18）**：[AccessPlan v1](../../docs/contracts/sage-access-plan-v1.schema.json)、[AccessReceipt v1](../../docs/contracts/sage-access-receipt-v1.schema.json)、[capability-binding v1](../../docs/contracts/bindings/capability-binding.v1.json)、[seat-bindings v1](../../docs/contracts/bindings/seat-bindings.v1.json)、[桌面静默建档 v1](../../docs/contracts/desktop-identity-provisioning-v1.md)、[DEV-10 台账](../../docs/workflows/sage-dev-10-platform-ledger-stable.md)、[迁移标准](../../docs/workflows/sage-data-migration-backfill-standard-stable.md)、[跨仓联调](../../docs/workflows/cross-repo-dev-stable.md)、`contracts-pin.json` 与 `scripts/dev/`。
+
+| WP | 产品线 | 主责仓 | 范围 | 输入 | 输出 | 退出判据 | 依赖 |
+|---|---|---|---|---|---|---|---|
+| `WP-FC-A` | A 专家模板与 9 槽装配 | 灵魂仓＋Sage | `capability-binding.v1.json`、`seat-bindings.v1.json`、AGT-006 9 槽 36 例 fixture、模板清单 | D-60 槽基线、D-85 第 12 条、D-86 第 1/10 条 | 两份绑定清单、36 例 fixture、9 槽必需/可选能力映射 | 36 例全量执行，硬门 100%＋功能 ≥80%；绑定清单过 schema；无内部 `seat_ref` 外泄 | 无（可立即开工） |
+| `WP-FC-B` | B VOC 数据入口与工作流 | Store | `StoreFile` 支持 `purpose=voc_dataset`（CSV/JSONL）、数据集校验与 VOC 工作流读取 | `voc-opportunity-insight`、`user-sentiment-analysis`、`data-collect` 现状 | 上传 API、校验器、工作流消费入口、合成数据集样例 | CSV/JSONL 上传成功；错误码沿用 `INPUT_INVALID`/`RATE_LIMITED`；工作流可读取并产出来源/分群/编码追溯 | 无（可立即开工） |
+| `WP-FC-F` | F Tenant/模板权益/测试账务 | Store | `Tenant`/`TenantMembership`/`OrgUnit`、`BillingAccount.tenant_id` 回填、模板订阅占位、测试 Credits | D-70、D-85 第 8～11 条、D-86 第 6/24 条 | 迁移脚本、`resolve_account_context`、权益表与占位价、测试账务路径 | 最小三表与回填通过；business 1:1 → Tenant；缺账户上下文头返回 `400 ACCOUNT_CONTEXT_REQUIRED`；测试扣费不产生真实账单 | 无（可立即开工） |
+| `WP-FC-C` | C Store 执行与事项绑定/回执 | Sage＋契约 | Store bearer 路由 `store-dataset-upload`、`store-matter-bind`、`store-matter-accept`；Sage 消费端与事项绑定 | Bearer v1.1 契约（已落盘）、WP-FC-A 绑定清单、`StoreRunMatterBinding` | Store bearer 三动作、Sage 客户端、跨端对账测试 | 三动作在两端 consumer test 通过；重复绑定/未交付/非独立接收人返回既定拒绝码；绑定不重跑、不加价 | A（软）；契约已就绪 |
+| `WP-FC-D` | D 商品页改进与真人采用回填 | Sage | 商品页说明与使用指引改进稿、真人采用记录（版本/时间/证据）、回填持久化 | WP-FC-B 数据、Shopify 草稿主题链路、D-85 第 13 条 | 改进稿产物、采用记录模型与界面、回填导出 | 真人可记录实际采用版本/时间/证据；未采用不伪造采用；草稿主题发布受主主题保护 | B（软）；C（端到端） |
+| `WP-FC-E` | E 结果复核与转化评估 | Sage | 观察期计时器、结果复核记录、基线/观察窗与护栏计算、报表上传 | D-85 第 14～15/22 条、WP-FC-D 采用记录、商家导出报表 | 计算模块、复核记录、样本不足/无法归因状态、报告 | 公式与窗口语义按 D-85；样本不足记录「样本不足、结果未定」；护栏超限触发复核拦停而非自动回滚 | D（记录格式）；报表可离线先做 |
+| `WP-FC-G` | G 端到端集成与验收 | 三仓联调 | 合成租户端到端、8 个高价值场景、验收账本 | A～F 产物、D-76 冻结被测物 | E2E 运行记录、`acceptance-ledger.v1` 条目、缺陷清单 | 8 场景通过；链路闭合且诚实记录转化与归因；独立验收人签认；零真实商家/客户数据/真实扣费 | A～F 全部 |
+
+**并发规则**：
+1. A/B/F 无前置，立即三线并行；C 可在契约已冻结后与 A/B/F 并行实现，端到端前与 A 对账。
+2. D/E 先按接口约定开发离线部分，待 C/B 合入后接真实数据；G 只在契约合并后联调，不提前占产品代码分支。
+3. 文件边界：B/F 只改 Store 后端与迁移；C 同时改 Store bearer 路由与 Sage 云客户端；A 改灵魂仓契约与 Sage fixture；D/E 只改 Sage 壳层/内核对应模块。跨边界修改先改契约再改实现。
+4. 每包退出时把证据登记到 DEV-00 档案与验收账本；未过退出判据不得扩面到下一包。

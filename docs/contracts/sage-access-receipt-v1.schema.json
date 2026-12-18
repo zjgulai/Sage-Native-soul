@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:access-receipt:v1",
+  "title": "Sage Desktop AccessReceipt v1",
+  "description": "Sage 桌面端向 Store 上报 AccessPlan 宿主四态回执及服务端响应的线协议契约。回执按 idempotency_key 幂等，plan_sha256 必须匹配签名计划快照。",
+  "contract_version": "1.0",
+  "metadata": {
+    "decisions": [
+      "D-74",
+      "D-86"
+    ],
+    "producers": [
+      "Sage-2.0/backend/store_v2_access.py",
+      "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts"
+    ],
+    "consumers": [
+      "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts",
+      "Sage-2.0/backend/store_v2_access.py"
+    ],
+    "source_of_truth": "docs/contracts/sage-access-receipt-v1.schema.json",
+    "notes": "服务端按 required 组件是否全部 succeeded 推导 overall_state；必选未成功时锁定 partial_blocked。"
+  },
+  "endpoints": [
+    {
+      "resource": "access-receipt",
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/desktop/store/access-plans/{plan_code}/receipt",
+      "scope": "desktop.store",
+      "auth": "desktop-bearer",
+      "request": "ReceiptReportRequest",
+      "success": "200 ReceiptReportResponse",
+      "refusal_codes": [
+        "desktop-auth-unconfigured",
+        "desktop-bearer-required",
+        "desktop-token-scope-denied",
+        "desktop-account-not-linked",
+        "desktop-account-ambiguous",
+        "desktop-account-disabled",
+        "desktop-request-invalid",
+        "ACCOUNT_REQUIRED",
+        "ACCOUNT_FORBIDDEN",
+        "METHOD_NOT_ALLOWED",
+        "INVALID_REQUEST",
+        "ACCESS_PLAN_NOT_FOUND",
+        "ACCOUNT_MISMATCH",
+        "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED",
+        "IDEMPOTENCY_CONFLICT",
+        "PLAN_DIGEST_MISMATCH",
+        "PLAN_ALREADY_FINALIZED",
+        "INVALID_RECEIPT_ITEM",
+        "INCOMPLETE_RECEIPT_ITEMS"
+      ],
+      "account": "required",
+      "transport": "desktop-bearer"
+    }
+  ],
+  "refusal_codes": [
+    {
+      "code": "desktop-auth-unconfigured",
+      "http": 503,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "服务端缺少 SAGE_DESKTOP_OIDC_ISSUER 或 SAGE_DESKTOP_OIDC_JWKS_URI。"
+    },
+    {
+      "code": "desktop-bearer-required",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "无 Authorization 头、不是 Bearer，或仅带 cookie/query token。"
+    },
+    {
+      "code": "desktop-token-scope-denied",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "token scope 不包含 desktop.store。"
+    },
+    {
+      "code": "desktop-account-not-linked",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "(iss, sub) 没有 ExternalIdentity，且不满足 D-69 自动建档条件。"
+    },
+    {
+      "code": "desktop-account-ambiguous",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "同一 (iss, sub) 对应多条 ExternalIdentity。"
+    },
+    {
+      "code": "desktop-account-disabled",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "映射用户 is_active=False。"
+    },
+    {
+      "code": "desktop-request-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused",
+        "error"
+      ],
+      "when": "查询参数、JSON body、Content-Length 或其他请求形状非法。"
+    },
+    {
+      "code": "ACCOUNT_REQUIRED",
+      "http": 400,
+      "envelopes": [
+        "refused",
+        "error"
+      ],
+      "when": "X-Billing-Account 缺失或不是合法 UUID。"
+    },
+    {
+      "code": "ACCOUNT_FORBIDDEN",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "when": "账户不是当前用户的 active Membership。"
+    },
+    {
+      "code": "METHOD_NOT_ALLOWED",
+      "http": 405,
+      "envelopes": [
+        "error"
+      ],
+      "when": "使用非 GET/POST 方法。"
+    },
+    {
+      "code": "INVALID_REQUEST",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "when": "请求形状或字段值不合法。"
+    },
+    {
+      "code": "ACCESS_PLAN_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "when": "未找到指定 plan_code 的接入计划。"
+    },
+    {
+      "code": "ACCOUNT_MISMATCH",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "when": "当前桌面客户端所选账户与接入计划归属不一致。"
+    },
+    {
+      "code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED",
+      "http": 410,
+      "envelopes": [
+        "error"
+      ],
+      "when": "接入计划已过期或已被替代。"
+    },
+    {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "when": "同一 idempotency_key 已绑定不同回执内容。"
+    },
+    {
+      "code": "PLAN_DIGEST_MISMATCH",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "when": "上报的 plan_sha256 与服务端签名计划快照不一致。"
+    },
+    {
+      "code": "PLAN_ALREADY_FINALIZED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "when": "接入计划已完成全量挂载终态锁定，禁止回退覆盖。"
+    },
+    {
+      "code": "INVALID_RECEIPT_ITEM",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "when": "分项回执组件不属于当前计划或状态枚举非法。"
+    },
+    {
+      "code": "INCOMPLETE_RECEIPT_ITEMS",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "when": "分项回执未覆盖接入计划中的全部必选组件。"
+    }
+  ],
+  "$defs": {
+    "Uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "PlanCode": {
+      "type": "string",
+      "pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$"
+    },
+    "PlanState": {
+      "enum": [
+        "issued",
+        "claimed_pending",
+        "partial_blocked",
+        "succeeded",
+        "failed",
+        "superseded",
+        "expired"
+      ]
+    },
+    "ReceiptOverallState": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "pending",
+        "unknown",
+        "partial_blocked"
+      ]
+    },
+    "ItemState": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "pending",
+        "unknown"
+      ]
+    },
+    "ReceiptReportItem": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "asset_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        },
+        "retained_safe": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "slug",
+        "state"
+      ],
+      "additionalProperties": false,
+      "description": "Store 服务端只强制 slug 与 state；Sage 桌面端按解析器要求总是发送全部字段。"
+    },
+    "ReceiptItem": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "asset_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        },
+        "retained_safe": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "slug",
+        "asset_kind",
+        "required",
+        "state",
+        "retained_safe",
+        "reason_code",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "receipt_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "overall_state": {
+          "$ref": "#/$defs/ReceiptOverallState"
+        },
+        "retained_safe_components": {
+          "type": "boolean"
+        },
+        "host_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "host_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ReceiptItem"
+          }
+        },
+        "reported_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "created_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        }
+      },
+      "required": [
+        "receipt_id",
+        "overall_state",
+        "retained_safe_components",
+        "host_instance_id",
+        "host_version",
+        "plan_sha256",
+        "items",
+        "reported_at",
+        "created_at"
+      ],
+      "additionalProperties": false
+    },
+    "ReceiptReportRequest": {
+      "type": "object",
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "host_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "retained_safe_components": {
+          "type": "boolean"
+        },
+        "retain_safe_components": {
+          "type": "boolean"
+        },
+        "reported_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "host_signature": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/ReceiptReportItem"
+          }
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "host_instance_id",
+        "host_version",
+        "plan_sha256",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "ReceiptReportResponse": {
+      "type": "object",
+      "properties": {
+        "plan_code": {
+          "$ref": "#/$defs/PlanCode"
+        },
+        "plan_state": {
+          "$ref": "#/$defs/PlanState"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        },
+        "idempotent_replay": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plan_code",
+        "plan_state",
+        "receipt",
+        "idempotent_replay"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ReceiptReportRequest"
+    },
+    {
+      "$ref": "#/$defs/ReceiptReportResponse"
+    }
+  ]
+}

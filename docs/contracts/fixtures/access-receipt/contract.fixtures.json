@@ -1,0 +1,295 @@
+{
+  "contract": "sage-access-receipt-v1",
+  "contract_version": "1.0",
+  "notice": "合成契约样例，不含真实账户、签名密钥或运行证据。",
+  "valid_requests": [
+    {
+      "id": "request-full",
+      "record": {
+        "idempotency_key": "receipt-0001",
+        "host_instance_id": "host-1",
+        "host_version": "0.2.11",
+        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "retain_safe_components": true,
+        "retained_safe_components": true,
+        "reported_at": "2026-12-18T09:00:00Z",
+        "items": [
+          {
+            "slug": "user-sentiment-analysis",
+            "asset_kind": "workflow",
+            "required": true,
+            "state": "succeeded",
+            "retained_safe": true,
+            "reason_code": "",
+            "message": ""
+          },
+          {
+            "slug": "voc-evidence-workbench",
+            "asset_kind": "workbench",
+            "required": true,
+            "state": "succeeded",
+            "retained_safe": true,
+            "reason_code": "",
+            "message": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "request-minimal",
+      "record": {
+        "idempotency_key": "receipt-0002",
+        "host_instance_id": "host-2",
+        "host_version": "0.2.11",
+        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "retain_safe_components": false,
+        "retained_safe_components": false,
+        "reported_at": "2026-12-18T09:05:00Z",
+        "items": [
+          {
+            "slug": "user-sentiment-analysis",
+            "asset_kind": "workflow",
+            "required": true,
+            "state": "failed",
+            "retained_safe": false,
+            "reason_code": "MOUNT_FAILED",
+            "message": "挂载失败"
+          },
+          {
+            "slug": "voc-evidence-workbench",
+            "asset_kind": "workbench",
+            "required": true,
+            "state": "failed",
+            "retained_safe": false,
+            "reason_code": "MOUNT_FAILED",
+            "message": "挂载失败"
+          }
+        ]
+      }
+    }
+  ],
+  "valid_responses": [
+    {
+      "id": "response-succeeded",
+      "record": {
+        "plan_code": "AP-20261218-AB12",
+        "plan_state": "succeeded",
+        "receipt": {
+          "receipt_id": "33333333-3333-4333-8333-333333333333",
+          "overall_state": "succeeded",
+          "retained_safe_components": true,
+          "host_instance_id": "host-1",
+          "host_version": "0.2.11",
+          "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "items": [
+            {
+              "slug": "user-sentiment-analysis",
+              "asset_kind": "workflow",
+              "required": true,
+              "state": "succeeded",
+              "retained_safe": true,
+              "reason_code": "",
+              "message": ""
+            },
+            {
+              "slug": "voc-evidence-workbench",
+              "asset_kind": "workbench",
+              "required": true,
+              "state": "succeeded",
+              "retained_safe": true,
+              "reason_code": "",
+              "message": ""
+            }
+          ],
+          "reported_at": "2026-12-18T09:00:00Z",
+          "created_at": "2026-12-18T09:00:01Z"
+        },
+        "idempotent_replay": false
+      }
+    },
+    {
+      "id": "response-partial-replay",
+      "record": {
+        "plan_code": "AP-20261218-AB12",
+        "plan_state": "partial_blocked",
+        "receipt": {
+          "receipt_id": "44444444-4444-4444-8444-444444444444",
+          "overall_state": "partial_blocked",
+          "retained_safe_components": true,
+          "host_instance_id": "host-2",
+          "host_version": "0.2.11",
+          "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "items": [
+            {
+              "slug": "user-sentiment-analysis",
+              "asset_kind": "workflow",
+              "required": true,
+              "state": "succeeded",
+              "retained_safe": true,
+              "reason_code": "",
+              "message": ""
+            },
+            {
+              "slug": "voc-evidence-workbench",
+              "asset_kind": "workbench",
+              "required": true,
+              "state": "failed",
+              "retained_safe": false,
+              "reason_code": "MOUNT_FAILED",
+              "message": "挂载失败"
+            }
+          ],
+          "reported_at": "2026-12-18T09:10:00Z",
+          "created_at": "2026-12-18T09:10:01Z"
+        },
+        "idempotent_replay": true
+      }
+    }
+  ],
+  "invalid_requests": [
+    {
+      "id": "missing-idempotency-key",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": [
+            "idempotency_key"
+          ]
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "empty-items",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "items"
+          ],
+          "value": []
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-item-state",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            0,
+            "state"
+          ],
+          "value": "skipped"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "short-plan-sha",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "plan_sha256"
+          ],
+          "value": "abc"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "unexpected-field",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "unknown_field"
+          ],
+          "value": true
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "non-boolean-retain",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "retained_safe_components"
+          ],
+          "value": "yes"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "missing-slug",
+      "base": "request-full",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": [
+            "items",
+            0,
+            "slug"
+          ]
+        }
+      ],
+      "expect": "fail"
+    }
+  ],
+  "invalid_responses": [
+    {
+      "id": "missing-receipt",
+      "base": "response-succeeded",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": [
+            "receipt"
+          ]
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-overall",
+      "base": "response-succeeded",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "receipt",
+            "overall_state"
+          ],
+          "value": "degraded"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "non-boolean-replay",
+      "base": "response-succeeded",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "idempotent_replay"
+          ],
+          "value": "false"
+        }
+      ],
+      "expect": "fail"
+    }
+  ]
+}

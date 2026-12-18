@@ -18,7 +18,7 @@ Sage 跨境品牌 **Native AgenticOS** 的官方 PRD、决策总册、六仓 MEC
 
 Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信号与立项 → 事项与工单 → 3+50 专业责任节点 → 语义与四层知识 → 独立复核与风险承接 → 受控执行与对象真态核验 → 经营结果复核与经验沉淀”的端到端闭环，沉淀可追溯、可审计、可版本化的经营系统标准。
 
-本仓库以三份 Markdown 正式文档和一份自包含离线 HTML 蓝图承载这套标准：覆盖 85 项已确认决策（D-01～D-85）、103 项标准术语、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与候选供给映射。
+本仓库以三份 Markdown 正式文档和一份自包含离线 HTML 蓝图承载这套标准：覆盖 86 项已确认决策（D-01～D-86）、103 项标准术语、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与候选供给映射。
 
 - **服务对象**：产品经理、经营负责人、架构师、研发与测试团队、治理/合规角色，以及参与 Sage 生态协作的外部伙伴。
 - **使用方式**：先打开 GitHub Pages 上的离线蓝图建立全局认识，再按需查阅决策总册、模块详案、六仓审计报告与对应章节。
@@ -50,9 +50,9 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 ## 决策与术语
 
-- [决策、案例与方案总册（D-01～D-85）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 85 项已确认决策的唯一权威正文。
+- [决策、案例与方案总册（D-01～D-86）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 86 项已确认决策的唯一权威正文。
 - [标准经营术语表（103 项）](CONTEXT.md)：统一产品、设计、研发与经营语言。
-- [跨产品契约之家](docs/contracts/README.md)：D-68 裁定的跨产品契约唯一真源；当前含 Store 注册/访问 v1（80 个合成例）与桌面 Bearer v1（11 读 + 10 动作、3 个 scope、78 个拒绝码），由 `node scripts/check-contracts.mjs` 校验。
+- [跨产品契约之家](docs/contracts/README.md)：D-68 裁定的跨产品契约唯一真源；当前含 Store 注册/访问 v1、桌面 Bearer v1.1（11 读 + 13 动作 / 83 拒绝码）、事项重放 v1、AccessPlan/AccessReceipt v1、首链 capability/seat 绑定清单与桌面静默建档 v1，共享 fixture 由 Sage 与 Store 两端 consumer test 读取。
 - **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 已确认共用交付、六类专项、组合覆盖、专业判据、四项责任与参数规则；工作簿和 HTML 是派生视图，实际接入及运行验收仍须提供证据。
 - 最近落盘：
   - **D-59 / D-60**：专家职责槽基线、fixture 评测设计、9 个 MGT P0 证据规格与 `DutySlot` / `CapabilityCandidate` / `CompetencyEvidence` 三类独立核心实体（22→25）。
@@ -79,12 +79,13 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
   - **D-83**：数据迁移与零遥测边界——一次性导入 + 迁移事件 + 本地只读归档 + 《数据迁移与回填标准》（P-10）；零遥测门禁不改，客户端用本地诊断包，服务端指标/日志/告警归 P-11。
   - **D-84**：三仓拓扑——`Sage` / `Sage-2.0` / `Sage-Native-soul` 保持三仓独立，不合并 monorepo；契约随灵魂仓 `docs/contracts/` 版本化、两端 pin 消费；配根级开发脚本与联调说明（含 devkit）。
   - **D-85**：专家 Bundle 定义与首链落地——规范术语为席位级专家模板，按职责槽装配、必需/可选分级；双轨波次；首链沿用 D-57 的 VOC→Shopify 转化；必需能力由 Store 工作流承担；Sage 本机事项为首链权威（过渡口径）；VOC 数据经上传入口进入。
+  - **D-86**：首链工作包与待确认收口——36 例 9 槽 fixture、模板价位占位、护栏与窗口采用前签署、P-10 归 Store 后端与 P-15 归灵魂仓、7 个并发工作包（A～G）、Tenant 最小模型、静默建档阈值、scope 过渡、鉴权收敛、capability-binding、AccessPlan 契约、被测物冻结、四项验收责任、补签与 VAL 时点、DEV-10 三波、跨租户授权、迁移与诊断、契约 owner、联调 pin、Store 公开、冷启动包及旧项执行口径。
 
 ## 当前基线速览
 
 | 项目 | 基线 |
 |---|---|
-| 正式决策 | 85 项（D-01～D-85） |
+| 正式决策 | 86 项（D-01～D-86） |
 | 经营术语 | 103 项 |
 | 核心领域实体 | 25 个 |
 | 能力来源仓 | 6 个：`Career` / `VOA` / `Native-ai-organ` / `AI组织变革` / `Sage` / `paper_to_skills` |

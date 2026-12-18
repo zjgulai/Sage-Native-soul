@@ -38,6 +38,8 @@ source: human+ai
 > **2026-12-18 D-83 补记**：数据迁移与零遥测边界已落盘为 [D-83](sage-decisions-native-agenticos-stable.md#d-83)（一次性导入 + 回填标准归 P-10；严格零遥测 + 本地诊断包 + 服务端告警归 P-11）；不新增原子能力或核心实体。
 > **2026-12-18 D-84 补记**：三仓拓扑已落盘为 [D-84](sage-decisions-native-agenticos-stable.md#d-84)（三仓独立 + 灵魂仓契约，不合并 monorepo；根级开发脚本与联调说明）；不新增原子能力或核心实体。
 > **2026-12-18 D-85 补记**：专家 Bundle 定义与首链落地已落盘为 [D-85](sage-decisions-native-agenticos-stable.md#d-85)（席位级专家模板、职责槽装配与上架门槛、双轨波次、VOC→Shopify 首链、必需能力来源、运行真源与数据入口）；不新增原子能力或核心实体。
+>
+> **2026-12-18 D-86 补记**：首链工作包与 D-57～D-85 待确认项已落盘为 [D-86](sage-decisions-native-agenticos-stable.md#d-86)：36 例 9 槽 fixture、模板价位占位、护栏与窗口采用前签署、P-10/P-15 主责、7 个并发工作包（A～G）、Tenant 最小模型、静默建档阈值、scope 过渡、鉴权收敛、capability-binding 首链最小集、AccessPlan 两份契约先冻结、被测物冻结、四项责任具名、VAL 与补签统一 2026-12-25、DEV-10 三波、CrossTenantGrant、迁移标准与诊断包、契约 owner、联调 pin、Store 公开、冷启动包、D-60 收口与旧项执行口径。
 
 [决策总册](sage-decisions-native-agenticos-stable.md) · [PRD 总纲](../product/sage-prd-native-operating-system-master-stable.md) · [全模块与节点详案](../product/sage-prd-modules-and-nodes-spec-stable.md) · [业务术语](../../CONTEXT.md)
 
