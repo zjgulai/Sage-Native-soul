@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: expert-capability-matrix
 status: draft
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
@@ -13,8 +13,6 @@ source: human+ai
 # 53席专家能力矩阵草稿
 
 > 本文件是草稿，不是 Sage 正式 PRD，不是专家已胜任证明。它把 paper2skills 中的专家职责槽、显式专家 Skill 卡、论文/本地证据、117 项工作引用和协作链引用先拆成可审查矩阵。
->
-> 后续状态：文末六项裁定点已于 2026-12-15 通过 [D-59](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-59) 逐项确认。本文件仍保留裁定前证据快照；候选、证据等级和缺口统计不反向改写。
 
 ## 1. 使用边界
 
@@ -28,9 +26,9 @@ source: human+ai
 ## 2. 输入快照
 
 - 专家职责槽：`paper_to_skills/paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json`，sha256 前 12 位 `e36596064188`。
-- Sage 离线 PRD 快照：`Sage-Native-soul/docs/product/sage-prd-native-operating-system-blueprint-stable.html`，sha256 前 12 位 `61a1e2a56b84`。
+- Sage 离线 PRD 快照：`Sage-Native-soul/docs/product/sage-prd-native-operating-system-blueprint-stable.html`，sha256 前 12 位 `913dae98278b`。
 - Sage 产品静态专家注册表：sha256 前 12 位 `ea25e039eb67`。
-- 机器可读矩阵草稿：`drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json`（自 2026-12-15 晋升为草稿分析资产；`tmp/expert-capability-matrix-draft.json` 保留为易失副本）。
+- 机器可读矩阵草稿：`tmp/expert-capability-matrix-draft.json`（临时产物，用于后续生成正式资产）。
 
 ## 3. 总体结果
 

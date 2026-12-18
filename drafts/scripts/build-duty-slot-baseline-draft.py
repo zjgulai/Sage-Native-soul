@@ -27,7 +27,7 @@ MATRIX_MD = ROOT / "drafts/analysis/analysis-expert-capability-matrix-draft-2026
 MODULES_MD = ROOT / "docs/product/sage-prd-modules-and-nodes-spec-stable.md"
 DECISIONS_MD = ROOT / "docs/architecture/sage-decisions-native-agenticos-stable.md"
 MASTER_MD = ROOT / "docs/product/sage-prd-native-operating-system-master-stable.md"
-AUDIT_MD = ROOT / "docs/architecture/sage-audit-five-repo-mece-capabilities-stable.md"
+AUDIT_MD = ROOT / "docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md"
 CONTEXT_MD = ROOT / "CONTEXT.md"
 AGENTS_MD = ROOT / "AGENTS.md"
 HTML_PATH = ROOT / "docs/product/sage-prd-native-operating-system-blueprint-stable.html"
@@ -472,13 +472,9 @@ def main():
         "blueprint_html": {"path": str(HTML_PATH.relative_to(ROOT)), "sha256_12": sha12(HTML_PATH)},
     }
     baseline_validations = {}
-    for key, rel in [
-        ("d59_sync", "tmp/d59-sync-validation.json"),
-        ("expert_matrix", "tmp/expert-capability-matrix-validation.json"),
-    ]:
-        p = ROOT / rel
-        if p.exists():
-            baseline_validations[key] = json.loads(p.read_text(encoding="utf-8"))
+    if OUT_JSON.exists():
+        prev_doc = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        baseline_validations = prev_doc.get("baseline_validations", {})
 
     draft = {
         "meta": {
@@ -488,7 +484,7 @@ def main():
             "topic": "expert-duty-slot-baseline",
             "status": "draft",
             "created": "2026-12-15",
-            "updated": "2026-12-15",
+            "updated": "2026-12-18",
             "owner": "self",
             "source": "human+ai",
             "proposal_id": "proposed-D-60",
@@ -579,7 +575,7 @@ def main():
         "topic: expert-duty-slot-baseline",
         "status: draft",
         "created: 2026-12-15",
-        "updated: 2026-12-15",
+        "updated: 2026-12-18",
         "owner: self",
         "source: human+ai",
         "---",

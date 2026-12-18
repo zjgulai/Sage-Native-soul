@@ -458,7 +458,7 @@ AD-Growth 是用户指定的自建工作台与接口参照，不因公开工具�
 
 ### 14.1 本会话设计追踪
 
-E 编号是 D-12 内的访谈补充标识，不代表按编号新增同数量的实体或已运行功能。（2026-12-16 起正式决策已编至 D-65；本稿的 E 编号仍是 D-12 内的补充标识，不与之冲突。）
+E 编号是 D-12 内的访谈补充标识，不代表按编号新增同数量的实体或已运行功能。（截至 2026-12-18 正式决策已编至 D-01～D-86 共 86 项；本稿的 E 编号仍是 D-12 内的补充标识，不与之冲突。）
 
 | 本稿主题 | D-12 补充确认 |
 |---|---|
@@ -502,13 +502,11 @@ E 编号是 D-12 内的访谈补充标识，不代表按编号新增同数量的
 
 
 <a id="engineering-handover"></a>
-## 15. 工程化交接复核（2026-12-17）
+## 15. 工程化基线核验与分波演进对齐（2026-12-18 同步）
 
-> 复核结论，不是新决策或开工授权；详见《SageOS依赖产品定位》工作簿「14 Store 重构交接」与[设计总章 §11](sage-design-dual-product-atlas-draft-20261216.md#store-rebuild)。
+> 对齐 [决策总册（D-01～D-86）](../../docs/architecture/sage-decisions-native-agenticos-stable.md)、[双产品设计总章 §11](sage-design-dual-product-atlas-draft-20261216.md#store-rebuild) 与 [分波演进路线图与发版列车宪法](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)。
 
-- **后端保留 Django 5.2 + PostgreSQL**：既有 OIDC/Google、Session/CSRF、桌面 Bearer、设备码 OAuth、运行/报价/申诉账本、`/mcp/v1`、19 个 Store* 模型（迁移 0017–0023）。不换栈。
-- **前端同源增量（待裁，推荐）**：Sage-2.0 是 Python-only 静态构建（`build.py`），无 Node 构建链；首批只切 `store-discover` + `store-gap` 2 页（4 动作）。如选 Next.js 独立前端，域名/Cookie/CSRF/构建链/nginx/旧 URL 重定向/回滚须同批裁定。
-- **首批范围**：18 包触及 9 个 Store 页 / 13 个 Store 动作；`store-official` 不进公开路由；`store-entitlements`、`store-remote` 不在首批。
-- **现状**：代码 RUNNABLE 6 条；线上 8 条 workflow 全部 preparing、runnable=false（2026-12-17 实测）；现有 Store 模型只有 `StoreWorkflow` 单表，六类资产/方案/权益/接入计划/回执尚无模型。
-- **Stitch SageWeb_Store**：43 张画面 + Design System，按现行 Store/官网 IA 绘制，未按本稿 11 个 Store 页面 ID 组织，需要映射/补画。
-- **禁止边界（首批）**：真实扣费、外部经营写、远程真实运行、正式售卖发布、第三方自由上架、AccessPlan 实现；7 项运行时门禁未闭合，52 场景 0/52 执行。
+- **后端与同源主站栈**：保留 Django 5.2 + PostgreSQL 16 + Gunicorn，`store.sagegogo.com` 统一收口宿主机 `9444` 栈并暴露四条工具端点（`/mcp/v1`、`/oauth/device`、`/oauth/token`、`/install/market.md`）。
+- **前端同源双树静态导出**：已按 `D-66` 追认落地 `web-store/` Next.js 15.2.4 静态导出（Stitch `SageWeb_Store` **92 张画板**），覆盖 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部官方评审台 **`/internal/store-official/`**（三权分离 DB `CheckConstraint` ＋ 五道清洗硬门）。
+- **跨端契约与五桶接入**：由 `docs/contracts/contracts-pin.json` 锁定 **18 份**契约 SHA-256，配对 `Sanbao` `ADR-0687` 五类资源挂载桶（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）与双七维门禁（`GATE-ADM-7D` vs `GATE-RUN-7D`），冷启动三包锁定 `[5, 5, 6]` 核心必选席位。
+- **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing`（`runnable=false`）、4 项 `BILLING_*_ENABLED=False` 未开人民币实扣、官网下载仍为 `0.2.7`，后续按 Wave 2～Wave 4 硬门禁逐波解封。

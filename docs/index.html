@@ -3,24 +3,404 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sage × Store｜双产品生态设计总章</title>
-  <meta http-equiv="refresh" content="0; url=drafts/docs/sage-design-dual-product-atlas-draft-20261216.html">
+  <title>Sage Native AgenticOS｜工程宪法、跨端机器契约与双产品参照门户</title>
   <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    main { max-width: 640px; padding: 32px; text-align: center; }
-    a { color: #5eead4; font-weight: 600; }
-    p { line-height: 1.7; color: #cbd5e1; }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #172033;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --accent: #5eead4;
+      --accent-bg: #112e2f;
+      --accent-border: #0d9488;
+      --warn-bg: #292112;
+      --warn-border: #d97706;
+      --warn-text: #fde68a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      color: var(--accent);
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0 0 24px;
+      max-width: 960px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .metric-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .metric-sub {
+      font-size: 12.5px;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+    .boundary-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 30px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .boundary-box strong { color: var(--warn-text); }
+    .section-block { margin-bottom: 32px; }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .nav-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .nav-card.primary {
+      border-color: var(--accent-border);
+      background: var(--surface-alt);
+    }
+    .card-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--subtle);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .nav-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    .nav-card p {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+    @media (max-width: 900px) {
+      .metrics-grid, .card-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 24px 16px 40px; }
+      .metrics-grid, .card-grid-3 { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Sage × Store｜双产品生态设计总章</h1>
-    <p>正在打开设计总章。发布内容为产品与施工规划草稿，不是运行产品。</p>
-    <p><a href="drafts/docs/sage-design-dual-product-atlas-draft-20261216.html">进入双产品设计总章</a></p>
-    <p><a href="product/sage-prd-native-operating-system-blueprint-stable.html">查阅原经营地图与工程参照蓝图</a></p>
+  <main class="container" id="portal-root">
+    <header>
+      <div class="eyebrow">Sage-Native-soul · Constitutional Baseline 2026-12-19</div>
+      <h1>Sage Native AgenticOS｜工程宪法、跨端契约与双产品设计参照门户</h1>
+      <p class="lead">
+        本站点承载跨境品牌 <strong>Sage Native AgenticOS</strong> 的官方 PRD 四件套、<strong>D-01～D-86</strong> 决策总册、<strong>106 项</strong>标准经营术语、六类能力接入与验收标准、<strong>18 份</strong> SHA-256 受锁跨端机器契约与双产品（<code>Sage.app × Sage Store</code>）离线交互设计图册。坚持「一条事实只有一个家」，所有离线 HTML 均零外部 CDN 自包含构建。
+      </p>
+    </header>
+
+    <section class="metrics-grid" aria-label="核心宪法基线指标">
+      <div class="metric-card">
+        <div class="metric-value">86 项正式决策（D-01～D-86）</div>
+        <div class="metric-label">唯一权威决策总册与原位勘误</div>
+        <div class="metric-sub">覆盖经营闭环、跨租户授权、三仓拓扑、专家模板与 VOC→Shopify 首链落地</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">106 项标准经营术语</div>
+        <div class="metric-label">统一产品、研发与经营语言</div>
+        <div class="metric-sub">严格消歧供给准入七维门禁 <code>GATE-ADM-7D</code> 与运行就绪七维门禁 <code>GATE-RUN-7D</code></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">25 个核心领域实体</div>
+        <div class="metric-label">9 态事项 × 8 阶段工单双层闭环</div>
+        <div class="metric-sub">含职责槽 <code>DutySlot</code>、能力候选与胜任证据独立控制面实体及 <code>RG-01～RG-07</code> 门禁</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">10 域 / 36 子模块 / 108 项原子能力</div>
+        <div class="metric-label">六仓 MECE 抽取与净室晋级阶梯</div>
+        <div class="metric-sub">实施优先级 <code>P0=69 / P1=36 / P2=3</code>；第六仓候选遵守 <code>M0→M4</code> 净室硬门</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">3+50 席（53 席）标准专家</div>
+        <div class="metric-label">不可变席位 ID（MGT-001..003 / AGT-001..050）</div>
+        <div class="metric-sub">首发三套冷启动行业包锁定 <code>[5, 5, 6]</code> 必选席位，禁用易错位序号标识</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">18 份 SHA-256 受锁跨端契约</div>
+        <div class="metric-label">JSON Schema 2020-12 跨产品唯一真源</div>
+        <div class="metric-sub">锁定 Bearer v1.1、AccessPlan/Receipt、四大确定性核算器与 <code>D04-05</code> 脱敏规则集</div>
+      </div>
+    </section>
+
+    <section class="boundary-box" aria-label="诚实证据边界声明">
+      <strong>诚实证据边界声明：</strong>
+      本仓库是经营架构、PRD、治理台账与跨产品机器契约真源，<strong>不是正在运行的生产产品</strong>。下游双仓（<code>Sage-2.0</code> 与 <code>Sanbao</code>）虽已落地 4 区锁死桌面壳层、Store V2 公开 5 支柱 52 路由＋<code>/internal/store-official/</code> 隔离评审台与 <code>AccessPlan</code> 五桶挂载框架，但生产 8 条工作流当前仍处于 <code>preparing</code>、4 项人民币实扣开关（<code>BILLING_*_ENABLED=False</code>）锁定关闭、后 5 类波 2 真实载荷待准入、<code>UD-29</code> 商业收益数值未签署。静态图纸与契约发布不授予生产运行、扣费或外部真实经营写权限。
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-interactive">
+      <h2 class="section-title" id="sec-interactive">一、双离线交互式蓝图与设计总章（零外部网络依赖）</h2>
+      <div class="card-grid-2">
+        <article class="nav-card primary">
+          <div>
+            <div class="card-tag">Formal Blueprint · Stable HTML</div>
+            <h3><a href="product/sage-prd-native-operating-system-blueprint-stable.html">《Sage Native 经营系统完整 PRD 参照蓝图》</a></h3>
+            <p>正式四件套离线交互总入口：包含经营拓扑地图、思维导图、33 业务分支下钻矩阵、M01～M13 4 区锁死壳层、SVC-01～08 服务、3+50 席专家、108 项六仓能力、18 份受锁契约、<code>M0→M4</code> 阶梯与全文即时检索。</p>
+          </div>
+          <div class="card-links">
+            <a href="product/sage-prd-native-operating-system-blueprint-stable.html">打开正式离线蓝图 →</a>
+            <a href="product/sage-prd-native-operating-system-blueprint-stable.html#sec-contracts-governance">直达跨端契约与核算器章节</a>
+          </div>
+        </article>
+
+        <article class="nav-card primary">
+          <div>
+            <div class="card-tag">Dual-Product Atlas · Public Draft HTML</div>
+            <h3><a href="../drafts/docs/sage-design-dual-product-atlas-draft-20261216.html">《Sage × Store 双产品生态设计总章（设计图册）》</a></h3>
+            <p>按「生态架构总图 — 双翼功能平面 — 跨端交接节点详图 — 25 张页面工作室」展开，覆盖 Store V2 同源双树 5 支柱、双七维门禁、337 来源对照、116 个规划工作包与 Wave 1→4 三仓锁步发版列车。</p>
+          </div>
+          <div class="card-links">
+            <a href="../drafts/docs/sage-design-dual-product-atlas-draft-20261216.html">进入双产品设计总章 →</a>
+            <a href="../drafts/docs/sage-design-dual-product-atlas-draft-20261216.html#wave-release-train">直达 Wave 1→4 发版列车章节</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-contracts-gov">
+      <h2 class="section-title" id="sec-contracts-gov">二、新增核心宪法资产：六类接入标准、跨端机器契约锁与发版治理台账</h2>
+      <div class="card-grid-2">
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Six-Type Standard · docs/api/</div>
+            <h3><a href="api/sage-standard-six-type-access-and-acceptance-stable.md">《六类能力面向 Sage 的接入与验收标准（正式定稿）》</a></h3>
+            <p>D-12 E86～E99 正式定稿规范：定义工作台、工作流、Skill、知识库、扩展包与连接工具服务六类资产的共用六组交付材料、专项最低准入判据、组合覆盖、四项验收责任与参数管理红线。</p>
+          </div>
+          <div class="card-links">
+            <a href="api/sage-standard-six-type-access-and-acceptance-stable.md">查阅正式标准正文</a>
+            <a href="api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist">开发交付登记清单</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Pinned Machine Contracts · docs/contracts/</div>
+            <h3><a href="contracts/README.md">《跨端机器契约集与 18 份 SHA-256 锁》</a></h3>
+            <p>D-68 裁定的跨产品唯一契约真源：涵盖 Store 登记/接入 v1、桌面 Bearer v1.1、事项与 <code>RG-01～RG-07</code> 双层重放 v1、合一版 <code>AccessPlan/Receipt</code> v1、四大跨境确定性核算器、<code>D04-05</code> 脱敏规则集及冷启动席位绑定清单。</p>
+          </div>
+          <div class="card-links">
+            <a href="contracts/README.md">契约目录与消费规程</a>
+            <a href="contracts/contracts-pin.json">contracts-pin.json（18 锁）</a>
+            <a href="contracts/bindings/seat-bindings.v1.json">席位绑定清单</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Governance Ledger · docs/architecture/</div>
+            <h3><a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md">《UD/GAP 统一追踪、口头补签与净室治理台账》</a></h3>
+            <p>权威追踪 <code>UD-01～UD-30</code> 未决项、<code>GAP-01～GAP-20</code> 实施差距、<code>D-67</code> 三份口头转达 PASS 补签硬死线（<code>2026-12-25</code>）以及 <code>D-78 / D-63</code> Clean-Room 净室隔离与脱敏核验状态。</p>
+          </div>
+          <div class="card-links">
+            <a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md#ud-ledger">UD-01～30 清单</a>
+            <a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md#gap-ledger">GAP-01～20 清单</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Release Train · Wave 1 → Wave 4</div>
+            <h3><a href="architecture/sage-roadmap-release-train-and-compatibility-stable.md">《双产品分波演进路线图、三仓锁步发版列车与兼容矩阵》</a></h3>
+            <p>定义 Wave 1～Wave 4 准入/准出硬门（含商业计费与受控外部写解封五项前置铁律）、<code>Sage-Native-soul × Sage-2.0 × Sanbao</code> 三仓锁步发版 SOP、分级回滚矩阵与跨端语义版本兼容准则。</p>
+          </div>
+          <div class="card-links">
+            <a href="architecture/sage-roadmap-release-train-and-compatibility-stable.md">路线图与兼容矩阵正文</a>
+            <a href="workflows/cross-repo-dev-stable.md">跨仓联调规程</a>
+            <a href="workflows/sage-dev-10-platform-ledger-stable.md">DEV-10 平台底座</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="sec-master-suite">
+      <h2 class="section-title" id="sec-master-suite">三、正式 PRD 四件套 Markdown 真源与规划底稿</h2>
+      <div class="card-grid-3">
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Master PRD · 四件套 1/4</div>
+            <h3><a href="product/sage-prd-native-operating-system-master-stable.md">《全景架构与 PRD 总纲》</a></h3>
+            <p>12 条架构不变量、六层与端云控制面、25 个核心领域实体 Schema、双层状态机、四维独立复核与七大重放门禁。</p>
+          </div>
+          <div class="card-links">
+            <a href="product/sage-prd-native-operating-system-master-stable.md">阅读总纲 Markdown</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Modules &amp; Nodes · 四件套 2/4</div>
+            <h3><a href="product/sage-prd-modules-and-nodes-spec-stable.md">《全模块与专业节点详细设计方案》</a></h3>
+            <p>M01～M13 壳层页面、SVC-01～08 服务、13 条价值流、20 场景/52 卖家细分/117 工作、53 席专家与三套冷启动行业包。</p>
+          </div>
+          <div class="card-links">
+            <a href="product/sage-prd-modules-and-nodes-spec-stable.md">阅读详案 Markdown</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Six-Repo Audit · 四件套 3/4</div>
+            <h3><a href="architecture/sage-audit-six-repo-mece-capabilities-stable.md">《六仓 MECE 能力规划与审计报告》</a></h3>
+            <p>六仓 10 大域 / 36 子模块 / 108 项原子能力抽取、8 项跨仓冲突裁决、三维完整性核验与 <code>M0→M4</code> 净室晋级规范。</p>
+          </div>
+          <div class="card-links">
+            <a href="architecture/sage-audit-six-repo-mece-capabilities-stable.md">阅读审计报告</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Decisions &amp; Glossary · 唯一真源</div>
+            <h3><a href="architecture/sage-decisions-native-agenticos-stable.md">《决策总册（D-01～D-86）》与《106 项术语表》</a></h3>
+            <p>全部 86 项已确认经营与工程决策权威正文，以及 <code>CONTEXT.md</code> 106 项标准经营术语与误用护栏。</p>
+          </div>
+          <div class="card-links">
+            <a href="architecture/sage-decisions-native-agenticos-stable.md">D-01～D-86 总册</a>
+            <a href="../CONTEXT.md">106 项术语表</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">First Batch &amp; Trace · 公开规划稿</div>
+            <h3><a href="../drafts/docs/sage-plan-dual-product-development-draft-20261216.md#first-batch">《首批 18 个工作包、完整链 PRD 与机器追溯底稿》</a></h3>
+            <p>首批 18 包启动条件与 DEV-10 横切流、双产品完整链 Markdown PRD 及 25 页/67 动作/108 能力/116 包机器追溯 JSON。</p>
+          </div>
+          <div class="card-links">
+            <a href="../drafts/docs/sage-plan-dual-product-development-draft-20261216.md#first-batch">首批 18 包</a>
+            <a href="../drafts/docs/sage-design-dual-product-atlas-draft-20261216.md">完整链 PRD</a>
+            <a href="../drafts/docs/sage-design-dual-product-trace-draft-20261216.json">追溯 JSON</a>
+          </div>
+        </article>
+
+        <article class="nav-card">
+          <div>
+            <div class="card-tag">Store Specs &amp; Migration · 专项文档</div>
+            <h3><a href="../drafts/docs/sage-prd-store-ecosystem-draft-20261216.md">《Store 生态评审稿、验收矩阵与数据迁移标准》</a></h3>
+            <p>Store 详规评审稿、登记接入契约草案、52 场景验收矩阵、被测候选清单、114 仓贡献指针与 P-10 数据迁移回填标准。</p>
+          </div>
+          <div class="card-links">
+            <a href="../drafts/docs/sage-prd-store-ecosystem-draft-20261216.md">Store 详规</a>
+            <a href="../drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md">验收矩阵</a>
+            <a href="workflows/sage-data-migration-backfill-standard-stable.md">迁移标准</a>
+            <a href="integration/sage-repo-contribution-pointer-stable.md">114 仓指针</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <div>仓库入口：<a href="../README.md">README.md</a> · <a href="../AGENTS.md">AGENTS.md</a> · <a href="../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md">登记契约草案</a> · <a href="../drafts/docs/sage-acceptance-store-test-targets-draft-20261216.md">被测候选清单</a> · <a href="../LICENSE">MIT License</a></div>
+      <div>离线自包含构建 · 零外部 CDN · 宪法门禁守护</div>
+    </footer>
   </main>
-  <script>
-    window.location.replace("drafts/docs/sage-design-dual-product-atlas-draft-20261216.html");
-  </script>
 </body>
 </html>

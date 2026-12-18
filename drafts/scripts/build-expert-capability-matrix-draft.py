@@ -735,206 +735,229 @@ def slot_status(cands):
 
 
 def main():
-    org = json.loads((CONFIG / 'orgmap_experts_3plus50.json').read_text(encoding='utf-8'))['experts']
-    cards, byseat = collect_cards()
-    evidence = collect_evidence(cards)
+    refresh_external = '--refresh-external' in os.sys.argv
     sage_experts, selected, selected_works = load_sage_context()
-    prod = load_product_registry()
-    wf_refs, pb_refs, risk_refs, agent_refs = collect_chain_refs()
+    ext_ready = (
+        refresh_external
+        and (CONFIG / 'orgmap_experts_3plus50.json').exists()
+        and VAULT.exists()
+        and (SAGE_PRODUCT_ROOT / 'apps/sage-shell/src/product/expert-registry.generated.ts').exists()
+    )
+    if not ext_ready and OUT_JSON.exists():
+        prev = json.loads(OUT_JSON.read_text(encoding='utf-8'))
+        summary = dict(prev['summary'])
+        summary['inputs'] = dict(summary['inputs'])
+        summary['inputs']['sage_html_sha256_12'] = sha(HTML)
+        seat_rows = []
+        for sr in prev['seats']:
+            row = dict(sr)
+            seat_id = row['seat']
+            if seat_id in sage_experts:
+                row['plane'] = sage_experts[seat_id].get('plane', row.get('plane', ''))
+                row['mission_prd'] = sage_experts[seat_id].get('mission', row.get('mission_prd', ''))
+            seat_rows.append(row)
+        slot_rows = prev['slots']
+        card_rows = prev['cards']
+    else:
+        org = json.loads((CONFIG / 'orgmap_experts_3plus50.json').read_text(encoding='utf-8'))['experts']
+        cards, byseat = collect_cards()
+        evidence = collect_evidence(cards)
+        prod = load_product_registry()
+        wf_refs, pb_refs, risk_refs, agent_refs = collect_chain_refs()
 
-    errors = []
-    explicit_ids = set(cards)
-    seats_by_card = {sid: set(c['seats']) for sid, c in cards.items()}
-    orgslots = {}
-    for e in org:
-        for s in e['skills']:
-            orgslots[s['skill_id']] = (e['seat_id'], s)
-    for slot_id, rows in MAP.items():
-        if slot_id not in orgslots:
-            errors.append(f'unknown slot {slot_id}')
-            continue
-        seat = orgslots[slot_id][0]
-        for cid, fit, note in rows:
-            if cid not in explicit_ids:
-                errors.append(f'{slot_id}: unknown card {cid}')
-            elif seat not in seats_by_card[cid]:
-                errors.append(f'{slot_id}: {cid} not explicit for {seat}')
-            if fit not in {'direct','eval','partial','context'}:
-                errors.append(f'{slot_id}: bad fit {fit}')
-    if errors:
-        raise SystemExit('mapping validation failed:\n' + '\n'.join(errors[:80]))
+        errors = []
+        explicit_ids = set(cards)
+        seats_by_card = {sid: set(c['seats']) for sid, c in cards.items()}
+        orgslots = {}
+        for e in org:
+            for s in e['skills']:
+                orgslots[s['skill_id']] = (e['seat_id'], s)
+        for slot_id, rows in MAP.items():
+            if slot_id not in orgslots:
+                errors.append(f'unknown slot {slot_id}')
+                continue
+            seat = orgslots[slot_id][0]
+            for cid, fit, note in rows:
+                if cid not in explicit_ids:
+                    errors.append(f'{slot_id}: unknown card {cid}')
+                elif seat not in seats_by_card[cid]:
+                    errors.append(f'{slot_id}: {cid} not explicit for {seat}')
+                if fit not in {'direct','eval','partial','context'}:
+                    errors.append(f'{slot_id}: bad fit {fit}')
+        if errors:
+            raise SystemExit('mapping validation failed:\n' + '\n'.join(errors[:80]))
 
-    # Build slot rows.
-    slot_rows = []
-    seat_stats = collections.defaultdict(lambda: collections.Counter())
-    card_used = collections.defaultdict(list)
-    card_fits = collections.defaultdict(list)
-    for e in org:
-        seat = e['seat_id']
-        for s in e['skills']:
-            slot_id = s['skill_id']
-            rows = []
-            for cid, fit, note in MAP.get(slot_id, []):
-                ev = evidence[cid]
-                rows.append({
-                    'id': cid,
-                    'fit': fit,
-                    'note': note,
-                    'tier': ev['tier'],
-                    'source_kind': ev['source_kind'],
-                    'roles': role_tags(cid, cards[cid]['title']),
-                    'title': cards[cid]['title'],
-                    'selected117': sorted(selected.get(cid, [])),
-                    'workflowRefs': wf_refs[cid],
-                    'playbookRefs': pb_refs[cid],
-                    'riskRefs': risk_refs[cid],
-                    'agentRefs': agent_refs[cid],
+        # Build slot rows.
+        slot_rows = []
+        seat_stats = collections.defaultdict(lambda: collections.Counter())
+        card_used = collections.defaultdict(list)
+        card_fits = collections.defaultdict(list)
+        for e in org:
+            seat = e['seat_id']
+            for s in e['skills']:
+                slot_id = s['skill_id']
+                rows = []
+                for cid, fit, note in MAP.get(slot_id, []):
+                    ev = evidence[cid]
+                    rows.append({
+                        'id': cid,
+                        'fit': fit,
+                        'note': note,
+                        'tier': ev['tier'],
+                        'source_kind': ev['source_kind'],
+                        'roles': role_tags(cid, cards[cid]['title']),
+                        'title': cards[cid]['title'],
+                        'selected117': sorted(selected.get(cid, [])),
+                        'workflowRefs': wf_refs[cid],
+                        'playbookRefs': pb_refs[cid],
+                        'riskRefs': risk_refs[cid],
+                        'agentRefs': agent_refs[cid],
+                    })
+                    card_used[cid].append(slot_id)
+                    card_fits[cid].append(fit)
+                status, reason = slot_status(rows)
+                order = {'direct': 0, 'eval': 1, 'partial': 2, 'context': 3}
+                tier_order = {'E3': 0, 'E2': 1, 'E1': 2, 'E0': 3}
+                rows.sort(key=lambda x: (order[x['fit']], tier_order[x['tier']], x['id']))
+                slot_rows.append({
+                    'slot_id': slot_id,
+                    'seat': seat,
+                    'alias': e['nickname'],
+                    'seat_title': e['title'],
+                    'slot_name': s['name'],
+                    'legacy_kind': s['kind'],
+                    'status': status,
+                    'reason': reason,
+                    'candidates': rows,
+                    'seat_pool_count': len(byseat.get(seat, [])),
                 })
-                card_used[cid].append(slot_id)
-                card_fits[cid].append(fit)
-            status, reason = slot_status(rows)
-            order = {'direct': 0, 'eval': 1, 'partial': 2, 'context': 3}
-            tier_order = {'E3': 0, 'E2': 1, 'E1': 2, 'E0': 3}
-            rows.sort(key=lambda x: (order[x['fit']], tier_order[x['tier']], x['id']))
-            slot_rows.append({
-                'slot_id': slot_id,
+                seat_stats[seat]['slots'] += 1
+                seat_stats[seat]['legacy_' + s['kind']] += 1
+                seat_stats[seat][status] += 1
+                if any(c['fit'] == 'direct' for c in rows):
+                    seat_stats[seat]['slots_with_direct'] += 1
+                if any(c['tier'] == 'E3' for c in rows):
+                    seat_stats[seat]['slots_with_e3'] += 1
+                direct_rows = [c for c in rows if c['fit'] == 'direct']
+                if any(c['tier'] == 'E3' for c in direct_rows):
+                    seat_stats[seat]['direct_E3'] += 1
+                elif any(c['tier'] == 'E2' for c in direct_rows):
+                    seat_stats[seat]['direct_E2'] += 1
+                elif any(c['tier'] == 'E1' for c in direct_rows):
+                    seat_stats[seat]['direct_E1'] += 1
+                elif direct_rows:
+                    seat_stats[seat]['direct_E0_only'] += 1
+                elif rows:
+                    seat_stats[seat]['no_direct_with_reference'] += 1
+                else:
+                    seat_stats[seat]['no_candidate'] += 1
+
+        # Seat summary.
+        seat_rows = []
+        for e in org:
+            seat = e['seat_id']
+            prd_mission = sage_experts.get(seat, {}).get('mission', '')
+            prod_mission = prod.get(seat, {}).get('mission', '')
+            p2s_mission = e['mission']
+            if p2s_mission == prod_mission:
+                align = 'mission：p2s=产品注册表'
+            else:
+                align = 'mission：p2s≠产品注册表'
+            prod_title = prod.get(seat, {}).get('title', '')
+            if prod_title and prod_title != e['title']:
+                align += f"；title：p2s《{e['title']}》≠产品《{prod_title}》"
+            if seat in {'AGT-008','AGT-029'}:
+                align += '；品牌特例需裁定'
+            if seat == 'AGT-048':
+                align += '；治理对象扩展需裁定'
+            seat_rows.append({
                 'seat': seat,
                 'alias': e['nickname'],
-                'seat_title': e['title'],
-                'slot_name': s['name'],
-                'legacy_kind': s['kind'],
-                'status': status,
-                'reason': reason,
-                'candidates': rows,
-                'seat_pool_count': len(byseat.get(seat, [])),
+                'title': e['title'],
+                'plane': sage_experts.get(seat, {}).get('plane', ''),
+                'mission_p2s': p2s_mission,
+                'mission_prd': prd_mission,
+                'mission_product': prod_mission,
+                'identity_note': align,
+                'explicit_cards': len(byseat.get(seat, [])),
+                **seat_stats[seat],
             })
-            seat_stats[seat]['slots'] += 1
-            seat_stats[seat]['legacy_' + s['kind']] += 1
-            seat_stats[seat][status] += 1
-            if any(c['fit'] == 'direct' for c in rows):
-                seat_stats[seat]['slots_with_direct'] += 1
-            if any(c['tier'] == 'E3' for c in rows):
-                seat_stats[seat]['slots_with_e3'] += 1
-            direct_rows = [c for c in rows if c['fit'] == 'direct']
-            if any(c['tier'] == 'E3' for c in direct_rows):
-                seat_stats[seat]['direct_E3'] += 1
-            elif any(c['tier'] == 'E2' for c in direct_rows):
-                seat_stats[seat]['direct_E2'] += 1
-            elif any(c['tier'] == 'E1' for c in direct_rows):
-                seat_stats[seat]['direct_E1'] += 1
-            elif direct_rows:
-                seat_stats[seat]['direct_E0_only'] += 1
-            elif rows:
-                seat_stats[seat]['no_direct_with_reference'] += 1
+
+        # Card rows.
+        card_rows = []
+        for cid, c in sorted(cards.items()):
+            ev = evidence[cid]
+            mapped_slots = card_used.get(cid, [])
+            fits = card_fits.get(cid, [])
+            if ev['tier'] == 'E3':
+                recommendation = 'A候选评审池' if 'direct' in fits else 'A评测/参考评审池'
+            elif ev['tier'] == 'E2':
+                recommendation = 'B补商业边界' if 'direct' in fits else 'C评测/参考-补边界'
+            elif ev['tier'] == 'E1':
+                recommendation = 'B补本地复现' if 'direct' in fits else 'C评测/场景参考'
+            elif 'direct' in fits:
+                recommendation = 'D概念候选-先补证'
             else:
-                seat_stats[seat]['no_candidate'] += 1
+                recommendation = 'D观察/席位池'
+            card_rows.append({
+                'id': cid,
+                'title': c['title'],
+                'seats': c['seats'],
+                'source': c['source'],
+                'source_kind': ev['source_kind'],
+                'tier': ev['tier'],
+                'claim_files': ev['claim_files'],
+                'verification_files': ev['verification_files'],
+                'arxiv_dirs': ev['arxiv_dirs'],
+                'local_repro': ev['local_repro'],
+                'business_boundary': ev['business_boundary'],
+                'claims_complete': ev['claims_complete'],
+                'roles': role_tags(cid, c['title']),
+                'local_repro_grades': ev['local_repro_grades'],
+                'mapped_slots': mapped_slots,
+                'seat_pool_only': not bool(mapped_slots),
+                'recommendation': recommendation,
+                'selected117': sorted(selected.get(cid, [])),
+                'selected_work_count': len(selected_works.get(cid, [])),
+                'workflowRefs': wf_refs[cid],
+                'playbookRefs': pb_refs[cid],
+                'riskRefs': risk_refs[cid],
+                'agentRefs': agent_refs[cid],
+                'path': c['path'],
+            })
 
-    # Seat summary.
-    seat_rows = []
-    for e in org:
-        seat = e['seat_id']
-        prd_mission = sage_experts.get(seat, {}).get('mission', '')
-        prod_mission = prod.get(seat, {}).get('mission', '')
-        p2s_mission = e['mission']
-        if p2s_mission == prod_mission:
-            align = 'mission：p2s=产品注册表'
-        else:
-            align = 'mission：p2s≠产品注册表'
-        prod_title = prod.get(seat, {}).get('title', '')
-        if prod_title and prod_title != e['title']:
-            align += f"；title：p2s《{e['title']}》≠产品《{prod_title}》"
-        if seat in {'AGT-008','AGT-029'}:
-            align += '；品牌特例需裁定'
-        if seat == 'AGT-048':
-            align += '；治理对象扩展需裁定'
-        seat_rows.append({
-            'seat': seat,
-            'alias': e['nickname'],
-            'title': e['title'],
-            'plane': sage_experts.get(seat, {}).get('plane', ''),
-            'mission_p2s': p2s_mission,
-            'mission_prd': prd_mission,
-            'mission_product': prod_mission,
-            'identity_note': align,
-            'explicit_cards': len(byseat.get(seat, [])),
-            **seat_stats[seat],
-        })
-
-    # Card rows.
-    card_rows = []
-    for cid, c in sorted(cards.items()):
-        ev = evidence[cid]
-        mapped_slots = card_used.get(cid, [])
-        fits = card_fits.get(cid, [])
-        if ev['tier'] == 'E3':
-            recommendation = 'A候选评审池' if 'direct' in fits else 'A评测/参考评审池'
-        elif ev['tier'] == 'E2':
-            recommendation = 'B补商业边界' if 'direct' in fits else 'C评测/参考-补边界'
-        elif ev['tier'] == 'E1':
-            recommendation = 'B补本地复现' if 'direct' in fits else 'C评测/场景参考'
-        elif 'direct' in fits:
-            recommendation = 'D概念候选-先补证'
-        else:
-            recommendation = 'D观察/席位池'
-        card_rows.append({
-            'id': cid,
-            'title': c['title'],
-            'seats': c['seats'],
-            'source': c['source'],
-            'source_kind': ev['source_kind'],
-            'tier': ev['tier'],
-            'claim_files': ev['claim_files'],
-            'verification_files': ev['verification_files'],
-            'arxiv_dirs': ev['arxiv_dirs'],
-            'local_repro': ev['local_repro'],
-            'business_boundary': ev['business_boundary'],
-            'claims_complete': ev['claims_complete'],
-            'roles': role_tags(cid, c['title']),
-            'local_repro_grades': ev['local_repro_grades'],
-            'mapped_slots': mapped_slots,
-            'seat_pool_only': not bool(mapped_slots),
-            'recommendation': recommendation,
-            'selected117': sorted(selected.get(cid, [])),
-            'selected_work_count': len(selected_works.get(cid, [])),
-            'workflowRefs': wf_refs[cid],
-            'playbookRefs': pb_refs[cid],
-            'riskRefs': risk_refs[cid],
-            'agentRefs': agent_refs[cid],
-            'path': c['path'],
-        })
-
-    summary = {
-        'seat_count': len(org),
-        'slot_count': len(slot_rows),
-        'legacy_kind': dict(collections.Counter(x[1]['kind'] for x in orgslots.values())),
-        'explicit_card_count': len(cards),
-        'card_seat_links': sum(len(c['seats']) for c in cards.values()),
-        'slot_status': dict(collections.Counter(r['status'] for r in slot_rows)),
-        'direct_coverage': dict(collections.Counter(
-            ('direct_E3' if any(c['fit'] == 'direct' and c['tier'] == 'E3' for c in r['candidates']) else
-             'direct_E2' if any(c['fit'] == 'direct' and c['tier'] == 'E2' for c in r['candidates']) else
-             'direct_E1' if any(c['fit'] == 'direct' and c['tier'] == 'E1' for c in r['candidates']) else
-             'direct_E0_only' if any(c['fit'] == 'direct' for c in r['candidates']) else
-             'no_direct_with_reference' if r['candidates'] else 'no_candidate')
-            for r in slot_rows
-        )),
-        'card_recommendations': dict(collections.Counter(c['recommendation'] for c in card_rows)),
-        'evidence_tiers': dict(collections.Counter(ev['tier'] for ev in evidence.values())),
-        'source_kinds': dict(collections.Counter(ev['source_kind'] for ev in evidence.values())),
-        'local_repro_grade_card_counts': dict(collections.Counter(g for ev in evidence.values() for g in ev['local_repro_grades'])),
-        'local_repro_grade_by_tier': {
-            tier: dict(collections.Counter(g for c in card_rows if c['tier'] == tier for g in c['local_repro_grades']))
-            for tier in ['E3','E2']
-        },
-        'mapped_card_count': len(card_used),
-        'seat_pool_only_card_count': len(cards) - len(card_used),
-        'inputs': {
-            'orgmap': 'paper_to_skills/paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json',
-            'orgmap_sha256_12': sha(CONFIG / 'orgmap_experts_3plus50.json'),
-            'sage_html_sha256_12': sha(HTML),
-            'product_registry_sha256_12': sha(SAGE_PRODUCT_ROOT / 'apps/sage-shell/src/product/expert-registry.generated.ts'),
-        },
-    }
+        summary = {
+            'seat_count': len(org),
+            'slot_count': len(slot_rows),
+            'legacy_kind': dict(collections.Counter(x[1]['kind'] for x in orgslots.values())),
+            'explicit_card_count': len(cards),
+            'card_seat_links': sum(len(c['seats']) for c in cards.values()),
+            'slot_status': dict(collections.Counter(r['status'] for r in slot_rows)),
+            'direct_coverage': dict(collections.Counter(
+                ('direct_E3' if any(c['fit'] == 'direct' and c['tier'] == 'E3' for c in r['candidates']) else
+                 'direct_E2' if any(c['fit'] == 'direct' and c['tier'] == 'E2' for c in r['candidates']) else
+                 'direct_E1' if any(c['fit'] == 'direct' and c['tier'] == 'E1' for c in r['candidates']) else
+                 'direct_E0_only' if any(c['fit'] == 'direct' for c in r['candidates']) else
+                 'no_direct_with_reference' if r['candidates'] else 'no_candidate')
+                for r in slot_rows
+            )),
+            'card_recommendations': dict(collections.Counter(c['recommendation'] for c in card_rows)),
+            'evidence_tiers': dict(collections.Counter(ev['tier'] for ev in evidence.values())),
+            'source_kinds': dict(collections.Counter(ev['source_kind'] for ev in evidence.values())),
+            'local_repro_grade_card_counts': dict(collections.Counter(g for ev in evidence.values() for g in ev['local_repro_grades'])),
+            'local_repro_grade_by_tier': {
+                tier: dict(collections.Counter(g for c in card_rows if c['tier'] == tier for g in c['local_repro_grades']))
+                for tier in ['E3','E2']
+            },
+            'mapped_card_count': len(card_used),
+            'seat_pool_only_card_count': len(cards) - len(card_used),
+            'inputs': {
+                'orgmap': 'paper_to_skills/paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json',
+                'orgmap_sha256_12': sha(CONFIG / 'orgmap_experts_3plus50.json'),
+                'sage_html_sha256_12': sha(HTML),
+                'product_registry_sha256_12': sha(SAGE_PRODUCT_ROOT / 'apps/sage-shell/src/product/expert-registry.generated.ts'),
+            },
+        }
 
     data = {
         'summary': summary,
@@ -942,7 +965,7 @@ def main():
         'slots': slot_rows,
         'cards': card_rows,
     }
-    OUT_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
+    OUT_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
     # Markdown rendering helpers.
     def esc(x):
@@ -971,7 +994,7 @@ def main():
         'topic: expert-capability-matrix',
         'status: draft',
         'created: 2026-12-15',
-        'updated: 2026-12-15',
+        'updated: 2026-12-18',
         'owner: self',
         'source: human+ai',
         '---',
@@ -1228,10 +1251,10 @@ def main():
         '',
     ])
     OUT_MD.parent.mkdir(parents=True, exist_ok=True)
-    OUT_MD.write_text('\n'.join(lines), encoding='utf-8')
+    OUT_MD.write_text('\n'.join(lines).rstrip('\n') + '\n', encoding='utf-8')
     print(json.dumps({
-        'markdown': str(OUT_MD),
-        'json': str(OUT_JSON),
+        'markdown': str(OUT_MD.relative_to(SAGE_ROOT)),
+        'json': str(OUT_JSON.relative_to(SAGE_ROOT)),
         'summary': summary,
         'markdown_lines': len(lines),
     }, ensure_ascii=False, indent=2))

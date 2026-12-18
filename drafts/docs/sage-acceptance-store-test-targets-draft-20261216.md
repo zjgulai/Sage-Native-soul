@@ -5,13 +5,14 @@ module: sage-store
 topic: access-test-targets
 status: draft
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
 
 # Sage Store 被测候选清单
 
+> **2026-12-18 宪法基线对齐**：正式六类接入标准见 [docs/api/ 正式定稿](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md)，正式跨端机器契约与 18 份 SHA-256 锁见 [docs/contracts/](../../docs/contracts/README.md)，被测环境与纯合成 B/C 测试边界按 [D-76 / D-86](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-76) 约束；本文件保留 2026-12-16 初始候选盘点快照与锚点。
 > **范围**：整理本地源码契约、合成验证材料与历史 Store 供给线索，映射已认可的[接入验收矩阵](sage-acceptance-store-access-matrix-draft-20261216.md)。本稿是候选盘点，不是产品安装清单或测试执行计划。
 > **状态**：尚未形成已授权、版本冻结的运行测试实例；验收矩阵 52 个场景仍全部未执行，80 个合成用例不折算为真实接入通过。
 > **标识边界**：下表的清单编号只定位盘点行，不能作为产品原 ID、方案发布版本、接口标识或新增商品。未核实的原标识保留缺口，不从显示名或仓库名补造。

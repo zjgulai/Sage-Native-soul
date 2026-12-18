@@ -420,19 +420,26 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 
 
 <a id="store-rebuild"></a>
-## 11. Store 前后端重构交接（2026-12-17 复核）
+## 11. 双产品实态核验、原待裁项 A～G 收口与分波发版列车（2026-12-18 同步）
 
-> 复核结论，不是新决策或开工授权。机器可读明细见《SageOS依赖产品定位》工作簿「14 Store 重构交接」；决策真源仍为决策总册（D-01～D-84）。
+> **权威真源**：[决策总册（D-01～D-86，共 86 项）](../../docs/architecture/sage-decisions-native-agenticos-stable.md) · [标准经营术语表（106 项）](../../CONTEXT.md) · [分波演进路线图、发版列车与兼容矩阵](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md) · [跨端机器契约锁（18 份）](../../docs/contracts/README.md)。
+> **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing` 且未开人民币实扣（4 项 `BILLING_*_ENABLED=False`），官网公开下载页仍为 `0.2.7`。
 
-**2026-12-18 回填（[D-66](../../docs/architecture/sage-decisions-native-agenticos-stable.md#d-66) 追认清单，Q66-1）**：待裁 7 项中 A 前端形态、B 域名/登录态经 Store ADR-001 关闭；G AccessPlan/回执归属经 Store ADR-006 关闭（契约成立，桌面实现仍为零，首批纳入另按 D-62）；C Sage 代码基线部分关闭（Store ADR-005、Sage ADR-0681；版本冻结仍按 DEV-00）；D UD-29 数值口径、E D-63 来源门、F 测试数据条件关闭（Store ADR-005 F-02/F-01/F-03，须补 D-63 待确认 1 的替代来源/独立设计记录与签认）。
+- **云端供给站（`Sage-2.0@5e46681c` / 台账 `abc5ce6`）**：后端保留 Django 5.2 + PostgreSQL 16 + Gunicorn（`store.sagegogo.com` 统一收口 `9444` 主站栈）；前端升级为 `web-store/` Next.js 15.2.4 同源双树静态导出（Stitch `SageWeb_Store` **92 张画板**），导出 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部评审台 **`/internal/store-official/`**（Basic Auth ＋ OIDC `is_staff` ＋ 三权分离 DB `CheckConstraint` ＋ 五道准入硬门）。
+- **桌面经营主场（`Sanbao@d8b04e2` · `v0.2.10` + `ADR-0681/0682/0687`）**：锁死 Stitch SageOS 2.7 四区左侧栏（零独立侧栏治理分组）；落地 `sage://store/access-plan` 协议防火墙、**5 类资源归口挂载协调器**（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）、双七维门禁分立（`GATE-ADM-7D` 供给准入七维门禁 vs `GATE-RUN-7D` 运行就绪七维门禁）与 `0600` 回执重传队列；冷启动三包锁定 **`[5, 5, 6]`** 核心必选席位。
 
-**后端保留**：Django 5.2 + PostgreSQL 16（psycopg 3）+ Gunicorn；已有 OIDC/Google、Session/CSRF、桌面 Bearer、设备码 OAuth、运行/报价/申诉账本、`/mcp/v1` 与 19 个 Store* 模型（迁移 0017–0023）。不换栈。
-**前端路线（待裁，推荐）**：Sage-2.0 为 Python-only 静态构建（`build.py`），无 Node 构建链；推荐同源增量重构，保留构建与登录态。首批只切 2 页：`store-discover` + `store-gap`（4 动作，对应 WP-ST-DISCOVERY）。若改 Next.js 独立前端，须同批裁定域名、Cookie/CSRF、构建链、nginx、旧 URL 重定向、回滚 6 项。
-**首批范围**：18 包触及 9 个 Store 页 / 13 个 Store 动作（store-discover、store-detail、store-access、store-owned、store-trial、store-version、store-exit、store-gap、store-official）；`store-official` 为官方内部面，不进公开路由。
-**线上现状**：代码 RUNNABLE 6 条（content-review、user-sentiment-analysis、voc-opportunity-insight、voc-nps-estimation、ad-diagnosis、data-collect）；2026-12-17 实测 `/api/store/workflows` 8 条全部 preparing、runnable=false。
-**Stitch**：`SageWeb_Store`（15574316014728000822）有 43 张画面 + Design System「Sage Store Web — Design System」，按现行 Store/官网 IA 绘制，未按 PRD 11 个 Store 页面 ID 组织；需映射/补画。
-**仓库**：Sage 桌面 = `zjgulai/Sanbao` 的 `apps/sage-shell`；本地工作 clone 为 `Sage/`；本地 `Sanbao/` 是 2026-09 历史快照（非 git），不得在此开发。
-**接缝**：桌面 `api/desktop/store/<path>`（Bearer JWKS + X-Billing-Account）；Web 同源 `api/store/*`（session+CSRF）；外部 AI 客户端 `oauth/device`、`oauth/token`、`/mcp/v1`（浏览器不直连 `/mcp/v1`）。
-**待裁 7 项**：A 前端形态；B 域名/登录态；C Sage 代码基线；D UD-29 数值口径（功能判据先行）；E D-63 来源门（clean-room + 签认）；F 测试数据（只用合成 fixture）；G AccessPlan/回执归属（首批不实现，先 ADR）。〔2026-12-18 已按 D-66 追认清单回填：A/B/G 关闭，C 部分关闭，D/E/F 条件关闭；见本节上方回填段与决策总册 D-66。〕
-**禁止边界（首批）**：真实扣费、外部经营写、远程真实运行、正式售卖发布、第三方自由上架、AccessPlan 实现；7 项运行时门禁未闭合，52 场景 0/52 执行。
-**步骤**：波 0 = 工作簿清理（已完成）+ Store 架构 ADR + Sage 基线处置；波 1 = workflow-only 只读目录投影 API + `store-discover`/`store-gap` 同源页 + 回归；波 2 = 六类资产模型、方案/接入/权益、版本/退出、7 项门禁、52 场景验收。
+| 原待裁项 | 权威决策锚点 | 落定结论 |
+| :--- | :--- | :--- |
+| **A 前端形态与构建链** | `D-66 / Store ADR-001` | 已落定关闭：采用 web-store/ Next.js 15.2.4 同源双树静态导出（5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/），Stitch 画板扩充至 92 张，旧 /pages/store*.html 降级为兼容跳转桥。 |
+| **B 域名、同源登录与端口栈** | `D-66 / D-72` | 已落定关闭：坚守同源部署不跨域共享 Cookie，store.sagegogo.com 统一收口至 9444 主站栈（旧 8003 栈于 Wave 2 完成 24h 零流量审计归档退役）；三条鉴权通路按 Web Session / Desktop Bearer v1.1 / OAuth+MCP 分治。 |
+| **C 桌面代码基线与壳层门禁** | `D-66 / D-76 / ADR-0681..0687` | 已落定冻结：锚定 Sanbao@d8b04e2（锁死 4 区侧栏、eventSchemaVersion: 2 交付/结果分离及 ADR-0687 五桶挂载协调器），Wave 2 发布 >=0.2.11 签名公证包替换官网 0.2.7。 |
+| **D UD-29 经营收益数值判据** | `D-75 / D-85 / D-86 #14` | 已裁定边界：首批与首链研发验收仅使用功能性与确定性状态机判据；VAL-01～04 商业目标数值、基线与护栏阈值诚实保持未冻结，延后至真实企业采用前及 Wave 4 计费解封前由企业方与数据治理方共同签署。 |
+| **E D-63 来源三查与净室隔离** | `D-63 / D-78 / D-86 #15` | 已裁定净室路径：六维经营范围（store_operating_scope.py / operating-scope.ts）确认为独立非侵权净室设计；首批 56 行逐行冻结源码修订，2026-12-25 前完成 WP-D01-06 七字段静态隔离扫描签认闭环。 |
+| **F 被测环境与合成测试数据** | `D-64 / D-76 / D-86 #12` | 已裁定冻结：授权纯合成 B/C 测试环境（费用上限 0 人民币，严禁导出真实客户租户数据），填毕 DR-01～17 模版并优先实跑 8 个高价值场景（C01/C10/C12/W01/W03/H02/H10/L02）。 |
+| **G AccessPlan 协议归属与五桶状态机** | `D-68 / D-74 / D-86 #11` | 已落定配对：由灵魂仓 18 份受锁契约统一逻辑版与线协议版 AccessPlan/AccessReceipt v1；Store 签发只读计划信封，Sage.app 校验 frozenPlanDigest 后按 5 类资源桶幂等挂载并回传分项四态回执（必选未全绿强制锁 partial_blocked）。 |
+
+**Wave 1 → Wave 4 分波演进与锁步发版摘要**（详见[正式路线图与兼容宪法](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)）：
+- **Wave 1（已闭环封版 · 2026-12-18）**：灵魂仓 D-01～D-86 + 106 术语 + 18 受锁契约；Store V2 52 公开路由 + /internal/store-official/ + 9444 统一栈；Sanbao ADR-0687 五桶挂载与 GATE-RUN-7D（门禁/边界：生产 8 工作流维持 preparing、BILLING_*_ENABLED=False、官网下载仍为 0.2.7）。
+- **Wave 2（真供给受控点亮与桌面分发拉齐）**：W2-1 6 条工作流经三权五门（ORV-*）沙盒破零 + M0→M2 签名 .sagepack/SKILL.md 与 [5,5,6] 冷启动包；W2-2 双仓同步 18 契约锁 + 4 大确定性核算器 + >=0.2.11 公证 DMG 上官网 + 退役旧 8003 栈；W2-3 2026-12-25 前完成 D-67/D-78 补签 + RG-01～RG-07 全绿（门禁/边界：维持零人民币实扣与 read_only 封顶；双仓 CI 跑通 RG-01～RG-07 与首批 8 场景）。
+- **Wave 3（企业多席位治理与 M2→M4 胜任晋级）**：control_plane 独立 Tenant 与 X-Billing-Account 强制校验（400 ACCOUNT_CONTEXT_REQUIRED）；企业职责胜任三实体 M3 影子对照与 M4 独立复核晋级；D-65 跨租户最小共享与 6 步独立退出生产演练（门禁/边界：连续 2 轮 M3 影子跑零红线；跨租户拒绝门 XT-01..04 与 30 天观察期清退通过）。
+- **Wave 4（商业计费解封与受控写穿透 GA）**：解封 BILLING_*_ENABLED=True 与获批范围 L2→L4 外部平台受控写穿透（门禁/边界：五项前置铁律 100% 签认：UD-29 经营指标冻结、法务版本锁匹配、充值/申诉/退款对账 0 差错、写审批+补偿回滚 RG-05/06 100% 过门、独立安全审计签认）。

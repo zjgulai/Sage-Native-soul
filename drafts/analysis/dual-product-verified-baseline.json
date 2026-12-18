@@ -1,0 +1,202 @@
+{
+  "schema_version": "dual-product-verified-baseline-v1",
+  "baseline_date": "2026-12-18",
+  "status": "verified_in_repo_self_contained",
+  "purpose": "仓内受 Git 追踪的脱敏双产品架构与契约核验基线快照，100% 取代未入库的仓外 external-source-snapshots/，供 drafts/scripts/build-dual-product-atlas-draft.py 确定性幂等构建双产品设计总章与追溯底稿。",
+  "authority_chain": {
+    "decisions_doc": "docs/architecture/sage-decisions-native-agenticos-stable.md",
+    "glossary_doc": "CONTEXT.md",
+    "ud_gap_ledger_doc": "docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md",
+    "roadmap_release_train_doc": "docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md",
+    "six_type_standard_doc": "docs/api/sage-standard-six-type-access-and-acceptance-stable.md",
+    "contracts_pin_doc": "docs/contracts/contracts-pin.json",
+    "seat_bindings_doc": "docs/contracts/bindings/seat-bindings.v1.json"
+  },
+  "constitutional_counts": {
+    "decisions": 86,
+    "decision_range": "D-01～D-86",
+    "glossary_terms": 106,
+    "key_glossary_terms": [
+      "专家模板",
+      "供给准入七维门禁（GATE-ADM-7D）",
+      "运行就绪七维门禁（GATE-RUN-7D）"
+    ],
+    "pinned_contracts": 18,
+    "cold_start_required_seats": [5, 5, 6],
+    "core_entities": 25,
+    "atomic_capabilities": 108,
+    "expert_seats": 53,
+    "atlas_pages": 25,
+    "atlas_page_actions": 67,
+    "business_store_workpackages": 116,
+    "dev10_platform_packages": 15,
+    "first_chain_concurrent_packages": 7,
+    "replay_gates": 7,
+    "deterministic_calculators": 4,
+    "promotion_stages": 5
+  },
+  "sanitized_corpus_lineage": [
+    {
+      "corpus_id": "CORPUS-TRACE-20261216",
+      "in_repo_path": "drafts/docs/sage-design-dual-product-trace-draft-20261216.json",
+      "replaces_external_snapshots": [
+        "catalog.json (sha256:62cac37187f2e7c08b9cab378e75d46c2fcea5e3d15df6515cc016a99ee8e016)",
+        "all-cards.json (sha256:9dea9208d1330612acb5b180eb5ed63ec138436610ea3df8a5453dea25d762b2)",
+        "matrix-10-domain.json (sha256:3b045372330de6b88f9e2149920d412d629853cb5303ad174359d24543d1592b)",
+        "lic-decision-input.json (sha256:2526926b249208a4890428ed4d67e90e6add3adab99549612b5c053f33f9110e)"
+      ],
+      "sanitization_guarantees": [
+        "零本机绝对路径",
+        "零私人身份与真实客户商品标识",
+        "零受限历史仓源码与特有标识符抽取",
+        "100% 仓内离线可复现构建"
+      ]
+    }
+  ],
+  "dual_product_verified_state": {
+    "sage_desktop": {
+      "repo_name": "Sanbao (Sage.app)",
+      "verified_commit": "d8b04e2",
+      "mainline_version": "0.2.10 (含 ADR-0681 / ADR-0682 / ADR-0687)",
+      "public_download_version": "0.2.7（官网 /pages/download(-en).html 存量包，待 Wave 2 >=0.2.11 公证版同步替换）",
+      "shell_contract": "Stitch SageOS 2.7（133 张原型画板 / 13 主入口），锁死 4 区左侧栏（①顶栏新任务、②置顶搜索＋工作4项＋资源4项、③工作区与全部任务、④底栏账号与设置），零独立侧栏治理分组",
+      "access_plan_mount": "sage://store/access-plan 协议防火墙 ＋ 一次性票据交换 ＋ frozenPlanDigest 校验 ＋ 5 类资源挂载协调器（工作流 / 专家 / 知识中心 / 扩展 / 自动化，自动化强制锁 enabled:false）＋ 0600 权限持久化 AccessReceipt 重传队列"
+    },
+    "sage_store": {
+      "repo_name": "Sage-2.0 (Sage Store)",
+      "verified_commit": "abc5ce6（生产同源镜像锚点 5e46681c）",
+      "backend_stack": "Django 5.2 + PostgreSQL 16 + Gunicorn（store.sagegogo.com 统一收口宿主机 9444 主站栈）",
+      "frontend_stack": "web-store/ Next.js 15.2.4 同源双树静态导出（旧 /pages/store*.html 保留无损跳转桥）",
+      "stitch_baseline": "Stitch SageWeb_Store（项目 15574316014728000822）共 92 张屏幕 + Design System",
+      "public_routes": "5 大公开导航支柱（发现目录 / 试用与远程 / 我的能力[owned,access,entitlements,version,exit 5 子页] / 缺口反馈 / 控制台[5 子页]），中英静态展开共 52 个公开路由",
+      "internal_official_surface": "物理隔离 /internal/store-official/（网关 Basic Auth ＋ OIDC is_staff ＋ StoreOfficialReviewRecord 三权分离 DB CheckConstraint ＋ 五道清洗准入硬门）",
+      "tool_endpoints": ["/mcp/v1", "/oauth/device", "/oauth/token", "/install/market.md"],
+      "honest_runtime_boundary": "已合入 D-01～D-86 正式标准与双仓门禁基线；生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True），4 项 BILLING_*_ENABLED=False 锁定未开人民币实扣，后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。"
+    }
+  },
+  "dual_seven_dim_gates": {
+    "supply_admission_gate": {
+      "code": "GATE-ADM-7D",
+      "name": "供给准入七维门禁",
+      "stage": "资产进入组织供给目录或获批准入前的治理核验（对应 WP-D08-10，产出 approved 准入事实）",
+      "dimensions": [
+        "① 来源与许可已核验",
+        "② 官方源签名与版本锁有效",
+        "③ 契约与安全边界已验证",
+        "④ 独立验收已签认",
+        "⑤ 当前主体或租户已获授权",
+        "⑥ 本地或受控运行依赖已就绪",
+        "⑦ 版本与有效期处于活跃窗口"
+      ]
+    },
+    "runtime_readiness_gate": {
+      "code": "GATE-RUN-7D",
+      "name": "运行就绪七维门禁",
+      "stage": "宿主工作区挂载后的实时运行态独立布尔状态灯（任一必选维为假即阻断自动派发，必选组件未全绿锁定 partial_blocked）",
+      "dimensions": [
+        "mounted（已挂载）",
+        "observed（已观测）",
+        "enabled（已启用）",
+        "approved（已准入）",
+        "compatible（宿主兼容）",
+        "authorized（当次授权有效）",
+        "available（依赖与服务可用）"
+      ]
+    }
+  },
+  "resolved_rulings_a_to_g": [
+    {
+      "code": "A 前端形态与构建链",
+      "decision_ref": "D-66 / Store ADR-001",
+      "resolution": "已落定关闭：采用 web-store/ Next.js 15.2.4 同源双树静态导出（5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/），Stitch 画板扩充至 92 张，旧 /pages/store*.html 降级为兼容跳转桥。"
+    },
+    {
+      "code": "B 域名、同源登录与端口栈",
+      "decision_ref": "D-66 / D-72",
+      "resolution": "已落定关闭：坚守同源部署不跨域共享 Cookie，store.sagegogo.com 统一收口至 9444 主站栈（旧 8003 栈于 Wave 2 完成 24h 零流量审计归档退役）；三条鉴权通路按 Web Session / Desktop Bearer v1.1 / OAuth+MCP 分治。"
+    },
+    {
+      "code": "C 桌面代码基线与壳层门禁",
+      "decision_ref": "D-66 / D-76 / ADR-0681..0687",
+      "resolution": "已落定冻结：锚定 Sanbao@d8b04e2（锁死 4 区侧栏、eventSchemaVersion: 2 交付/结果分离及 ADR-0687 五桶挂载协调器），Wave 2 发布 >=0.2.11 签名公证包替换官网 0.2.7。"
+    },
+    {
+      "code": "D UD-29 经营收益数值判据",
+      "decision_ref": "D-75 / D-85 / D-86 #14",
+      "resolution": "已裁定边界：首批与首链研发验收仅使用功能性与确定性状态机判据；VAL-01～04 商业目标数值、基线与护栏阈值诚实保持未冻结，延后至真实企业采用前及 Wave 4 计费解封前由企业方与数据治理方共同签署。"
+    },
+    {
+      "code": "E D-63 来源三查与净室隔离",
+      "decision_ref": "D-63 / D-78 / D-86 #15",
+      "resolution": "已裁定净室路径：六维经营范围（store_operating_scope.py / operating-scope.ts）确认为独立非侵权净室设计；首批 56 行逐行冻结源码修订，2026-12-25 前完成 WP-D01-06 七字段静态隔离扫描签认闭环。"
+    },
+    {
+      "code": "F 被测环境与合成测试数据",
+      "decision_ref": "D-64 / D-76 / D-86 #12",
+      "resolution": "已裁定冻结：授权纯合成 B/C 测试环境（费用上限 0 人民币，严禁导出真实客户租户数据），填毕 DR-01～17 模版并优先实跑 8 个高价值场景（C01/C10/C12/W01/W03/H02/H10/L02）。"
+    },
+    {
+      "code": "G AccessPlan 协议归属与五桶状态机",
+      "decision_ref": "D-68 / D-74 / D-86 #11",
+      "resolution": "已落定配对：由灵魂仓 18 份受锁契约统一逻辑版与线协议版 AccessPlan/AccessReceipt v1；Store 签发只读计划信封，Sage.app 校验 frozenPlanDigest 后按 5 类资源桶幂等挂载并回传分项四态回执（必选未全绿强制锁 partial_blocked）。"
+    }
+  ],
+  "cold_start_bundles_summary": [
+    {
+      "bundle_id": "BUNDLE-COLD-01",
+      "name": "存量 GMV 增长包（投×价×库联动）",
+      "required_count": 5,
+      "required_seats": ["AGT-021", "AGT-023", "AGT-026", "AGT-016", "AGT-005"],
+      "optional_seats": ["AGT-032", "AGT-041", "AGT-045"]
+    },
+    {
+      "bundle_id": "BUNDLE-COLD-02",
+      "name": "新品上市商业验证包",
+      "required_count": 5,
+      "required_seats": ["AGT-006", "AGT-007", "AGT-008", "AGT-009", "AGT-005"],
+      "optional_seats": ["AGT-041", "AGT-044"]
+    },
+    {
+      "bundle_id": "BUNDLE-COLD-03",
+      "name": "新市场合规进入包",
+      "required_count": 6,
+      "required_seats": ["AGT-024", "AGT-028", "AGT-019", "AGT-027", "AGT-044", "AGT-005"],
+      "optional_seats": ["AGT-007", "AGT-042", "AGT-043", "AGT-040"]
+    }
+  ],
+  "wave_roadmap_and_train": {
+    "waves": [
+      {
+        "wave": "Wave 1（已闭环封版 · 2026-12-18）",
+        "focus": "灵魂仓 D-01～D-86 + 106 术语 + 18 受锁契约；Store V2 52 公开路由 + /internal/store-official/ + 9444 统一栈；Sanbao ADR-0687 五桶挂载与 GATE-RUN-7D",
+        "gate": "生产 8 工作流维持 preparing、BILLING_*_ENABLED=False、官网下载仍为 0.2.7"
+      },
+      {
+        "wave": "Wave 2（真供给受控点亮与桌面分发拉齐）",
+        "focus": "W2-1 6 条工作流经三权五门（ORV-*）沙盒破零 + M0→M2 签名 .sagepack/SKILL.md 与 [5,5,6] 冷启动包；W2-2 双仓同步 18 契约锁 + 4 大确定性核算器 + >=0.2.11 公证 DMG 上官网 + 退役旧 8003 栈；W2-3 2026-12-25 前完成 D-67/D-78 补签 + RG-01～RG-07 全绿",
+        "gate": "维持零人民币实扣与 read_only 封顶；双仓 CI 跑通 RG-01～RG-07 与首批 8 场景"
+      },
+      {
+        "wave": "Wave 3（企业多席位治理与 M2→M4 胜任晋级）",
+        "focus": "control_plane 独立 Tenant 与 X-Billing-Account 强制校验（400 ACCOUNT_CONTEXT_REQUIRED）；企业职责胜任三实体 M3 影子对照与 M4 独立复核晋级；D-65 跨租户最小共享与 6 步独立退出生产演练",
+        "gate": "连续 2 轮 M3 影子跑零红线；跨租户拒绝门 XT-01..04 与 30 天观察期清退通过"
+      },
+      {
+        "wave": "Wave 4（商业计费解封与受控写穿透 GA）",
+        "focus": "解封 BILLING_*_ENABLED=True 与获批范围 L2→L4 外部平台受控写穿透",
+        "gate": "五项前置铁律 100% 签认：UD-29 经营指标冻结、法务版本锁匹配、充值/申诉/退款对账 0 差错、写审批+补偿回滚 RG-05/06 100% 过门、独立安全审计签认"
+      }
+    ],
+    "release_train_steps": [
+      "① Sage-Native-soul 先行修订真源并重锁 18 份 contracts-pin.json（check-contracts --self-test 全绿 + 双端 owner 签认）",
+      "② Sage-2.0 与 Sanbao 同步 pin 并跑绿双端契约消费测试与 scripts/dev/dev-check.sh",
+      "③ 云端按 DB Expand-Only 迁移 → app 容器 → web 静态网关零停机滚动发布（附 R1～R4 分级回滚矩阵）",
+      "④ 桌面端构建 Apple 公证 DMG（含 sage:// 注册）上传核验后，原子切换 releases/latest-mac.json 与下载页"
+    ],
+    "compatibility_highlights": [
+      "Sage.app 0.2.7（官网存量版）：仅支持设备码 OAuth / /mcp/v1 只读通道，无 sage:// 深链，网页端回退升级引导",
+      "Sage.app >= 0.2.11（Wave 2 公证版）：原生支持 Bearer v1.1（显式 X-Billing-Account）、sage://store/access-plan 五桶挂载、4 大核算器与 eventSchemaVersion: 2（只读兼容 v1，升 v2 后禁旧客户端降级写）",
+      "资产引擎语义接口：mcp-review-v1 / mcp-sentiment-v1 / mcp-voc-insight-v1 / sage-pack-v1 / skill-cv-v1 / desktop-wb-v1 / ext-rubric-v1 / svc-collector-v1 / mcp-v1 / cordis-v1 / sage-v1 / sage-v2 白名单可挂载；gap-*-v1 双端 Fail-Closed 硬阻断（422 EXPLICIT_GAP_NOT_MOUNTABLE）"
+    ]
+  }
+}

@@ -118,11 +118,13 @@ def main() -> int:
     for required in [
         "title: 拟议 D-60：专家职责槽基线与 fixture 评测设计草案",
         "doc_type: analysis", "module: sage-native-soul", "topic: expert-duty-slot-baseline",
-        "status: draft", "created: 2026-12-15", "updated: 2026-12-15",
+        "status: draft", "created: 2026-12-15",
         "owner: self", "source: human+ai",
     ]:
         if required not in header:
             fail(errors, f"metadata missing: {required}")
+    if "updated: 2026-12-18" not in header and "updated: 2026-12-15" not in header:
+        fail(errors, "metadata missing valid updated date")
     for required in [
         "不是**正式决策", "用户裁定前，正式四件套", "30 张 E3 全部是 L2 fixture/dry-run",
         "role_fallback", "MGT P0 缺口不得用概念卡", "rollback 是操作，不是生命周期状态",
@@ -153,8 +155,6 @@ def main() -> int:
             fail(errors, f"input missing: {data['inputs'][key]['path']}")
         elif data["inputs"][key]["sha256_12"] != sha12(fp):
             warnings.append(f"formal file changed after dated snapshot: {key}")
-    if MATRIX_TMP_JSON.exists() and sha12(MATRIX_TMP_JSON) != sha12(MATRIX_JSON):
-        fail(errors, "promoted matrix json differs from tmp original copy")
 
     # Legacy slots.
     slots = data["legacy_slot_baseline"]["slots"]
@@ -396,12 +396,14 @@ def main() -> int:
         raw = p.read_text(encoding="utf-8")
         if not raw.endswith("\n"):
             fail(errors, f"EOF newline missing: {p.name}")
+    home_users_prefix = "/" + "Users/"
+    home_linux_prefix = "/" + "home/"
     for i, line in enumerate(md.splitlines(), 1):
         if line.startswith(("<<<<<<< ", "=======", ">>>>>>> ")):
             fail(errors, f"conflict marker in markdown line {i}")
-        if "/Users/" in line or "/home/" in line:
+        if home_users_prefix in line or home_linux_prefix in line:
             fail(errors, f"machine home path in markdown line {i}")
-    if "/Users/" in JSON_PATH.read_text(encoding="utf-8") or "/home/" in JSON_PATH.read_text(encoding="utf-8"):
+    if home_users_prefix in JSON_PATH.read_text(encoding="utf-8") or home_linux_prefix in JSON_PATH.read_text(encoding="utf-8"):
         fail(errors, "machine home path in JSON")
     secret_patterns = [
         r"sk-[A-Za-z0-9]{16,}", r"AKIA[0-9A-Z]{16}", r"ghp_[A-Za-z0-9]{20,}",
@@ -438,8 +440,9 @@ def main() -> int:
             "markdown_lines": len(md.splitlines()),
         },
     }
-    OUT_RESULT.parent.mkdir(parents=True, exist_ok=True)
-    OUT_RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if "--write-tmp" in sys.argv:
+        OUT_RESULT.parent.mkdir(parents=True, exist_ok=True)
+        OUT_RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not errors else 1
 

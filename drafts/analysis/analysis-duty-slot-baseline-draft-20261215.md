@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: expert-duty-slot-baseline
 status: draft
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---
@@ -41,15 +41,15 @@ source: human+ai
 
 | 输入 | 路径 | SHA-256 前 12 位 |
 |---|---|---|
-| matrix_json | `drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json` | `0b0d4a47c213` |
-| matrix_md | `drafts/analysis/analysis-expert-capability-matrix-draft-20261215.md` | `5406ff04c538` |
-| decisions | `docs/architecture/sage-decisions-native-agenticos-stable.md` | `9023c51b50e3` |
-| modules_spec | `docs/product/sage-prd-modules-and-nodes-spec-stable.md` | `5c677ed4b12a` |
-| master_prd | `docs/product/sage-prd-native-operating-system-master-stable.md` | `6855fc4c7ca2` |
-| audit | `docs/architecture/sage-audit-five-repo-mece-capabilities-stable.md` | `26d5848b6c83` |
-| context | `CONTEXT.md` | `ea735a76d4b9` |
-| agents | `AGENTS.md` | `7de336d141dc` |
-| blueprint_html | `docs/product/sage-prd-native-operating-system-blueprint-stable.html` | `302cfb3a1e17` |
+| matrix_json | `drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json` | `eee366def062` |
+| matrix_md | `drafts/analysis/analysis-expert-capability-matrix-draft-20261215.md` | `f7101af049cd` |
+| decisions | `docs/architecture/sage-decisions-native-agenticos-stable.md` | `24c6618bcaf9` |
+| modules_spec | `docs/product/sage-prd-modules-and-nodes-spec-stable.md` | `fad93e7e2c62` |
+| master_prd | `docs/product/sage-prd-native-operating-system-master-stable.md` | `52023eb362c9` |
+| audit | `docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md` | `55e77df3550b` |
+| context | `CONTEXT.md` | `bf97e0fa572f` |
+| agents | `AGENTS.md` | `f3b7a298261a` |
+| blueprint_html | `docs/product/sage-prd-native-operating-system-blueprint-stable.html` | `913dae98278b` |
 
 本次只读复核结果（2026-12-15）：
 

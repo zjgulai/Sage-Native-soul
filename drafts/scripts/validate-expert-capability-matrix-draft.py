@@ -172,8 +172,10 @@ def main() -> int:
             'local_repro_grade_by_tier': summary.get('local_repro_grade_by_tier'),
         },
     }
-    out = ROOT / 'tmp/expert-capability-matrix-validation.json'
-    out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    if '--write-tmp' in sys.argv:
+        out = ROOT / 'tmp/expert-capability-matrix-validation.json'
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if not errors else 1
 

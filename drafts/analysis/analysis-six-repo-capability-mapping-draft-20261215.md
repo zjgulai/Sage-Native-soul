@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: six-repo-capability-mapping
 status: draft
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-18
 owner: self
 source: human+ai
 ---

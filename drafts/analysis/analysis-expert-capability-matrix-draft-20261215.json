@@ -63,7 +63,7 @@
     "inputs": {
       "orgmap": "paper_to_skills/paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json",
       "orgmap_sha256_12": "e36596064188",
-      "sage_html_sha256_12": "61a1e2a56b84",
+      "sage_html_sha256_12": "913dae98278b",
       "product_registry_sha256_12": "ea25e039eb67"
     }
   },

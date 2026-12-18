@@ -6,7 +6,7 @@
     "topic": "expert-duty-slot-baseline",
     "status": "draft",
     "created": "2026-12-15",
-    "updated": "2026-12-15",
+    "updated": "2026-12-18",
     "owner": "self",
     "source": "human+ai",
     "proposal_id": "proposed-D-60",
@@ -15,39 +15,39 @@
   "inputs": {
     "matrix_json": {
       "path": "drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json",
-      "sha256_12": "0b0d4a47c213"
+      "sha256_12": "eee366def062"
     },
     "matrix_md": {
       "path": "drafts/analysis/analysis-expert-capability-matrix-draft-20261215.md",
-      "sha256_12": "5406ff04c538"
+      "sha256_12": "f7101af049cd"
     },
     "decisions": {
       "path": "docs/architecture/sage-decisions-native-agenticos-stable.md",
-      "sha256_12": "9023c51b50e3"
+      "sha256_12": "24c6618bcaf9"
     },
     "modules_spec": {
       "path": "docs/product/sage-prd-modules-and-nodes-spec-stable.md",
-      "sha256_12": "5c677ed4b12a"
+      "sha256_12": "fad93e7e2c62"
     },
     "master_prd": {
       "path": "docs/product/sage-prd-native-operating-system-master-stable.md",
-      "sha256_12": "6855fc4c7ca2"
+      "sha256_12": "52023eb362c9"
     },
     "audit": {
-      "path": "docs/architecture/sage-audit-five-repo-mece-capabilities-stable.md",
-      "sha256_12": "26d5848b6c83"
+      "path": "docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md",
+      "sha256_12": "55e77df3550b"
     },
     "context": {
       "path": "CONTEXT.md",
-      "sha256_12": "ea735a76d4b9"
+      "sha256_12": "bf97e0fa572f"
     },
     "agents": {
       "path": "AGENTS.md",
-      "sha256_12": "7de336d141dc"
+      "sha256_12": "f3b7a298261a"
     },
     "blueprint_html": {
       "path": "docs/product/sage-prd-native-operating-system-blueprint-stable.html",
-      "sha256_12": "302cfb3a1e17"
+      "sha256_12": "913dae98278b"
     }
   },
   "baseline_validations": {

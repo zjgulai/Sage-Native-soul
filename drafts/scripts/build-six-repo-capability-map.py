@@ -292,15 +292,33 @@ def read_capabilities():
 
 
 def verify_and_build():
+    refresh_external = "--refresh-external" in os.sys.argv
     blocks = read_blocks()
     p2s = json.loads(blocks["p2s-data"])
     skill_ids = set(p2s["skillIndex"].keys())
-    vault = P2S_ROOT / "paper2skills-vault"
-    domains = {p.name for p in vault.iterdir() if p.is_dir() and p.name != "papers"}
-    wf_dir = P2S_ROOT / "paper2skills-skills/paper-workflow/definitions"
-    workflows = {p.stem for p in wf_dir.glob("*.yaml")}
-    orgmap = json.loads((P2S_ROOT / "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json").read_text(encoding="utf-8"))
-    org_count = int(orgmap.get("count", 0))
+    prev_snapshot = {}
+    if OUT_JSON.exists():
+        prev_snapshot = json.loads(OUT_JSON.read_text(encoding="utf-8")).get("snapshot", {})
+
+    use_live_p2s = refresh_external and (P2S_ROOT / "paper2skills-vault").exists()
+    if use_live_p2s:
+        vault = P2S_ROOT / "paper2skills-vault"
+        domains = {p.name for p in vault.iterdir() if p.is_dir() and p.name != "papers"}
+        wf_dir = P2S_ROOT / "paper2skills-skills/paper-workflow/definitions"
+        workflows = {p.stem for p in wf_dir.glob("*.yaml")}
+        orgmap = json.loads((P2S_ROOT / "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json").read_text(encoding="utf-8"))
+        org_count = int(orgmap.get("count", 0))
+    else:
+        if not prev_snapshot:
+            raise SystemExit("missing in-repo snapshot in analysis-six-repo-capability-mapping-draft-20261215.json")
+        domains = set(prev_snapshot.get("vault_numeric_top_level_dirs", []))
+        workflows = set(p2s.get("workflowIndex", {}).keys()) | {
+            r.partition(":")[2]
+            for _, refs, _ in CAP_MAP.values()
+            for r in refs
+            if r.startswith("workflow:")
+        }
+        org_count = int(prev_snapshot.get("orgmap_experts", 0))
     if org_count != 53:
         raise SystemExit(f"orgmap count {org_count} != 53")
 
@@ -370,42 +388,51 @@ def verify_and_build():
     ev_counts = collections.Counter(r["evidence"] for r in rows)
     pri_counts = collections.Counter(r["priority"] for r in rows)
 
-    head = subprocess.check_output(["git", "-C", str(P2S_ROOT), "rev-parse", "HEAD"], text=True).strip()
-    status = subprocess.check_output(["git", "-C", str(P2S_ROOT), "status", "--porcelain"], text=True).strip()
-    build_report = json.loads((P2S_ROOT / "playbook/build-report.json").read_text(encoding="utf-8"))
-    key_files = {
-        "playbook/build-report.json": P2S_ROOT / "playbook/build-report.json",
-        "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json": P2S_ROOT / "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json",
-        "paper2skills-skills/paper-workflow/definitions/wf-d-选品扫描.yaml": P2S_ROOT / "paper2skills-skills/paper-workflow/definitions/wf-d-选品扫描.yaml",
-    }
-    snapshot = {
-        "repository": "paper_to_skills",
-        "path": "../../paper_to_skills",
-        "git_head": head,
-        "git_status_clean": status == "",
-        "checked_on": "2026-12-15",
-        "build_report_generated_at": build_report.get("generated_at"),
-        "build_report_skill_pages": build_report.get("skill_pages"),
-        "build_report_domains": build_report.get("domains"),
-        "build_report_edges": build_report.get("edges"),
-        "build_report_playbook_targets": build_report.get("static_reference_contract", {}).get("playbook_targets"),
-        "workflow_definitions": len(workflows),
-        "orgmap_experts": org_count,
-        "expert_matrix_snapshot": {
-            "seats": 53, "legacy_slots": 167, "explicit_cards": 250,
-            "source": "drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json",
-            "note": "D-59 前日期快照，仅作候选线索；不表示 Sage 胜任或生产证据。",
-        },
-        "p2s_deep_dive_snapshot": {
+    if use_live_p2s:
+        head = subprocess.check_output(["git", "-C", str(P2S_ROOT), "rev-parse", "HEAD"], text=True).strip()
+        status = subprocess.check_output(["git", "-C", str(P2S_ROOT), "status", "--porcelain"], text=True).strip()
+        build_report = json.loads((P2S_ROOT / "playbook/build-report.json").read_text(encoding="utf-8"))
+        key_files = {
+            "playbook/build-report.json": P2S_ROOT / "playbook/build-report.json",
+            "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json": P2S_ROOT / "paper2skills-skills/playbook-generator/scripts/config/orgmap_experts_3plus50.json",
+            "paper2skills-skills/paper-workflow/definitions/wf-d-选品扫描.yaml": P2S_ROOT / "paper2skills-skills/paper-workflow/definitions/wf-d-选品扫描.yaml",
+        }
+        snapshot = {
+            "repository": "paper_to_skills",
+            "path": "../../paper_to_skills",
+            "git_head": head,
+            "git_status_clean": status == "",
+            "checked_on": "2026-12-15",
+            "build_report_generated_at": build_report.get("generated_at"),
+            "build_report_skill_pages": build_report.get("skill_pages"),
+            "build_report_domains": build_report.get("domains"),
+            "build_report_edges": build_report.get("edges"),
+            "build_report_playbook_targets": build_report.get("static_reference_contract", {}).get("playbook_targets"),
+            "workflow_definitions": len(workflows),
+            "orgmap_experts": org_count,
+            "expert_matrix_snapshot": {
+                "seats": 53, "legacy_slots": 167, "explicit_cards": 250,
+                "source": "drafts/analysis/analysis-expert-capability-matrix-draft-20261215.json",
+                "note": "D-59 前日期快照，仅作候选线索；不表示 Sage 胜任或生产证据。",
+            },
+            "p2s_deep_dive_snapshot": {
+                "source": "sage-prd-native-operating-system-blueprint-stable.html#p2s-data",
+                "counts": p2s["meta"].get("counts", {}),
+                "caveat": p2s["meta"].get("caveat", ""),
+            },
+            "key_file_sha256_12": {rel: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for rel, p in key_files.items()},
+            "vault_domain_dirs": len(domains),
+            "vault_numeric_top_level_dirs": sorted(domains),
+            "note": "build-report 为 2026-12-13 生成快照（provenance.commit 8ecf532，dirty=true）；当前仓库 HEAD 与文件计数在落盘前以本快照核验，不把 README 数字直接当成企业实绩。",
+        }
+    else:
+        snapshot = dict(prev_snapshot)
+        snapshot["p2s_deep_dive_snapshot"] = {
             "source": "sage-prd-native-operating-system-blueprint-stable.html#p2s-data",
             "counts": p2s["meta"].get("counts", {}),
             "caveat": p2s["meta"].get("caveat", ""),
-        },
-        "key_file_sha256_12": {rel: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for rel, p in key_files.items()},
-        "vault_domain_dirs": len(domains),
-        "vault_numeric_top_level_dirs": sorted(domains),
-        "note": "build-report 为 2026-12-13 生成快照（provenance.commit 8ecf532，dirty=true）；当前仓库 HEAD 与文件计数在落盘前以本快照核验，不把 README 数字直接当成企业实绩。",
-    }
+        }
+        head = str(snapshot["git_head"])
     summary = {
         "total_capabilities": len(rows),
         "fit_counts": {k: fit_counts.get(k, 0) for k in ["candidate", "supporting", "context", "none"]},
@@ -423,7 +450,7 @@ def verify_and_build():
             "topic": "six-repo-capability-mapping",
             "status": "draft",
             "created": "2026-12-15",
-            "updated": "2026-12-15",
+            "updated": "2026-12-18",
             "owner": "self",
             "source": "human+ai",
             "proposal_id": "proposed-D-61",
@@ -444,7 +471,7 @@ def verify_and_build():
         "topic: six-repo-capability-mapping",
         "status: draft",
         "created: 2026-12-15",
-        "updated: 2026-12-15",
+        "updated: 2026-12-18",
         "owner: self",
         "source: human+ai",
         "---",
