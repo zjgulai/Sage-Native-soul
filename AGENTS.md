@@ -5,20 +5,20 @@ module: sage-native-soul
 topic: reading-guide
 status: stable
 created: 2026-12-14
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: human+ai
 ---
 
 # Sage Native AgenticOS｜Sage 产品 PRD 与开发标准参照
 
-本仓库（`Sage-Native-soul`）是 **Sage 跨境品牌 Native AgenticOS** 的官方 PRD、决策总册与工程开发标准参照。本目录只维护经营架构、PRD、能力规划审计与可视化参照蓝图；相邻五个项目仅作资料来源与现状对照。
+本仓库（`Sage-Native-soul`）是 **Sage 跨境品牌 Native AgenticOS** 的官方 PRD、决策总册、跨产品机器契约真源与工程开发标准参照。本目录只维护经营架构、PRD、能力规划审计、机器契约锁与可视化参照蓝图；相邻六个来源与下游产品仓库仅作资料来源与实态对账参照。
 
 ## 正式四件套交付入口
 
 1. **[《Sage Native 经营系统全景架构与 PRD 总纲》（MD）](docs/product/sage-prd-native-operating-system-master-stable.md)**：十二条架构不变量、六层与端云控制面、25 个核心领域实体 Schema、双层闭环状态机（9 态事项＋8 阶段工单）、权限/四维独立复核/三类拦停风险承接规则与七大重放验收门禁。
 2. **[《Sage 全模块与专业节点详细设计方案》（MD）](docs/product/sage-prd-modules-and-nodes-spec-stable.md)**：Stitch SageOS 2.7 全部 13 个壳层页面模块（M01～M13）、企业控制面 8 大核心后台服务（SVC-01～SVC-08）、3 条主链 × 13 条 MECE 价值流 × 20 场景 / 52 卖家细分与八阶段门禁、全量 3+50（53 席）行业标准专家节点、D-59 已确认 16 个职责槽 / 9 个 MGT P0 补证槽、D-60 已裁定 legacy 槽基线 / 16 槽 68 个 fixture 任务 / 3 个独立核心实体、D-61 六仓能力来源基线、D-62～D-64 首批 18 包分波 / 来源三查 / 治理验收安排、D-65 跨租户协作授权、D-66 跨仓基线有条件追认、D-67 DEV-00 口头签认限期补签、D-68 跨产品契约真源、D-69 桌面首登静默建档、D-70 企业账户与治理租户、D-71 桌面 scope 拆分、D-72 鉴权通路收敛、D-73 目录真源与连接键、D-74 AccessPlan 桌面实现时机、D-75 UD-29 验收判据、D-76 被测物与环境冻结、D-77 四项验收责任、D-78 SRC-015 clean-room 替代路径、D-79 Store CI 路线、D-80 Store 公开策略与根依赖可复现、D-81 DEV-10 平台运营与合规底座、D-82 D-65 跨租户授权落点、D-83 数据迁移与零遥测边界、D-84 三仓拓扑、D-85 专家 Bundle 定义与首链落地、D-86 首链工作包与待确认收口、3 套冷启动行业包、117 项 `W-*` 工作的六仓方法基线与 paper2skills 深挖补充索引。
-3. **[《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（MD）](docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md)**：`Career / VOA / Native-ai-organ / AI组织变革 / Sage / paper_to_skills` 六仓 10 大域、36 子模块、108 项原子能力全量 MECE 抽取、8 项跨仓冲突裁决、三维完整性核验与 P0/P1/P2 实施路线。
+3. **[《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（MD）](docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md)**：`Career / VOA / Native-ai-organ / AI组织变革 / Sage / paper_to_skills` 六仓 10 大域、36 子模块、108 项原子能力全量 MECE 抽取、8 项跨仓冲突裁决、D-01～D-86 三维完整性核验、`paper_to_skills` `M0→M4` 净室晋级阶梯与 P0/P1/P2 实施路线。
 4. **[《Sage Native 经营系统完整 PRD 参照蓝图》（自包含离线 HTML）](docs/product/sage-prd-native-operating-system-blueprint-stable.html)**：首页是[经营地图](docs/product/sage-prd-native-operating-system-blueprint-stable.html#sec-atlas)。保留完整详案、架构图、状态机图与全局检索。双击文件即可离线查阅。
 
 ## 管理层阅读路径
@@ -30,12 +30,14 @@ source: human+ai
 
 「工作目录」并列展示 Sage 桌面目录与规划工作。参照关系不代表自动派单。管理层案例不是企业实际经营数据。
 
-## 决策总册与术语真源
+## 决策总册、术语与治理契约真源
 
-- **[决策、案例与方案总册（D-01～D-86）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 86 项已确认经营与产品决策的唯一权威正文（含案例、算例、备选取舍与来源索引）。
-- **[标准经营术语表](CONTEXT.md)**：统一产品、设计、研发与经营语言（103 项已澄清术语）。
-- **[跨产品契约之家](docs/contracts/README.md)**：D-68 裁定的跨产品契约唯一真源；当前含 Store 注册/访问 v1、桌面 Bearer v1.1、事项重放 v1、AccessPlan/AccessReceipt v1、首链 binding 清单与桌面静默建档 v1，共享 fixture 由两端 consumer test 读取。
-- 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
+- **[决策、案例与方案总册（D-01～D-86）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 **86 项**已确认经营与产品决策（含原位勘误、案例、算例、备选取舍与来源索引）的唯一权威正文。
+- **[标准经营术语表（106 项）](CONTEXT.md)**：统一产品、设计、研发与经营语言（**106 项**已澄清术语，含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧边界）。
+- **[UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)**：内化追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签门禁（截止 `2026-12-25`）与 `D-78 / D-63` Clean-Room 净室扫描状态。
+- **[双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)**：定义 Wave 1～Wave 4 硬准入/准出门禁（含商业计费与受控写解封五项前置铁律）、三仓锁步发版列车 SOP 与分级回滚矩阵，以及 `Soul Contract Epoch × Store API × Sage.app × 资产引擎语义版本` 跨端兼容判定准则。
+- **[跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)**：D-68 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **18 份**契约文件的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.1、事项与 `RG-01～RG-07` 双层重放 v1、合一版 `AccessPlan/AccessReceipt` v1、四大跨境确定性核算器 v1、`D04-05` 卖家禁用标识符机器规则集 v1、首链与冷启动席位绑定清单及桌面静默建档 v1，共享 fixture 由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 读取。
+- 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [UD 清单](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#ud-ledger) · [GAP 清单](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#gap-ledger) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
 
 ## 六类能力接入与验收标准
 
@@ -46,4 +48,4 @@ source: human+ai
 ## 增量维护与授权边界
 
 - 后续每次收到用户明确决策答复，先按[增量维护规则](docs/architecture/sage-decisions-native-agenticos-stable.md#maintenance)更新决策总册与术语表，再同步更新四件套 PRD 与离线 HTML 蓝图，保持「一条事实只有一个家」。
-- 严禁将静态设计契约、注册表或 UI 入口汇报为生产运行证据。记录决策与交付 PRD 不授予修改 Sage 产品源码、提交推送、生产发布或执行外部真实经营动作的权限。
+- 严禁将静态设计契约、注册表或 UI 入口汇报为生产运行证据。下游双仓虽已完成壳层门禁、Store V2 路由与 `AccessPlan` 挂载框架，但生产 8 条工作流仍为 `preparing`、4 项 `BILLING_*_ENABLED=False` 未解封人民币实扣、波 2 真实载荷与 `UD-29` 商业数值仍待准入签署。记录决策与交付 PRD 不授予修改下游产品源码、提交推送、生产发布或执行外部真实经营动作的权限。

@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: native-agenticos-decisions
 status: stable
 created: 2026-12-14
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: human+ai
 ---
@@ -28,7 +28,7 @@ source: human+ai
 - **待确认**：列出本轮未定的业务参数、设计细节或证据缺口。若后续决定缩小了缺口，给出跳转。每轮末尾的 Q 编号指向访谈定位表。
 - **依据**：决定以访谈答复为准。其他项目的设计、代码片段和外部产品只作参照。各项目编号独立，不能用同号记录相互替换。
 
-[术语](../../CONTEXT.md) · [架构总览](#architecture) · [企业配置边界](#config) · [实施差距](#gaps) · [未决问题](#open) · [来源与行号](#sources) · [增量维护](#maintenance)
+[术语（106 项）](../../CONTEXT.md) · [UD/GAP 与签认治理台账](sage-governance-ud-gap-signoff-ledger-stable.md) · [架构总览](#architecture) · [企业配置边界](#config) · [实施差距](#gaps) · [未决问题](#open) · [来源与行号](#sources) · [增量维护](#maintenance)
 
 [管理决策权](#management) · [岗位发布与隔离](#release) · [跨工单交接](#case-handoff) · [八阶段工单协议](#stages) · [Shopify 试点边界](#shopify) · [外部调研索引](#external)
 
@@ -602,7 +602,7 @@ source: human+ai
 
 **2026-12-18 期限容量兼容参数冻结规则确认（本会话 E98）**：上述 Q13 采纳「通用标准规定必填项和失效行为，具体值进入版本化类型/方案适配清单」。按实际需要明确支持的 Sage 构建、资产版本、协议和环境，请求/文件容量、确认有效期、查询/停止超时、幂等记录期限、知识时效、证据及数据保留期限，以及维护方、生效版本和变更影响。相关安全或执行参数缺失时阻塞对应操作，不阻塞不依赖该参数的合法只读或静态工作；不使用隐藏默认值，不因超时将未知变成成功/失败，不因记录过期获得重新执行许可。具体协议、数值和真实部署仍须相应权威方与实际实现核验，不由标准制定自动确认。以上四项是制定与签认规则，不授予产品编码、安装、付费、客户数据处理或发布权限。[来源](#e95-e98-source)
 
-**2026-12-18 六类接入与验收标准整体定稿（本会话 E99）**：用户原答「确认定稿，同步更新表格和 HTML」，据此确认三轮 E86～E98 的完整标准稿，包括共用要求、六类最低专项、组合覆盖、专业判据制定与冻结、四项责任、参数规则、开发交付及验收签认清单。已确认正文晋升为[《六类能力面向 Sage 的接入与验收标准》](../api/sage-standard-six-type-access-and-acceptance-stable.md)，草稿保留历史引用入口，不维护第二份规范正文；工作簿与两份 HTML 派生同步。定稿范围是通用规范与最低要求，不冻结各能力的实际协议、版本、价格、期限、阈值、具名责任或测试环境，不关闭现有实施及运行证据缺口；原52场景、80合成例、65项决策、108能力和25实体计数不变。此答授权本仓文档及表格同步，不授予产品源码实施、实际安装/调用、客户数据处理、真实经营动作、Git提交推送或生产发布权限。[来源](#e99-source)
+**2026-12-18 六类接入与验收标准整体定稿（本会话 E99）**：用户原答「确认定稿，同步更新表格和 HTML」，据此确认三轮 E86～E98 的完整标准稿，包括共用要求、六类最低专项、组合覆盖、专业判据制定与冻结、四项责任、参数规则、开发交付及验收签认清单。已确认正文晋升为[《六类能力面向 Sage 的接入与验收标准》](../api/sage-standard-six-type-access-and-acceptance-stable.md)，草稿保留历史引用入口，不维护第二份规范正文；工作簿与两份 HTML 派生同步。定稿范围是通用规范与最低要求，不冻结各能力的实际协议、版本、价格、期限、阈值、具名责任或测试环境，不关闭现有实施及运行证据缺口；原 52 场景、80 合成例、86 项决策（D-01～D-86）、108 能力和 25 实体计数不变。此答授权本仓文档及表格同步，不授予产品源码实施、实际安装/调用、客户数据处理、真实经营动作、Git提交推送或生产发布权限。[来源](#e99-source)
 
 **案例**：企业 A 按品牌、美国市场、Amazon 渠道叠加配置。企业 B 采用 OEM 模式，需要专有评估节点和非标准 ERP 连接。美国站与德国站可以采用两条库存安全线。两站都不能把缺少库存证据解释为供给充足。
 
@@ -1860,12 +1860,12 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 ### D-58｜当前项目作为 Sage PRD 与开发标准参照，交付形态与深度标准是什么？
 
 **决定**：在 `Sage-Native-soul/docs/` 交付「完整四件套」正式 PRD 与开发标准参照（非简化骨架）：
-1. 《Sage Native 经营系统全景架构与 PRD 总纲》（Markdown）：固化 D-01～D-61 决策、六层架构、完整领域模型、双层状态机、权限/独立复核/例外/风险承接规则与工程红线。
+1. 《Sage Native 经营系统全景架构与 PRD 总纲》（Markdown）：固化 D-01～D-86 决策、六层架构、完整领域模型、双层状态机、权限/独立复核/例外/风险承接规则与工程红线。
 2. 《Sage 全模块与专业节点详细设计方案》（Markdown）：完整详述 Stitch 2.7 全部 13 个壳层页面模块、8 大后台控制面核心服务、3 条经营主链/13 条 MECE 价值流/20 场景/八阶段协议与 3+50 专家专业责任节点规格。
 3. 《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（Markdown）：从 `Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills` 无遗漏无重叠抽取全部能力规划，核验源码实现态/设计契约/跨仓冲突裁决与 P0/P1/P2 建设路线。
 4. 《Sage Native 经营系统完整 PRD 参照蓝图》（单文件离线自包含 HTML）：完整承载全部架构、决策、模块、节点与 MECE 矩阵，支持目录导航、全局搜索、多维筛选与原生架构/状态图示。
 
-**案例**：产品与研发团队可直接从四件套拆解迭代史诗与开发票据，每项能力均能回溯到六仓源文件、决策号（D-01～D-61）及真实证据状态，不混淆设计契约与已上线代码。
+**案例**：产品与研发团队可直接从四件套拆解迭代史诗与开发票据，每项能力均能回溯到六仓源文件、决策号（D-01～D-86）及真实证据状态，不混淆设计契约与已上线代码。
 
 **方案**：以 Markdown 为权威文本真源，以离线自包含 HTML 为高密度可视化交互参照门户，统一由 `AGENTS.md` 索引导航。
 
@@ -1929,7 +1929,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
    - 不得从 `role_fallback`、LLM 业务标签、卡片数量或本地复现提高覆盖；候选与证据等级沿用矩阵快照，不因 D-60 变成胜任证据。完整 167 行处置台账见草案 §3 与机器可读 JSON。
 2. **16 个新职责槽 fixture 评测电池**：确认 16 槽共 68 个 fixture 任务（`DUTY-AGT-005-01`、`DUTY-AGT-005-02`、`DUTY-AGT-049-01`、`DUTY-AGT-049-02` 各 5 个，其余 12 槽各 4 个；每个 4 子情形），以及“硬门禁 100%＋功能评分子任务 ≥80%”、连续 2 轮冻结版本达标＋复核人签署后才可进入 Shadow 的阈值与复核人安排；任何 fixture 通过不授予经营授权，不连接外部平台；逐任务定义见草案 §4 与 JSON。
 3. **9 个 MGT P0 治理缺口证据规格**：确认各缺口必需原始证据、反例、4 个 fixture（4 类子情形）、验收门槛、允许/禁止证据、复核人、FREEZE/NEED_EVIDENCE 条件与影子评测入口；不得以概念卡、LLM 业务标签或卡片数量填充，已有 E3 候选也不缩短 P0 门槛。完整规格见草案 §5 与 JSON。
-4. **裁定点 A：三类独立核心领域实体**：采用 A1。`DutySlot`、`CapabilityCandidate`、`CompetencyEvidence` 设为独立核心领域实体，核心实体由 22 个调整为 25 个；`EnterpriseExpert.competency_records[]` 改为引用 `CompetencyEvidence` 证据 ID。`DutySlot` 为行业标准只读版本目录，`CapabilityCandidate` 为候选台账，`CompetencyEvidence` 为只追加胜任证据；三者均不授予经营权限，授权继续由独立委托实体管理。
+4. **裁定点 A：三类独立核心领域实体与双层账本分域（2026-12-19 原位勘误澄清）**：采用 A1。`DutySlot`、`CapabilityCandidate`、`CompetencyEvidence` 设为独立核心领域实体，核心实体由 22 个调整为 25 个；`EnterpriseExpert.competency_records[]` 改为引用 `CompetencyEvidence` 证据 ID。`DutySlot` 为行业标准只读版本目录，`CapabilityCandidate` 为候选台账，`CompetencyEvidence` 为只追加胜任证据；三者均不授予经营权限，授权继续由独立委托实体管理。**双层分域铁律**：① 本决定新增的第 23～25 核心实体严格归属**企业经营控制面职责胜任域（Enterprise Control-Plane Competency Domain）**，按 `OperatingScope` 六维元组评定企业长期 AI 专家在真实/影子经营中的 `M3→M4`（`L0→L2`）职责胜任力；② 下游 `Sage-2.0` 已上线的 `desktop_governance.0002_ud04_capability_ledger` 三张不可变表（`DutySlotEvent / CapabilityCandidateRecord / CompetencyEvidenceRecord`）严格归属**云端供给侧准入与技术门禁凭证台账（Supply-Side Candidate & Technical Gate Ledger）**，仅证明 Store 资产通过 `/internal/store-official/` 五道准入硬门达到 `M2` 供给上架就绪，**绝不等同于企业职责槽已获胜任证据或经营执行授权**。
 5. **裁定点 B：两项无直接原子能力承接职责**：`DUTY-AGT-004-01` 组织能力供需研判暂保留为职责缺口（不新增原子能力，不将相邻能力写成覆盖）；`DUTY-AGT-049-02` 接管恢复仅登记为既有局部步骤映射（`D05-06`、`D08-08`、`D03-05`、`D03-11`、`D09-01`、`D10-07`），明确为非组合能力、不构成覆盖、不提升证据态。D-60 不新增第 109 项原子能力；108 项原子能力、证据状态与 P0/P1/P2 数量均不变。
 6. **边界不变**：七大端到端回放门禁不变，不新增第八个门禁；本轮不执行 fixture，不证明任何职责槽已实现、任何专家已胜任或任何动作获授权。
 
@@ -2039,7 +2039,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 **案例**：Store 的 `00-MASTER-PLAN` 自称「已冻结基线 · 架构定稿」并列出 F-01～F-05 五条铁律（Clean-Room 经营范围、UD-29 功能判据先行、合成 fixture、三实体分域、首批只读发现与受控试用边界），已事实回应灵魂仓《Store 前后端重构交接》待裁 7 项中的 A 前端形态、B 域名/登录态、D UD-29 数值口径、E D-63 来源门、F 测试数据、G AccessPlan/回执归属；Sage 的 ADR-0682 已把工单交付验收与经营结果复核分离，并经提交 `1fc258967` 实现 D-51 子集。按本决定，上述内容不因产品仓自称冻结而自动成为灵魂仓决策，也不因灵魂仓仍写「待裁」而回退已写实现。
 
-**方案**：由灵魂仓按本决定出具逐项追认清单：追认项并入既有 D 编号或续编新 D 编号，驳回项写明理由及保留或回退边界；追认以技术核验与独立复核结论为据；产品仓 ADR 在正文标注「已由灵魂仓 D-xx 追认」或「已驳回」。Store 重构交接的 12 张 TKT 与 6 份 ADR 同属追认对象；逐项核验对照灵魂仓 D-01～D-65 与六类接入标准 E86～E99。
+**方案**：由灵魂仓按本决定出具逐项追认清单：追认项并入既有 D 编号或续编新 D 编号，驳回项写明理由及保留或回退边界；追认以技术核验与独立复核结论为据；产品仓 ADR 在正文标注「已由灵魂仓 D-xx 追认」或「已驳回」。Store 重构交接的 12 张 TKT 与 6 份 ADR 同属追认对象；逐项核验对照灵魂仓 D-01～D-86 正式决策基线与六类接入标准 E86～E99。
 
 **备选与取舍**：B 驳回回退会丢弃已通过技术评审的 0024 迁移与 `store_v2_*` 实现，并重启待裁；C 现状追认会让产品仓自裁即事实、灵魂仓权威名存实亡，口径漂移将反复发生。本决定的代价是追认清单须成批人工核验，且核验完成前相关实现不扩大功能面。
 
@@ -2434,8 +2434,8 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 7. **桌面静默建档（D-69）**：仅对已验证 email 自动建档，无则回退 browser-first；防滥用阈值 IP 3 次/时、10 次/日，设备指纹 2 次/日，超限 `429 PROVISIONING_RATE_LIMITED`；审计记 issuer、sub_hash、email_verified、account_id、ip_hash、device_hash、ua_hash、decision；同事务创建 personal Tenant 与 personal BillingAccount，幂等键 `(issuer, sub)`；`desktop-bearer-contract` §8 与 `account-identity-contract` 并入 `docs/contracts/desktop-identity-provisioning-v1.md`。
 8. **桌面 scope 过渡（D-71）**：过渡至 2026-03-31 或 Sage 0.2.0 强制更新，以先到者为准；审计字段 event_type、actor、credential_id、scope_used、role、route、method、tenant_id、account_id、decision、request_id 写入 Store `AuditEvent`，保留 365 天；`SAGE_DESKTOP_STORE_SCOPE` 由 Sage 平台负责人补全；其余管理写路由全部归 `desktop.governance.write`。
 9. **鉴权通路收敛（D-72）**：无头执行器使用用户 bearer 派生的 15 分钟受限凭据，绑定 user、tenant、purpose，限定单次 run；保留用户级可撤销 key 作备选。统一审计字段 actor、credential_path、credential_id、account、tenant、purpose、action、result、request_id、time，入 `AuditEvent` 保留 365 天；Django `CredentialRegistry` 登记会话/键并每请求校验停用位；用途枚举 `external_ai_tool`、`automation`、`headless_executor`、`internal_ops`。
-10. **目录绑定（D-73）**：`capability-binding.v1.json` 首批只出 AGT-006 9 槽、首链 6 个工作流、数据上传与 Shopify 连接器；`seat-bindings.v1.json` 字段为 seat_id、duty_slot_ids、store_seat_ref、template_version、capability_refs、status；`capability_refs` 为多对多，每项带 `capability_id`＋semver 版本范围；`ASSET_REGISTRY` 在首链验收后、公开目录前迁为数据库/契约驱动，静态表留作离线回退。
-11. **AccessPlan（D-74）**：本轮先落 `access-plan` 与 `access-receipt` 两份 v1 契约及拒绝码，不扩 [D-62](#d-62) 首批 18 包；桌面实现与 `user-sentiment-analysis` 全链同波、排在 18 包后；DTO 含 plan_id、capability_id、asset_slug、version、host_mode、status、issued_at、expires_at、receipt_required 与回执 host_state（accepted/rejected/expired/failed）、evidence_ref；跨系统引用校验以 [D-73](#d-73) 绑定清单与 Sage 事项权威为准，不用正则。
+10. **目录绑定与不可变席位主键（D-73，2026-12-19 原位勘误）**：`capability-binding.v1.json` 首批只出 AGT-006 9 槽、首链 6 个工作流、数据上传与 Shopify 连接器；`seat-bindings.v1.json` 字段为 `seat_id`、`duty_slot_ids`、`store_seat_ref`、`template_version`、`capability_refs`、`status`；**所有跨仓契约、注册表与绑定清单引用专家席位时，必须使用不可变标准席位 ID（`MGT-001..003`、`AGT-001..050`）作为唯一稳定连接键，严禁使用随数组排序漂移的序号型 `specialist-seat-01..50`（卖家公开视图仍按 D04-05 物理剥离内部 ID，仅展示标准岗位业务名称）**；`capability_refs` 为多对多，每项带 `capability_id`＋semver 版本范围；`ASSET_REGISTRY` 在首链验收后、公开目录前迁为数据库/契约驱动，静态表留作离线回退。
+11. **AccessPlan 状态机与桌面五类归口（D-74，2026-12-19 原位勘误）**：本轮冻结 `access-plan` 与 `access-receipt` v1 契约及拒绝码，不扩 [D-62](#d-62) 首批 18 包；对照双仓已上线实证（`Sage-2.0@5e46681c` 与 `Sanbao@d8b04e2` `ADR-0687`），原位修正线协议状态机与归口桶定义——① **分项回执四态**：`succeeded | failed | pending | unknown`；② **计划与回执聚合态**：`issued | claimed_pending | succeeded | partial_blocked | failed | superseded`（未认领超时为 `expired`），凡必选（`all`）组件未全部 `succeeded` 时，即使保留已就绪的安全可复用组件，整方案聚合态亦强制锁定为 **`partial_blocked`** 并硬拦截自动化与关联方案运行；③ **桌面资源五类归口桶**：统一对齐 `Sanbao` 真实 5 类归口（**`工作流 / 专家 / 知识中心 / 扩展 / 自动化`**，其中 `自动化` 挂载默认锁死 `enabled: false` 待有权人独立启用）；④ 跨系统引用校验以 [D-73](#d-73) 绑定清单与 Sage 事项权威为准，不用纯正则。
 12. **被测物冻结（D-76）**：冻结 Sage `d8b04e2`（0.2.11 测试构建）与 Store main `abc5ce6`，冻结时间 2026-12-18；消费测试分支在验收前合入 main 后以新 main 重冻。DR-01～17 由周健填写、李梁确认；B 为本地 compose 合成环境，C 为隔离 staging＋fake IdP，由用户以企业方授权；8 个高价值场景由李梁签认。
 13. **四项验收责任（D-77）**：制作周健（AI 起草仍具名制作人）；Sage 接入由 Sage 研发承担，允许制作人兼任；独立验收李梁，不得与制作/接入同一人或同一会话，须声明无利益冲突；发布由用户以企业方名义签认。账本字段 role、signer、authority_basis、subject_sha256、scope、signed_at、conflict_declaration、evidence_refs。
 14. **VAL 与补签时点（D-75/D-67/D-66）**：VAL-01～04 与 D-85 护栏同步，在真实企业采用验收前由企业方与数据治理方签署；E2E03/E2E04 在数值冻结前只写「功能与状态机通过，经营结果未判定」；UD-29 由李梁同步。D-67 三份口头 PASS 与 D-66 越波 `WP-D03-02` 均限 2026-12-25 补签；门禁落 Sage `scripts/gates`，责任人 Sage 平台负责人；补签记录写入对应 DEV-00 档案 YAML 头与 `docs/evidence/dev-00/README.md`。
@@ -2446,9 +2446,9 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 19. **契约 owner（D-68）**：Sage 侧周健，Store 侧李梁；共同签契约版本号；接口 owner 不参与同版本独立验收签认。OpenAPI 3.1 仅作从 JSON Schema 生成的辅助视图，不作真源。`docs/contracts/` 首批契约已迁入并版本化（Bearer v1.1、matter-event-replay v1），consumer test 已落两仓。
 20. **根级联调与 Store 公开（D-84/D-80）**：根级脚本放 `scripts/dev/`（dev-up.sh、dev-check.sh），说明放 `docs/workflows/cross-repo-dev-stable.md`；契约 pin 用 `contracts-pin.json`（soul_commit＋每份契约版本＋sha256），CI 按 pin 检出灵魂仓并设 `SAGE_CONTRACTS_DIR`，本地同 pin 校验，不用子模块不复制；Store 在首链验收与 clean-room 审计后公开，目标 2027-01-31，剔除运营数据、凭据、私有配置、内部文档与客户数据。
 21. **冷启动行业包（D-57）**：存量增长＝AGT-021 北辰、023 自航、026 衡价、016 知量、005 守衡；新品验证＝006 听澜、007 望野、008 拓新、009 定形、005 守衡；新市场进入＝024 拓域、028 译境、019 通途、027 守店、044 安界、005 守衡。晋级 L1＝连续 2 轮影子跑＋硬门 100%＋功能 ≥80%；L2＝真实企业采用并完成结果复核。
-22. **职责槽 fixture 与三实体（D-60）**：68 个 fixture 全量执行，硬门 100%＋功能 ≥80%，失败样例复盘只校准通过率、不改门禁；`DutySlot`、`CapabilityCandidate`、`CompetencyEvidence` 在首链模板清单前出 DDL/索引/迁移与 API 响应 Schema；`DUTY-AGT-004-01` 保留显式缺口，本轮不新增原子能力；`DUTY-AGT-049-02` 保留 legacy 槽、不扩单一 owner、登记为缺口。
+22. **职责槽 fixture 与双层三实体分域（D-60，2026-12-19 原位勘误）**：68 个 fixture 全量执行，硬门 100%＋功能 ≥80%，失败样例复盘只校准通过率、不改门禁；企业经营控制面 `DutySlot`、`CapabilityCandidate`、`CompetencyEvidence`（按 `OperatingScope` 评定 `M3→M4` 企业专家职责胜任）在首链模板清单前于 `control_plane` 出 DDL/索引/迁移与 API 响应 Schema，与 `Sage-2.0` 已落库的 `desktop_governance.0002_ud04_capability_ledger` 云端供给侧准入与技术门禁凭证台账（仅证明资产过 Store 五道硬门达 `M2` 供给就绪）严格分域、禁止混同；`DUTY-AGT-004-01` 保留显式缺口，本轮不新增原子能力；`DUTY-AGT-049-02` 保留 legacy 槽、不扩单一 owner、登记为缺口。
 23. **旧项执行口径（D-58/D-62/D-63/D-64/D-65/D-66/D-79）**：D-58 每轮 Sage 验收后 3 个工作日内同步，脚本 `scripts/check-evidence-sync.mjs`，灵魂仓维护人主责；D-62 13 个空依赖数组开工前由包主责补全、契约 owner 复核；D-63 首批 56 行 `source_revision` 施工前逐行冻结，缺版本不放行，52 仓不入首批；D-64 52 场景按适用子集执行，DR-01～17 填毕，费用上限 0；D-65 最小签署主体＝各租户治理主体，白名单按 D-82 `scope_fields`，留存＝授权期＋30 天观察，执行权不下放，跨境先过合规前置；D-66 `WP-D03-02` 补签同 D-67 限 2026-12-25，D6 契约与消费测试已完成；D-79 quick＝11 个后端模块＋3 个离线审计＋web-store typecheck/test，full＝47 模块＋7 py 审计＋3 cjs 审计＋构建，runner＝ubuntu-latest，`gate-result` 字段与 Sage 同构。
-24. **企业账务与 control_plane（D-70）**：`/api/desktop/billing` 返回 `account_context`（account_id、kind、tenant_id、tenant_name、role）＋billing_summary＋credits＋subscription＋invoices；缺账户上下文头即 `400 ACCOUNT_CONTEXT_REQUIRED`，切换账户时清除本地缓存与投影；`control_plane` 先作为 Store 仓内独立 Django app（同一部署体），SVC-01 租户/身份与 SVC-02 账户/计费先行，SVC-03～08 随后迁入，不另起微服务。
+24. **企业账务上下文契约统一与 `control_plane`（D-70，2026-12-19 原位勘误）**：严格区分两类桌面 Bearer 请求——① **账户枚举引导请求**（如 `/api/desktop/store/accounts` 或初始账户上下文发现，允许无 `X-Billing-Account` 请求头发现当前已验证身份名下可用的个人/组织主体清单）；② **绑定计费/治理主体的账务与供给请求**（如 `/api/desktop/billing` 返回 `account_context{account_id, kind, tenant_id, tenant_name, role}`＋`billing_summary`＋`credits`＋`subscription`＋`invoices`，以及配额/运行/接入/治理请求：缺失或未确认上下文头时必须失败闭合返回 `400 ACCOUNT_CONTEXT_REQUIRED`，严禁静默回退个人 `BillingAccount`；首登静默建档触发防滥用配额限流时返回 `429 PROVISIONING_RATE_LIMITED`）；桌面切换账户时清除本地缓存与投影；`control_plane` 先作为 Store 仓内独立 Django app（同一部署体），SVC-01 租户/身份与 SVC-02 账户/计费先行，SVC-03～08 随后迁入，不另起微服务。
 
 **案例**（2026-12-18 只读核对，非运行证据）：Sage main 为 `d8b04e2`，Store main 为 `abc5ce6`；Store 现有 47 个 `*_tests.py`，无 `Tenant`/`TenantMembership`/`OrgUnit` 表，模板订阅仍无 SKU 与权益表；`docs/contracts/` 已有 Bearer v1.1 与 matter-event-replay v1 两份契约及两端 consumer test。按本决定，先把 7 个工作包与 36 例 fixture 作为首链并发输入，再做 AccessPlan 契约冻结与真实企业采用前签署；收费、公开与补签按各自时点执行。
 
@@ -2466,17 +2466,19 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ## 十三、目标架构与现有材料的差距
 
+> **仓内权威治理追踪主表（2026-12-19 内化）**：全量 `UD-01～UD-30` 统一决策状态、`GAP-01～GAP-20` 架构缺口闭合矩阵、`D-67` 口头签认补签倒计时门禁（`2026-12-25` 截止）与 `D-78 / D-63` Clean-Room 净室扫描追踪表已统一内化落盘于 [《UD/GAP 与签认治理追踪台账》](sage-governance-ud-gap-signoff-ledger-stable.md)。本章保留 `GAP-01～GAP-08` 原始论证上下文。
+
 以下是 2026-12-14 的资料核对。每一项先说明材料能证明什么，再说明缺少什么证据。验证方法是建议，不是新决策或已运行的测试。
 
 ### 1. 交付物验收不能证明经营事项可以结案
 
-[事项状态投影](../../../Sage/apps/sage-shell/src/domain/business-matter.ts) 第 1002–1019 行中，`receipt-recorded` 分支收到 `accepted` 后把 `conclusion` 设为 `completed`。这一分支直接使用交付物的验收结论。它没有同时检查经营观察期、整体目标与未结义务。不能仅凭这个值证明已经完成 [D-01](#d-01) 和 [D-29](#d-29) 要求的复核。
+事项状态投影（`外部来源：Sage/apps/sage-shell/src/domain/business-matter.ts`） 第 1002–1019 行中，`receipt-recorded` 分支收到 `accepted` 后把 `conclusion` 设为 `completed`。这一分支直接使用交付物的验收结论。它没有同时检查经营观察期、整体目标与未结义务。不能仅凭这个值证明已经完成 [D-01](#d-01) 和 [D-29](#d-29) 要求的复核。
 
 **核验办法**：用 [D-02](#d-02) 的大促重放两张工单。检查两张工单都通过验收、利润率仍未达标时，经营主责能否记录未达标结论。再用 [D-30](#d-30) 的数据更正确认原决定、原证据与更正后的判断能否分别追溯。
 
 ### 2. 本机持久化不能证明企业工作可以连续运行
 
-[产品边界](../../../Sage/README.md) 第 57–67 行描述本机优先的桌面工作台。[产品手册](../../../Sage/docs/product/product-manual-sage-user-guide-and-closure-roadmap-stable.md) 第 140–142、245–251 行区分事项与会话，并将协作中心限定为本机台账。[ADR-0613](../../../Sage/docs/adr/ADR-0613.md) 第 87–91 行把特定获批长任务的持续执行交给原产品。三项材料都不能证明任意企业任务可以在关机后持续运行。
+产品边界（`外部来源：Sage/README.md`） 第 57–67 行描述本机优先的桌面工作台。产品手册（`外部来源：Sage/docs/product/product-manual-sage-user-guide-and-closure-roadmap-stable.md`） 第 140–142、245–251 行区分事项与会话，并将协作中心限定为本机台账。ADR-0613（`外部来源：Sage/docs/adr/ADR-0613.md`） 第 87–91 行把特定获批长任务的持续执行交给原产品。三项材料都不能证明任意企业任务可以在关机后持续运行。
 
 **核验办法**：按 [D-11](#d-11) 的 20 个 SKU 分批交付。分别验证关闭会话、关闭桌面程序、设备离线和委托人失权时的行为。核对谁触发续做、谁有权读成本、谁接责、何时重算，以及两个设备能否核对同一版本。
 
@@ -2484,9 +2486,9 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### 3. 专家目录、能力准入与本次动作许可不是同一事实
 
-[专家目录](../../../Sage/apps/sage-shell/src/product/expert-registry.generated.ts) 第 1–13 行说明这是展示内容，不是运行身份、授权或可执行预设。[预设清单](../../../AI组织变革/docs/10-platform/deepseek-harness/preset-blueprints/manifest.json) 第 1–8 行标记为 `design_only_not_importable`。这两处都不能证明某位专家已经满足具体任务的胜任要求。
+专家目录（`外部来源：Sage/apps/sage-shell/src/product/expert-registry.generated.ts`） 第 1–13 行说明这是展示内容，不是运行身份、授权或可执行预设。预设清单（`外部来源：AI组织变革/docs/10-platform/deepseek-harness/preset-blueprints/manifest.json`） 第 1–8 行标记为 `design_only_not_importable`。这两处都不能证明某位专家已经满足具体任务的胜任要求。
 
-[能力登记规则](../../../Sage/docs/notes/proposed/architecture/2026-09-29-capability-registry-governance.md) 第 13–25 行区分七种事实：已挂载 `mounted`、已观测 `observed`、已启用 `enabled`、已准入 `approved`、兼容 `compatible`、已授权 `authorized`、可用 `available`。这七个词中只有 `approved` 是该登记体系的生命周期状态。它们不是七个依次通过的阶段。
+能力登记规则（`外部来源：Sage/docs/notes/proposed/architecture/2026-09-29-capability-registry-governance.md`） 第 13–25 行区分七种事实：已挂载 `mounted`、已观测 `observed`、已启用 `enabled`、已准入 `approved`、兼容 `compatible`、已授权 `authorized`、可用 `available`。这七个词中只有 `approved` 是该登记体系的生命周期状态。它们不是七个依次通过的阶段。
 
 **核验办法**：按 [D-26](#d-26) 的任务范围，核对专家版本、支持条件、独立完成记录与关键纠正。另查本次执行所用的连接、工具、组织授权和业务规则。不能把工作流目录中的验证级别或其他项目的管理级别直接换算成 [D-18](#d-18) 的 L2。
 
@@ -2510,7 +2512,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### 4. 一次动作获准，不能证明所有入口都受约束
 
-[动作执行前确认](../../../Sage/apps/sage-shell/src/appservice/action-confirmations.ts) 第 1–10 行限定本次派发。[受控动作受理](../../../Sage/apps/sage-shell/src/appservice/protected-effect-admission.ts) 第 632–684 行分开检查前提、保存记录、派发和结果未知。[ADR-0613](../../../Sage/docs/adr/ADR-0613.md) 第 77–85、97–101、127–131 行保留原产品审批与防重责任。其待审批限制针对进入 `pending` 的 MCP 写操作或未知工具，不能反推所有路径都要求逐次人工批准。
+动作执行前确认（`外部来源：Sage/apps/sage-shell/src/appservice/action-confirmations.ts`） 第 1–10 行限定本次派发。受控动作受理（`外部来源：Sage/apps/sage-shell/src/appservice/protected-effect-admission.ts`） 第 632–684 行分开检查前提、保存记录、派发和结果未知。ADR-0613（`外部来源：Sage/docs/adr/ADR-0613.md`） 第 77–85、97–101、127–131 行保留原产品审批与防重责任。其待审批限制针对进入 `pending` 的 MCP 写操作或未知工具，不能反推所有路径都要求逐次人工批准。
 
 **核验办法**：用 [D-42](#d-42) 的六种交错作为起点。逐一核对真人、AI、专业系统及外部平台能否改变同一结果。把同一请求重放、两个不同请求争用同一缺口、外部回执延迟分开验证。即使订单系统能防重，只要仓库还有未受共同约束的同类补发入口，就没有充分依据开放该范围的 L2。
 
@@ -2603,7 +2605,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### 原问题与第一轮提案
 
-[原始拓扑与首轮评估](../../../Sage-Native-Arctechture.md) 第 1–41 行列出研究问题与五个资料来源。文件中部分首轮内容重复。以下按同一份较完整的提案定位，不重复计为多轮决定。
+原始拓扑与首轮评估（`外部来源：Sage-Native-Arctechture.md`） 第 1–41 行列出研究问题与五个资料来源。文件中部分首轮内容重复。以下按同一份较完整的提案定位，不重复计为多轮决定。
 
 - 第 171–282 行：项目分工与原拓扑的五项问题。
 - 第 283–337 行：三个体系、运行内核与核心对象。第 332–336 行附近“不单设分支”的早期建议，须对照 [D-03](#d-03) 阅读。
@@ -2938,7 +2940,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### Career｜企业如何经营
 
-[经营术语与决定](../../../Career/CONTEXT.md)给出经营工作的划分依据。此处的 `C-` 编号只属于 Career。
+经营术语与决定（`外部来源：Career/CONTEXT.md`）给出经营工作的划分依据。此处的 `C-` 编号只属于 Career。
 
 - 第 29–45 行：价值创造、经营治理与能力供给属于同一经营网络。新品商业验证分别判断客户价值、兑现能力与经营可行性。对照 [D-02](#d-02) 至 [D-04](#d-04)。
 - 第 47–51 行：消费者需求洞察交付需求证据与问题地图。商业论证比较经营选项。前者不替后者决定投入。
@@ -2950,12 +2952,12 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 ### VOA｜经营问题如何闭环
 
-[BOS 产品范围](../../../VOA/README.md)第 26 行将 47 个基础场景和 8 个 ERP 增强场景合计为 55 个登记场景。这是场景定义的数量，不能用来回答多少条真实链路可以运行。
+BOS 产品范围（`外部来源：VOA/README.md`）第 26 行将 47 个基础场景和 8 个 ERP 增强场景合计为 55 个登记场景。这是场景定义的数量，不能用来回答多少条真实链路可以运行。
 
-- [运行决策](../../../VOA/docs/BOS_2.0_RUNTIME_ENGINEERING_DECISIONS.md)第 37–42、47–65 行：事实与经营逻辑用显式证据连接。检索时分开使用证据知识与方法知识。完整链路须从获准的真实来源追到知识调用、引用、发布版本、运行配置、策略决定、工具运行或产物、动作、验证与经验候选。保留关联和因果链。对照 [D-23](#d-23) 至 [D-25](#d-25)。
-- **运行与公开演示**：同文第 37–45、63–65 行区分登记、验证和准入。真实调用还要核对准入回执。开放自动外部写入前须验证身份、幂等、策略回执、事务审计与失败恢复。另获授权的公开演示须从[专用导出脚本](../../../VOA/scripts/export_bos_public_demo.mjs)生成，不能直接发布私有工作区。这是 VOA 的交付边界，不是本册的发布授权。
-- [知识接入方案](../../../VOA/docs/BOS_知识库K0-K8技术执行方案与TODO_2026-08-22.md)第 27–52 行：[D-10](#d-10) 可参考其接入和发布的分步检查。计划不是验收记录。
-- [制品登记](../../../VOA/docs/ARTIFACT_HASH_REGISTRY.md)第 9–17、47 行标明快照范围及历史统计的替代关系。[本地自证](../../../VOA/backend/data/knowledge-intake-self-proof.p0-p1.v1.json)第 4–12 行为 `local_unanchored_snapshot`，且 `productionPromotionAllowed` 为 `false`。不从该快照推断今天的生产状态。
+- 运行决策（`外部来源：VOA/docs/BOS_2.0_RUNTIME_ENGINEERING_DECISIONS.md`）第 37–42、47–65 行：事实与经营逻辑用显式证据连接。检索时分开使用证据知识与方法知识。完整链路须从获准的真实来源追到知识调用、引用、发布版本、运行配置、策略决定、工具运行或产物、动作、验证与经验候选。保留关联和因果链。对照 [D-23](#d-23) 至 [D-25](#d-25)。
+- **运行与公开演示**：同文第 37–45、63–65 行区分登记、验证和准入。真实调用还要核对准入回执。开放自动外部写入前须验证身份、幂等、策略回执、事务审计与失败恢复。另获授权的公开演示须从专用导出脚本（`外部来源：VOA/scripts/export_bos_public_demo.mjs`）生成，不能直接发布私有工作区。这是 VOA 的交付边界，不是本册的发布授权。
+- 知识接入方案（`外部来源：VOA/docs/BOS_知识库K0-K8技术执行方案与TODO_2026-08-22.md`）第 27–52 行：[D-10](#d-10) 可参考其接入和发布的分步检查。计划不是验收记录。
+- 制品登记（`外部来源：VOA/docs/ARTIFACT_HASH_REGISTRY.md`）第 9–17、47 行标明快照范围及历史统计的替代关系。本地自证（`外部来源：VOA/backend/data/knowledge-intake-self-proof.p0-p1.v1.json`）第 4–12 行为 `local_unanchored_snapshot`，且 `productionPromotionAllowed` 为 `false`。不从该快照推断今天的生产状态。
 
 <a id="src-native"></a>
 
@@ -2963,9 +2965,9 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 以下材料来自读书站。它们提供设计问题和反例，不是对目标企业的实测。
 
-- [知识编码](../../../Native-ai-organ/src/data/chapters/ch04-zhishi-bianma.json)第 3–12 行：同名指标可以有多种算法。用它检验 [D-22](#d-22) 为什么不能只统一名称。
-- [目标与边界](../../../Native-ai-organ/src/data/chapters/ch05-mubiao-yu-bianjie.json)第 20–27 行：按动作评估可逆性、影响面和可观测性。原材料的 L0 至 L3 与 [D-18](#d-18) 的五级行动控制不是同一分级。
-- [角色与架构](../../../Native-ai-organ/src/data/chapters/ch07-jiaose-yu-jiagou.json)第 54–70、175、209–212 行：角色不等于岗位。书中临时混编团队试行六周后回退。对照 [D-08](#d-08)、[D-09](#d-09)、[D-27](#d-27)，检查小队解散后谁担责、经验归哪里、谁继续跟进。
+- 知识编码（`外部来源：Native-ai-organ/src/data/chapters/ch04-zhishi-bianma.json`）第 3–12 行：同名指标可以有多种算法。用它检验 [D-22](#d-22) 为什么不能只统一名称。
+- 目标与边界（`外部来源：Native-ai-organ/src/data/chapters/ch05-mubiao-yu-bianjie.json`）第 20–27 行：按动作评估可逆性、影响面和可观测性。原材料的 L0 至 L3 与 [D-18](#d-18) 的五级行动控制不是同一分级。
+- 角色与架构（`外部来源：Native-ai-organ/src/data/chapters/ch07-jiaose-yu-jiagou.json`）第 54–70、175、209–212 行：角色不等于岗位。书中临时混编团队试行六周后回退。对照 [D-08](#d-08)、[D-09](#d-09)、[D-27](#d-27)，检查小队解散后谁担责、经验归哪里、谁继续跟进。
 
 <a id="src-org"></a>
 
@@ -2975,14 +2977,14 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 **口径与版本**
 
-- [组织决定表](../../../AI组织变革/docs/00-project/DECISIONS.md)第 26–32、59、61–68、85 行：早期八条业务经营流采用统一工单协议。D-078 后增加品牌资产经营流。D-053 允许岗位独立承接任务或受控组队，保留工单的唯一结果主责。
-- [价值流目录](../../../AI组织变革/docs/03-scenarios/END-TO-END-VALUE-STREAMS.md)第 13–44 行：九条业务经营流按结果划分。四条能力供应流分别负责岗位与场景、知识与 Skill、连接器、发布与运行保障。产品方案工作流说明如何交付。分工协作工作流说明谁对交接负责。
+- 组织决定表（`外部来源：AI组织变革/docs/00-project/DECISIONS.md`）第 26–32、59、61–68、85 行：早期八条业务经营流采用统一工单协议。D-078 后增加品牌资产经营流。D-053 允许岗位独立承接任务或受控组队，保留工单的唯一结果主责。
+- 价值流目录（`外部来源：AI组织变革/docs/03-scenarios/END-TO-END-VALUE-STREAMS.md`）第 13–44 行：九条业务经营流按结果划分。四条能力供应流分别负责岗位与场景、知识与 Skill、连接器、发布与运行保障。产品方案工作流说明如何交付。分工协作工作流说明谁对交接负责。
 
 <a id="management"></a>
 
 #### 谁决定组合取舍，谁对工单交付负责
 
-[管理决策权](../../../AI组织变革/docs/adr/0014-management-decision-rights-plane.md)第 17–31 行：组织项目 D-062 的现行设计是 `1 + 2`。MGT-001 是 CEO，MGT-002 增长官负责 38 岗，MGT-003 治理官负责 12 岗。旧方案的 `1 + 8` 不再适用。原有 5 处双线归属取消。这是 [D-07](#d-07) 同一批 50 岗的另一种视图，不是新增 50 岗。
+管理决策权（`外部来源：AI组织变革/docs/adr/0014-management-decision-rights-plane.md`）第 17–31 行：组织项目 D-062 的现行设计是 `1 + 2`。MGT-001 是 CEO，MGT-002 增长官负责 38 岗，MGT-003 治理官负责 12 岗。旧方案的 `1 + 8` 不再适用。原有 5 处双线归属取消。这是 [D-07](#d-07) 同一批 50 岗的另一种视图，不是新增 50 岗。
 
 管理层决定标准、配额与优先级、组合取舍、升级与冻结。管理层不担任工单的 Lead 或 Worker。接收升级不改变工单主责。管理层只读聚合指标、异常队列、资源冲突清单和已验收产物摘要，不取得业务原始数据、客户明细、凭据或未验收产物原文。
 
@@ -2997,18 +2999,18 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 | L3 | CEO 提出建议，真人所有者批准 |
 | L4 | 真人所有者保留最终决定权 |
 
-岗位的五份契约之外，管理域合同 `MDC` 和全局约束合同 `GOC` 规定域内及跨域约束。管理层不能自行发布。无权属依据时保留 `HOLD`。[管理约束的执行](../../../AI组织变革/docs/04-organization/management/ENFORCEMENT.md)第 85–104、114–118 行规定：高优先级不豁免强制约束，也不自动抢占已提交的预留。对照 [D-19](#d-19)、[D-32](#d-32)、[D-39](#d-39)。
+岗位的五份契约之外，管理域合同 `MDC` 和全局约束合同 `GOC` 规定域内及跨域约束。管理层不能自行发布。无权属依据时保留 `HOLD`。管理约束的执行（`外部来源：AI组织变革/docs/04-organization/management/ENFORCEMENT.md`）第 85–104、114–118 行规定：高优先级不豁免强制约束，也不自动抢占已提交的预留。对照 [D-19](#d-19)、[D-32](#d-32)、[D-39](#d-39)。
 
 <a id="release"></a>
 
 #### 从岗位设计到可用能力
 
-- [AGT-006 岗位](../../../AI组织变革/docs/05-agents/roles/AGT-006.md)第 3–17 行说明使命、产物与证据边界。[同岗位作业手册](../../../AI组织变革/docs/06-playbooks/role-playbooks/AGT-006.md)第 3–11 行说明任务入口与完成条件。[AGT-007](../../../AI组织变革/docs/05-agents/roles/AGT-007.md)第 1–7 行另负市场竞争与机会研究责任。两份岗位说明不能证明 [D-04](#d-04) 中的节点 C 必须独立。
-- [岗位索引](../../../AI组织变革/docs/06-playbooks/role-playbooks/index.json)第 1–18 行关联岗位、行为原则、手册与预设蓝图。[独立岗位与组队](../../../AI组织变革/docs/adr/0012-independent-role-presets-and-bounded-composition.md)第 13–17 行区分独立任务与受控组队。人格描述不授予权限。
-- [实施计划](../../../AI组织变革/docs/12-rollout/ROLE-PRESET-IMPLEMENTATION-TODO.md)第 3–9、75–90 行记录 50 份派生预设的静态检查。[项目状态](../../../AI组织变革/docs/00-project/STATUS.md)第 56、178–182 行仍将岗位与工单列为设计资产，未实例化岗位发布包、工单或生产授权。静态检查不证明目标环境可导入。
-- [语义层策略](../../../AI组织变革/docs/08-data/SEMANTIC-LAYER-STRATEGY.md)第 5–31、44–64 行与[权限语义](../../../AI组织变革/docs/08-data/SEMANTIC-PERMISSION-V01.md)第 1–8 行：语义声明可以描述适用范围和条件。声明本身不授予业务权限。
+- AGT-006 岗位（`外部来源：AI组织变革/docs/05-agents/roles/AGT-006.md`）第 3–17 行说明使命、产物与证据边界。同岗位作业手册（`外部来源：AI组织变革/docs/06-playbooks/role-playbooks/AGT-006.md`）第 3–11 行说明任务入口与完成条件。AGT-007（`外部来源：AI组织变革/docs/05-agents/roles/AGT-007.md`）第 1–7 行另负市场竞争与机会研究责任。两份岗位说明不能证明 [D-04](#d-04) 中的节点 C 必须独立。
+- 岗位索引（`外部来源：AI组织变革/docs/06-playbooks/role-playbooks/index.json`）第 1–18 行关联岗位、行为原则、手册与预设蓝图。独立岗位与组队（`外部来源：AI组织变革/docs/adr/0012-independent-role-presets-and-bounded-composition.md`）第 13–17 行区分独立任务与受控组队。人格描述不授予权限。
+- 实施计划（`外部来源：AI组织变革/docs/12-rollout/ROLE-PRESET-IMPLEMENTATION-TODO.md`）第 3–9、75–90 行记录 50 份派生预设的静态检查。项目状态（`外部来源：AI组织变革/docs/00-project/STATUS.md`）第 56、178–182 行仍将岗位与工单列为设计资产，未实例化岗位发布包、工单或生产授权。静态检查不证明目标环境可导入。
+- 语义层策略（`外部来源：AI组织变革/docs/08-data/SEMANTIC-LAYER-STRATEGY.md`）第 5–31、44–64 行与权限语义（`外部来源：AI组织变革/docs/08-data/SEMANTIC-PERMISSION-V01.md`）第 1–8 行：语义声明可以描述适用范围和条件。声明本身不授予业务权限。
 
-**版本为什么不能跟随最新值**：[发布包契约](../../../AI组织变革/docs/adr/0005-immutable-release-bundle-lifecycle.md)第 11–28 行要求用不可变的 `Role Release Bundle` 固定 `Business`、`Skill`、`Runtime`、`Access`、`Assurance` 五份契约的版本和完整性摘要。任一契约变化都生成新包。运行中的工单固定引用原包。否则同一工单前后的权限和判断依据会变，事后无法重放。
+**版本为什么不能跟随最新值**：发布包契约（`外部来源：AI组织变革/docs/adr/0005-immutable-release-bundle-lifecycle.md`）第 11–28 行要求用不可变的 `Role Release Bundle` 固定 `Business`、`Skill`、`Runtime`、`Access`、`Assurance` 五份契约的版本和完整性摘要。任一契约变化都生成新包。运行中的工单固定引用原包。否则同一工单前后的权限和判断依据会变，事后无法重放。
 
 - **发布**：七种状态是 `Draft`、`Evaluated`、`Shadow`、`Limited`、`Production`、`Quarantined`、`Retired`。确定性发布门禁控制转换。专家只提供候选和证据。
 - **隔离**：发布包进入 `Quarantined` 后，禁止用它受理新工单或发起新资产动作。核对已发动作的实际状态。相关工单在下一个动作边界冻结。
@@ -3019,13 +3021,13 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 #### 同一种广告专家如何用于不同经营范围
 
-[AGT-032 岗位](../../../AI组织变革/docs/05-agents/roles/AGT-032.md)第 1–17 行与[作业手册](../../../AI组织变革/docs/06-playbooks/role-playbooks/AGT-032.md)第 5–10 行规定投放判断、账户与预算边界，以及“广告行动与效果报告”的交付要求。对照[独立岗位与受控组队](../../../AI组织变革/docs/adr/0012-independent-role-presets-and-bounded-composition.md)第 13–17 行。岗位合同不规定 [D-45](#d-45) 的企业专家数量，也不证明已经开通投放权限。
+AGT-032 岗位（`外部来源：AI组织变革/docs/05-agents/roles/AGT-032.md`）第 1–17 行与作业手册（`外部来源：AI组织变革/docs/06-playbooks/role-playbooks/AGT-032.md`）第 5–10 行规定投放判断、账户与预算边界，以及“广告行动与效果报告”的交付要求。对照独立岗位与受控组队（`外部来源：AI组织变革/docs/adr/0012-independent-role-presets-and-bounded-composition.md`）第 13–17 行。岗位合同不规定 [D-45](#d-45) 的企业专家数量，也不证明已经开通投放权限。
 
 <a id="assurance-independence"></a>
 
 #### 独立控制与模型外保障边界
 
-[AGT-005 岗位](../../../AI组织变革/docs/05-agents/roles/AGT-005.md)第 1–17 行规定独立检查经营动作和评估结论。发起者不能替代自己的验收者，不得修改被审计证据或自行关闭整改。[管理决策权平面](../../../AI组织变革/docs/adr/0014-management-decision-rights-plane.md)第 29 行把独立控制由角色隔离升级为权限隔离，要求口径冻结权与提案权分离，复核结论直达最高层与真人所有者，排程方不得修改、延迟或压后。[协同图谱](../../../AI组织变革/docs/07-orchestration/COLLABORATION-GRAPH.md)第 23–53 行规定 STG-06 Assurance 门禁在模型外执行硬校验，发起者不得覆盖拒绝。
+AGT-005 岗位（`外部来源：AI组织变革/docs/05-agents/roles/AGT-005.md`）第 1–17 行规定独立检查经营动作和评估结论。发起者不能替代自己的验收者，不得修改被审计证据或自行关闭整改。管理决策权平面（`外部来源：AI组织变革/docs/adr/0014-management-decision-rights-plane.md`）第 29 行把独立控制由角色隔离升级为权限隔离，要求口径冻结权与提案权分离，复核结论直达最高层与真人所有者，排程方不得修改、延迟或压后。协同图谱（`外部来源：AI组织变革/docs/07-orchestration/COLLABORATION-GRAPH.md`）第 23–53 行规定 STG-06 Assurance 门禁在模型外执行硬校验，发起者不得覆盖拒绝。
 
 这些边界用于核对 [D-46](#d-46) 的独立性要求与 [D-47](#d-47) 的不可改写约束。以上均为设计契约，不代表已在 Sage 运行时落地，也不代表已经具备自动同源检测能力。
 
@@ -3035,7 +3037,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 以 [D-01](#d-01) 的库存风险为例。若增长工单只需引用现有库存报告，就不另建补货工单。若供应侧还须独立交付补货计划并负责落实，则分别受理增长与供需工单。两张工单可以服务同一经营事项。
 
-[单主价值流与单主场景契约](../../../AI组织变革/docs/adr/0007-one-flow-one-scenario-per-case.md)第 13–19、27–32 行给出四项约束：
+单主价值流与单主场景契约（`外部来源：AI组织变革/docs/adr/0007-one-flow-one-scenario-per-case.md`）第 13–19、27–32 行给出四项约束：
 
 1. **确定责任**。每张工单必须且只能有一个 `primary_flow_ref` 和一个 `primary_scenario_ref`。两者必须符合已发布的兼容关系。`related_scenario_refs` 只提供背景，不增加结果责任。
 2. **分开去重与关联**。`case_dedupe_key` 防止同一信号、主价值流、主场景和业务范围重复建单。保留去重规则及版本。同一信号确需多条价值流承接时，各工单共享 `correlation_id`。各自保留目标、主责、版本、预留、状态、异常和结案结果。关联不授予资源或执行权限。
@@ -3048,7 +3050,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 #### 一张工单如何从信号走到核验
 
-[协同协议](../../../AI组织变革/docs/07-orchestration/COLLABORATION-GRAPH.md)第 23–53、111–124 行规定八个逻辑阶段。相邻阶段可以在同一回合完成。每个阶段仍须单独记录产物与验收结论。下表是组织方案的工单协议，不把整个经营事项限制为八步。
+协同协议（`外部来源：AI组织变革/docs/07-orchestration/COLLABORATION-GRAPH.md`）第 23–53、111–124 行规定八个逻辑阶段。相邻阶段可以在同一回合完成。每个阶段仍须单独记录产物与验收结论。下表是组织方案的工单协议，不把整个经营事项限制为八步。
 
 | 阶段 | 要核对的问题 | 主要记录 |
 |---|---|---|
@@ -3061,13 +3063,13 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 | 07 受控动作 | 是否准许尝试，实际有无派发 | 意图、策略结论、尝试或无动作记录 |
 | 08 核验与关闭 | 哪些结果有证据，哪些责任仍未结束 | 核验回执、工单收尾记录 |
 
-[编排与预设绑定](../../../AI组织变革/docs/adr/0013-external-case-control-and-preset-resolver.md)第 15–21 行：模型外 `Case Control` 固定一个 Lead、有限的 Worker 和交接顺序。`Preset Resolver` 核对身份及发布包。主责 Case Agent 汇总本单结果。Worker 按合同交付产物。专家不得自由互聊分配权限或转移责任。
+编排与预设绑定（`外部来源：AI组织变革/docs/adr/0013-external-case-control-and-preset-resolver.md`）第 15–21 行：模型外 `Case Control` 固定一个 Lead、有限的 Worker 和交接顺序。`Preset Resolver` 核对身份及发布包。主责 Case Agent 汇总本单结果。Worker 按合同交付产物。专家不得自由互聊分配权限或转移责任。
 
-[动作与执行边界](../../../AI组织变革/docs/adr/0010-action-intent-policy-gateway-execution-broker-boundaries.md)第 14–21 行：正常动作由模型提出 `Action Intent`。模型外 `Policy Gate` 决定 `ALLOW`、`DENY`、`HOLD` 或 `NO_ACTION`。只有 `Execution Broker` 持有执行服务身份。第 06 阶段通过不等于动作获准。`ALLOW` 只允许尝试。没有外部动作也须留下 `NoActionRecord`。实际状态仍查权威系统。第 08 阶段不替代 [D-29](#d-29) 的整体复核。
+动作与执行边界（`外部来源：AI组织变革/docs/adr/0010-action-intent-policy-gateway-execution-broker-boundaries.md`）第 14–21 行：正常动作由模型提出 `Action Intent`。模型外 `Policy Gate` 决定 `ALLOW`、`DENY`、`HOLD` 或 `NO_ACTION`。只有 `Execution Broker` 持有执行服务身份。第 06 阶段通过不等于动作获准。`ALLOW` 只允许尝试。没有外部动作也须留下 `NoActionRecord`。实际状态仍查权威系统。第 08 阶段不替代 [D-29](#d-29) 的整体复核。
 
 **异常和恢复**：协同协议第 111–124 行将 `Waiting`、`Rework Required`、`Frozen` 定义为工单状态。每次进入这些状态都须保存 `REC-CASE-EXCEPTION`，写明范围、证据与恢复条件。`Quarantined` 属于[岗位发布包](#release)，不是工单状态。外部结果未知时须关联原执行尝试和幂等键。在权威结果入账且恢复条件通过前，受影响工单的第 07 阶段不能新发或重放动作。[D-41](#d-41) 的独立风险授权不解除原动作的核验责任。
 
-**重大事件保护**：[组织项目 ADR-0008](../../../AI组织变革/docs/adr/0008-deterministic-emergency-protection-guard.md)第 15–27 行只为 FLOW-07 的重大质量或账号事件设置 `Emergency Guard`。它是模型外的确定性控制，不是第二个 Case Agent。等待完整诊断会延误保护；让模型临时选动作又不能保证影响范围。组织方案保留以下限制：
+**重大事件保护**：组织项目 ADR-0008（`外部来源：AI组织变革/docs/adr/0008-deterministic-emergency-protection-guard.md`）第 15–27 行只为 FLOW-07 的重大质量或账号事件设置 `Emergency Guard`。它是模型外的确定性控制，不是第二个 Case Agent。等待完整诊断会延误保护；让模型临时选动作又不能保证影响范围。组织方案保留以下限制：
 
 1. 第 01 阶段接收可核验的权威信号。只在命中唯一有效的已发布规则、主场景与范围唯一时，才可生成固定、最小、可逆的保护意图。零匹配不触发保护。建单前有歧义时，只记 `Pre-Case Exception`，冻结受影响的信号范围。
 2. 保护意图仍须通过 `Policy Gate`。只有 `ALLOW` 才能生成待派发记录 `Execution Outbox`。它与建单记录在同一本地事务中提交。提交后由 `Execution Broker` 执行。外部效果不属于该本地事务。
@@ -3078,15 +3080,15 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 #### Shopify｜方案审阅与真实经营分开
 
-**本次只整理设计。** [组织决定 D-050、D-051](../../../AI组织变革/docs/00-project/DECISIONS.md)第 56–57 行把当时的交付限定为完整方案审阅和店铺治理设计。方案展示不授予登录、建单、配置、创建商品或应用、连接 API、测试订单或发布的权限。
+**本次只整理设计。** 组织决定 D-050、D-051（`外部来源：AI组织变革/docs/00-project/DECISIONS.md`）第 56–57 行把当时的交付限定为完整方案审阅和店铺治理设计。方案展示不授予登录、建单、配置、创建商品或应用、连接 API、测试订单或发布的权限。
 
-[企业事实表](../../../AI组织变革/docs/01-discovery/FACTS.md)记录了不同日期和用途的陈述：
+企业事实表（`外部来源：AI组织变革/docs/01-discovery/FACTS.md`）记录了不同日期和用途的陈述：
 
 - **2026-09-16，F-039，第 45 行**：绿地建店方案按空白新店、无上线产品处理。当时没有可用于该试点的 Product、Variant、SKU、订单、Top 5 或连续 30 个完整销售日的 `gross_sales` 证据。不得填入假商品或借用其他渠道销量。
 - **2026-11-24，F-041、F-045，第 47、51 行**：品牌资产经营研究另有用户陈述。现有独立站与目标 Shopify 对应，客户体系使用 Shopify 原生体系。该陈述不提供后台读数、数据使用许可或指定观察期的销售报表。
 - **未确认**：目标店铺在核验日的实际商品、订单和数据覆盖。未来获准后，按店铺身份、对象清单、报表期间和访问证据核对。不能将早期空店描述当作现状，也不能用后期说明补造早期基线。
 
-[店铺治理方案](../../../AI组织变革/docs/12-rollout/SHOPIFY-STORE-GOVERNANCE-FOUNDATION.md)第 20–47、81–93 行定义六个治理域及十项审阅产物。按域核对主责、独立复核、依据、暂停条件及下一阶段要求。
+店铺治理方案（`外部来源：AI组织变革/docs/12-rollout/SHOPIFY-STORE-GOVERNANCE-FOUNDATION.md`）第 20–47、81–93 行定义六个治理域及十项审阅产物。按域核对主责、独立复核、依据、暂停条件及下一阶段要求。
 
 | 治理域 | 核对问题 |
 |---|---|
@@ -3097,13 +3099,13 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 | 变更与发布 | 如何记录影响、授权、回执与回退？ |
 | 数据、审计与连续性 | 哪些证据可以留存？异常时如何恢复和核验？ |
 
-[绿地路线](../../../AI组织变革/docs/12-rollout/SHOPIFY-GREENFIELD-ROADMAP.md)第 5–20、31–48 行列出八个阶段门。名称表示要检查什么，不表示已经通过。
+绿地路线（`外部来源：AI组织变革/docs/12-rollout/SHOPIFY-GREENFIELD-ROADMAP.md`）第 5–20、31–48 行列出八个阶段门。名称表示要检查什么，不表示已经通过。
 
 - `SHOP-G0` 方案基线、`SHOP-G1` 店铺治理方案：本次只引用可审阅的设计和验收条件。
 - `SHOP-G2` 商品主数据、`SHOP-G3` 交易底座、`SHOP-G4` 首批上市准备、`SHOP-G5` 测试与受控发布：实施与发布分别需要授权。
-- `SHOP-G6` 数据基线与连接、`SHOP-G7` 30 天基线与影子运行：须先有真实对象和访问依据。组织变革的 `ORG-G0` 至 `ORG-G5`、经营试点的 `PILOT-G0` 至 `PILOT-G4` 分别编号，不接在 `SHOP-G7` 后面。[编号依据](../../../AI组织变革/docs/00-project/STATUS.md)第 89 行。
+- `SHOP-G6` 数据基线与连接、`SHOP-G7` 30 天基线与影子运行：须先有真实对象和访问依据。组织变革的 `ORG-G0` 至 `ORG-G5`、经营试点的 `PILOT-G0` 至 `PILOT-G4` 分别编号，不接在 `SHOP-G7` 后面。编号依据（`外部来源：AI组织变革/docs/00-project/STATUS.md`）第 89 行。
 
-**后续候选试点**：[存量经营试点章程](../../../AI组织变革/docs/12-rollout/BVS-01-SHOPIFY-DTC-PILOT-CHARTER.md)第 3–22 行以 Momcozy 美国主店为目标。在先决条件满足且另获授权后，按最近 30 个完整销售日的 `gross_sales` 取原始前五名。按质量、缺货与账号风险筛选，目标为 3 至 5 个可穿戴式吸奶器 Variant/SKU。试点设计以 `NoActionRecord` 和基线核对收尾。这里没有实测排名，也不证明已有合格样本。
+**后续候选试点**：存量经营试点章程（`外部来源：AI组织变革/docs/12-rollout/BVS-01-SHOPIFY-DTC-PILOT-CHARTER.md`）第 3–22 行以 Momcozy 美国主店为目标。在先决条件满足且另获授权后，按最近 30 个完整销售日的 `gross_sales` 取原始前五名。按质量、缺货与账号风险筛选，目标为 3 至 5 个可穿戴式吸奶器 Variant/SKU。试点设计以 `NoActionRecord` 和基线核对收尾。这里没有实测排名，也不证明已有合格样本。
 
 <a id="src-sage"></a>
 
@@ -3111,18 +3113,18 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 以下只说明资料或代码中可以定位的内容。[实施差距](#gaps)另列需要补充的运行证据。代码行号取自本次核对时的工作区，不代表已发布版本。
 
-**桌面基线**：[产品说明](../../../Sage/README.md)第 5–11、57–67 行将 Sage 定位为本机优先的单机 macOS 桌面工作台。Electron 和内嵌 Host 子进程负责运行。运行时保持解包，保留原生模块可见性。产品可以连接模型和外部工具，围绕经营事项与文件交付工作。不能据此认定 [D-13](#d-13)、[D-14](#d-14) 的企业共享体系和托管控制平面已交付。
+**桌面基线**：产品说明（`外部来源：Sage/README.md`）第 5–11、57–67 行将 Sage 定位为本机优先的单机 macOS 桌面工作台。Electron 和内嵌 Host 子进程负责运行。运行时保持解包，保留原生模块可见性。产品可以连接模型和外部工具，围绕经营事项与文件交付工作。不能据此认定 [D-13](#d-13)、[D-14](#d-14) 的企业共享体系和托管控制平面已交付。
 
-**版本口径**：[架构说明](../../../Sage/docs/architecture.md)第 9、64 行分别列明上游源码参照和产品线运行时。后者是 `deepseek-harness 0.2.2-rc.5`，与[产品壳依赖](../../../Sage/apps/sage-shell/package.json)第 30–37 行及 [seed 依赖](../../../Sage/apps/sage-shell/seed/package.json)第 18–27 行一致。版本声明不能证明客户机器安装了同一版本，也不能证明[岗位预设](#release)可加载。
+**版本口径**：架构说明（`外部来源：Sage/docs/architecture.md`）第 9、64 行分别列明上游源码参照和产品线运行时。后者是 `deepseek-harness 0.2.2-rc.5`，与产品壳依赖（`外部来源：Sage/apps/sage-shell/package.json`）第 30–37 行及 seed 依赖（`外部来源：Sage/apps/sage-shell/seed/package.json`）第 18–27 行一致。版本声明不能证明客户机器安装了同一版本，也不能证明[岗位预设](#release)可加载。
 
-- **产品与分类**：[桌面产品边界](../../../Sage/README.md)第 57–67 行与[场景目录](../../../Sage/apps/sage-shell/src/domain/business-scenarios-catalog.ts)第 1–10 行。目录列 10 类、52 个细分和 117 项工作。这是产品分类，不能与经营主链、价值流或 VOA 的场景数相加。
-- **场景与能力**：[工作流目录](../../../Sage/apps/sage-shell/src/product/app/desktop/extensions/store-workflow-catalog.ts)第 36–51 行以用户情绪分析为例，引用专家、Skill、知识库和交付物。目录引用不能证明真实数据可用或专家胜任。对照 [D-07](#d-07)、[D-10](#d-10)。
-- **编排与依赖**：[ADR-0493](../../../Sage/docs/adr/ADR-0493.md)第 26–39 行区分协作声明与运行记录。[步骤编排](../../../Sage/apps/sage-shell/src/main/knowledge/playbook-store.ts)第 76–92、344–350、438–479 行处理步骤依赖与执行。步骤完成不能替代 [D-06](#d-06) 所需的业务就绪证据。
-- **跨专业冲突**：[方案合并](../../../Sage/apps/sage-shell/src/domain/deterministic-merger.ts)第 94–122 行能定位广告扩量与低库存冲突的判据。判据可以解释 [D-01](#d-01) 的案例，不能证明企业库存已预留，或所有渠道都服从同一限制。
-- **信号与工作连续性**：[ADR-0464](../../../Sage/docs/adr/ADR-0464.md)第 26–34 行和[收件记录](../../../Sage/apps/sage-shell/src/main/inbox/inbox-message-store.ts)第 33–54 行区分外部消息、事项关联、指派及交接说明。[本机调度](../../../Sage/apps/sage-shell/src/main/domain/automation-scheduler.ts)第 1–12 行说明暂停、恢复和退出行为。收到或指派消息不是 [D-27](#d-27) 的责任生效。
-- **身份与授权**：[组织策略来源](../../../Sage/apps/sage-shell/src/main/authority/organization-policy.ts)第 1–6 行与[身份策略](../../../Sage/apps/sage-shell/src/security/identity-policy.ts)第 25–41、57–88 行区分请求指定的组织与有效授权依据。不能据此宣称 [D-16](#d-16)、[D-17](#d-17) 的跨设备企业治理已经可用。
-- **动作与恢复**：[ADR-0224](../../../Sage/docs/adr/ADR-0224.md)第 21–34 行将一次确认绑定到具体意图和事实。[应用服务边界提案](../../../Sage/docs/notes/proposed/architecture/2026-09-30-application-service-boundary.md)第 108–114 行分别讨论重发、取消、重试与结果未知。[会话停止路径](../../../Sage/apps/sage-shell/src/main/session/session-channel.ts)第 850–868 行处理暂停、取消和排队输入。不能从会话停止推定仓库撤单。
-- **验收与归档**：[ADR-0229](../../../Sage/docs/adr/ADR-0229.md)第 9–18 行区分接受方案与执行方案。[ADR-0227](../../../Sage/docs/adr/ADR-0227.md)第 21–38 行将归档限定为可恢复的列表变化。对照 [D-28](#d-28) 至 [D-30](#d-30)。
+- **产品与分类**：桌面产品边界（`外部来源：Sage/README.md`）第 57–67 行与场景目录（`外部来源：Sage/apps/sage-shell/src/domain/business-scenarios-catalog.ts`）第 1–10 行。目录列 10 类、52 个细分和 117 项工作。这是产品分类，不能与经营主链、价值流或 VOA 的场景数相加。
+- **场景与能力**：工作流目录（`外部来源：Sage/apps/sage-shell/src/product/app/desktop/extensions/store-workflow-catalog.ts`）第 36–51 行以用户情绪分析为例，引用专家、Skill、知识库和交付物。目录引用不能证明真实数据可用或专家胜任。对照 [D-07](#d-07)、[D-10](#d-10)。
+- **编排与依赖**：ADR-0493（`外部来源：Sage/docs/adr/ADR-0493.md`）第 26–39 行区分协作声明与运行记录。步骤编排（`外部来源：Sage/apps/sage-shell/src/main/knowledge/playbook-store.ts`）第 76–92、344–350、438–479 行处理步骤依赖与执行。步骤完成不能替代 [D-06](#d-06) 所需的业务就绪证据。
+- **跨专业冲突**：方案合并（`外部来源：Sage/apps/sage-shell/src/domain/deterministic-merger.ts`）第 94–122 行能定位广告扩量与低库存冲突的判据。判据可以解释 [D-01](#d-01) 的案例，不能证明企业库存已预留，或所有渠道都服从同一限制。
+- **信号与工作连续性**：ADR-0464（`外部来源：Sage/docs/adr/ADR-0464.md`）第 26–34 行和收件记录（`外部来源：Sage/apps/sage-shell/src/main/inbox/inbox-message-store.ts`）第 33–54 行区分外部消息、事项关联、指派及交接说明。本机调度（`外部来源：Sage/apps/sage-shell/src/main/domain/automation-scheduler.ts`）第 1–12 行说明暂停、恢复和退出行为。收到或指派消息不是 [D-27](#d-27) 的责任生效。
+- **身份与授权**：组织策略来源（`外部来源：Sage/apps/sage-shell/src/main/authority/organization-policy.ts`）第 1–6 行与身份策略（`外部来源：Sage/apps/sage-shell/src/security/identity-policy.ts`）第 25–41、57–88 行区分请求指定的组织与有效授权依据。不能据此宣称 [D-16](#d-16)、[D-17](#d-17) 的跨设备企业治理已经可用。
+- **动作与恢复**：ADR-0224（`外部来源：Sage/docs/adr/ADR-0224.md`）第 21–34 行将一次确认绑定到具体意图和事实。应用服务边界提案（`外部来源：Sage/docs/notes/proposed/architecture/2026-09-30-application-service-boundary.md`）第 108–114 行分别讨论重发、取消、重试与结果未知。会话停止路径（`外部来源：Sage/apps/sage-shell/src/main/session/session-channel.ts`）第 850–868 行处理暂停、取消和排队输入。不能从会话停止推定仓库撤单。
+- **验收与归档**：ADR-0229（`外部来源：Sage/docs/adr/ADR-0229.md`）第 9–18 行区分接受方案与执行方案。ADR-0227（`外部来源：Sage/docs/adr/ADR-0227.md`）第 21–38 行将归档限定为可恢复的列表变化。对照 [D-28](#d-28) 至 [D-30](#d-30)。
 
 <a id="external"></a>
 
