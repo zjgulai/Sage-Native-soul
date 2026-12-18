@@ -1,25 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sage:contracts:access-plan:v1",
-  "title": "Sage Desktop AccessPlan v1",
-  "description": "Sage 桌面端拉取 Store V2 AccessPlan 的线协议契约。覆盖签名信封、零凭证 payload、计划状态与校验提示；Web 侧额外视图字段不属于跨产品契约。",
+  "title": "Sage Desktop AccessPlan v1 (Unified Wire & Logical Payload)",
+  "description": "Sage 桌面端拉取 Store V2 AccessPlan 的唯一权威契约。由签名信封 sage.store.access_plan_envelope.v1 包裹规范化逻辑载荷 sage.store.access_plan.v1（与 urn:sage:contracts:store-registration-access:v1#/$defs/AccessPlan 同源闭合），覆盖 5 类桌面资源归口、不可变标准席位 ID、可挂载语义接口标识（拒绝 gap-*-v1）与零凭据快照校验提示。",
   "contract_version": "1.0",
   "metadata": {
-    "decisions": [
-      "D-74",
-      "D-86"
-    ],
-    "producers": [
-      "Sage-2.0/backend/store_v2_access.py",
-      "Sage-2.0/backend/desktop_store.py"
-    ],
-    "consumers": [
-      "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts"
-    ],
+    "updated": "2026-12-19",
+    "decisions": ["D-68", "D-73", "D-74", "D-86"],
+    "logical_contract_bridge": "urn:sage:contracts:store-registration-access:v1#/$defs/AccessPlan",
+    "producers": ["Sage-2.0/backend/store_v2_access.py", "Sage-2.0/backend/desktop_store.py"],
+    "consumers": ["Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts"],
     "source_of_truth": "docs/contracts/sage-access-plan-v1.schema.json",
-    "notes": "权限上限固定 read_only；桌面只消费拉取响应，不自行签发或修改计划。"
+    "notes": "权限上限固定 read_only；桌面不保存对称签名密钥，按 canonicalJson(payload) 计算 frozenPlanDigest 核验防篡改；必选（all）组件未全绿强制锁定 partial_blocked。"
   },
   "plan_code_pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$",
+  "seat_id_pattern": "^(MGT-00[1-3]|AGT-0(0[1-9]|[1-4][0-9]|50))$",
   "endpoints": [
     {
       "resource": "access-plan",
@@ -28,7 +23,10 @@
       "path": "/api/desktop/store/access-plans/{plan_code}",
       "scope": "desktop.store",
       "auth": "desktop-bearer",
-      "request": "path plan_code；可选 query ticket 为一次性唤起票据。",
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "transport": "desktop-bearer",
+      "request": "path plan_code；必须携带 X-Billing-Account；可选 query ticket 为一次性唤起票据。",
       "success": "200 DesktopAccessPlanPull",
       "refusal_codes": [
         "desktop-auth-unconfigured",
@@ -38,151 +36,47 @@
         "desktop-account-ambiguous",
         "desktop-account-disabled",
         "desktop-request-invalid",
+        "ACCOUNT_CONTEXT_REQUIRED",
         "ACCOUNT_REQUIRED",
         "ACCOUNT_FORBIDDEN",
+        "PROVISIONING_RATE_LIMITED",
         "METHOD_NOT_ALLOWED",
         "INVALID_REQUEST",
         "ACCESS_PLAN_NOT_FOUND",
         "ACCOUNT_MISMATCH",
         "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED",
         "CLAIM_TICKET_EXPIRED",
-        "INVALID_CLAIM_TICKET"
-      ],
-      "account": "required",
-      "transport": "desktop-bearer"
+        "INVALID_CLAIM_TICKET",
+        "EXPLICIT_GAP_NOT_MOUNTABLE",
+        "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY",
+        "PLAN_SNAPSHOT_MISMATCH",
+        "access-plan-partial-blocked"
+      ]
     }
   ],
   "refusal_codes": [
-    {
-      "code": "desktop-auth-unconfigured",
-      "http": 503,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "服务端缺少 SAGE_DESKTOP_OIDC_ISSUER 或 SAGE_DESKTOP_OIDC_JWKS_URI。"
-    },
-    {
-      "code": "desktop-bearer-required",
-      "http": 401,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "无 Authorization 头、不是 Bearer，或仅带 cookie/query token。"
-    },
-    {
-      "code": "desktop-token-scope-denied",
-      "http": 403,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "token scope 不包含 desktop.store。"
-    },
-    {
-      "code": "desktop-account-not-linked",
-      "http": 403,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "(iss, sub) 没有 ExternalIdentity，且不满足 D-69 自动建档条件。"
-    },
-    {
-      "code": "desktop-account-ambiguous",
-      "http": 403,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "同一 (iss, sub) 对应多条 ExternalIdentity。"
-    },
-    {
-      "code": "desktop-account-disabled",
-      "http": 403,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "映射用户 is_active=False。"
-    },
-    {
-      "code": "desktop-request-invalid",
-      "http": 400,
-      "envelopes": [
-        "refused",
-        "error"
-      ],
-      "when": "查询参数、JSON body、Content-Length 或其他请求形状非法。"
-    },
-    {
-      "code": "ACCOUNT_REQUIRED",
-      "http": 400,
-      "envelopes": [
-        "refused",
-        "error"
-      ],
-      "when": "X-Billing-Account 缺失或不是合法 UUID。"
-    },
-    {
-      "code": "ACCOUNT_FORBIDDEN",
-      "http": 403,
-      "envelopes": [
-        "refused"
-      ],
-      "when": "账户不是当前用户的 active Membership。"
-    },
-    {
-      "code": "METHOD_NOT_ALLOWED",
-      "http": 405,
-      "envelopes": [
-        "error"
-      ],
-      "when": "使用非 GET/POST 方法。"
-    },
-    {
-      "code": "INVALID_REQUEST",
-      "http": 422,
-      "envelopes": [
-        "error"
-      ],
-      "when": "请求形状或字段值不合法。"
-    },
-    {
-      "code": "ACCESS_PLAN_NOT_FOUND",
-      "http": 404,
-      "envelopes": [
-        "error"
-      ],
-      "when": "未找到指定 plan_code 的接入计划。"
-    },
-    {
-      "code": "ACCOUNT_MISMATCH",
-      "http": 403,
-      "envelopes": [
-        "error"
-      ],
-      "when": "当前桌面客户端所选账户与接入计划归属不一致。"
-    },
-    {
-      "code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED",
-      "http": 410,
-      "envelopes": [
-        "error"
-      ],
-      "when": "接入计划已过期或已被新版本计划替代。"
-    },
-    {
-      "code": "CLAIM_TICKET_EXPIRED",
-      "http": 410,
-      "envelopes": [
-        "error"
-      ],
-      "when": "一次性唤起票据已过期或已消费。"
-    },
-    {
-      "code": "INVALID_CLAIM_TICKET",
-      "http": 403,
-      "envelopes": [
-        "error"
-      ],
-      "when": "一次性唤起票据校验失败。"
-    }
+    {"code": "desktop-auth-unconfigured", "http": 503, "envelopes": ["refused"], "when": "服务端缺少 SAGE_DESKTOP_OIDC_ISSUER 或 SAGE_DESKTOP_OIDC_JWKS_URI。"},
+    {"code": "desktop-bearer-required", "http": 401, "envelopes": ["refused"], "when": "无 Authorization 头、不是 Bearer，或仅带 cookie/query token。"},
+    {"code": "desktop-token-scope-denied", "http": 403, "envelopes": ["refused"], "when": "token scope 不包含 desktop.store。"},
+    {"code": "desktop-account-not-linked", "http": 403, "envelopes": ["refused"], "when": "(iss, sub) 没有 ExternalIdentity，且不满足 D-69 自动建档条件。"},
+    {"code": "desktop-account-ambiguous", "http": 403, "envelopes": ["refused"], "when": "同一 (iss, sub) 对应多条 ExternalIdentity。"},
+    {"code": "desktop-account-disabled", "http": 403, "envelopes": ["refused"], "when": "映射用户 is_active=False。"},
+    {"code": "desktop-request-invalid", "http": 400, "envelopes": ["refused", "error"], "when": "查询参数、JSON body、Content-Length 或其他请求形状非法。"},
+    {"code": "ACCOUNT_CONTEXT_REQUIRED", "http": 400, "envelopes": ["refused", "error"], "when": "D-70/D-86 #24 目标拒绝码：绑定计费/治理主体的请求缺失或未确认 X-Billing-Account，禁止静默回退个人账户。"},
+    {"code": "ACCOUNT_REQUIRED", "http": 400, "envelopes": ["refused", "error"], "when": "过渡期兼容码：X-Billing-Account 缺失或不是合法 UUID。"},
+    {"code": "ACCOUNT_FORBIDDEN", "http": 403, "envelopes": ["refused"], "when": "账户不是当前用户的 active Membership。"},
+    {"code": "PROVISIONING_RATE_LIMITED", "http": 429, "envelopes": ["refused", "error"], "when": "D-69/D-86 #7 桌面首登静默建档触发 IP 或设备指纹防滥用限流。"},
+    {"code": "METHOD_NOT_ALLOWED", "http": 405, "envelopes": ["error"], "when": "使用非 GET/POST 方法。"},
+    {"code": "INVALID_REQUEST", "http": 422, "envelopes": ["error"], "when": "请求形状或字段值不合法。"},
+    {"code": "ACCESS_PLAN_NOT_FOUND", "http": 404, "envelopes": ["error"], "when": "未找到指定 plan_code 的接入计划。"},
+    {"code": "ACCOUNT_MISMATCH", "http": 403, "envelopes": ["error", "refused"], "when": "当前桌面客户端所选账户与接入计划归属不一致。"},
+    {"code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED", "http": 410, "envelopes": ["error", "refused"], "when": "接入计划已过期或已被新版本计划替代。"},
+    {"code": "CLAIM_TICKET_EXPIRED", "http": 410, "envelopes": ["error"], "when": "一次性唤起票据已过期或已消费。"},
+    {"code": "INVALID_CLAIM_TICKET", "http": 403, "envelopes": ["error"], "when": "一次性唤起票据校验失败。"},
+    {"code": "EXPLICIT_GAP_NOT_MOUNTABLE", "http": 422, "envelopes": ["error"], "when": "资产属于 static_supply_state=explicit_gap 或 gap-*-v1 占位符，严禁签发挂载计划。"},
+    {"code": "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY", "http": 422, "envelopes": ["error"], "when": "请求权限超出 Store AccessPlan read_only 封顶边界。"},
+    {"code": "PLAN_SNAPSHOT_MISMATCH", "http": 409, "envelopes": ["refused", "error"], "when": "桌面端 canonicalJson(payload) 计算的 frozenPlanDigest 或 plan_code 与预览确认快照不一致（防 TOCTOU）。"},
+    {"code": "access-plan-partial-blocked", "http": 409, "envelopes": ["refused", "error"], "when": "必选（all）组件未全部 succeeded，整单锁定 partial_blocked 并阻断自动化与方案派发。"}
   ],
   "$defs": {
     "Uuid": {
@@ -203,12 +97,13 @@
       "type": "string",
       "pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$"
     },
+    "SeatId": {
+      "type": "string",
+      "pattern": "^(MGT-00[1-3]|AGT-0(0[1-9]|[1-4][0-9]|50))$",
+      "description": "不可变标准专家席位 ID（MGT-001..003、AGT-001..050），严禁使用 specialist-seat-01..50。"
+    },
     "PlanKind": {
-      "enum": [
-        "initial",
-        "upgrade",
-        "scope_change"
-      ]
+      "enum": ["initial", "upgrade", "scope_change"]
     },
     "PlanState": {
       "enum": [
@@ -219,34 +114,81 @@
         "failed",
         "superseded",
         "expired"
-      ]
+      ],
+      "$comment": "6 个活跃生命周期聚合态（issued..superseded）+ 未认领超时态（expired），与 StoreAccessPlan.plan_state 100% 闭合。"
     },
     "ReceiptOverallState": {
-      "enum": [
-        "succeeded",
-        "failed",
-        "pending",
-        "unknown",
-        "partial_blocked"
-      ]
+      "enum": ["succeeded", "failed", "pending", "unknown", "partial_blocked"]
     },
     "AssetKind": {
-      "enum": [
-        "workflow",
-        "workbench",
-        "skill",
-        "knowledge_base",
-        "extension_package",
-        "tool_service"
-      ]
+      "enum": ["workflow", "workbench", "skill", "knowledge_base", "extension_package", "tool_service"]
     },
     "SanbaoBucket": {
+      "enum": ["工作流", "专家", "知识中心", "扩展", "自动化"]
+    },
+    "ExplicitGapEngineInterface": {
+      "type": "string",
+      "pattern": "^gap-[a-z0-9-]+-v[0-9]+(?:\\.[0-9]+)*$"
+    },
+    "KnownSemanticEngineInterface": {
       "enum": [
-        "工作流",
-        "专家",
-        "知识中心",
-        "扩展"
+        "mcp-review-v1",
+        "mcp-sentiment-v1",
+        "mcp-voc-insight-v1",
+        "desktop-wb-v1",
+        "skill-cv-v1",
+        "sage-pack-v1",
+        "ext-rubric-v1",
+        "svc-collector-v1",
+        "mcp-v1",
+        "cordis-v1",
+        "sage-v1",
+        "sage-v2"
       ]
+    },
+    "MountableEngineInterface": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "allOf": [
+        {"pattern": "^[a-z][a-z0-9-]*-v[0-9]+(?:\\.[0-9]+)*$"},
+        {"not": {"$ref": "#/$defs/ExplicitGapEngineInterface"}}
+      ],
+      "description": "可挂载语义接口标识（如 mcp-review-v1 / desktop-wb-v1 / skill-cv-v1 / sage-pack-v1 / ext-rubric-v1 / svc-collector-v1 / mcp-v1 / cordis-v1 / sage-v1 / sage-v2）；严禁签发 gap-*-v1 显式缺口占位。"
+    },
+    "ArtifactDelivery": {
+      "type": "object",
+      "properties": {
+        "delivery_mode": {
+          "enum": [
+            "remote_managed_run",
+            "claim_check_workbench",
+            "atomic_skill_bundle",
+            "signed_sagepack_archive",
+            "host_extension_bundle",
+            "connector_descriptor"
+          ]
+        },
+        "artifact_sha256": {"$ref": "#/$defs/Hex64"},
+        "signature_alg": {"enum": ["ed25519", "hmac-sha256", "none_remote_ref"]},
+        "target_mount_subpath": {
+          "type": "string",
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,160}$"
+        },
+        "requires_host_restart": {"type": "boolean"}
+      },
+      "required": ["delivery_mode", "signature_alg"],
+      "additionalProperties": false
+    },
+    "LogicalPlanBridge": {
+      "type": "object",
+      "properties": {
+        "authority_ref": {"type": "string", "minLength": 1, "maxLength": 128},
+        "plan_object_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "release_object_id": {"type": "string", "minLength": 1, "maxLength": 128}
+      },
+      "required": ["authority_ref", "plan_object_id"],
+      "additionalProperties": false
     },
     "PlanItem": {
       "type": "object",
@@ -255,48 +197,21 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
         },
-        "asset_kind": {
-          "$ref": "#/$defs/AssetKind"
-        },
-        "pinned_version": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "capability_standard_version": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "engine_interface_version": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "dependency_tier": {
-          "enum": [
-            "all",
-            "optional"
-          ]
-        },
-        "required": {
-          "type": "boolean"
-        },
-        "permission_tier": {
-          "const": "read_only"
-        },
-        "sanbao_bucket": {
-          "$ref": "#/$defs/SanbaoBucket"
-        },
+        "asset_kind": {"$ref": "#/$defs/AssetKind"},
+        "pinned_version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "capability_standard_version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "engine_interface_version": {"$ref": "#/$defs/MountableEngineInterface"},
+        "dependency_tier": {"enum": ["all", "optional"]},
+        "required": {"type": "boolean"},
+        "permission_tier": {"const": "read_only"},
+        "sanbao_bucket": {"$ref": "#/$defs/SanbaoBucket"},
         "required_connectors": {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
-          },
+          "items": {"type": "string", "minLength": 1, "maxLength": 128},
           "maxItems": 32
-        }
+        },
+        "seat_id": {"$ref": "#/$defs/SeatId"},
+        "artifact_delivery": {"$ref": "#/$defs/ArtifactDelivery"}
       },
       "required": [
         "slug",
@@ -315,96 +230,37 @@
     "SanbaoResourceMapping": {
       "type": "object",
       "properties": {
-        "工作流": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "专家": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "知识中心": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "扩展": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "自动化": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
+        "工作流": {"type": "array", "items": {"type": "string"}},
+        "专家": {"type": "array", "items": {"type": "string"}},
+        "知识中心": {"type": "array", "items": {"type": "string"}},
+        "扩展": {"type": "array", "items": {"type": "string"}},
+        "自动化": {"type": "array", "items": {"type": "string"}}
       },
-      "required": [
-        "工作流",
-        "专家",
-        "知识中心",
-        "扩展",
-        "自动化"
-      ],
+      "required": ["工作流", "专家", "知识中心", "扩展", "自动化"],
       "additionalProperties": false
     },
     "PlanPayload": {
       "type": "object",
       "properties": {
-        "schema_version": {
-          "const": "sage.store.access_plan.v1"
-        },
-        "plan_id": {
-          "$ref": "#/$defs/Uuid"
-        },
-        "plan_code": {
-          "$ref": "#/$defs/PlanCode"
-        },
-        "plan_kind": {
-          "$ref": "#/$defs/PlanKind"
-        },
-        "account_id": {
-          "$ref": "#/$defs/Uuid"
-        },
-        "created_by_user_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "issued_at": {
-          "$ref": "#/$defs/IsoDateTime"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/IsoDateTime"
-        },
-        "max_permission_tier": {
-          "const": "read_only"
-        },
-        "operating_scope": {
-          "type": "object",
-          "description": "Store 经营范围快照；字段由 store_operating_scope 定义。"
-        },
-        "operating_scope_sha256": {
-          "$ref": "#/$defs/Hex64"
-        },
-        "sanbao_resource_mapping": {
-          "$ref": "#/$defs/SanbaoResourceMapping"
-        },
+        "schema_version": {"const": "sage.store.access_plan.v1"},
+        "plan_id": {"$ref": "#/$defs/Uuid"},
+        "plan_code": {"$ref": "#/$defs/PlanCode"},
+        "plan_kind": {"$ref": "#/$defs/PlanKind"},
+        "account_id": {"$ref": "#/$defs/Uuid"},
+        "created_by_user_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "issued_at": {"$ref": "#/$defs/IsoDateTime"},
+        "expires_at": {"$ref": "#/$defs/IsoDateTime"},
+        "max_permission_tier": {"const": "read_only"},
+        "operating_scope": {"type": "object", "description": "Store OperatingScope 六维元组快照。"},
+        "operating_scope_sha256": {"$ref": "#/$defs/Hex64"},
+        "sanbao_resource_mapping": {"$ref": "#/$defs/SanbaoResourceMapping"},
         "items": {
           "type": "array",
           "minItems": 1,
           "maxItems": 64,
-          "items": {
-            "$ref": "#/$defs/PlanItem"
-          }
-        }
+          "items": {"$ref": "#/$defs/PlanItem"}
+        },
+        "logical_plan_bridge": {"$ref": "#/$defs/LogicalPlanBridge"}
       },
       "required": [
         "schema_version",
@@ -426,81 +282,36 @@
     "PlanEnvelope": {
       "type": "object",
       "properties": {
-        "format": {
-          "const": "sage.store.access_plan_envelope.v1"
-        },
-        "payload": {
-          "$ref": "#/$defs/PlanPayload"
-        },
-        "payload_sha256": {
-          "$ref": "#/$defs/Hex64"
-        },
-        "signing_key_id": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "signature_alg": {
-          "const": "hmac-sha256"
-        },
-        "signature": {
-          "$ref": "#/$defs/Hex64"
-        }
+        "format": {"const": "sage.store.access_plan_envelope.v1"},
+        "payload": {"$ref": "#/$defs/PlanPayload"},
+        "payload_sha256": {"$ref": "#/$defs/Hex64"},
+        "signing_key_id": {"type": "string", "minLength": 1, "maxLength": 64},
+        "signature_alg": {"const": "hmac-sha256"},
+        "signature": {"$ref": "#/$defs/Hex64"}
       },
-      "required": [
-        "format",
-        "payload",
-        "payload_sha256",
-        "signing_key_id",
-        "signature_alg",
-        "signature"
-      ],
+      "required": ["format", "payload", "payload_sha256", "signing_key_id", "signature_alg", "signature"],
       "additionalProperties": false
     },
     "VerificationHint": {
       "type": "object",
       "properties": {
-        "expected_account_id": {
-          "$ref": "#/$defs/Uuid"
-        },
-        "expected_payload_sha256": {
-          "$ref": "#/$defs/Hex64"
-        },
-        "max_permission_tier": {
-          "const": "read_only"
-        }
+        "expected_account_id": {"$ref": "#/$defs/Uuid"},
+        "expected_payload_sha256": {"$ref": "#/$defs/Hex64"},
+        "max_permission_tier": {"const": "read_only"}
       },
-      "required": [
-        "expected_account_id",
-        "expected_payload_sha256",
-        "max_permission_tier"
-      ],
+      "required": ["expected_account_id", "expected_payload_sha256", "max_permission_tier"],
       "additionalProperties": false
     },
     "DesktopAccessPlanPull": {
       "type": "object",
       "properties": {
-        "plan_id": {
-          "$ref": "#/$defs/Uuid"
-        },
-        "plan_code": {
-          "$ref": "#/$defs/PlanCode"
-        },
-        "account_id": {
-          "$ref": "#/$defs/Uuid"
-        },
-        "plan_state": {
-          "$ref": "#/$defs/PlanState"
-        },
-        "receipt_overall_state": {
-          "$ref": "#/$defs/ReceiptOverallState"
-        },
-        "envelope": {
-          "$ref": "#/$defs/PlanEnvelope"
-        },
-        "verification_hint": {
-          "$ref": "#/$defs/VerificationHint"
-        }
+        "plan_id": {"$ref": "#/$defs/Uuid"},
+        "plan_code": {"$ref": "#/$defs/PlanCode"},
+        "account_id": {"$ref": "#/$defs/Uuid"},
+        "plan_state": {"$ref": "#/$defs/PlanState"},
+        "receipt_overall_state": {"$ref": "#/$defs/ReceiptOverallState"},
+        "envelope": {"$ref": "#/$defs/PlanEnvelope"},
+        "verification_hint": {"$ref": "#/$defs/VerificationHint"}
       },
       "required": [
         "plan_id",

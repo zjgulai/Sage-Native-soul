@@ -1,18 +1,18 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sage:contracts:matter-event-replay:v1",
-  "title": "Sage 事项事件导出与重放契约 v1",
-  "description": "Sage 本机事项事件导出、观察期计时器、结果复核记录、重放校验与幂等键的机器可读契约。描述 D-85 第 19/24 条：首链在本机事项权威上验收，事项事件导出与重放契约先行冻结，控制面建成后从事件日志重放迁移。契约通过不代表运行证据或生产迁移已完成。",
+  "title": "Sage 事项与工单双层事件导出及 RG-01～RG-07 重放门禁契约 v1",
+  "description": "Sage 本机事项事件导出、观察期计时器、结果复核记录、双层闭环（事项 9 态 + 工单 8 阶段 + 9 类治理/独立复核/风险承接/补偿回退/结算对账/即时撤权事件）以及七大端到端回放门禁（RG-01～RG-07）的机器可读契约。event_types 保留本机 15 类核心 BusinessMatterEvent 向后兼容，governance_event_types 与 $defs.GateReplayBundle 扩展覆盖全量七大门禁。契约通过不代表生产迁移运行证据。",
   "$ref": "#/$defs/MatterExport",
   "contract_version": "1.0",
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
-    "updated": "2026-12-18",
-    "owner": "TBD：Sage 接口 owner / Store 接口 owner 共签（D-68）",
-    "decisions": ["D-85", "D-68", "D-51", "D-53"],
-    "source_of_truth": "本文件；实现参照 Sage apps/sage-shell/src/domain/business-matter.ts 与 business-matter-codec.ts（encodeBusinessMatterEvents / rehydrateBusinessMatter）。",
-    "evidence_boundary": "静态契约与合成 fixture。不含真实企业数据、签名或迁移运行证据。",
+    "updated": "2026-12-19",
+    "owner": "Sage 接口 owner 周健 / Store 接口 owner 李梁 共签（D-68 / D-86 #19）",
+    "decisions": ["D-02", "D-18", "D-26", "D-51", "D-53", "D-60", "D-68", "D-85", "D-86"],
+    "source_of_truth": "本文件；核心事项流对齐 Sage apps/sage-shell/src/domain/business-matter.ts，七大回放门禁对齐全景架构与 PRD 总纲 §5.4 / §7.2。",
+    "evidence_boundary": "静态契约与合成黄金 fixture。不含真实企业数据、签名或迁移运行证据。",
     "note": "事件 payload 以 canonical JSON（键排序、无多余空白）编码后计算 payload_sha256；stream_digest 对按 stream_version 顺序拼接的 canonical JSON 字节计算 sha256。"
   },
   "matter_ref_pattern": "^#?([A-Z]{1,4}-\\d{1,6})$",
@@ -33,6 +33,38 @@
     "matter-outcome-reviewed",
     "matter-stopped"
   ],
+  "matter_lifecycle_states": [
+    "draft",
+    "clarifying",
+    "authorized",
+    "executing",
+    "delivering",
+    "observing",
+    "outcome_review_due",
+    "closed",
+    "stopped"
+  ],
+  "case_stage_states": [
+    "intake",
+    "evidence_check",
+    "plan_drafted",
+    "independent_review",
+    "approval_gate",
+    "dispatched",
+    "reconciled",
+    "accepted_or_rolled_back"
+  ],
+  "governance_event_types": [
+    "case-stage-transitioned",
+    "runtime-gate-7d-evaluated",
+    "independent-review-completed",
+    "risk-acceptance-signed",
+    "external-side-effect-committed",
+    "compensation-or-rollback-recorded",
+    "authority-revoked-or-halted",
+    "settlement-reconciled",
+    "competency-evidence-appended"
+  ],
   "replay_error_codes": [
     "duplicate-event-id",
     "invalid-envelope",
@@ -42,18 +74,155 @@
     "semantic-replay-failed",
     "stream-version-gap",
     "unsupported-event-type",
-    "unsupported-schema"
+    "unsupported-schema",
+    "self-review-forbidden",
+    "gate-run-7d-unmet-dispatch",
+    "post-revocation-execution-forbidden",
+    "stop-and-quota-release-conflated",
+    "unreconciled-unknown-timeout-retry",
+    "work-order-conflated-as-matter-outcome",
+    "missing-compensation-or-rollback-trail"
+  ],
+  "replay_gates": [
+    {
+      "gate_id": "RG-01",
+      "name": "事项-工单双层闭环与结果复核门禁",
+      "required_matter_states": ["draft", "authorized", "executing", "delivering", "observing", "outcome_review_due", "closed"],
+      "required_case_stages": ["intake", "plan_drafted", "dispatched", "reconciled", "accepted_or_rolled_back"],
+      "required_core_events": ["matter-created", "decision-recorded", "attempt-started", "attempt-succeeded", "receipt-recorded", "matter-outcome-reviewed"],
+      "required_governance_events": ["case-stage-transitioned"],
+      "blocking_error_codes": ["work-order-conflated-as-matter-outcome", "stream-version-gap"]
+    },
+    {
+      "gate_id": "RG-02",
+      "name": "GATE-RUN-7D 运行就绪七维门禁与 partial_blocked 派发拦截门禁",
+      "required_matter_states": ["authorized", "executing"],
+      "required_case_stages": ["evidence_check", "approval_gate", "dispatched"],
+      "required_core_events": ["matter-created", "decision-recorded", "attempt-started"],
+      "required_governance_events": ["runtime-gate-7d-evaluated", "case-stage-transitioned"],
+      "blocking_error_codes": ["gate-run-7d-unmet-dispatch"]
+    },
+    {
+      "gate_id": "RG-03",
+      "name": "D07 四维独立复核与风险承接分离门禁",
+      "required_matter_states": ["clarifying", "authorized", "executing"],
+      "required_case_stages": ["plan_drafted", "independent_review", "approval_gate"],
+      "required_core_events": ["matter-created", "revision-entered", "artifact-recorded", "decision-recorded"],
+      "required_governance_events": ["independent-review-completed", "risk-acceptance-signed"],
+      "blocking_error_codes": ["self-review-forbidden"]
+    },
+    {
+      "gate_id": "RG-04",
+      "name": "外部写动作幂等、超时未知对账与补偿回退门禁",
+      "required_matter_states": ["executing", "delivering"],
+      "required_case_stages": ["dispatched", "reconciled", "accepted_or_rolled_back"],
+      "required_core_events": ["attempt-started", "attempt-dispatch-unknown", "receipt-recorded"],
+      "required_governance_events": ["external-side-effect-committed", "compensation-or-rollback-recorded"],
+      "blocking_error_codes": ["unreconciled-unknown-timeout-retry", "missing-compensation-or-rollback-trail"]
+    },
+    {
+      "gate_id": "RG-05",
+      "name": "D08-01 即时撤权与高危急停拦停门禁",
+      "required_matter_states": ["executing", "stopped"],
+      "required_case_stages": ["dispatched", "accepted_or_rolled_back"],
+      "required_core_events": ["decision-recorded", "decision-revoked", "matter-stopped"],
+      "required_governance_events": ["authority-revoked-or-halted"],
+      "blocking_error_codes": ["post-revocation-execution-forbidden"]
+    },
+    {
+      "gate_id": "RG-06",
+      "name": "StoreRun 跨端事项绑定、停跑与账务释额双事实对账门禁",
+      "required_matter_states": ["executing", "delivering", "observing"],
+      "required_case_stages": ["dispatched", "reconciled"],
+      "required_core_events": ["attempt-started", "artifact-recorded", "receipt-recorded"],
+      "required_governance_events": ["independent-review-completed", "settlement-reconciled"],
+      "blocking_error_codes": ["stop-and-quota-release-conflated", "self-review-forbidden"]
+    },
+    {
+      "gate_id": "RG-07",
+      "name": "端到端 Canonical 摘要完整性、D-60 胜任沉淀与幂等迁移重放门禁",
+      "required_matter_states": ["observing", "outcome_review_due", "closed"],
+      "required_case_stages": ["reconciled", "accepted_or_rolled_back"],
+      "required_core_events": ["matter-created", "receipt-recorded", "matter-outcome-reviewed"],
+      "required_governance_events": ["settlement-reconciled", "competency-evidence-appended"],
+      "blocking_error_codes": ["non-canonical-payload", "duplicate-event-id", "semantic-replay-failed"]
+    }
   ],
   "outcome_review_event_type": "matter-outcome-reviewed",
   "observation_window_default_days": 14,
   "$defs": {
-    "SchemaVersion": {
-      "const": "1.0"
-    },
+    "SchemaVersion": {"const": "1.0"},
     "MatterRef": {
       "type": "string",
       "pattern": "^#?([A-Z]{1,4}-\\d{1,6})$",
       "description": "脱敏事项引用短码（如 M-204 或 #M-204）；禁止夹带标题、正文或隐私信息。"
+    },
+    "WorkOrderRef": {
+      "type": "string",
+      "pattern": "^#?WO-\\d{1,6}$",
+      "description": "脱敏工单短码（如 WO-101 或 #WO-101）。"
+    },
+    "GateId": {
+      "enum": ["RG-01", "RG-02", "RG-03", "RG-04", "RG-05", "RG-06", "RG-07"]
+    },
+    "MatterLifecycleState": {
+      "enum": ["draft", "clarifying", "authorized", "executing", "delivering", "observing", "outcome_review_due", "closed", "stopped"]
+    },
+    "CaseStageState": {
+      "enum": ["intake", "evidence_check", "plan_drafted", "independent_review", "approval_gate", "dispatched", "reconciled", "accepted_or_rolled_back"]
+    },
+    "CoreEventType": {
+      "enum": [
+        "matter-created",
+        "revision-entered",
+        "clarification-requested",
+        "decision-recorded",
+        "session-op-recorded",
+        "decision-revoked",
+        "attempt-started",
+        "attempt-failed",
+        "attempt-succeeded",
+        "attempt-dispatch-unknown",
+        "revision-reconfirmed",
+        "artifact-recorded",
+        "receipt-recorded",
+        "matter-outcome-reviewed",
+        "matter-stopped"
+      ]
+    },
+    "GovernanceEventType": {
+      "enum": [
+        "case-stage-transitioned",
+        "runtime-gate-7d-evaluated",
+        "independent-review-completed",
+        "risk-acceptance-signed",
+        "external-side-effect-committed",
+        "compensation-or-rollback-recorded",
+        "authority-revoked-or-halted",
+        "settlement-reconciled",
+        "competency-evidence-appended"
+      ]
+    },
+    "ReplayErrorCode": {
+      "enum": [
+        null,
+        "duplicate-event-id",
+        "invalid-envelope",
+        "invalid-payload",
+        "matter-identity-mismatch",
+        "non-canonical-payload",
+        "semantic-replay-failed",
+        "stream-version-gap",
+        "unsupported-event-type",
+        "unsupported-schema",
+        "self-review-forbidden",
+        "gate-run-7d-unmet-dispatch",
+        "post-revocation-execution-forbidden",
+        "stop-and-quota-release-conflated",
+        "unreconciled-unknown-timeout-retry",
+        "work-order-conflated-as-matter-outcome",
+        "missing-compensation-or-rollback-trail"
+      ]
     },
     "HumanRoleRef": {
       "type": "object",
@@ -81,27 +250,47 @@
       "properties": {
         "stream_version": {"type": "integer", "minimum": 1},
         "event_id": {"type": "string", "minLength": 1},
-        "event_type": {"enum": [
-          "matter-created",
-          "revision-entered",
-          "clarification-requested",
-          "decision-recorded",
-          "session-op-recorded",
-          "decision-revoked",
-          "attempt-started",
-          "attempt-failed",
-          "attempt-succeeded",
-          "attempt-dispatch-unknown",
-          "revision-reconfirmed",
-          "artifact-recorded",
-          "receipt-recorded",
-          "matter-outcome-reviewed",
-          "matter-stopped"
-        ]},
+        "event_type": {"$ref": "#/$defs/CoreEventType"},
         "event_schema_version": {"type": "integer", "enum": [1, 2]},
         "occurred_at": {"type": "string", "format": "date-time"},
         "payload": {"type": "object"},
         "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "ExtendedReplayEventEnvelope": {
+      "type": "object",
+      "required": ["stream_version", "event_id", "event_layer", "event_type", "occurred_at", "payload", "payload_sha256"],
+      "properties": {
+        "stream_version": {"type": "integer", "minimum": 1},
+        "event_id": {"type": "string", "minLength": 1},
+        "event_layer": {"enum": ["matter_core", "case_and_governance"]},
+        "event_type": {
+          "anyOf": [
+            {"$ref": "#/$defs/CoreEventType"},
+            {"$ref": "#/$defs/GovernanceEventType"}
+          ]
+        },
+        "matter_state_after": {"$ref": "#/$defs/MatterLifecycleState"},
+        "case_ref": {"$ref": "#/$defs/WorkOrderRef"},
+        "case_stage_after": {"$ref": "#/$defs/CaseStageState"},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "payload": {"type": "object"},
+        "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "RuntimeGate7DSnapshot": {
+      "type": "object",
+      "required": ["mounted", "observed", "enabled", "approved", "compatible", "authorized", "available"],
+      "properties": {
+        "mounted": {"type": "boolean"},
+        "observed": {"type": "boolean"},
+        "enabled": {"type": "boolean"},
+        "approved": {"type": "boolean"},
+        "compatible": {"type": "boolean"},
+        "authorized": {"type": "boolean"},
+        "available": {"type": "boolean"}
       },
       "additionalProperties": false
     },
@@ -139,17 +328,7 @@
       "required": ["status", "stream_length", "digest_verified", "canonical_bytes_verified", "replayed_at"],
       "properties": {
         "status": {"enum": ["passed", "failed"]},
-        "error_code": {"enum": [null,
-          "duplicate-event-id",
-          "invalid-envelope",
-          "invalid-payload",
-          "matter-identity-mismatch",
-          "non-canonical-payload",
-          "semantic-replay-failed",
-          "stream-version-gap",
-          "unsupported-event-type",
-          "unsupported-schema"
-        ]},
+        "error_code": {"$ref": "#/$defs/ReplayErrorCode"},
         "stream_length": {"type": "integer", "minimum": 0},
         "digest_verified": {"type": "boolean"},
         "canonical_bytes_verified": {"type": "boolean"},
@@ -189,6 +368,55 @@
         "outcome_reviews": {"type": "array", "items": {"$ref": "#/$defs/OutcomeReviewRecord"}},
         "replay_validation": {"anyOf": [{"$ref": "#/$defs/ReplayValidation"}, {"type": "null"}]},
         "idempotency_key": {"$ref": "#/$defs/IdempotencyKey"}
+      },
+      "additionalProperties": false
+    },
+    "GateReplayBundle": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "gate_id",
+        "bundle_id",
+        "matter_ref",
+        "case_ref",
+        "matter_states_traversed",
+        "case_stages_traversed",
+        "events",
+        "stream_digest",
+        "gate_verdict"
+      ],
+      "properties": {
+        "schema_version": {"$ref": "#/$defs/SchemaVersion"},
+        "gate_id": {"$ref": "#/$defs/GateId"},
+        "bundle_id": {"type": "string", "minLength": 1},
+        "matter_ref": {"$ref": "#/$defs/MatterRef"},
+        "case_ref": {"$ref": "#/$defs/WorkOrderRef"},
+        "matter_states_traversed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/MatterLifecycleState"}
+        },
+        "case_stages_traversed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/CaseStageState"}
+        },
+        "runtime_gate_7d": {"$ref": "#/$defs/RuntimeGate7DSnapshot"},
+        "events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/ExtendedReplayEventEnvelope"}
+        },
+        "stream_digest": {"$ref": "#/$defs/StreamDigest"},
+        "gate_verdict": {
+          "type": "object",
+          "required": ["status", "blocking_error_code"],
+          "properties": {
+            "status": {"enum": ["passed", "blocked"]},
+            "blocking_error_code": {"$ref": "#/$defs/ReplayErrorCode"}
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     }

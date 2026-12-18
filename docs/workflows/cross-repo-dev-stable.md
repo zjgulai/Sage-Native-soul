@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: cross-repo-dev
 status: stable
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: ai
 ---
@@ -38,6 +38,7 @@ source: ai
 
 ```bash
 node scripts/check-contracts.mjs
+node scripts/check-contracts.mjs --self-test
 bash scripts/dev/dev-check.sh
 ```
 
@@ -63,7 +64,7 @@ bash scripts/dev/dev-check.sh
 
 | 仓 | 首链负责 | 互不越界 |
 |---|---|---|
-| `Sage-Native-soul` | 契约、绑定清单、工作流文档、D-86 台账 | 不改产品源码 |
+| `Sage-Native-soul` | 跨产品机器契约（含 `AccessPlan/Receipt`、Bearer v1.1、`RG-01～RG-07` 回放、确定性核算器、`D04-05` 卖家脱敏规则集）、绑定清单、六类接入标准、工作流文档、D-86 与 UD/GAP 治理台账 | 不改产品源码 |
 | `Sage` | A/D/E 线、桌面 bearer 消费端、AccessPlan 消费与回执、事项重放 | 不新造 Store 业务事实 |
 | `Sage-2.0` | B/F 线、Store 工作流、Tenant/权益、AccessPlan 生产端与回执存储 | 不出现独立经营状态真源 |
 

@@ -154,6 +154,142 @@
           "max_permission_tier": "read_only"
         }
       }
+    },
+    {
+      "id": "pull-partial-blocked",
+      "record": {
+        "plan_id": "77777777-7777-4777-8777-777777777777",
+        "plan_code": "AP-20261219-PB01",
+        "account_id": "22222222-2222-4222-8222-222222222222",
+        "plan_state": "partial_blocked",
+        "receipt_overall_state": "partial_blocked",
+        "envelope": {
+          "format": "sage.store.access_plan_envelope.v1",
+          "payload": {
+            "schema_version": "sage.store.access_plan.v1",
+            "plan_id": "77777777-7777-4777-8777-777777777777",
+            "plan_code": "AP-20261219-PB01",
+            "plan_kind": "upgrade",
+            "account_id": "22222222-2222-4222-8222-222222222222",
+            "created_by_user_id": "1",
+            "issued_at": "2026-12-18T08:10:00Z",
+            "expires_at": "2026-12-19T08:10:00Z",
+            "max_permission_tier": "read_only",
+            "operating_scope": {
+              "scope_id": "scope-002",
+              "label": "Shopify 独立站新品改版",
+              "market": "US"
+            },
+            "operating_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "sanbao_resource_mapping": {
+              "工作流": [
+                "content-review"
+              ],
+              "专家": [
+                "voc-evidence-workbench"
+              ],
+              "知识中心": [
+                "shopify-policy-pack"
+              ],
+              "扩展": [
+                "content-review-rubric-ext"
+              ],
+              "自动化": [
+                "content-review"
+              ]
+            },
+            "logical_plan_bridge": {
+              "authority_ref": "store.sagegogo.com",
+              "plan_object_id": "plan-AP-20261219-PB01",
+              "release_object_id": "rel-first-chain-1.3.0"
+            },
+            "items": [
+              {
+                "slug": "content-review",
+                "asset_kind": "workflow",
+                "pinned_version": "1.3.0",
+                "capability_standard_version": "1.2.0",
+                "engine_interface_version": "mcp-review-v1",
+                "dependency_tier": "all",
+                "required": true,
+                "permission_tier": "read_only",
+                "sanbao_bucket": "工作流",
+                "required_connectors": [],
+                "seat_id": "AGT-030",
+                "artifact_delivery": {
+                  "delivery_mode": "remote_managed_run",
+                  "signature_alg": "none_remote_ref"
+                }
+              },
+              {
+                "slug": "voc-evidence-workbench",
+                "asset_kind": "workbench",
+                "pinned_version": "1.3.0",
+                "capability_standard_version": "1.2.0",
+                "engine_interface_version": "desktop-wb-v1",
+                "dependency_tier": "all",
+                "required": true,
+                "permission_tier": "read_only",
+                "sanbao_bucket": "专家",
+                "required_connectors": [],
+                "seat_id": "AGT-006",
+                "artifact_delivery": {
+                  "delivery_mode": "claim_check_workbench",
+                  "signature_alg": "none_remote_ref"
+                }
+              },
+              {
+                "slug": "shopify-policy-pack",
+                "asset_kind": "knowledge_base",
+                "pinned_version": "1.0.0",
+                "capability_standard_version": "1.2.0",
+                "engine_interface_version": "sage-pack-v1",
+                "dependency_tier": "all",
+                "required": true,
+                "permission_tier": "read_only",
+                "sanbao_bucket": "知识中心",
+                "required_connectors": [],
+                "seat_id": "AGT-023",
+                "artifact_delivery": {
+                  "delivery_mode": "signed_sagepack_archive",
+                  "artifact_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "signature_alg": "ed25519",
+                  "target_mount_subpath": "knowledge/sagepacks/shopify-policy-pack.sagepack"
+                }
+              },
+              {
+                "slug": "content-review-rubric-ext",
+                "asset_kind": "extension_package",
+                "pinned_version": "1.1.0",
+                "capability_standard_version": "1.2.0",
+                "engine_interface_version": "ext-rubric-v1",
+                "dependency_tier": "optional",
+                "required": false,
+                "permission_tier": "read_only",
+                "sanbao_bucket": "扩展",
+                "required_connectors": [],
+                "seat_id": "AGT-005",
+                "artifact_delivery": {
+                  "delivery_mode": "host_extension_bundle",
+                  "artifact_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "signature_alg": "ed25519",
+                  "target_mount_subpath": "extensions/content-review-rubric-ext",
+                  "requires_host_restart": true
+                }
+              }
+            ]
+          },
+          "payload_sha256": "44b8aba1753cb921a049831eb1cc11ee0b12905426643de33546d5e4e2aab27d",
+          "signing_key_id": "sage-store-ap-k1",
+          "signature_alg": "hmac-sha256",
+          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "verification_hint": {
+          "expected_account_id": "22222222-2222-4222-8222-222222222222",
+          "expected_payload_sha256": "44b8aba1753cb921a049831eb1cc11ee0b12905426643de33546d5e4e2aab27d",
+          "max_permission_tier": "read_only"
+        }
+      }
     }
   ],
   "invalid_pulls": [
@@ -188,7 +324,7 @@
       "expect": "fail"
     },
     {
-      "id": "item-bucket-automation",
+      "id": "item-bucket-invalid-governance",
       "base": "pull-issued",
       "mutations": [
         {
@@ -200,7 +336,7 @@
             0,
             "sanbao_bucket"
           ],
-          "value": "自动化"
+          "value": "治理"
         }
       ],
       "expect": "fail"
@@ -336,6 +472,61 @@
             "receipt_overall_state"
           ],
           "value": "degraded"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-seat-id-positional",
+      "base": "pull-partial-blocked",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "envelope",
+            "payload",
+            "items",
+            0,
+            "seat_id"
+          ],
+          "value": "specialist-seat-30"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "explicit-gap-engine-interface",
+      "base": "pull-partial-blocked",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "envelope",
+            "payload",
+            "items",
+            0,
+            "engine_interface_version"
+          ],
+          "value": "gap-skill-v1"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-artifact-delivery-mode",
+      "base": "pull-partial-blocked",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "envelope",
+            "payload",
+            "items",
+            2,
+            "artifact_delivery",
+            "delivery_mode"
+          ],
+          "value": "raw_secret_bundle"
         }
       ],
       "expect": "fail"

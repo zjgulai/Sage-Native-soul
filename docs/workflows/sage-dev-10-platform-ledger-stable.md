@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: dev-10-platform-ledger
 status: stable
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: ai
 ---
@@ -20,7 +20,7 @@ source: ai
 |---|---|---|---|---|---|---|
 | P-10 | 数据迁移与回填 | 第一波（首链验收后、控制面迁移前） | Store 后端；灵魂仓出标准 | D-83、D-86 第 4/18 条；[迁移标准](sage-data-migration-backfill-standard-stable.md) | 首链验收完成；合成租户演练通过；回滚/续跑脚本与双跑核验可执行 | 迁移演练记录、双跑差异报告、回滚演练记录、独立验收签认 |
 | P-11 | 可观测与告警 | 第一波 | Sage 平台负责人 | D-83、D-86 第 18 条；零遥测门禁 | 明确服务端指标、结构化日志、告警的字段与保留期（30/90/365 天）；零遥测门禁仍通过 | 指标字典、日志脱敏检查、告警规则与演练、门禁输出 |
-| P-15 | 跨仓 RACI | 第一波（本波启动） | 灵魂仓维护人；Sage 与 Store 各一名 DRI | D-84、D-86 第 19/20 条；[跨仓联调说明](cross-repo-dev-stable.md) | 三仓 DRI 具名；契约 owner 共签；升级路径与联调责任登记 | 三仓 DRI 登记、契约共签记录、升级演练记录 |
+| P-15 | 跨仓 RACI | 第一波（本波启动） | 灵魂仓维护人；Sage 与 Store 各一名 DRI | D-84、D-86 第 19/20 条；[跨仓联调说明](cross-repo-dev-stable.md)；[跨产品契约之家](../contracts/README.md) | 三仓 DRI 具名；契约 owner 共签；`contracts-pin.json` 与 `check-contracts.mjs --self-test` 全绿；升级路径登记 | 三仓 DRI 登记、契约共签记录、升级演练记录 |
 | P-01 | 数据合规与保留 | 第二波（真实企业前） | 法务/合规 + 平台 | P-02、P-10 | 数据分类分级、保留期、DSR 与注销路径评审通过 | 合规矩阵、保留期配置、DSR 演练记录 |
 | P-02 | 数据安全工程基线 | 第二波 | 安全平台 | P-01、P-11 | 分类分级、加密与密钥、SBOM、DPA/子处理者清单就位 | 安全基线评审、SBOM、密钥轮换演练 |
 | P-03 | AI 安全与运行时拦停 | 第二波 | AI 安全 + 平台 | P-02、P-11 | 提示注入防护、速率上限、全局紧急停止、零留存与对抗评测通过 | 对抗评测报告、急停演练记录 |

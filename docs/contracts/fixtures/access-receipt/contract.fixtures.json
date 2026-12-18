@@ -66,6 +66,47 @@
           }
         ]
       }
+    },
+    {
+      "id": "request-partial-blocked-retain-safe",
+      "record": {
+        "idempotency_key": "receipt-0003",
+        "host_instance_id": "host-3",
+        "host_version": "0.2.11",
+        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "retain_safe_components": true,
+        "retained_safe_components": true,
+        "reported_at": "2026-12-18T09:12:00Z",
+        "items": [
+          {
+            "slug": "user-sentiment-analysis",
+            "asset_kind": "workflow",
+            "required": true,
+            "state": "succeeded",
+            "retained_safe": true,
+            "reason_code": "",
+            "message": ""
+          },
+          {
+            "slug": "voc-evidence-workbench",
+            "asset_kind": "workbench",
+            "required": true,
+            "state": "failed",
+            "retained_safe": false,
+            "reason_code": "GATE_RUN_7D_UNMET",
+            "message": "运行就绪七维门禁未全绿，锁定 partial_blocked"
+          },
+          {
+            "slug": "content-review-rubric-ext",
+            "asset_kind": "extension_package",
+            "required": false,
+            "state": "pending",
+            "retained_safe": true,
+            "reason_code": "HOST_RESTART_REQUIRED",
+            "message": "扩展包已暂存，需宿主重启后激活贡献点，禁止谎报 succeeded"
+          }
+        ]
+      }
     }
   ],
   "valid_responses": [
@@ -243,6 +284,22 @@
             0,
             "slug"
           ]
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "staged-item-state-forbidden",
+      "base": "request-partial-blocked-retain-safe",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "items",
+            2,
+            "state"
+          ],
+          "value": "staged"
         }
       ],
       "expect": "fail"

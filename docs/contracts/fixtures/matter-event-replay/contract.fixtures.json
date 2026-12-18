@@ -135,6 +135,65 @@
         },
         "idempotency_key": {"scope": "matter-export-replay", "key": "export-22222222"}
       }
+    },
+    {
+      "id": "export-rg01-full-15-core-events",
+      "record": {
+        "schema_version": "1.0",
+        "export_id": "33333333-3333-4333-8333-333333333333",
+        "matter_ref": "#M-206",
+        "exported_at": "2026-12-19T00:00:00Z",
+        "stream": [
+          {"stream_version": 1, "event_id": "evt-1501", "event_type": "matter-created", "event_schema_version": 1, "occurred_at": "2026-12-01T08:00:00Z", "payload": {"type": "matter-created", "matterId": "MTR-206"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111111"},
+          {"stream_version": 2, "event_id": "evt-1502", "event_type": "revision-entered", "event_schema_version": 1, "occurred_at": "2026-12-01T08:05:00Z", "payload": {"type": "revision-entered", "revisionId": "rev-1"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111112"},
+          {"stream_version": 3, "event_id": "evt-1503", "event_type": "clarification-requested", "event_schema_version": 1, "occurred_at": "2026-12-01T08:10:00Z", "payload": {"type": "clarification-requested", "question": "确认目标市场范围"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111113"},
+          {"stream_version": 4, "event_id": "evt-1504", "event_type": "decision-recorded", "event_schema_version": 1, "occurred_at": "2026-12-01T08:20:00Z", "payload": {"type": "decision-recorded", "actor": "owner"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111114"},
+          {"stream_version": 5, "event_id": "evt-1505", "event_type": "session-op-recorded", "event_schema_version": 1, "occurred_at": "2026-12-01T08:25:00Z", "payload": {"type": "session-op-recorded", "op": "attach-context"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111115"},
+          {"stream_version": 6, "event_id": "evt-1506", "event_type": "attempt-started", "event_schema_version": 1, "occurred_at": "2026-12-01T09:00:00Z", "payload": {"type": "attempt-started", "attemptId": "att-1"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111116"},
+          {"stream_version": 7, "event_id": "evt-1507", "event_type": "attempt-failed", "event_schema_version": 1, "occurred_at": "2026-12-01T09:05:00Z", "payload": {"type": "attempt-failed", "attemptId": "att-1"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111117"},
+          {"stream_version": 8, "event_id": "evt-1508", "event_type": "decision-revoked", "event_schema_version": 1, "occurred_at": "2026-12-01T09:10:00Z", "payload": {"type": "decision-revoked", "reason": "补齐输入后重签"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111118"},
+          {"stream_version": 9, "event_id": "evt-1509", "event_type": "revision-reconfirmed", "event_schema_version": 1, "occurred_at": "2026-12-01T09:20:00Z", "payload": {"type": "revision-reconfirmed", "revisionId": "rev-2"}, "payload_sha256": "1111111111111111111111111111111111111111111111111111111111111119"},
+          {"stream_version": 10, "event_id": "evt-1510", "event_type": "attempt-dispatch-unknown", "event_schema_version": 1, "occurred_at": "2026-12-01T09:30:00Z", "payload": {"type": "attempt-dispatch-unknown", "attemptId": "att-2"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111a"},
+          {"stream_version": 11, "event_id": "evt-1511", "event_type": "attempt-succeeded", "event_schema_version": 1, "occurred_at": "2026-12-01T09:40:00Z", "payload": {"type": "attempt-succeeded", "attemptId": "att-2"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111b"},
+          {"stream_version": 12, "event_id": "evt-1512", "event_type": "artifact-recorded", "event_schema_version": 1, "occurred_at": "2026-12-01T09:45:00Z", "payload": {"type": "artifact-recorded", "artifactId": "art-1"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111c"},
+          {"stream_version": 13, "event_id": "evt-1513", "event_type": "receipt-recorded", "event_schema_version": 1, "occurred_at": "2026-12-01T09:50:00Z", "payload": {"type": "receipt-recorded", "receiptId": "rcpt-1"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111d"},
+          {"stream_version": 14, "event_id": "evt-1514", "event_type": "matter-outcome-reviewed", "event_schema_version": 2, "occurred_at": "2026-12-16T10:00:00Z", "payload": {"type": "matter-outcome-reviewed", "verdict": "met"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111e"},
+          {"stream_version": 15, "event_id": "evt-1515", "event_type": "matter-stopped", "event_schema_version": 1, "occurred_at": "2026-12-16T11:00:00Z", "payload": {"type": "matter-stopped", "reason": "事项归档收口"}, "payload_sha256": "111111111111111111111111111111111111111111111111111111111111111f"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "2222222222222222222222222222222222222222222222222222222222222222"},
+        "observation_timer": {
+          "state": "closed",
+          "started_at": "2026-12-01T10:00:00Z",
+          "due_at": "2026-12-15T10:00:00Z",
+          "closed_at": "2026-12-16T10:00:00Z",
+          "window_days": 14
+        },
+        "outcome_reviews": [
+          {
+            "event_id": "evt-1514",
+            "revision_id": "rev-2",
+            "verdict": "met",
+            "reviewer": {"kind": "human", "roleRef": "growth_lead"},
+            "goal_statement": "改版后 14 天商品页转化率提升且贡献利润率不低于底线",
+            "target_value": "转化率 +10%，贡献利润率 >= 15%",
+            "observed_value": "转化率 +12.4%，贡献利润率 16.8%",
+            "attribution": "controlled-comparison",
+            "evidence": [
+              {"evidenceId": "ev-206", "source": "shopify-report-export", "observedAt": "2026-12-16T09:00:00Z", "status": "supported"}
+            ],
+            "reviewed_at": "2026-12-16T10:00:00Z"
+          }
+        ],
+        "replay_validation": {
+          "status": "passed",
+          "error_code": null,
+          "stream_length": 15,
+          "digest_verified": true,
+          "canonical_bytes_verified": true,
+          "replayed_at": "2026-12-19T00:00:00Z"
+        },
+        "idempotency_key": {"scope": "matter-export-replay", "key": "export-33333333"}
+      }
     }
   ],
   "invalid_exports": [
@@ -152,5 +211,196 @@
     {"id": "extra-top-level-key", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["unexpected"], "value": true}], "expect": "fail"},
     {"id": "empty-stream", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["stream"], "value": []}], "expect": "fail"},
     {"id": "idempotency-scope-mismatch", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["idempotency_key", "scope"], "value": "other"}], "expect": "fail"}
-  ]
+  ],
+  "rg_gate_bundles": {
+    "valid_gate_replays": [
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-01",
+        "bundle_id": "rg01-matter-case-dual-loop-pass",
+        "matter_ref": "#M-301",
+        "case_ref": "#WO-101",
+        "matter_states_traversed": ["draft", "authorized", "executing", "delivering", "observing", "outcome_review_due", "closed"],
+        "case_stages_traversed": ["intake", "plan_drafted", "dispatched", "reconciled", "accepted_or_rolled_back"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg1-1", "event_layer": "matter_core", "event_type": "matter-created", "matter_state_after": "draft", "occurred_at": "2026-12-01T08:00:00Z", "payload": {"goal": "提升大促贡献利润率"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1"},
+          {"stream_version": 2, "event_id": "rg1-2", "event_layer": "matter_core", "event_type": "decision-recorded", "matter_state_after": "authorized", "occurred_at": "2026-12-01T08:10:00Z", "payload": {"actor": "owner"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa2"},
+          {"stream_version": 3, "event_id": "rg1-3", "event_layer": "case_and_governance", "event_type": "case-stage-transitioned", "case_ref": "#WO-101", "case_stage_after": "plan_drafted", "occurred_at": "2026-12-01T08:20:00Z", "payload": {"from": "intake", "to": "plan_drafted"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3"},
+          {"stream_version": 4, "event_id": "rg1-4", "event_layer": "matter_core", "event_type": "attempt-started", "matter_state_after": "executing", "case_ref": "#WO-101", "case_stage_after": "dispatched", "occurred_at": "2026-12-01T08:30:00Z", "payload": {"attemptId": "att-301"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa4"},
+          {"stream_version": 5, "event_id": "rg1-5", "event_layer": "matter_core", "event_type": "attempt-succeeded", "matter_state_after": "delivering", "case_ref": "#WO-101", "case_stage_after": "reconciled", "occurred_at": "2026-12-01T09:00:00Z", "payload": {"attemptId": "att-301"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa5"},
+          {"stream_version": 6, "event_id": "rg1-6", "event_layer": "matter_core", "event_type": "receipt-recorded", "matter_state_after": "observing", "case_ref": "#WO-101", "case_stage_after": "accepted_or_rolled_back", "occurred_at": "2026-12-01T09:10:00Z", "payload": {"caseCompleted": true, "matterOutcomeConcluded": false}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6"},
+          {"stream_version": 7, "event_id": "rg1-7", "event_layer": "matter_core", "event_type": "matter-outcome-reviewed", "matter_state_after": "closed", "occurred_at": "2026-12-16T09:00:00Z", "payload": {"verdict": "met", "reviewerRole": "owner"}, "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa7"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-02",
+        "bundle_id": "rg02-runtime-gate-7d-all-green-pass",
+        "matter_ref": "#M-302",
+        "case_ref": "#WO-102",
+        "matter_states_traversed": ["authorized", "executing"],
+        "case_stages_traversed": ["evidence_check", "approval_gate", "dispatched"],
+        "runtime_gate_7d": {"mounted": true, "observed": true, "enabled": true, "approved": true, "compatible": true, "authorized": true, "available": true},
+        "events": [
+          {"stream_version": 1, "event_id": "rg2-1", "event_layer": "matter_core", "event_type": "matter-created", "occurred_at": "2026-12-02T08:00:00Z", "payload": {"matterRef": "M-302"}, "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb1"},
+          {"stream_version": 2, "event_id": "rg2-2", "event_layer": "matter_core", "event_type": "decision-recorded", "matter_state_after": "authorized", "occurred_at": "2026-12-02T08:05:00Z", "payload": {"actor": "owner"}, "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb2"},
+          {"stream_version": 3, "event_id": "rg2-3", "event_layer": "case_and_governance", "event_type": "runtime-gate-7d-evaluated", "case_ref": "#WO-102", "case_stage_after": "approval_gate", "occurred_at": "2026-12-02T08:06:00Z", "payload": {"allRequiredGreen": true, "planOverallState": "succeeded"}, "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb3"},
+          {"stream_version": 4, "event_id": "rg2-4", "event_layer": "case_and_governance", "event_type": "case-stage-transitioned", "case_ref": "#WO-102", "case_stage_after": "dispatched", "occurred_at": "2026-12-02T08:07:00Z", "payload": {"from": "approval_gate", "to": "dispatched"}, "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb4"},
+          {"stream_version": 5, "event_id": "rg2-5", "event_layer": "matter_core", "event_type": "attempt-started", "matter_state_after": "executing", "occurred_at": "2026-12-02T08:08:00Z", "payload": {"attemptId": "att-302"}, "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb5"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-03",
+        "bundle_id": "rg03-independent-review-separation-pass",
+        "matter_ref": "#M-303",
+        "case_ref": "#WO-103",
+        "matter_states_traversed": ["clarifying", "authorized", "executing"],
+        "case_stages_traversed": ["plan_drafted", "independent_review", "approval_gate"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg3-1", "event_layer": "matter_core", "event_type": "matter-created", "matter_state_after": "clarifying", "occurred_at": "2026-12-03T08:00:00Z", "payload": {"matterRef": "M-303"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc1"},
+          {"stream_version": 2, "event_id": "rg3-2", "event_layer": "matter_core", "event_type": "revision-entered", "occurred_at": "2026-12-03T08:10:00Z", "payload": {"producerSeat": "AGT-026"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc2"},
+          {"stream_version": 3, "event_id": "rg3-3", "event_layer": "matter_core", "event_type": "artifact-recorded", "case_ref": "#WO-103", "case_stage_after": "plan_drafted", "occurred_at": "2026-12-03T08:15:00Z", "payload": {"producerId": "AGT-026"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3"},
+          {"stream_version": 4, "event_id": "rg3-4", "event_layer": "case_and_governance", "event_type": "independent-review-completed", "case_ref": "#WO-103", "case_stage_after": "independent_review", "occurred_at": "2026-12-03T08:25:00Z", "payload": {"producerId": "AGT-026", "reviewerId": "AGT-005", "verdict": "approved"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4"},
+          {"stream_version": 5, "event_id": "rg3-5", "event_layer": "case_and_governance", "event_type": "risk-acceptance-signed", "case_ref": "#WO-103", "case_stage_after": "approval_gate", "occurred_at": "2026-12-03T08:30:00Z", "payload": {"riskTier": "L2", "signerRole": "brand_director"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5"},
+          {"stream_version": 6, "event_id": "rg3-6", "event_layer": "matter_core", "event_type": "decision-recorded", "matter_state_after": "authorized", "occurred_at": "2026-12-03T08:31:00Z", "payload": {"decision": "approve"}, "payload_sha256": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc6"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-04",
+        "bundle_id": "rg04-unknown-reconcile-and-compensation-pass",
+        "matter_ref": "#M-304",
+        "case_ref": "#WO-104",
+        "matter_states_traversed": ["executing", "delivering"],
+        "case_stages_traversed": ["dispatched", "reconciled", "accepted_or_rolled_back"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg4-1", "event_layer": "matter_core", "event_type": "attempt-started", "matter_state_after": "executing", "case_ref": "#WO-104", "case_stage_after": "dispatched", "occurred_at": "2026-12-04T08:00:00Z", "payload": {"idempotencyKey": "idem-304"}, "payload_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd1"},
+          {"stream_version": 2, "event_id": "rg4-2", "event_layer": "case_and_governance", "event_type": "external-side-effect-committed", "case_ref": "#WO-104", "occurred_at": "2026-12-04T08:01:00Z", "payload": {"idempotencyKey": "idem-304", "externalRef": "EXT-9001"}, "payload_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd2"},
+          {"stream_version": 3, "event_id": "rg4-3", "event_layer": "matter_core", "event_type": "attempt-dispatch-unknown", "case_ref": "#WO-104", "occurred_at": "2026-12-04T08:05:00Z", "payload": {"reconcileRequired": true}, "payload_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd3"},
+          {"stream_version": 4, "event_id": "rg4-4", "event_layer": "case_and_governance", "event_type": "compensation-or-rollback-recorded", "case_ref": "#WO-104", "case_stage_after": "reconciled", "occurred_at": "2026-12-04T08:15:00Z", "payload": {"reconciledFirst": true, "disposition": "compensated"}, "payload_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4"},
+          {"stream_version": 5, "event_id": "rg4-5", "event_layer": "matter_core", "event_type": "receipt-recorded", "matter_state_after": "delivering", "case_ref": "#WO-104", "case_stage_after": "accepted_or_rolled_back", "occurred_at": "2026-12-04T08:20:00Z", "payload": {"finalDisposition": "rolled_back_cleanly"}, "payload_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd5"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-05",
+        "bundle_id": "rg05-instant-revocation-halt-pass",
+        "matter_ref": "#M-305",
+        "case_ref": "#WO-105",
+        "matter_states_traversed": ["executing", "stopped"],
+        "case_stages_traversed": ["dispatched", "accepted_or_rolled_back"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg5-1", "event_layer": "matter_core", "event_type": "decision-recorded", "matter_state_after": "executing", "case_ref": "#WO-105", "case_stage_after": "dispatched", "occurred_at": "2026-12-05T08:00:00Z", "payload": {"connectorId": "conn-1"}, "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee1"},
+          {"stream_version": 2, "event_id": "rg5-2", "event_layer": "case_and_governance", "event_type": "authority-revoked-or-halted", "case_ref": "#WO-105", "occurred_at": "2026-12-05T08:05:00Z", "payload": {"connectorId": "conn-1", "authorized": false, "postRevocationDispatches": 0}, "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee2"},
+          {"stream_version": 3, "event_id": "rg5-3", "event_layer": "matter_core", "event_type": "decision-revoked", "occurred_at": "2026-12-05T08:05:01Z", "payload": {"reason": "D08-01 连接器撤权"}, "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee3"},
+          {"stream_version": 4, "event_id": "rg5-4", "event_layer": "matter_core", "event_type": "matter-stopped", "matter_state_after": "stopped", "case_ref": "#WO-105", "case_stage_after": "accepted_or_rolled_back", "occurred_at": "2026-12-05T08:05:02Z", "payload": {"haltedCleanly": true}, "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee4"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-06",
+        "bundle_id": "rg06-store-run-bind-and-dual-fact-settlement-pass",
+        "matter_ref": "#M-306",
+        "case_ref": "#WO-106",
+        "matter_states_traversed": ["executing", "delivering", "observing"],
+        "case_stages_traversed": ["dispatched", "reconciled"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg6-1", "event_layer": "matter_core", "event_type": "attempt-started", "matter_state_after": "executing", "case_ref": "#WO-106", "case_stage_after": "dispatched", "occurred_at": "2026-12-06T08:00:00Z", "payload": {"storeRunNumber": "R123456789"}, "payload_sha256": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff1"},
+          {"stream_version": 2, "event_id": "rg6-2", "event_layer": "matter_core", "event_type": "artifact-recorded", "matter_state_after": "delivering", "occurred_at": "2026-12-06T08:20:00Z", "payload": {"storeRunNumber": "R123456789", "InitiatorId": "user-1"}, "payload_sha256": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff2"},
+          {"stream_version": 3, "event_id": "rg6-3", "event_layer": "case_and_governance", "event_type": "independent-review-completed", "case_ref": "#WO-106", "occurred_at": "2026-12-06T08:30:00Z", "payload": {"producerId": "user-1", "reviewerId": "user-2", "noRerun": true, "extraChargeMinor": 0}, "payload_sha256": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff3"},
+          {"stream_version": 4, "event_id": "rg6-4", "event_layer": "case_and_governance", "event_type": "settlement-reconciled", "case_ref": "#WO-106", "case_stage_after": "reconciled", "occurred_at": "2026-12-06T08:35:00Z", "payload": {"runStopState": "completed", "quotaSettlementState": "settled_test_credits", "dualFactsSeparated": true}, "payload_sha256": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff4"},
+          {"stream_version": 5, "event_id": "rg6-5", "event_layer": "matter_core", "event_type": "receipt-recorded", "matter_state_after": "observing", "occurred_at": "2026-12-06T08:36:00Z", "payload": {"boundMatterRef": "#M-306"}, "payload_sha256": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff5"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      },
+      {
+        "schema_version": "1.0",
+        "gate_id": "RG-07",
+        "bundle_id": "rg07-canonical-digest-and-competency-evidence-pass",
+        "matter_ref": "#M-307",
+        "case_ref": "#WO-107",
+        "matter_states_traversed": ["observing", "outcome_review_due", "closed"],
+        "case_stages_traversed": ["reconciled", "accepted_or_rolled_back"],
+        "events": [
+          {"stream_version": 1, "event_id": "rg7-1", "event_layer": "matter_core", "event_type": "matter-created", "matter_state_after": "observing", "occurred_at": "2026-12-07T08:00:00Z", "payload": {"matterRef": "M-307"}, "payload_sha256": "1212121212121212121212121212121212121212121212121212121212121211"},
+          {"stream_version": 2, "event_id": "rg7-2", "event_layer": "matter_core", "event_type": "receipt-recorded", "matter_state_after": "outcome_review_due", "case_ref": "#WO-107", "case_stage_after": "reconciled", "occurred_at": "2026-12-07T09:00:00Z", "payload": {"receiptId": "rcpt-307"}, "payload_sha256": "1212121212121212121212121212121212121212121212121212121212121212"},
+          {"stream_version": 3, "event_id": "rg7-3", "event_layer": "case_and_governance", "event_type": "settlement-reconciled", "case_ref": "#WO-107", "case_stage_after": "accepted_or_rolled_back", "occurred_at": "2026-12-18T08:00:00Z", "payload": {"runStopState": "completed", "quotaSettlementState": "reconciled", "dualFactsSeparated": true}, "payload_sha256": "1212121212121212121212121212121212121212121212121212121212121213"},
+          {"stream_version": 4, "event_id": "rg7-4", "event_layer": "matter_core", "event_type": "matter-outcome-reviewed", "matter_state_after": "closed", "occurred_at": "2026-12-18T09:00:00Z", "payload": {"verdict": "met"}, "payload_sha256": "1212121212121212121212121212121212121212121212121212121212121214"},
+          {"stream_version": 5, "event_id": "rg7-5", "event_layer": "case_and_governance", "event_type": "competency-evidence-appended", "occurred_at": "2026-12-18T09:05:00Z", "payload": {"ledgerDomain": "enterprise_control_plane_d60", "dutySlotId": "SKILL-AGT-006-02", "maturityStage": "M4"}, "payload_sha256": "1212121212121212121212121212121212121212121212121212121212121215"}
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "1212121212121212121212121212121212121212121212121212121212121210"},
+        "gate_verdict": {"status": "passed", "blocking_error_code": null}
+      }
+    ],
+    "invalid_gate_replays": [
+      {
+        "id": "rg01-case-done-claimed-as-matter-met-blocked",
+        "gate_id": "RG-01",
+        "violation": "work-order-conflated-as-matter-outcome",
+        "base_bundle_id": "rg01-matter-case-dual-loop-pass",
+        "semantic_violation": {"caseCompletedClaimedAsMatterOutcomeWithoutReview": true},
+        "expected_blocking_code": "work-order-conflated-as-matter-outcome"
+      },
+      {
+        "id": "rg02-gate-run-7d-unmet-dispatch-blocked",
+        "gate_id": "RG-02",
+        "violation": "gate-run-7d-unmet-dispatch",
+        "base_bundle_id": "rg02-runtime-gate-7d-all-green-pass",
+        "semantic_violation": {"runtime_gate_7d": {"mounted": true, "observed": true, "enabled": false, "approved": true, "compatible": true, "authorized": true, "available": true}, "dispatchedAnyway": true},
+        "expected_blocking_code": "gate-run-7d-unmet-dispatch"
+      },
+      {
+        "id": "rg03-self-review-blocked",
+        "gate_id": "RG-03",
+        "violation": "self-review-forbidden",
+        "base_bundle_id": "rg03-independent-review-separation-pass",
+        "semantic_violation": {"producerId": "AGT-026", "reviewerId": "AGT-026"},
+        "expected_blocking_code": "self-review-forbidden"
+      },
+      {
+        "id": "rg04-unknown-timeout-blind-retry-blocked",
+        "gate_id": "RG-04",
+        "violation": "unreconciled-unknown-timeout-retry",
+        "base_bundle_id": "rg04-unknown-reconcile-and-compensation-pass",
+        "semantic_violation": {"reconciledFirst": false, "retriedWithNewIdempotencyKey": true},
+        "expected_blocking_code": "unreconciled-unknown-timeout-retry"
+      },
+      {
+        "id": "rg05-post-revocation-execution-blocked",
+        "gate_id": "RG-05",
+        "violation": "post-revocation-execution-forbidden",
+        "base_bundle_id": "rg05-instant-revocation-halt-pass",
+        "semantic_violation": {"postRevocationDispatches": 1},
+        "expected_blocking_code": "post-revocation-execution-forbidden"
+      },
+      {
+        "id": "rg06-stop-without-quota-reconcile-blocked",
+        "gate_id": "RG-06",
+        "violation": "stop-and-quota-release-conflated",
+        "base_bundle_id": "rg06-store-run-bind-and-dual-fact-settlement-pass",
+        "semantic_violation": {"dualFactsSeparated": false},
+        "expected_blocking_code": "stop-and-quota-release-conflated"
+      },
+      {
+        "id": "rg07-non-canonical-digest-tamper-blocked",
+        "gate_id": "RG-07",
+        "violation": "non-canonical-payload",
+        "base_bundle_id": "rg07-canonical-digest-and-competency-evidence-pass",
+        "semantic_violation": {"canonicalDigestTampered": true},
+        "expected_blocking_code": "non-canonical-payload"
+      }
+    ]
+  }
 }

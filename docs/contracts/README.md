@@ -5,77 +5,85 @@ module: integration
 topic: cross-product-contracts
 status: stable
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
-source: ai
+source: human+ai
 ---
 
 # 跨产品契约之家
 
-D-68 裁定：Sage.app、Sage Store 与灵魂仓之间的跨产品契约，唯一真源在本目录。散文契约、ADR 与实现代码只作背景；冲突时以本目录的机器可读版本为准。
+[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68) 裁定：`Sage.app`（`Sanbao`）、`Sage Store`（`Sage-2.0`）与灵魂仓（`Sage-Native-soul`）之间的跨产品机器契约，唯一真源在本目录。散文标准、ADR 与产品仓实现代码仅作背景或消费端实现；发生冲突时一律以本目录的 JSON Schema、规则集与黄金测试夹具为准。
 
-本目录只冻结接口形状、身份、scope 与拒绝码，不构成运行证据，也不授予修改产品源码、发布或执行真实经营动作的权限。
+本目录只冻结跨端接口形状、状态机枚举、身份与账务上下文策略、确定性核算 I/O、卖家脱敏规则与标准拒绝码，不构成生产运行证据，也不授予修改下游产品源码、生产发布或执行真实外部经营动作的权限。
 
-## 文件清单
+## 文件清单（18 份受锁契约文件 + 契约锁清单）
 
-| 文件 | 内容 | 状态 |
-| --- | --- | --- |
-| `sage-store-registration-access-v1.schema.json` | 注册/能力/方案发布/访问计划/回执/校验错误 6 类记录的 JSON Schema 2020-12，`schema_version: "1.0"` | stable，v1 |
-| `sage-store-registration-access-v1.examples.json` | 80 个合成用例、22 条基础记录，覆盖结构与显式语义负例 | stable，v1 |
-| `sage-store-registration-access-v1.validation.json` | 80 例逐条校验结果与覆盖边界说明；不含真实接入或签名验证 | stable，v1 |
-| `sage-desktop-bearer-v1.schema.json` | `/api/desktop/*` 的 11 个读资源、13 个动作（v1.1 新增 `store-dataset-upload` / `store-matter-bind` / `store-matter-accept`）、3 个 scope、账户上下文头与 83 个拒绝码闭表；`matter_ref` 短码正则 | stable，v1.1；逐端点标注实现落差 |
-| `fixtures/desktop-bearer/contract.fixtures.json` | 共享合成 fixture：Sage 端验请求/动作语法，Store 端验路由、scope 与拒绝信封；含 `matter_ref_cases` | stable，v1.1 |
-| `sage-matter-event-replay-v1.schema.json` | 事项事件导出、观察期计时器、结果复核记录、重放校验与幂等键的 JSON Schema 2020-12，`contract_version: "1.0"`；对应 D-85 第 19/24 条 | stable，v1 |
-| `fixtures/matter-event-replay/contract.fixtures.json` | 2 个合法导出、14 个变异负例、9 个 `matter_ref` 用例 | stable，v1 |
-| `sage-access-plan-v1.schema.json` | 桌面拉取 Store V2 AccessPlan 的线协议：签名信封、零凭证 payload、计划/回执状态、校验提示与 15 个拒绝码；`contract_version: "1.0"`；对应 D-74/D-86 | stable，v1 |
-| `fixtures/access-plan/contract.fixtures.json` | AccessPlan 2 个合法拉取响应、12 个变异负例 | stable，v1 |
-| `sage-access-receipt-v1.schema.json` | 桌面向 Store 上报 AccessReceipt 的请求/响应契约：幂等键、宿主四态、分项回执与 17 个拒绝码；`contract_version: "1.0"`；对应 D-74/D-86 | stable，v1 |
-| `fixtures/access-receipt/contract.fixtures.json` | AccessReceipt 2 个合法请求、2 个合法响应、10 个变异负例 | stable，v1 |
-| `bindings/capability-binding.v1.json` | 首批最小绑定集：AGT-006 9 槽、首链 6 个可运行工作流、受控上传通道与 Shopify 只读连接（后者计划中、未登记 Store 目录） | stable，v1 |
-| `bindings/seat-bindings.v1.json` | AGT-006/023/030 与 Store 内部受控 `specialist-seat-06/23/30` 的映射、9 个职责槽与能力引用版本范围 | stable，v1 |
-| `desktop-identity-provisioning-v1.md` | 桌面静默建档与身份/账号条款合并契约（取代 desktop-bearer-contract §8 与 account-identity-contract 首次登录条款）；`contract_version: "1.0"`；对应 D-69/D-70/D-86 | stable，v1 |
-| `contracts-pin.json` | 契约集清单：每份契约文件的版本与 SHA-256；Sage 与 Store 仓根各持一份 pin 文件 | stable，清单 |
-| `scripts/check-contracts.mjs` | 契约可执行校验：Schema 形状、引用、80 例结构期望、Bearer 端点/scope/拒绝码闭表、matter-event-replay 16 个导出样例与变异负例、D-68 台账引用 | 可运行 |
+| 文件 | 类型 | 内容与决策锚点 | 状态 |
+|---|---|---|---|
+| `sage-store-registration-access-v1.schema.json` | Schema | 注册/能力/方案发布/访问计划/回执/校验错误 6 类逻辑记录（JSON Schema 2020-12，`schema_version: "1.0"`），内建与线协议同源的 `WirePlanProjection` / `WireReceiptProjection`、5 类 `SanbaoBucket` 与 `SeatId` 正则 | stable，v1 |
+| `sage-store-registration-access-v1.examples.json` | Fixture | 80 个合成用例、22 条基础记录，覆盖结构负例（23）与显式语义负例（35） | stable，v1 |
+| `sage-store-registration-access-v1.validation.json` | Validation | 80 例逐条校验结果与覆盖边界说明；不含真实接入或生产签名运行证据 | stable，v1 |
+| `sage-desktop-bearer-v1.schema.json` | Schema | `/api/desktop/*` 12 个读资源（含 `store-accounts` 引导枚举）、13 个动作、3 个 scope、4 类显式账务上下文策略（`account_context_policy`）与 87 个拒绝码闭表（含 `400 ACCOUNT_CONTEXT_REQUIRED`、`429 PROVISIONING_RATE_LIMITED`、`403 ACCOUNT_MISMATCH`）；对应 D-68/D-69/D-70/D-71/D-85/D-86 #24 | stable，v1.1 |
+| `fixtures/desktop-bearer/contract.fixtures.json` | Fixture | 共享合成 fixture：请求/动作语法、拒绝信封、`matter_ref_cases` 短码正则与 `account_context_cases` 账务头失败闭合向量 | stable，v1.1 |
+| `sage-matter-event-replay-v1.schema.json` | Schema | 双层事件导出与重放契约：保留本机 15 类核心 `BusinessMatterEvent` 向后兼容，扩展事项 9 态、工单 8 阶段、9 类治理/独立复核/风险承接/补偿回退/结算对账/即时撤权事件与 `RG-01～RG-07` 七大回放门禁（`$defs.GateReplayBundle`） | stable，v1 |
+| `fixtures/matter-event-replay/contract.fixtures.json` | Fixture | 3 个合法 `MatterExport`（含 15 核心事件全覆盖流）、14 个变异结构负例、9 个 `matter_ref` 用例，以及 `rg_gate_bundles`（`RG-01～RG-07` 7 条正向黄金事件流 + 7 条语义阻断负例） | stable，v1 |
+| `sage-access-plan-v1.schema.json` | Schema | 逻辑与线协议合一的 `AccessPlan` 契约：签名信封 `sage.store.access_plan_envelope.v1` 包裹唯一逻辑载荷 `sage.store.access_plan.v1`、5 类桌面归口 `SanbaoBucket`、不可变 `SeatId` 正则、可挂载语义接口标识（禁 `gap-*-v1`）、`ArtifactDelivery` 描述符与 22 个拒绝码；对应 D-73/D-74/D-86 #10-#11 | stable，v1 |
+| `fixtures/access-plan/contract.fixtures.json` | Fixture | `AccessPlan` 3 个合法拉取响应（含 `issued`、`claimed_pending` 与含 5 桶映射/席位/交付描述符的 `partial_blocked` 黄金快照）与 15 个变异负例 | stable，v1 |
+| `sage-access-receipt-v1.schema.json` | Schema | `AccessReceipt` 上报与响应契约：幂等键、分项四态（`succeeded \| failed \| pending \| unknown`）、整单聚合态（必选未全绿强制锁 `partial_blocked`）、`retain_safe_components` 及 23 个拒绝码（含 `PLAN_SNAPSHOT_MISMATCH`、`PLAN_ALREADY_FINALIZED`、`access-plan-partial-blocked`） | stable，v1 |
+| `fixtures/access-receipt/contract.fixtures.json` | Fixture | `AccessReceipt` 3 个合法请求（含全绿、全败与保留安全组件锁 `partial_blocked` + 扩展重启 `pending`）、2 个合法响应、8 个非法请求变异（含谎报 `staged` 拦截）与 3 个非法响应变异 | stable，v1 |
+| `sage-deterministic-calculators-v1.schema.json` | Schema | 四大跨境确定性核算器契约（`gross_margin_breakeven_roas`、`first_leg_dimensional_freight`、`listing_compliance_threshold`、`tiered_1688_procurement_quote`）：显式币种/单位、精确十进制字符串或最小货币整数（禁二进制浮点）、公式版本戳与 `PASS \| FAIL \| INDETERMINATE_MISSING_INPUT` 三态裁决 | stable，v1 |
+| `fixtures/deterministic-calculators/contract.fixtures.json` | Fixture | 四大核算器 6 个黄金正向测试向量（经 `decimal.Decimal` 精确验算，含缺依据弃权样例）与 7 个负向拦截向量（浮点精度违规、缺币种/单位、缺输入编造估算值、开启 LLM 心算等） | stable，v1 |
+| `sage-d04-05-seller-sanitization-v1.schema.json` | Schema | `D04-05` 卖家视角禁用内部标识符机器规则集 Schema | stable，v1 |
+| `sage-d04-05-seller-sanitization-v1.json` | Ruleset | 18 条扩展禁词正则闭表（含 `ST-01..06`、`D01..D10`、`SCN-`、`BVS-`、`CVS-`、`K0-K8`、`WP-`、`OperatingScope`、`AGT-\d+`、`MGT-\d+`、`DUTY-`、`P-\d+`、`UD-\d+`、`GAP-\d+`、`SV-Agent/AD Agent/AD-Growth`、`paper_to_skills`、`BOS/SRC-015/众智之门`、真实 ASIN `\bB0[A-Z0-9]{8}\b`）及 5 正 + 18 反测试样本 | stable，v1 |
+| `bindings/capability-binding.v1.json` | Binding | 首链最小绑定集：AGT-006/023/030 9 槽、6 个可运行工作流、受控上传通道与 Shopify 只读连接，绑定不可变 `seat_id` 与 5 类归口桶 | stable，v1 |
+| `bindings/seat-bindings.v1.json` | Binding | 首链席位绑定与三大冷启动行业包（`[5, 5, 6]` 核心必选 `all` + 阶段二 `optional` 席位）权威清单；锁定 `seat_id` 为唯一跨仓连接主键，`store_seat_ref` 标注为内部弃用兼容桥接键 | stable，v1 |
+| `desktop-identity-provisioning-v1.md` | Prose | 桌面首登静默建档与身份/租户/账号合并契约（`contract_version: "1.0"`）；对应 D-69/D-70/D-86 #6-#7 | stable，v1 |
+| `contracts-pin.json` | Pin | 全部 18 份契约文件的版本与精确 SHA-256 锁清单；`Sage` 与 `Sage-2.0` 仓根各持一份同步 pin | stable，清单 |
 
-接口 owner：Sage 侧周健、Store 侧李梁（D-86）；按 D-68 共签，未共签的契约变更不得发布。接口 owner 不参与同版本独立验收签认。
+可执行校验器：`scripts/check-contracts.mjs`（支持 `--self-test` 内存篡改反向自测）与 `scripts/dev/dev-check.sh`。接口 owner：Sage 侧周健、Store 侧李梁（D-68 / D-86 #19 共签；接口 owner 不参与同版本独立验收签认）。
 
-## 版本与兼容
+## 版本与向后兼容承诺
 
-- 文件名中的 `v1` 是主版本。已发布的 v1 文件只允许追加向后兼容内容，并以 `1.x` 或 `metadata.updated` 记录；破坏性变更另建 `v2`，不得原地改写。
-- `SchemaVersion.const` 与 `contract_version` 是消费端 pin 的依据。两端必须显式声明所 pin 的版本，不得浮动到最新。
-- 记录内的 `schema_version` 统一为 `"1.0"`。新增可选字段不改变 `schema_version`；删除字段、收紧必填或改语义必须升主版本。
-- 示例与校验记录必须与 Schema 同版本更新，禁止只改 Schema 不重跑示例。
+- 文件名中的 `v1` 是主版本。已发布的 `v1` / `v1.1` 文件仅采用**「保留既有文件名与必填形状 + 原位修补冲突枚举 + 加法扩展可选字段/新分组/新契约文件」**策略；破坏性变更必须另立 `v2`。
+- `SchemaVersion.const`（`"1.0"`）与 `contract_version` 是消费端版本锚点；两端 consumer test 显式校验所 pin 的版本与 `contracts-pin.json` SHA-256，严禁浮动读取未锁版本。
 
-## 消费端义务
+## 下游双仓（`Sage-2.0` & `Sanbao`）契约锁同步迁移指南
 
-1. Sage 与 Store 各自维护 consumer test，读取本目录同一份 Schema 与 fixtures，验证本端序列化/反序列化与拒绝码映射。
-   - Sage：`apps/sage-shell/test/desktop-bearer-contract.spec.ts`、`apps/sage-shell/test/access-plan-contract.spec.ts`
-   - Store：`backend/desktop_contract_tests.py`
-   - 两端都读取 `fixtures/desktop-bearer/contract.fixtures.json`、`fixtures/access-plan/contract.fixtures.json` 与 `fixtures/access-receipt/contract.fixtures.json`；单仓检出时可通过 `SAGE_CONTRACTS_DIR` 指向本目录，否则测试显式 skip 并给出原因。
-   - `desktop-bearer` v1.1 新增的 3 个动作带 `grammar: desktop-bearer`，不进入 Sage 的 `cloud-commerce` 本地语法解析测试；两端只校验契约形状与 `matter_ref` 正则。
-2. 任一端升级 pin，必须先在本目录提交契约变更并通过 `check-contracts`，再改两端代码。
-3. 本目录的 `desktop-bearer` 契约描述已裁定的目标状态；`scope_status: transitional` 的端点必须在实现中同时满足过渡规则（旧 scope + owner/billing_admin + 审计），否则视为未达标。
+本次 Stage 3 升级严格遵循**既有消费单测零破坏（Zero-Breakage）**设计，下游活跃契约分支同步 `contracts-pin.json` 后的精确对齐点如下：
 
-## 校验
+### 1. `contracts-pin.json` 清单变更（14 → 18 份受锁文件）
+
+- **既有 14 份路径 100% 保留**：
+  - 未改动哈希（2 份）：`sage-store-registration-access-v1.examples.json`、`sage-store-registration-access-v1.validation.json`。
+  - 原位加法增强并更新 SHA-256（12 份）：`sage-store-registration-access-v1.schema.json`、`sage-desktop-bearer-v1.schema.json`、`fixtures/desktop-bearer/contract.fixtures.json`、`sage-matter-event-replay-v1.schema.json`、`fixtures/matter-event-replay/contract.fixtures.json`、`sage-access-plan-v1.schema.json`、`fixtures/access-plan/contract.fixtures.json`、`sage-access-receipt-v1.schema.json`、`fixtures/access-receipt/contract.fixtures.json`、`bindings/capability-binding.v1.json`、`bindings/seat-bindings.v1.json`、`desktop-identity-provisioning-v1.md`。
+- **新增受锁契约文件（4 份）**：
+  - `docs/contracts/sage-deterministic-calculators-v1.schema.json`（`1.0`）
+  - `docs/contracts/fixtures/deterministic-calculators/contract.fixtures.json`（`1.0`）
+  - `docs/contracts/sage-d04-05-seller-sanitization-v1.schema.json`（`1.0`）
+  - `docs/contracts/sage-d04-05-seller-sanitization-v1.json`（`1.0`）
+
+### 2. `Sage-2.0`（`feat/contracts-matter-replay-tests:backend/desktop_contract_tests.py`）兼容性与增量接入点
+
+- **既有断言 100% 零破坏兼容**：
+  - `DesktopBearerContractTests`：`contract_version` 保持 `"1.1"`；新增读端点 `store-accounts` 对应已上线的 `/api/desktop/store/accounts`，在 Django `resolve()` 中直接命中 `desktop_store.store_api`；新增 `refusal_envelopes`（`ACCOUNT_CONTEXT_REQUIRED`、`PROVISIONING_RATE_LIMITED`、`ACCOUNT_MISMATCH`）完全符合 `classify()` 信封断言。
+  - `AccessPlanContractTests` & `AccessReceiptContractTests`：`PlanState`、`PlanKind`、`ReceiptOverallState`、`ItemState` 枚举集合与 `StoreAccessPlan` / `StoreAccessReceipt` 模型 choices 保持精确相等；新增 `pull-partial-blocked` 携带精确 Canonical JSON `payload_sha256`。
+  - `FirstChainBindingContractTests`：`seat-bindings.v1.json` 保留 `seats` 首链 3 席与 `store_seat_ref` 内部兼容桥接字段，新增顶层 `cold_start_bundles` 不影响既有 9 槽与目录顺序断言。
+- **Wave 2 代码实现增量待办**：① 更新仓根 `contracts-pin.json`；② 按 `D-69 / D-70` 在 `desktop_auth.py` 与 `desktop_billing.py` 落地 `429 PROVISIONING_RATE_LIMITED` 与 `400 ACCOUNT_CONTEXT_REQUIRED`（消除 `transitional_personal_fallback`）；③ 在 `store_v2_serializers.py` 直接读取 `sage-d04-05-seller-sanitization-v1.json` 执行卖家公开响应剥离。
+
+### 3. `Sanbao`（`feat/contracts-d86-access-plan-tests` & `feat/contracts-matter-replay-tests`）兼容性与增量接入点
+
+- **既有断言 100% 零破坏兼容**：
+  - `desktop-bearer-contract.spec.ts`：`store-accounts` 读样例标记 `"grammar": "desktop-bearer"`，自动跳过本地 `cloud-commerce` URLSearchParams 语法器同时满足 `coveredRead` 全端点覆盖断言。
+  - `access-plan-contract.spec.ts`：`pull-partial-blocked` 的 `expires_at`（`2026-12-19T08:10:00Z`）晚于测试基准时间 `2026-12-18T08:30:00Z`，`payload_sha256` 与 `canonicalJson(payload)` 字节级一致，分项 `sanbao_bucket` 兼容现行 `ITEM_BUCKETS`，`verifyAndParsePulledAccessPlan`、`validateAccessReceiptReportRequest` 与 `parseDesktopAccessReceiptReportResponse` 全部原样通过。
+  - `matter-event-replay-contract.spec.ts`：顶层 `event_types` 保持本机 15 类 `BusinessMatterEvent` 精确集合不变，新增的双层 9 治理事件与 `RG-01～RG-07` 黄金流通过 `governance_event_types`、`$defs.GateReplayBundle` 与 `rg_gate_bundles` 加法承载。
+- **Wave 2 代码实现增量待办**：① 更新仓根 `contracts-pin.json`；② 若后续引入直挂 `自动化` 桶的独立计划项，将 `desktop-store-access-plan.ts` 的 `ITEM_BUCKETS` 同步扩为 5 桶；③ 在桌面回放门禁与技能核算器执行器中接入 `rg_gate_bundles`、四大确定性核算器契约及 `sage-d04-05-seller-sanitization-v1.json`。
+
+## 校验命令
 
 ```bash
 node scripts/check-contracts.mjs
+node scripts/check-contracts.mjs --self-test
 bash scripts/dev/dev-check.sh
 ```
 
-`check-contracts.mjs` 同时校验 `contracts-pin.json` 与本地契约文件 SHA-256；`dev-check.sh` 额外校验 Sage/Store 仓根 pin（`soul_commit` 未回填时给出警告）。契约 pin 机制与本地联调说明见 `docs/workflows/cross-repo-dev-stable.md`。
-
-退出 0 表示结构与合成用例期望全部匹配；退出非 0 必须修复后才能继续。依赖 Node 22 与 Python 3（`jsonschema` 4.26）。该检查不验证真实签名、真实授权、运行兼容或生产可用性。
-
-## 变更流程
-
-1. 在 `drafts/` 提出变更，写明动机、影响端、兼容级别与迁移路径。
-2. 两名接口 owner 共签，更新 Schema、示例、校验记录与版本说明。
-3. 运行 `scripts/check-contracts.mjs`，保留输出作为变更记录。
-4. 同步升级两端 pin 与 consumer test；未完成前不得宣称契约已生效。
-
-## 本次不覆盖
-
-- AccessPlan 的 update feed、目录快照等扩展字段不在本次 v1 冻结范围；`access-plan` 与 `access-receipt` 的桌面拉取/上报线协议已按 D-86 第 11 条冻结。
-- 桌面首登静默建档（D-69）与 `desktop.governance.write`（D-71）的代码实现：`desktop-identity-provisioning-v1.md` 已冻结目标态，当前实现仍为「无映射即拒绝」；`PROVISIONING_RATE_LIMITED` 尚未加入 Bearer v1.1 闭表。
-- 真实身份映射、权限判定、审计落库、Store CI 运行结果：属于运行证据，不进入契约文件。
+退出码 `0` 表示全部 Schema、正反黄金夹具、十进制核算公式、卖家脱敏规则、`contracts-pin.json` SHA-256 锁、内部链接及 `--self-test` 反向篡改拦截全部通过。

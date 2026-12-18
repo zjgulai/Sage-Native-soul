@@ -5,7 +5,7 @@ module: integration
 topic: desktop-identity-provisioning
 status: stable
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: ai
 ---
@@ -102,7 +102,7 @@ source: ai
 | 撤销失败 | 本地凭证仍立即清除；显示 signed-out / unavailable |
 | token 过期且 refresh 失败 | 清会话；具名失败码；不得静默降级为本地身份执行受保护效果 |
 
-`PROVISIONING_RATE_LIMITED` 为 D-86 新增；实现 D-69 时加入桌面 Bearer 拒绝码闭表（当前 Bearer v1.1 尚未含该码，实现前不得声称已返回）。
+`PROVISIONING_RATE_LIMITED`（`429`）与 `ACCOUNT_CONTEXT_REQUIRED`（`400`）已在 Stage 3（2026-12-19）正式纳入 [sage-desktop-bearer-v1.schema.json](sage-desktop-bearer-v1.schema.json) 拒绝码闭表与共享 fixtures；Store 服务端代码落地前仍以各端点 `implementation` 标注的目标/现行落差为准，不得将契约收录汇报为线上已跑通证据。
 
 ## 7. 配置与客户端
 

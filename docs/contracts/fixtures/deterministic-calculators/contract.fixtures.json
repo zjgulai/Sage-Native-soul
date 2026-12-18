@@ -1,0 +1,242 @@
+{
+  "contract": "sage-deterministic-calculators-v1",
+  "contract_version": "1.0",
+  "notice": "四大跨境确定性核算器黄金测试向量：正向样例由 Python decimal.Decimal 精确交叉验算，负向样例验证二进制浮点注入、缺币种/单位、缺输入编造估算值及允许 LLM 心算均被硬性拦截。",
+  "valid_invocations": [
+    {
+      "id": "calc-margin-roas-pass",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-001",
+        "calculator_kind": "gross_margin_breakeven_roas",
+        "formula_version": "calc-margin-roas-v1.0.0",
+        "currency": "USD",
+        "unit_declarations": {"quantity_unit": "piece"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "1010101010101010101010101010101010101010101010101010101010101010",
+        "inputs": {
+          "selling_price": "49.90",
+          "landed_cogs": "14.50",
+          "platform_referral_fee": "7.49",
+          "fulfillment_fee": "5.41",
+          "return_reserve": "2.50",
+          "min_target_margin_pct": "35.0000"
+        },
+        "verdict": "PASS",
+        "missing_fields": [],
+        "outputs": {
+          "gross_profit_before_ad": "20.00",
+          "gross_profit_minor_units": 2000,
+          "gross_margin_pct": "40.0802",
+          "breakeven_roas": "2.4950",
+          "meets_target_margin": true
+        }
+      }
+    },
+    {
+      "id": "calc-margin-roas-missing-cogs-abstain",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-002",
+        "calculator_kind": "gross_margin_breakeven_roas",
+        "formula_version": "calc-margin-roas-v1.0.0",
+        "currency": "USD",
+        "unit_declarations": {"quantity_unit": "piece"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "2020202020202020202020202020202020202020202020202020202020202020",
+        "inputs": {
+          "selling_price": "49.90",
+          "min_target_margin_pct": "35.0000"
+        },
+        "verdict": "INDETERMINATE_MISSING_INPUT",
+        "missing_fields": ["landed_cogs", "fulfillment_fee"],
+        "outputs": null
+      }
+    },
+    {
+      "id": "calc-dim-freight-pass",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-003",
+        "calculator_kind": "first_leg_dimensional_freight",
+        "formula_version": "calc-dim-freight-v1.0.0",
+        "currency": "CNY",
+        "unit_declarations": {"length_unit": "cm", "weight_unit": "kg", "quantity_unit": "carton"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "3030303030303030303030303030303030303030303030303030303030303030",
+        "inputs": {
+          "carton_length": "60.0",
+          "carton_width": "40.0",
+          "carton_height": "35.0",
+          "actual_weight_per_carton": "9.5000",
+          "carton_count": 10,
+          "dimensional_divisor": "6000",
+          "fixed_surcharge": "250.00",
+          "rate_tiers": [
+            {"min_weight": "0", "max_weight": "99.9999", "rate_per_unit_weight": "42.00"},
+            {"min_weight": "100", "max_weight": "299.9999", "rate_per_unit_weight": "38.50"},
+            {"min_weight": "300", "max_weight": null, "rate_per_unit_weight": "35.00"}
+          ]
+        },
+        "verdict": "PASS",
+        "missing_fields": [],
+        "outputs": {
+          "dimensional_weight_per_carton": "14.0000",
+          "chargeable_weight_per_carton": "14.0000",
+          "total_chargeable_weight": "140.0000",
+          "applied_rate_per_unit": "38.50",
+          "total_freight_amount": "5640.00",
+          "total_freight_minor_units": 564000
+        }
+      }
+    },
+    {
+      "id": "calc-listing-compliance-fail-oversize",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-004",
+        "calculator_kind": "listing_compliance_threshold",
+        "formula_version": "calc-listing-compliance-v1.0.0",
+        "currency": "EUR",
+        "unit_declarations": {"length_unit": "cm", "weight_unit": "kg"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "4040404040404040404040404040404040404040404040404040404040404040",
+        "inputs": {
+          "marketplace": "DE",
+          "package_length": "125.0",
+          "package_width": "60.0",
+          "package_height": "50.0",
+          "package_weight": "28.5",
+          "max_allowed_longest_side": "120.0",
+          "max_allowed_length_plus_girth": "300.0",
+          "max_allowed_weight": "31.5",
+          "title_char_length": 165,
+          "max_allowed_title_chars": 200
+        },
+        "verdict": "FAIL",
+        "missing_fields": [],
+        "outputs": {
+          "computed_length_plus_girth": "345.0",
+          "max_dimension_exceeded": true,
+          "weight_exceeded": false,
+          "title_length_exceeded": false,
+          "compliance_passed": false,
+          "breached_rules": ["MAX_LONGEST_SIDE_EXCEEDED", "MAX_LENGTH_PLUS_GIRTH_EXCEEDED"]
+        }
+      }
+    },
+    {
+      "id": "calc-listing-compliance-pass",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-005",
+        "calculator_kind": "listing_compliance_threshold",
+        "formula_version": "calc-listing-compliance-v1.0.0",
+        "currency": "USD",
+        "unit_declarations": {"length_unit": "cm", "weight_unit": "kg"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "5050505050505050505050505050505050505050505050505050505050505050",
+        "inputs": {
+          "marketplace": "US",
+          "package_length": "40.0",
+          "package_width": "30.0",
+          "package_height": "20.0",
+          "package_weight": "4.2",
+          "max_allowed_longest_side": "120.0",
+          "max_allowed_length_plus_girth": "300.0",
+          "max_allowed_weight": "22.5",
+          "title_char_length": 128,
+          "max_allowed_title_chars": 200
+        },
+        "verdict": "PASS",
+        "missing_fields": [],
+        "outputs": {
+          "computed_length_plus_girth": "140.0",
+          "max_dimension_exceeded": false,
+          "weight_exceeded": false,
+          "title_length_exceeded": false,
+          "compliance_passed": true,
+          "breached_rules": []
+        }
+      }
+    },
+    {
+      "id": "calc-1688-tiered-quote-pass",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-006",
+        "calculator_kind": "tiered_1688_procurement_quote",
+        "formula_version": "calc-1688-tiered-v1.0.0",
+        "currency": "CNY",
+        "unit_declarations": {"quantity_unit": "piece"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "6060606060606060606060606060606060606060606060606060606060606060",
+        "inputs": {
+          "order_qty": 1200,
+          "moq": 100,
+          "mold_or_setup_fee": "1200.00",
+          "domestic_freight_fee": "360.00",
+          "price_brackets": [
+            {"min_qty": 100, "max_qty": 499, "unit_price": "28.00"},
+            {"min_qty": 500, "max_qty": 999, "unit_price": "25.50"},
+            {"min_qty": 1000, "max_qty": null, "unit_price": "23.80"}
+          ]
+        },
+        "verdict": "PASS",
+        "missing_fields": [],
+        "outputs": {
+          "moq_satisfied": true,
+          "applied_unit_price": "23.80",
+          "subtotal_amount": "28560.00",
+          "total_quote_amount": "30120.00",
+          "total_quote_minor_units": 3012000,
+          "landed_unit_cost": "25.1000"
+        }
+      }
+    }
+  ],
+  "invalid_invocations": [
+    {
+      "id": "float-precision-violation",
+      "base": "calc-margin-roas-pass",
+      "mutations": [{"op": "set", "path": ["inputs", "selling_price"], "value": 49.9}],
+      "expect": "fail"
+    },
+    {
+      "id": "missing-currency-declaration",
+      "base": "calc-margin-roas-pass",
+      "mutations": [{"op": "remove", "path": ["currency"]}],
+      "expect": "fail"
+    },
+    {
+      "id": "empty-unit-declarations",
+      "base": "calc-dim-freight-pass",
+      "mutations": [{"op": "set", "path": ["unit_declarations"], "value": {}}],
+      "expect": "fail"
+    },
+    {
+      "id": "fabricated-output-when-missing-input",
+      "base": "calc-margin-roas-missing-cogs-abstain",
+      "mutations": [{"op": "set", "path": ["outputs"], "value": {"gross_profit_before_ad": "18.00", "gross_profit_minor_units": 1800, "gross_margin_pct": "36.0721", "breakeven_roas": "2.7722", "meets_target_margin": true}}],
+      "expect": "fail"
+    },
+    {
+      "id": "llm-freehand-arithmetic-enabled",
+      "base": "calc-1688-tiered-quote-pass",
+      "mutations": [{"op": "set", "path": ["llm_freehand_arithmetic_allowed"], "value": true}],
+      "expect": "fail"
+    },
+    {
+      "id": "missing-formula-version",
+      "base": "calc-listing-compliance-pass",
+      "mutations": [{"op": "remove", "path": ["formula_version"]}],
+      "expect": "fail"
+    },
+    {
+      "id": "pass-verdict-with-null-outputs",
+      "base": "calc-margin-roas-pass",
+      "mutations": [{"op": "set", "path": ["outputs"], "value": null}],
+      "expect": "fail"
+    }
+  ]
+}

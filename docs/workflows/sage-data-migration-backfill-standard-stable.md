@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: data-migration-and-backfill
 status: stable
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: ai
 ---
@@ -16,8 +16,8 @@ source: ai
 
 ## 1. 适用范围
 
-- Sage 本机事项库、Store 账本/账户/权益/运行记录、控制面迁移时的历史数据。
-- 存量单层 `completed` 事项到双层状态机与结果复核记录的向后兼容映射（D-51、D-85 第 19 条）。
+- Sage 本机 `$SAGE_ROOT` SQLite 事项事件账本、Store 云端 PG 账本（账户/权益/运行记录/`0002` 供给准入台账）、企业控制面（`control_plane` `D-60` 职责胜任三实体）迁移时的历史数据；严守端云双账本主权物理隔离与双层胜任台账分域。
+- 存量单层 `completed` 事项到双层状态机（事项 9 态 + 工单 8 阶段）与结果复核记录的向后兼容映射（D-51、D-85 第 19 条），重放校验遵循 [sage-matter-event-replay-v1.schema.json](../contracts/sage-matter-event-replay-v1.schema.json)（覆盖 `RG-01～RG-07` 七大端到端回放门禁）。
 - 一次性导入与回填；不长期双写，不以迁移脚本替代运行态权威。
 
 ## 2. 源清单与指纹

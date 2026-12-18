@@ -14,6 +14,29 @@
       }
     },
     {
+      "id": "read-store-accounts",
+      "op": "read",
+      "grammar": "desktop-bearer",
+      "input": {
+        "resource": "store-accounts"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-store-accounts-unexpected-query",
+      "op": "read",
+      "grammar": "desktop-bearer",
+      "input": {
+        "resource": "store-accounts",
+        "offset": "0"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
       "id": "read-billing",
       "op": "read",
       "input": {
@@ -520,6 +543,58 @@
       }
     },
     {
+      "id": "error-account-context-required",
+      "body": {
+        "error": {
+          "code": "ACCOUNT_CONTEXT_REQUIRED",
+          "message": "请求缺少已确认的 X-Billing-Account 账户上下文，禁止回退默认个人账户。"
+        },
+        "request_id": "req-ctx-1"
+      },
+      "expect": {
+        "code": "ACCOUNT_CONTEXT_REQUIRED",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "refused-account-context-required",
+      "body": {
+        "state": "refused",
+        "code": "ACCOUNT_CONTEXT_REQUIRED"
+      },
+      "expect": {
+        "code": "ACCOUNT_CONTEXT_REQUIRED",
+        "envelope": "refused"
+      }
+    },
+    {
+      "id": "error-provisioning-rate-limited",
+      "body": {
+        "error": {
+          "code": "PROVISIONING_RATE_LIMITED",
+          "message": "桌面首登自动建档触发防滥用配额限流，请稍后再试或通过浏览器登录。"
+        },
+        "request_id": "req-prov-429"
+      },
+      "expect": {
+        "code": "PROVISIONING_RATE_LIMITED",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-account-mismatch",
+      "body": {
+        "error": {
+          "code": "ACCOUNT_MISMATCH",
+          "message": "当前 X-Billing-Account 与目标资源归属账户不一致。"
+        }
+      },
+      "expect": {
+        "code": "ACCOUNT_MISMATCH",
+        "envelope": "error"
+      }
+    },
+    {
       "id": "error-run-not-found",
       "body": {
         "error": {
@@ -641,6 +716,50 @@
     {
       "value": "M-204; DROP",
       "valid": false
+    }
+  ],
+  "account_context_cases": [
+    {
+      "id": "ctx-bootstrap-store-accounts-no-header",
+      "resource": "store-accounts",
+      "policy": "bootstrap_discovery_no_header",
+      "headers": {"Authorization": "Bearer <valid-jwt>"},
+      "expect": {"accepted": true}
+    },
+    {
+      "id": "ctx-identity-account-no-header",
+      "resource": "account",
+      "policy": "identity_only_no_account_header",
+      "headers": {"Authorization": "Bearer <valid-jwt>"},
+      "expect": {"accepted": true}
+    },
+    {
+      "id": "ctx-billing-with-header",
+      "resource": "billing",
+      "policy": "required_fail_closed",
+      "headers": {"Authorization": "Bearer <valid-jwt>", "X-Billing-Account": "22222222-2222-4222-8222-222222222222"},
+      "expect": {"accepted": true}
+    },
+    {
+      "id": "ctx-billing-missing-header-fail-closed",
+      "resource": "billing",
+      "policy": "required_fail_closed",
+      "headers": {"Authorization": "Bearer <valid-jwt>"},
+      "expect": {"accepted": false, "http": 400, "code": "ACCOUNT_CONTEXT_REQUIRED"}
+    },
+    {
+      "id": "ctx-store-start-missing-header-fail-closed",
+      "resource": "store-start",
+      "policy": "required_fail_closed",
+      "headers": {"Authorization": "Bearer <valid-jwt>"},
+      "expect": {"accepted": false, "http": 400, "code": "ACCOUNT_CONTEXT_REQUIRED"}
+    },
+    {
+      "id": "ctx-store-runs-cross-tenant-mismatch",
+      "resource": "store-runs",
+      "policy": "required_fail_closed",
+      "headers": {"Authorization": "Bearer <valid-jwt>", "X-Billing-Account": "99999999-9999-4999-8999-999999999999"},
+      "expect": {"accepted": false, "http": 403, "code": "ACCOUNT_MISMATCH"}
     }
   ]
 }

@@ -8,9 +8,9 @@
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
-    "updated": "2026-12-18",
-    "owner": "TBD：Sage 接口 owner / Store 接口 owner 共签（D-68）",
-    "decisions": ["D-68", "D-69", "D-71", "D-74", "D-85"],
+    "updated": "2026-12-19",
+    "owner": "Sage 接口 owner 周健 / Store 接口 owner 李梁 共签（D-68 / D-86 #19）",
+    "decisions": ["D-68", "D-69", "D-70", "D-71", "D-74", "D-85", "D-86"],
     "source_of_truth": "本文件；散文契约 drafts/restricted-deploy/desktop-bearer-contract.md 与 docs/specs/2026-11-25-account-identity-contract.md 仅作背景，冲突以本文件为准。",
     "evidence_boundary": "静态契约。不含运行证据；当前实现落差见各端点 scope_status 与 implementation。"
   },
@@ -36,8 +36,8 @@
         "name": "X-Billing-Account",
         "required": "conditional",
         "format": "uuid",
-        "notes": "账户上下文头。Store 与 governance 路由要求；commerce 读中 account/billing/orders/subscriptions/usage 使用登录者 personal 账户，不读此头。缺失或非法时按端点返回 ACCOUNT_REQUIRED / ACCOUNT_UNAVAILABLE / ACCOUNT_FORBIDDEN。",
-        "decided_by": "D-70"
+        "notes": "账户上下文头（D-70 / D-86 #24）。按端点 account_context_policy 严格分流：① bootstrap_discovery_no_header（如 GET /api/desktop/store/accounts）允许无此头枚举个人/组织主体；② identity_only_no_account_header（如 /api/desktop/account）仅验身份不绑定账务；③ required_fail_closed（绑定计费/治理主体的账务、供给与治理端点）缺失或未确认此头时必须失败闭合返回 400 ACCOUNT_CONTEXT_REQUIRED（过渡期兼容 400 ACCOUNT_REQUIRED），跨主体越权返回 403 ACCOUNT_MISMATCH / ACCOUNT_FORBIDDEN / ACCOUNT_UNAVAILABLE，禁止静默回退个人 BillingAccount。",
+        "decided_by": "D-70 / D-86 #24"
       },
       {
         "name": "Content-Type",
@@ -82,14 +82,15 @@
   },
   "identity_policy": {
     "login_provisioning": {
-      "decision": "D-69",
-      "target": "桌面首登按 (iss, sub) 静默建立 ExternalIdentity 与 identity_link；未验证 email 或触发防滥用阈值时回退 browser-first。",
-      "current": "代码仍对未映射身份返回 403 desktop-account-not-linked，不自动建档。",
+      "decision": "D-69 / D-86 #7",
+      "target": "桌面首登按 (iss, sub) 静默建立 ExternalIdentity、personal Tenant 与 personal BillingAccount；未验证 email 回退 browser-first（403 desktop-account-not-linked）；触发 IP（3/h、10/d）或设备指纹（2/d）防滥用阈值返回 429 PROVISIONING_RATE_LIMITED。",
+      "current": "代码仍对未映射身份返回 403 desktop-account-not-linked，不自动建档；PROVISIONING_RATE_LIMITED 已纳入拒绝码闭表。",
       "status": "decided-not-implemented"
     },
     "account_context": {
-      "decision": "D-70",
-      "rule": "Store/governance 的账户来自 X-Billing-Account 且必须是该用户的 active Membership；commerce 读使用 personal BillingAccount。"
+      "decision": "D-70 / D-86 #24",
+      "policies": ["identity_only_no_account_header", "bootstrap_discovery_no_header", "optional_account_header", "required_fail_closed"],
+      "rule": "严格区分账户枚举引导请求（/api/desktop/store/accounts，允许无 X-Billing-Account 发现可用个人/组织主体）与绑定主体的账务/供给/治理请求（目标态统一由 resolve_account_context 强制校验 X-Billing-Account，缺失返回 400 ACCOUNT_CONTEXT_REQUIRED，越权返回 403 ACCOUNT_MISMATCH；commerce 五个读端点当前仍暂读 personal BillingAccount，已逐端点标注 transitional_personal_fallback）。"
     }
   },
   "envelopes": {
@@ -124,29 +125,26 @@
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
       "account": "none",
-      "request": "无查询参数。",
+      "account_context_policy": "identity_only_no_account_header",
+      "account_context_status": "aligned",
+      "request": "无查询参数；仅解析当前登录身份，不绑定计费主体。",
       "success": "200 {state, account:{id, displayName, email}}",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-unsupported-algorithm",
-        "desktop-jwks-unavailable",
-        "desktop-token-unknown-key",
-        "desktop-token-signature-invalid",
-        "desktop-token-issuer-mismatch",
-        "desktop-token-audience-mismatch",
-        "desktop-token-client-mismatch",
-        "desktop-token-expired",
-        "desktop-token-not-yet-valid",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-unsupported-algorithm", "desktop-jwks-unavailable", "desktop-token-unknown-key", "desktop-token-signature-invalid", "desktop-token-issuer-mismatch", "desktop-token-audience-mismatch", "desktop-token-client-mismatch", "desktop-token-expired", "desktop-token-not-yet-valid", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "PROVISIONING_RATE_LIMITED", "desktop-method-not-allowed", "desktop-request-invalid"]
+    },
+    {
+      "resource": "store-accounts",
+      "kind": "read",
+      "method": "GET",
+      "path": "/api/desktop/store/accounts",
+      "scope": "desktop.store",
+      "scope_current": "desktop.store",
+      "scope_status": "aligned",
+      "account": "none",
+      "account_context_policy": "bootstrap_discovery_no_header",
+      "account_context_status": "aligned",
+      "request": "无查询参数；允许不携带 X-Billing-Account 枚举当前身份下全部 active Membership（个人/组织主体）。",
+      "success": "200 {user:{id, display_name}, accounts:[{id, name, kind, role}]}",
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "PROVISIONING_RATE_LIMITED", "METHOD_NOT_ALLOWED", "INVALID_REQUEST", "DATABASE_UNAVAILABLE"]
     },
     {
       "resource": "billing",
@@ -156,30 +154,17 @@
       "scope": "desktop.commerce.read",
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
-      "account": "none",
-      "request": "无查询参数；固定读取 personal BillingAccount。",
-      "success": "200 billing summary",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-unsupported-algorithm",
-        "desktop-jwks-unavailable",
-        "desktop-token-unknown-key",
-        "desktop-token-signature-invalid",
-        "desktop-token-issuer-mismatch",
-        "desktop-token-audience-mismatch",
-        "desktop-token-client-mismatch",
-        "desktop-token-expired",
-        "desktop-token-not-yet-valid",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid"
-      ]
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_personal_fallback",
+      "request": "无查询参数；D-70/D-86 #24 目标态要求携带 X-Billing-Account 并返回 account_context，缺失返回 400 ACCOUNT_CONTEXT_REQUIRED。",
+      "success": "200 billing summary（目标态含 account_context{account_id, kind, tenant_id, tenant_name, role}）",
+      "implementation": {
+        "decision": "D-70 / D-86 #24",
+        "current": "desktop_billing.py 当前仍固定读取 personal BillingAccount，尚未强制 X-Billing-Account。",
+        "required_until_implemented": ["接入 resolve_account_context 校验 X-Billing-Account", "缺失头返回 400 ACCOUNT_CONTEXT_REQUIRED", "响应补齐 account_context"]
+      },
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-unsupported-algorithm", "desktop-jwks-unavailable", "desktop-token-unknown-key", "desktop-token-signature-invalid", "desktop-token-issuer-mismatch", "desktop-token-audience-mismatch", "desktop-token-client-mismatch", "desktop-token-expired", "desktop-token-not-yet-valid", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "PROVISIONING_RATE_LIMITED", "desktop-method-not-allowed", "desktop-request-invalid"]
     },
     {
       "resource": "subscriptions",
@@ -189,22 +174,12 @@
       "scope": "desktop.commerce.read",
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
-      "account": "none",
-      "request": "无查询参数。",
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_personal_fallback",
+      "request": "无查询参数；目标态按 X-Billing-Account 失败闭合解析主体。",
       "success": "200 subscriptions list",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "desktop-method-not-allowed", "desktop-request-invalid"]
     },
     {
       "resource": "orders",
@@ -214,22 +189,12 @@
       "scope": "desktop.commerce.read",
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
-      "account": "none",
-      "request": "仅允许 offset；每页 50。",
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_personal_fallback",
+      "request": "仅允许 offset；每页 50；目标态按 X-Billing-Account 失败闭合解析主体。",
       "success": "200 orders page",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "desktop-method-not-allowed", "desktop-request-invalid"]
     },
     {
       "resource": "order-detail",
@@ -239,23 +204,12 @@
       "scope": "desktop.commerce.read",
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
-      "account": "none",
-      "request": "order_id 为 UUID；无查询参数。",
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_personal_fallback",
+      "request": "order_id 为 UUID；无查询参数；目标态按 X-Billing-Account 失败闭合解析主体。",
       "success": "200 order",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid",
-        "desktop-order-not-found"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "desktop-method-not-allowed", "desktop-request-invalid", "desktop-order-not-found"]
     },
     {
       "resource": "usage",
@@ -265,22 +219,12 @@
       "scope": "desktop.commerce.read",
       "scope_current": "desktop.commerce.read",
       "scope_status": "aligned",
-      "account": "none",
-      "request": "仅允许 offset。",
+      "account": "required",
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_personal_fallback",
+      "request": "仅允许 offset；目标态按 X-Billing-Account 失败闭合解析主体。",
       "success": "200 usage page",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "desktop-account-not-provisioned",
-        "desktop-method-not-allowed",
-        "desktop-request-invalid"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "desktop-account-not-provisioned", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "desktop-method-not-allowed", "desktop-request-invalid"]
     },
     {
       "resource": "store-runs",
@@ -293,20 +237,9 @@
       "account": "required",
       "request": "查询参数 offset、view(all|review|appeals)、workflow。",
       "success": "200 {items, counts, role, scope}",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "INVALID_REQUEST",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "INVALID_REQUEST", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-run",
@@ -319,20 +252,9 @@
       "account": "required",
       "request": "number 匹配 R[0-9A-Z]{9}；无查询参数。",
       "success": "200 run detail（含 deliverables 与签名链接）",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "RUN_NOT_FOUND",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "RUN_NOT_FOUND", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-drafts",
@@ -345,20 +267,9 @@
       "account": "required",
       "request": "number 匹配 R[0-9A-Z]{9}。",
       "success": "200 {drafts, handoffs}",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "RUN_NOT_FOUND",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "RUN_NOT_FOUND", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "connector-impact",
@@ -371,20 +282,9 @@
       "account": "required",
       "request": "按 connector 标识查询影响面；具体查询参数由资源定义。",
       "success": "200 impact summary",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "desktop-request-invalid",
-        "connector-not-found"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "desktop-request-invalid", "connector-not-found", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "knowledge-resource-tree",
@@ -397,21 +297,9 @@
       "account": "required",
       "request": "按知识库查询资源树；具体查询参数由资源定义。",
       "success": "200 resource tree",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "desktop-request-invalid",
-        "knowledge-base-not-found",
-        "knowledge-scope-denied"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "desktop-request-invalid", "knowledge-base-not-found", "knowledge-scope-denied", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "open-website",
@@ -425,7 +313,9 @@
       "account": "none",
       "request": "纯客户端动作：打开网站指定页面；不调用后端。",
       "success": "宿主打开浏览器页面",
-      "refusal_codes": []
+      "refusal_codes": [],
+      "account_context_policy": "identity_only_no_account_header",
+      "account_context_status": "not-applicable"
     },
     {
       "resource": "store-estimate",
@@ -438,22 +328,9 @@
       "account": "required",
       "request": "JSON body：product_ref 必填；review_window_days 可选。",
       "success": "200 estimate；不可用时 200 state=unavailable",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "INVALID_REQUEST",
-        "ESTIMATE_UNAVAILABLE",
-        "RATE_LIMITED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "INVALID_REQUEST", "ESTIMATE_UNAVAILABLE", "RATE_LIMITED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-quote",
@@ -466,23 +343,9 @@
       "account": "required",
       "request": "JSON body：workflow 必填；报价参数可选。source=app。",
       "success": "201 quote",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "WORKFLOW_NOT_FOUND",
-        "WORKFLOW_NOT_PREPARING",
-        "INVALID_REQUEST",
-        "RATE_LIMITED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "WORKFLOW_NOT_FOUND", "WORKFLOW_NOT_PREPARING", "INVALID_REQUEST", "RATE_LIMITED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-start",
@@ -495,23 +358,9 @@
       "account": "required",
       "request": "JSON body：quote_id 必填；source=app。",
       "success": "201 run；幂等重放 200",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "QUOTE_NOT_FOUND",
-        "INVALID_REQUEST",
-        "INSUFFICIENT_CREDITS",
-        "MEMBER_SHARED_CAP_REACHED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "QUOTE_NOT_FOUND", "INVALID_REQUEST", "INSUFFICIENT_CREDITS", "MEMBER_SHARED_CAP_REACHED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-appeal",
@@ -524,23 +373,9 @@
       "account": "required",
       "request": "JSON body：reason 必填；units、item、file_ids 可选。",
       "success": "201 appeal",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "RUN_NOT_FOUND",
-        "INPUT_INVALID",
-        "APPEAL_WINDOW_CLOSED",
-        "APPEAL_EXISTS",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "RUN_NOT_FOUND", "INPUT_INVALID", "APPEAL_WINDOW_CLOSED", "APPEAL_EXISTS", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-draft-export",
@@ -553,21 +388,9 @@
       "account": "required",
       "request": "draft_id 为 UUID；客户端 format=copy 走 /api/desktop/store/drafts/{draft_id}/copy，format=export 走 /export。",
       "success": "200 {draft:{id, title, body, expert_id, state}}",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "NOT_FOUND",
-        "REVIEW_REQUIRED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "NOT_FOUND", "REVIEW_REQUIRED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "knowledge-validate-range",
@@ -585,30 +408,9 @@
         "current": "实际按 desktop.commerce.read 鉴权；未校验 owner/billing_admin；未写审计事件。",
         "required_until_issued": ["owner/billing_admin 角色校验", "审计事件", "desktop.governance.write 签发后停止接受旧 scope"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "ROLE_FORBIDDEN",
-        "desktop-content-type-required",
-        "desktop-request-too-large",
-        "desktop-request-invalid",
-        "knowledge-base-not-found",
-        "knowledge-sage-pack-read-only",
-        "knowledge-scope-denied",
-        "knowledge-write-not-granted",
-        "knowledge-range-connection-mismatch",
-        "knowledge-range-mode-invalid",
-        "knowledge-range-containers-invalid",
-        "knowledge-range-containers-required"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "ROLE_FORBIDDEN", "desktop-content-type-required", "desktop-request-too-large", "desktop-request-invalid", "knowledge-base-not-found", "knowledge-sage-pack-read-only", "knowledge-scope-denied", "knowledge-write-not-granted", "knowledge-range-connection-mismatch", "knowledge-range-mode-invalid", "knowledge-range-containers-invalid", "knowledge-range-containers-required", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "knowledge-query-preview",
@@ -621,25 +423,9 @@
       "account": "required",
       "request": "JSON body：query 必填（<=400 字符）；不接受 usageProtocol/usage_protocol。",
       "success": "200 preview result",
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "desktop-content-type-required",
-        "desktop-request-too-large",
-        "desktop-request-invalid",
-        "knowledge-usage-protocol-not-a-filter",
-        "knowledge-query-invalid",
-        "knowledge-base-not-found",
-        "knowledge-scope-denied"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "desktop-content-type-required", "desktop-request-too-large", "desktop-request-invalid", "knowledge-usage-protocol-not-a-filter", "knowledge-query-invalid", "knowledge-base-not-found", "knowledge-scope-denied", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "operation-retry",
@@ -657,24 +443,9 @@
         "current": "实际按 desktop.commerce.read 鉴权；已有 owner/billing_admin 校验；未写审计事件。",
         "required_until_issued": ["审计事件", "desktop.governance.write 签发后停止接受旧 scope"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "ROLE_FORBIDDEN",
-        "desktop-content-type-required",
-        "desktop-request-too-large",
-        "desktop-request-invalid",
-        "operation-step-not-found",
-        "operation-reconcile-required"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "ROLE_FORBIDDEN", "desktop-content-type-required", "desktop-request-too-large", "desktop-request-invalid", "operation-step-not-found", "operation-reconcile-required", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "operation-reconcile",
@@ -692,23 +463,9 @@
         "current": "实际按 desktop.commerce.read 鉴权；已有 owner/billing_admin 校验；未写审计事件。",
         "required_until_issued": ["审计事件", "desktop.governance.write 签发后停止接受旧 scope"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_FORBIDDEN",
-        "ROLE_FORBIDDEN",
-        "desktop-content-type-required",
-        "desktop-request-too-large",
-        "desktop-request-invalid",
-        "operation-step-not-found"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "ROLE_FORBIDDEN", "desktop-content-type-required", "desktop-request-too-large", "desktop-request-invalid", "operation-step-not-found", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-dataset-upload",
@@ -726,22 +483,9 @@
         "current": "Store 现仅接受 purpose=input|appeal 且 _sniff 只识 png/jpg/webp；voc_dataset 尚未实现。",
         "required_until_implemented": ["StoreFile.purpose 增加 voc_dataset 迁移", "_sniff 接受 CSV/JSONL 并记录 MIME", "上传容量上限与 VOC 输入校验"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "INVALID_REQUEST",
-        "INPUT_INVALID",
-        "RATE_LIMITED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "INVALID_REQUEST", "INPUT_INVALID", "RATE_LIMITED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-matter-bind",
@@ -759,24 +503,9 @@
         "current": "Store 已有 /api/store/v1/runs/{n}/bind-matter（Web session），桌面 bearer 路由与 store_web.dispatch 的 relay 尚未加 bind-matter。",
         "required_until_implemented": ["desktop_store 经 store dispatch 暴露 bind-matter", "按 Bearer + X-Billing-Account 解析成员", "复用 store_v2_trial_remote 的绑定逻辑与审计"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "INVALID_REQUEST",
-        "RUN_NOT_FOUND",
-        "RUN_NOT_DELIVERED",
-        "INVALID_MATTER_REF",
-        "MATTER_ALREADY_BOUND",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "INVALID_REQUEST", "RUN_NOT_FOUND", "RUN_NOT_DELIVERED", "INVALID_MATTER_REF", "MATTER_ALREADY_BOUND", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     },
     {
       "resource": "store-matter-accept",
@@ -794,23 +523,9 @@
         "current": "Store 已有 /api/store/v1/runs/{n}/confirm-matter-receipt（Web session），桌面 bearer 路由尚未暴露。",
         "required_until_implemented": ["desktop_store 经 store dispatch 暴露 confirm-matter-receipt", "按 Bearer + X-Billing-Account 解析成员", "复用独立接收人守卫与审计"]
       },
-      "refusal_codes": [
-        "desktop-auth-unconfigured",
-        "desktop-bearer-required",
-        "desktop-token-malformed",
-        "desktop-token-expired",
-        "desktop-token-scope-denied",
-        "desktop-account-not-linked",
-        "desktop-account-ambiguous",
-        "desktop-account-disabled",
-        "ACCOUNT_REQUIRED",
-        "ACCOUNT_UNAVAILABLE",
-        "INVALID_REQUEST",
-        "RUN_NOT_FOUND",
-        "MATTER_BINDING_NOT_FOUND",
-        "INDEPENDENT_RECIPIENT_REQUIRED",
-        "DATABASE_UNAVAILABLE"
-      ]
+      "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "INVALID_REQUEST", "RUN_NOT_FOUND", "MATTER_BINDING_NOT_FOUND", "INDEPENDENT_RECIPIENT_REQUIRED", "DATABASE_UNAVAILABLE", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
+      "account_context_policy": "required_fail_closed",
+      "account_context_status": "transitional_legacy_code"
     }
   ],
   "refusal_codes": [
@@ -836,7 +551,9 @@
     {"code": "desktop-order-not-found", "http": 404, "envelopes": ["refused", "error"], "when": "订单不存在或不属于当前 personal BillingAccount。"},
     {"code": "desktop-content-type-required", "http": 415, "envelopes": ["refused"], "when": "governance JSON POST 的 Content-Type 不是 application/json。"},
     {"code": "desktop-request-too-large", "http": 413, "envelopes": ["refused"], "when": "governance POST body 超过 64KiB。"},
-    {"code": "ACCOUNT_REQUIRED", "http": 400, "envelopes": ["refused", "error"], "when": "X-Billing-Account 缺失或不是合法 UUID。"},
+    {"code": "ACCOUNT_CONTEXT_REQUIRED", "http": 400, "envelopes": ["refused", "error"], "when": "D-70/D-86 #24 目标拒绝码：绑定计费/治理主体的请求缺失或未确认 X-Billing-Account，禁止静默回退个人 BillingAccount。"},
+    {"code": "ACCOUNT_REQUIRED", "http": 400, "envelopes": ["refused", "error"], "when": "过渡期兼容码：X-Billing-Account 缺失或不是合法 UUID。"},
+    {"code": "PROVISIONING_RATE_LIMITED", "http": 429, "envelopes": ["refused", "error"], "when": "D-69/D-86 #7 桌面首登静默建档触发 IP（3/h、10/d）或设备指纹（2/d）防滥用阈值。"},
     {"code": "ACCOUNT_UNAVAILABLE", "http": 403, "envelopes": ["error"], "when": "Store：账户不是当前用户的 active Membership。"},
     {"code": "ACCOUNT_FORBIDDEN", "http": 403, "envelopes": ["refused"], "when": "governance：账户不是当前用户的 active Membership。"},
     {"code": "ROLE_FORBIDDEN", "http": 403, "envelopes": ["refused"], "when": "治理写要求 owner/billing_admin，当前角色不满足。"},
@@ -883,7 +600,9 @@
     {"code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED", "http": 410, "envelopes": ["error"], "when": "访问计划已过期或被替换。"},
     {"code": "INVALID_CLAIM_TICKET", "http": 403, "envelopes": ["error"], "when": "领取 ticket 无效。"},
     {"code": "CLAIM_TICKET_EXPIRED", "http": 410, "envelopes": ["error"], "when": "领取 ticket 已过期。"},
-    {"code": "ACCOUNT_MISMATCH", "http": 403, "envelopes": ["error"], "when": "访问计划与账户不匹配。"},
+    {"code": "ACCOUNT_MISMATCH", "http": 403, "envelopes": ["error", "refused"], "when": "访问计划或请求资源与 X-Billing-Account 所选账户主体不匹配。"},
+    {"code": "PLAN_SNAPSHOT_MISMATCH", "http": 409, "envelopes": ["refused", "error"], "when": "桌面端本地确认前复验发现计划编码或 frozenPlanDigest 与预览快照不一致（防 TOCTOU）。"},
+    {"code": "access-plan-partial-blocked", "http": 409, "envelopes": ["refused", "error"], "when": "必选（all）组件未全部 succeeded，整单锁定 partial_blocked 并阻断自动化与方案派发。"},
     {"code": "IDEMPOTENCY_CONFLICT", "http": 409, "envelopes": ["error"], "when": "回执幂等键已用于不同内容。"},
     {"code": "INVALID_RECEIPT_ITEM", "http": 400, "envelopes": ["error"], "when": "回执条目非法。"},
     {"code": "INCOMPLETE_RECEIPT_ITEMS", "http": 400, "envelopes": ["error"], "when": "回执条目不完整。"},
@@ -908,8 +627,12 @@
       "type": "object",
       "required": ["state", "code"],
       "properties": {
-        "state": {"const": "refused"},
-        "code": {"type": "string"}
+        "state": {
+          "const": "refused"
+        },
+        "code": {
+          "type": "string"
+        }
       },
       "additionalProperties": false
     },
@@ -921,50 +644,117 @@
           "type": "object",
           "required": ["code"],
           "properties": {
-            "code": {"type": "string"},
-            "message": {"type": "string"}
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
           }
         },
-        "request_id": {"type": "string"}
+        "request_id": {
+          "type": "string"
+        }
       }
     },
     "Scope": {
       "type": "object",
       "required": ["name", "purpose", "status"],
       "properties": {
-        "name": {"type": "string"},
-        "purpose": {"type": "string"},
-        "status": {"enum": ["issued", "decided-not-issued"]},
-        "target_decisions": {"type": "array", "items": {"type": "string"}}
+        "name": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["issued", "decided-not-issued"]
+        },
+        "target_decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "Endpoint": {
       "type": "object",
-      "required": ["resource", "kind", "account", "refusal_codes"],
+      "required": ["resource", "kind", "account", "account_context_policy", "refusal_codes"],
       "properties": {
-        "resource": {"type": "string"},
-        "kind": {"enum": ["read", "action"]},
-        "method": {"enum": ["GET", "POST", null]},
-        "path": {"type": ["string", "null"]},
-        "transport": {"enum": ["http", "client"]},
-        "scope": {"type": ["string", "null"]},
-        "scope_current": {"type": ["string", "null"]},
-        "scope_status": {"enum": ["aligned", "transitional", "not-applicable"]},
-        "account": {"enum": ["none", "optional", "required"]},
-        "request": {"type": "string"},
-        "success": {"type": "string"},
-        "implementation": {"type": "object"},
-        "refusal_codes": {"type": "array", "items": {"type": "string"}}
+        "resource": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": ["read", "action"]
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            null
+          ]
+        },
+        "path": {
+          "type": ["string", "null"]
+        },
+        "transport": {
+          "enum": ["http", "client"]
+        },
+        "scope": {
+          "type": ["string", "null"]
+        },
+        "scope_current": {
+          "type": ["string", "null"]
+        },
+        "scope_status": {
+          "enum": ["aligned", "transitional", "not-applicable"]
+        },
+        "account": {
+          "enum": ["none", "optional", "required"]
+        },
+        "account_context_policy": {
+          "enum": ["identity_only_no_account_header", "bootstrap_discovery_no_header", "optional_account_header", "required_fail_closed"]
+        },
+        "account_context_status": {
+          "enum": ["aligned", "transitional_personal_fallback", "transitional_legacy_code", "not-applicable"]
+        },
+        "request": {
+          "type": "string"
+        },
+        "success": {
+          "type": "string"
+        },
+        "implementation": {
+          "type": "object"
+        },
+        "refusal_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "RefusalCode": {
       "type": "object",
       "required": ["code", "envelopes", "when"],
       "properties": {
-        "code": {"type": "string"},
-        "http": {"type": "integer"},
-        "envelopes": {"type": "array", "items": {"enum": ["refused", "error"]}},
-        "when": {"type": "string"}
+        "code": {
+          "type": "string"
+        },
+        "http": {
+          "type": "integer"
+        },
+        "envelopes": {
+          "type": "array",
+          "items": {
+            "enum": ["refused", "error"]
+          }
+        },
+        "when": {
+          "type": "string"
+        }
       }
     }
   }
