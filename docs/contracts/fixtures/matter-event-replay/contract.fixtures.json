@@ -1,0 +1,156 @@
+{
+  "contract": "sage-matter-event-replay-v1",
+  "contract_version": "1.0",
+  "notice": "共享合成 fixture：valid_exports 必须通过 Schema；invalid_exports 的变异必须被 Schema 拒绝；matter_ref_cases 验证脱敏短码正则。仅校验结构与枚举，不代表运行证据、签名或真实迁移。",
+  "matter_ref_cases": [
+    {"value": "M-204", "valid": true},
+    {"value": "#M-204", "valid": true},
+    {"value": "AB-999999", "valid": true},
+    {"value": "m-204", "valid": false},
+    {"value": "M-", "valid": false},
+    {"value": "M-1234567", "valid": false},
+    {"value": "M-20 4", "valid": false},
+    {"value": "事项M-204", "valid": false},
+    {"value": "M-204; DROP", "valid": false}
+  ],
+  "valid_exports": [
+    {
+      "id": "export-running-observation",
+      "record": {
+        "schema_version": "1.0",
+        "export_id": "11111111-1111-4111-8111-111111111111",
+        "matter_ref": "M-204",
+        "exported_at": "2026-12-18T08:00:00Z",
+        "stream": [
+          {
+            "stream_version": 1,
+            "event_id": "evt-0001",
+            "event_type": "matter-created",
+            "event_schema_version": 1,
+            "occurred_at": "2026-12-17T09:00:00Z",
+            "payload": {
+              "type": "matter-created",
+              "eventId": "evt-0001",
+              "matterId": "MTR-001",
+              "occurredAt": "2026-12-17T09:00:00Z",
+              "goal": "改善在售商品页说明与使用指引",
+              "responsibleParty": {"kind": "human", "roleRef": "owner"}
+            },
+            "payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "stream_version": 2,
+            "event_id": "evt-0002",
+            "event_type": "attempt-started",
+            "event_schema_version": 1,
+            "occurred_at": "2026-12-17T10:00:00Z",
+            "payload": {
+              "type": "attempt-started",
+              "eventId": "evt-0002",
+              "matterId": "MTR-001",
+              "occurredAt": "2026-12-17T10:00:00Z",
+              "attempt": {"attemptId": "att-0001", "revisionId": "rev-0001"}
+            },
+            "payload_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
+        "observation_timer": {
+          "state": "running",
+          "started_at": "2026-12-18T00:00:00Z",
+          "due_at": "2027-01-01T00:00:00Z",
+          "closed_at": null,
+          "window_days": 14
+        },
+        "outcome_reviews": [],
+        "replay_validation": {
+          "status": "passed",
+          "error_code": null,
+          "stream_length": 2,
+          "digest_verified": true,
+          "canonical_bytes_verified": true,
+          "replayed_at": "2026-12-18T08:00:00Z"
+        },
+        "idempotency_key": {"scope": "matter-export-replay", "key": "export-11111111"}
+      }
+    },
+    {
+      "id": "export-closed-with-outcome-review",
+      "record": {
+        "schema_version": "1.0",
+        "export_id": "22222222-2222-4222-8222-222222222222",
+        "matter_ref": "#M-205",
+        "exported_at": "2026-12-18T09:00:00Z",
+        "stream": [
+          {
+            "stream_version": 1,
+            "event_id": "evt-0101",
+            "event_type": "matter-created",
+            "event_schema_version": 1,
+            "occurred_at": "2026-12-01T09:00:00Z",
+            "payload": {"type": "matter-created", "eventId": "evt-0101", "matterId": "MTR-002"},
+            "payload_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          {
+            "stream_version": 2,
+            "event_id": "evt-0102",
+            "event_type": "matter-outcome-reviewed",
+            "event_schema_version": 2,
+            "occurred_at": "2026-12-18T07:00:00Z",
+            "payload": {"type": "matter-outcome-reviewed", "eventId": "evt-0102", "matterId": "MTR-002"},
+            "payload_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        ],
+        "stream_digest": {"algorithm": "sha256", "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"},
+        "observation_timer": {
+          "state": "closed",
+          "started_at": "2026-12-02T00:00:00Z",
+          "due_at": "2026-12-16T00:00:00Z",
+          "closed_at": "2026-12-18T07:00:00Z",
+          "window_days": 14
+        },
+        "outcome_reviews": [
+          {
+            "event_id": "evt-0102",
+            "revision_id": "rev-0002",
+            "verdict": "missed",
+            "reviewer": {"kind": "human", "roleRef": "owner"},
+            "goal_statement": "商品页转化率高于改版前基线",
+            "target_value": "高于基线",
+            "observed_value": "低于基线",
+            "attribution": "unattributable",
+            "evidence": [
+              {"evidenceId": "ev-0001", "source": "shopify-report-export", "observedAt": "2026-12-18T06:00:00Z", "status": "supported"}
+            ],
+            "reviewed_at": "2026-12-18T07:00:00Z"
+          }
+        ],
+        "replay_validation": {
+          "status": "passed",
+          "error_code": null,
+          "stream_length": 2,
+          "digest_verified": true,
+          "canonical_bytes_verified": true,
+          "replayed_at": "2026-12-18T09:00:00Z"
+        },
+        "idempotency_key": {"scope": "matter-export-replay", "key": "export-22222222"}
+      }
+    }
+  ],
+  "invalid_exports": [
+    {"id": "bad-schema-version", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["schema_version"], "value": "2.0"}], "expect": "fail"},
+    {"id": "bad-matter-ref-pattern", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["matter_ref"], "value": "M-9999999"}], "expect": "fail"},
+    {"id": "unknown-event-type", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["stream", 0, "event_type"], "value": "unknown-event"}], "expect": "fail"},
+    {"id": "stream-version-zero", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["stream", 0, "stream_version"], "value": 0}], "expect": "fail"},
+    {"id": "missing-stream-digest", "base": "export-running-observation", "mutations": [{"op": "remove", "path": ["stream_digest"]}], "expect": "fail"},
+    {"id": "timer-bad-state", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["observation_timer", "state"], "value": "paused"}], "expect": "fail"},
+    {"id": "outcome-review-bad-verdict", "base": "export-closed-with-outcome-review", "mutations": [{"op": "set", "path": ["outcome_reviews", 0, "verdict"], "value": "passed"}], "expect": "fail"},
+    {"id": "outcome-review-bad-attribution", "base": "export-closed-with-outcome-review", "mutations": [{"op": "set", "path": ["outcome_reviews", 0, "attribution"], "value": "causal"}], "expect": "fail"},
+    {"id": "outcome-review-bad-date", "base": "export-closed-with-outcome-review", "mutations": [{"op": "set", "path": ["outcome_reviews", 0, "reviewed_at"], "value": "2026-13-40T00:00:00Z"}], "expect": "fail"},
+    {"id": "replay-error-code-unknown", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["replay_validation", "error_code"], "value": "boom"}], "expect": "fail"},
+    {"id": "non-object-payload", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["stream", 0, "payload"], "value": []}], "expect": "fail"},
+    {"id": "extra-top-level-key", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["unexpected"], "value": true}], "expect": "fail"},
+    {"id": "empty-stream", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["stream"], "value": []}], "expect": "fail"},
+    {"id": "idempotency-scope-mismatch", "base": "export-running-observation", "mutations": [{"op": "set", "path": ["idempotency_key", "scope"], "value": "other"}], "expect": "fail"}
+  ]
+}

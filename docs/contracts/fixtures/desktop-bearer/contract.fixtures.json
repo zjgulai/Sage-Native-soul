@@ -1,51 +1,646 @@
 {
   "contract": "sage-desktop-bearer-v1",
-  "contract_version": "1.0",
-  "notice": "共享合成 fixture。Sage 端用它验证 cloud-commerce 请求/动作语法；Store 端用它验证路由、scope 与拒绝信封。不代表运行证据。",
+  "contract_version": "1.1",
+  "notice": "共享合成 fixture。Sage 端用它验证 cloud-commerce 请求/动作语法；Store 端用它验证路由、scope 与拒绝信封。grammar=desktop-bearer 的用例只验证契约形状，不进入 cloud-commerce 语法。不代表运行证据。",
   "cases": [
-    {"id": "read-account", "op": "read", "input": {"resource": "account"}, "expect": {"accepted": true}},
-    {"id": "read-billing", "op": "read", "input": {"resource": "billing"}, "expect": {"accepted": true}},
-    {"id": "read-subscriptions", "op": "read", "input": {"resource": "subscriptions"}, "expect": {"accepted": true}},
-    {"id": "read-orders", "op": "read", "input": {"resource": "orders", "offset": "0"}, "expect": {"accepted": true}},
-    {"id": "read-orders-negative-offset", "op": "read", "input": {"resource": "orders", "offset": "-1"}, "expect": {"accepted": false}},
-    {"id": "read-usage", "op": "read", "input": {"resource": "usage", "offset": "50"}, "expect": {"accepted": true}},
-    {"id": "read-order-detail", "op": "read", "input": {"resource": "order-detail", "orderId": "11111111-1111-4111-8111-111111111111"}, "expect": {"accepted": true}},
-    {"id": "read-order-detail-bad-uuid", "op": "read", "input": {"resource": "order-detail", "orderId": "not-a-uuid"}, "expect": {"accepted": false}},
-    {"id": "read-store-runs", "op": "read", "input": {"resource": "store-runs"}, "expect": {"accepted": true}},
-    {"id": "read-store-run", "op": "read", "input": {"resource": "store-run", "runId": "R123456789"}, "expect": {"accepted": true}},
-    {"id": "read-store-run-bad-number", "op": "read", "input": {"resource": "store-run", "runId": "R123"}, "expect": {"accepted": false}},
-    {"id": "read-store-drafts", "op": "read", "input": {"resource": "store-drafts", "runId": "R123456789"}, "expect": {"accepted": true}},
-    {"id": "read-connector-impact", "op": "read", "input": {"resource": "connector-impact", "connectionId": "22222222-2222-4222-8222-222222222222"}, "expect": {"accepted": true}},
-    {"id": "read-knowledge-tree", "op": "read", "input": {"resource": "knowledge-resource-tree", "connectionId": "22222222-2222-4222-8222-222222222222"}, "expect": {"accepted": true}},
-    {"id": "read-unknown-resource", "op": "read", "input": {"resource": "admin"}, "expect": {"accepted": false}},
-    {"id": "read-account-extra-key", "op": "read", "input": {"resource": "account", "offset": "0"}, "expect": {"accepted": false}},
-
-    {"id": "action-open-website", "op": "action", "input": {"action": "open-website"}, "expect": {"accepted": true}},
-    {"id": "action-open-website-extra-key", "op": "action", "input": {"action": "open-website", "url": "https://example.com"}, "expect": {"accepted": false}},
-    {"id": "action-store-estimate", "op": "action", "input": {"action": "store-estimate", "productRef": "p-1", "days": 30}, "expect": {"accepted": true}},
-    {"id": "action-store-quote", "op": "action", "input": {"action": "store-quote", "productRef": "p-1", "days": 90}, "expect": {"accepted": true}},
-    {"id": "action-store-estimate-bad-days", "op": "action", "input": {"action": "store-estimate", "productRef": "p-1", "days": 45}, "expect": {"accepted": false}},
-    {"id": "action-store-start", "op": "action", "input": {"action": "store-start", "quoteId": "AB12"}, "expect": {"accepted": true}},
-    {"id": "action-store-start-bad-quote", "op": "action", "input": {"action": "store-start", "quoteId": "a"}, "expect": {"accepted": false}},
-    {"id": "action-store-appeal", "op": "action", "input": {"action": "store-appeal", "runId": "R123456789", "reason": "结果缺少字段"}, "expect": {"accepted": true}},
-    {"id": "action-store-appeal-empty-reason", "op": "action", "input": {"action": "store-appeal", "runId": "R123456789", "reason": "   "}, "expect": {"accepted": false}},
-    {"id": "action-store-draft-export", "op": "action", "input": {"action": "store-draft-export", "draftId": "33333333-3333-4333-8333-333333333333", "format": "export"}, "expect": {"accepted": true}},
-    {"id": "action-store-draft-copy", "op": "action", "input": {"action": "store-draft-export", "draftId": "33333333-3333-4333-8333-333333333333", "format": "copy"}, "expect": {"accepted": true}},
-    {"id": "action-store-draft-bad-format", "op": "action", "input": {"action": "store-draft-export", "draftId": "33333333-3333-4333-8333-333333333333", "format": "pdf"}, "expect": {"accepted": false}},
-    {"id": "action-knowledge-validate-range", "op": "action", "input": {"action": "knowledge-validate-range", "baseId": "44444444-4444-4444-8444-444444444444", "connectionId": "22222222-2222-4222-8222-222222222222", "rangeMode": "scoped_containers", "containerRefs": [{"externalId": "c-1", "isDynamicContainer": false}]}, "expect": {"accepted": true}},
-    {"id": "action-knowledge-validate-range-no-refs", "op": "action", "input": {"action": "knowledge-validate-range", "baseId": "44444444-4444-4444-8444-444444444444", "connectionId": "22222222-2222-4222-8222-222222222222", "rangeMode": "scoped_containers", "containerRefs": []}, "expect": {"accepted": false}},
-    {"id": "action-knowledge-query-preview", "op": "action", "input": {"action": "knowledge-query-preview", "baseId": "44444444-4444-4444-8444-444444444444", "query": "退货政策"}, "expect": {"accepted": true}},
-    {"id": "action-knowledge-query-preview-empty", "op": "action", "input": {"action": "knowledge-query-preview", "baseId": "44444444-4444-4444-8444-444444444444", "query": " "}, "expect": {"accepted": false}},
-    {"id": "action-operation-retry", "op": "action", "input": {"action": "operation-retry", "operationId": "55555555-5555-4555-8555-555555555555", "stepKey": "validate_range"}, "expect": {"accepted": true}},
-    {"id": "action-operation-retry-bad-step", "op": "action", "input": {"action": "operation-retry", "operationId": "55555555-5555-4555-8555-555555555555", "stepKey": "made_up"}, "expect": {"accepted": false}},
-    {"id": "action-operation-reconcile", "op": "action", "input": {"action": "operation-reconcile", "operationId": "55555555-5555-4555-8555-555555555555"}, "expect": {"accepted": true}}
+    {
+      "id": "read-account",
+      "op": "read",
+      "input": {
+        "resource": "account"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-billing",
+      "op": "read",
+      "input": {
+        "resource": "billing"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-subscriptions",
+      "op": "read",
+      "input": {
+        "resource": "subscriptions"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-orders",
+      "op": "read",
+      "input": {
+        "resource": "orders",
+        "offset": "0"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-orders-negative-offset",
+      "op": "read",
+      "input": {
+        "resource": "orders",
+        "offset": "-1"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "read-usage",
+      "op": "read",
+      "input": {
+        "resource": "usage",
+        "offset": "50"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-order-detail",
+      "op": "read",
+      "input": {
+        "resource": "order-detail",
+        "orderId": "11111111-1111-4111-8111-111111111111"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-order-detail-bad-uuid",
+      "op": "read",
+      "input": {
+        "resource": "order-detail",
+        "orderId": "not-a-uuid"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "read-store-runs",
+      "op": "read",
+      "input": {
+        "resource": "store-runs"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-store-run",
+      "op": "read",
+      "input": {
+        "resource": "store-run",
+        "runId": "R123456789"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-store-run-bad-number",
+      "op": "read",
+      "input": {
+        "resource": "store-run",
+        "runId": "R123"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "read-store-drafts",
+      "op": "read",
+      "input": {
+        "resource": "store-drafts",
+        "runId": "R123456789"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-connector-impact",
+      "op": "read",
+      "input": {
+        "resource": "connector-impact",
+        "connectionId": "22222222-2222-4222-8222-222222222222"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-knowledge-tree",
+      "op": "read",
+      "input": {
+        "resource": "knowledge-resource-tree",
+        "connectionId": "22222222-2222-4222-8222-222222222222"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "read-unknown-resource",
+      "op": "read",
+      "input": {
+        "resource": "admin"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "read-account-extra-key",
+      "op": "read",
+      "input": {
+        "resource": "account",
+        "offset": "0"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-open-website",
+      "op": "action",
+      "input": {
+        "action": "open-website"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-open-website-extra-key",
+      "op": "action",
+      "input": {
+        "action": "open-website",
+        "url": "https://example.com"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-store-estimate",
+      "op": "action",
+      "input": {
+        "action": "store-estimate",
+        "productRef": "p-1",
+        "days": 30
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-quote",
+      "op": "action",
+      "input": {
+        "action": "store-quote",
+        "productRef": "p-1",
+        "days": 90
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-estimate-bad-days",
+      "op": "action",
+      "input": {
+        "action": "store-estimate",
+        "productRef": "p-1",
+        "days": 45
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-store-start",
+      "op": "action",
+      "input": {
+        "action": "store-start",
+        "quoteId": "AB12"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-start-bad-quote",
+      "op": "action",
+      "input": {
+        "action": "store-start",
+        "quoteId": "a"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-store-appeal",
+      "op": "action",
+      "input": {
+        "action": "store-appeal",
+        "runId": "R123456789",
+        "reason": "结果缺少字段"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-appeal-empty-reason",
+      "op": "action",
+      "input": {
+        "action": "store-appeal",
+        "runId": "R123456789",
+        "reason": "   "
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-store-draft-export",
+      "op": "action",
+      "input": {
+        "action": "store-draft-export",
+        "draftId": "33333333-3333-4333-8333-333333333333",
+        "format": "export"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-draft-copy",
+      "op": "action",
+      "input": {
+        "action": "store-draft-export",
+        "draftId": "33333333-3333-4333-8333-333333333333",
+        "format": "copy"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-draft-bad-format",
+      "op": "action",
+      "input": {
+        "action": "store-draft-export",
+        "draftId": "33333333-3333-4333-8333-333333333333",
+        "format": "pdf"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-knowledge-validate-range",
+      "op": "action",
+      "input": {
+        "action": "knowledge-validate-range",
+        "baseId": "44444444-4444-4444-8444-444444444444",
+        "connectionId": "22222222-2222-4222-8222-222222222222",
+        "rangeMode": "scoped_containers",
+        "containerRefs": [
+          {
+            "externalId": "c-1",
+            "isDynamicContainer": false
+          }
+        ]
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-knowledge-validate-range-no-refs",
+      "op": "action",
+      "input": {
+        "action": "knowledge-validate-range",
+        "baseId": "44444444-4444-4444-8444-444444444444",
+        "connectionId": "22222222-2222-4222-8222-222222222222",
+        "rangeMode": "scoped_containers",
+        "containerRefs": []
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-knowledge-query-preview",
+      "op": "action",
+      "input": {
+        "action": "knowledge-query-preview",
+        "baseId": "44444444-4444-4444-8444-444444444444",
+        "query": "退货政策"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-knowledge-query-preview-empty",
+      "op": "action",
+      "input": {
+        "action": "knowledge-query-preview",
+        "baseId": "44444444-4444-4444-8444-444444444444",
+        "query": " "
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-operation-retry",
+      "op": "action",
+      "input": {
+        "action": "operation-retry",
+        "operationId": "55555555-5555-4555-8555-555555555555",
+        "stepKey": "validate_range"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-operation-retry-bad-step",
+      "op": "action",
+      "input": {
+        "action": "operation-retry",
+        "operationId": "55555555-5555-4555-8555-555555555555",
+        "stepKey": "made_up"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-operation-reconcile",
+      "op": "action",
+      "input": {
+        "action": "operation-reconcile",
+        "operationId": "55555555-5555-4555-8555-555555555555"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-dataset-upload",
+      "op": "action",
+      "grammar": "desktop-bearer",
+      "input": {
+        "action": "store-dataset-upload",
+        "purpose": "voc_dataset",
+        "filename": "reviews.csv"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-matter-bind",
+      "op": "action",
+      "grammar": "desktop-bearer",
+      "input": {
+        "action": "store-matter-bind",
+        "runId": "R123456789",
+        "matter_ref": "M-204"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-matter-bind-bad-ref",
+      "op": "action",
+      "grammar": "desktop-bearer",
+      "input": {
+        "action": "store-matter-bind",
+        "runId": "R123456789",
+        "matter_ref": "M-20 4"
+      },
+      "expect": {
+        "accepted": false
+      }
+    },
+    {
+      "id": "action-store-matter-accept",
+      "op": "action",
+      "grammar": "desktop-bearer",
+      "input": {
+        "action": "store-matter-accept",
+        "runId": "R123456789",
+        "decision": "accept"
+      },
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "action-store-matter-accept-bad-decision",
+      "op": "action",
+      "grammar": "desktop-bearer",
+      "input": {
+        "action": "store-matter-accept",
+        "runId": "R123456789",
+        "decision": "maybe"
+      },
+      "expect": {
+        "accepted": false
+      }
+    }
   ],
   "refusal_envelopes": [
-    {"id": "refused-bearer-required", "body": {"state": "refused", "code": "desktop-bearer-required"}, "expect": {"code": "desktop-bearer-required", "envelope": "refused"}},
-    {"id": "refused-token-expired", "body": {"state": "refused", "code": "desktop-token-expired"}, "expect": {"code": "desktop-token-expired", "envelope": "refused"}},
-    {"id": "refused-scope", "body": {"state": "refused", "code": "desktop-token-scope-denied"}, "expect": {"code": "desktop-token-scope-denied", "envelope": "refused"}},
-    {"id": "error-account-required", "body": {"error": {"code": "ACCOUNT_REQUIRED", "message": "请先选择账户。"}, "request_id": "req-1"}, "expect": {"code": "ACCOUNT_REQUIRED", "envelope": "error"}},
-    {"id": "error-run-not-found", "body": {"error": {"code": "RUN_NOT_FOUND"}}, "expect": {"code": "RUN_NOT_FOUND", "envelope": "error"}},
-    {"id": "error-role-forbidden", "body": {"state": "refused", "code": "ROLE_FORBIDDEN"}, "expect": {"code": "ROLE_FORBIDDEN", "envelope": "refused"}}
+    {
+      "id": "refused-bearer-required",
+      "body": {
+        "state": "refused",
+        "code": "desktop-bearer-required"
+      },
+      "expect": {
+        "code": "desktop-bearer-required",
+        "envelope": "refused"
+      }
+    },
+    {
+      "id": "refused-token-expired",
+      "body": {
+        "state": "refused",
+        "code": "desktop-token-expired"
+      },
+      "expect": {
+        "code": "desktop-token-expired",
+        "envelope": "refused"
+      }
+    },
+    {
+      "id": "refused-scope",
+      "body": {
+        "state": "refused",
+        "code": "desktop-token-scope-denied"
+      },
+      "expect": {
+        "code": "desktop-token-scope-denied",
+        "envelope": "refused"
+      }
+    },
+    {
+      "id": "error-account-required",
+      "body": {
+        "error": {
+          "code": "ACCOUNT_REQUIRED",
+          "message": "请先选择账户。"
+        },
+        "request_id": "req-1"
+      },
+      "expect": {
+        "code": "ACCOUNT_REQUIRED",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-run-not-found",
+      "body": {
+        "error": {
+          "code": "RUN_NOT_FOUND"
+        }
+      },
+      "expect": {
+        "code": "RUN_NOT_FOUND",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-role-forbidden",
+      "body": {
+        "state": "refused",
+        "code": "ROLE_FORBIDDEN"
+      },
+      "expect": {
+        "code": "ROLE_FORBIDDEN",
+        "envelope": "refused"
+      }
+    },
+    {
+      "id": "error-invalid-matter-ref",
+      "body": {
+        "error": {
+          "code": "INVALID_MATTER_REF",
+          "message": "matter_ref 必须为脱敏事项引用号（如 M-204）。"
+        }
+      },
+      "expect": {
+        "code": "INVALID_MATTER_REF",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-matter-already-bound",
+      "body": {
+        "error": {
+          "code": "MATTER_ALREADY_BOUND",
+          "message": "该运行已绑定事项引用。"
+        }
+      },
+      "expect": {
+        "code": "MATTER_ALREADY_BOUND",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-matter-binding-not-found",
+      "body": {
+        "error": {
+          "code": "MATTER_BINDING_NOT_FOUND"
+        }
+      },
+      "expect": {
+        "code": "MATTER_BINDING_NOT_FOUND",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-independent-recipient-required",
+      "body": {
+        "error": {
+          "code": "INDEPENDENT_RECIPIENT_REQUIRED"
+        }
+      },
+      "expect": {
+        "code": "INDEPENDENT_RECIPIENT_REQUIRED",
+        "envelope": "error"
+      }
+    },
+    {
+      "id": "error-run-not-delivered",
+      "body": {
+        "error": {
+          "code": "RUN_NOT_DELIVERED"
+        }
+      },
+      "expect": {
+        "code": "RUN_NOT_DELIVERED",
+        "envelope": "error"
+      }
+    }
+  ],
+  "matter_ref_cases": [
+    {
+      "value": "M-204",
+      "valid": true
+    },
+    {
+      "value": "#M-204",
+      "valid": true
+    },
+    {
+      "value": "AB-999999",
+      "valid": true
+    },
+    {
+      "value": "m-204",
+      "valid": false
+    },
+    {
+      "value": "M-",
+      "valid": false
+    },
+    {
+      "value": "M-1234567",
+      "valid": false
+    },
+    {
+      "value": "M-20 4",
+      "valid": false
+    },
+    {
+      "value": "事项M-204",
+      "valid": false
+    },
+    {
+      "value": "M-204; DROP",
+      "valid": false
+    }
   ]
 }

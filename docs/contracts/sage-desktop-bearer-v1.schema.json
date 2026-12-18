@@ -3,13 +3,14 @@
   "$id": "urn:sage:contracts:desktop-bearer:v1",
   "title": "Sage 桌面 Bearer 契约 v1",
   "description": "桌面 App 与 Store 之间 /api/desktop/* 的机器可读契约：身份来源、scope 归属、读资源与动作、拒绝码闭表。契约描述已裁定的目标状态，并逐端点标注当前实现落差；契约通过不代表运行放行。",
-  "contract_version": "1.0",
+  "contract_version": "1.1",
+  "matter_ref_pattern": "^#?([A-Z]{1,4}-\\d{1,6})$",
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
     "updated": "2026-12-18",
     "owner": "TBD：Sage 接口 owner / Store 接口 owner 共签（D-68）",
-    "decisions": ["D-68", "D-69", "D-71", "D-74"],
+    "decisions": ["D-68", "D-69", "D-71", "D-74", "D-85"],
     "source_of_truth": "本文件；散文契约 drafts/restricted-deploy/desktop-bearer-contract.md 与 docs/specs/2026-11-25-account-identity-contract.md 仅作背景，冲突以本文件为准。",
     "evidence_boundary": "静态契约。不含运行证据；当前实现落差见各端点 scope_status 与 implementation。"
   },
@@ -708,6 +709,108 @@
         "desktop-request-invalid",
         "operation-step-not-found"
       ]
+    },
+    {
+      "resource": "store-dataset-upload",
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/desktop/store/files",
+      "scope": "desktop.store",
+      "scope_current": "desktop.store",
+      "scope_status": "aligned",
+      "account": "required",
+      "request": "multipart/form-data：purpose=voc_dataset，file 为单个 CSV/JSONL 评论数据集。",
+      "success": "201 {file:{id, filename, size, sha256}}",
+      "implementation": {
+        "decision": "D-85",
+        "current": "Store 现仅接受 purpose=input|appeal 且 _sniff 只识 png/jpg/webp；voc_dataset 尚未实现。",
+        "required_until_implemented": ["StoreFile.purpose 增加 voc_dataset 迁移", "_sniff 接受 CSV/JSONL 并记录 MIME", "上传容量上限与 VOC 输入校验"]
+      },
+      "refusal_codes": [
+        "desktop-auth-unconfigured",
+        "desktop-bearer-required",
+        "desktop-token-malformed",
+        "desktop-token-expired",
+        "desktop-token-scope-denied",
+        "desktop-account-not-linked",
+        "desktop-account-ambiguous",
+        "desktop-account-disabled",
+        "ACCOUNT_REQUIRED",
+        "ACCOUNT_UNAVAILABLE",
+        "INVALID_REQUEST",
+        "INPUT_INVALID",
+        "RATE_LIMITED",
+        "DATABASE_UNAVAILABLE"
+      ]
+    },
+    {
+      "resource": "store-matter-bind",
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/desktop/store/runs/{number}/bind-matter",
+      "scope": "desktop.store",
+      "scope_current": "desktop.store",
+      "scope_status": "aligned",
+      "account": "required",
+      "request": "JSON body：matter_ref 匹配 ^#?([A-Z]{1,4}-\\d{1,6})$；client_request_id 可选 UUID。不重跑、零加价；仅已交付且留存期内的运行可绑定一次。",
+      "success": "201 绑定回执；同 matter_ref 幂等重放 200",
+      "implementation": {
+        "decision": "D-85",
+        "current": "Store 已有 /api/store/v1/runs/{n}/bind-matter（Web session），桌面 bearer 路由与 store_web.dispatch 的 relay 尚未加 bind-matter。",
+        "required_until_implemented": ["desktop_store 经 store dispatch 暴露 bind-matter", "按 Bearer + X-Billing-Account 解析成员", "复用 store_v2_trial_remote 的绑定逻辑与审计"]
+      },
+      "refusal_codes": [
+        "desktop-auth-unconfigured",
+        "desktop-bearer-required",
+        "desktop-token-malformed",
+        "desktop-token-expired",
+        "desktop-token-scope-denied",
+        "desktop-account-not-linked",
+        "desktop-account-ambiguous",
+        "desktop-account-disabled",
+        "ACCOUNT_REQUIRED",
+        "ACCOUNT_UNAVAILABLE",
+        "INVALID_REQUEST",
+        "RUN_NOT_FOUND",
+        "RUN_NOT_DELIVERED",
+        "INVALID_MATTER_REF",
+        "MATTER_ALREADY_BOUND",
+        "DATABASE_UNAVAILABLE"
+      ]
+    },
+    {
+      "resource": "store-matter-accept",
+      "kind": "action",
+      "method": "POST",
+      "path": "/api/desktop/store/runs/{number}/confirm-matter-receipt",
+      "scope": "desktop.store",
+      "scope_current": "desktop.store",
+      "scope_status": "aligned",
+      "account": "required",
+      "request": "JSON body：decision=accept|reject；仅独立接收人（非运行发起人且非绑定发起人）可确认。",
+      "success": "200 {matter_binding:{recipient_acceptance_state, independent_recipient_id, recipient_decided_at}}",
+      "implementation": {
+        "decision": "D-85",
+        "current": "Store 已有 /api/store/v1/runs/{n}/confirm-matter-receipt（Web session），桌面 bearer 路由尚未暴露。",
+        "required_until_implemented": ["desktop_store 经 store dispatch 暴露 confirm-matter-receipt", "按 Bearer + X-Billing-Account 解析成员", "复用独立接收人守卫与审计"]
+      },
+      "refusal_codes": [
+        "desktop-auth-unconfigured",
+        "desktop-bearer-required",
+        "desktop-token-malformed",
+        "desktop-token-expired",
+        "desktop-token-scope-denied",
+        "desktop-account-not-linked",
+        "desktop-account-ambiguous",
+        "desktop-account-disabled",
+        "ACCOUNT_REQUIRED",
+        "ACCOUNT_UNAVAILABLE",
+        "INVALID_REQUEST",
+        "RUN_NOT_FOUND",
+        "MATTER_BINDING_NOT_FOUND",
+        "INDEPENDENT_RECIPIENT_REQUIRED",
+        "DATABASE_UNAVAILABLE"
+      ]
     }
   ],
   "refusal_codes": [
@@ -788,9 +891,19 @@
     {"code": "PLAN_ALREADY_FINALIZED", "http": 409, "envelopes": ["error"], "when": "访问计划已终结。"},
     {"code": "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY", "http": 403, "envelopes": ["error"], "when": "权限层级超出 Store 边界。"},
     {"code": "EXPLICIT_GAP_NOT_MOUNTABLE", "http": 409, "envelopes": ["error"], "when": "显式缺口不可挂载。"},
-    {"code": "INVALID_OPERATING_SCOPE", "http": 400, "envelopes": ["error"], "when": "经营范围非法。"}
+    {"code": "INVALID_OPERATING_SCOPE", "http": 400, "envelopes": ["error"], "when": "经营范围非法。"},
+    {"code": "INVALID_MATTER_REF", "http": 422, "envelopes": ["error"], "when": "matter_ref 不是脱敏事项短码，须匹配 ^#?([A-Z]{1,4}-\\d{1,6})$。"},
+    {"code": "MATTER_ALREADY_BOUND", "http": 409, "envelopes": ["error"], "when": "该运行已绑定其他事项引用，不可覆写。"},
+    {"code": "MATTER_BINDING_NOT_FOUND", "http": 404, "envelopes": ["error"], "when": "该运行尚未绑定任何事项引用。"},
+    {"code": "INDEPENDENT_RECIPIENT_REQUIRED", "http": 409, "envelopes": ["error"], "when": "运行发起人或事项绑定发起人不得自行确认接收验收。"},
+    {"code": "RUN_NOT_DELIVERED", "http": 409, "envelopes": ["error"], "when": "仅已交付且尚在留存期内的运行允许绑定事项。"}
   ],
   "$defs": {
+    "MatterRef": {
+      "type": "string",
+      "pattern": "^#?([A-Z]{1,4}-\\d{1,6})$",
+      "description": "脱敏事项引用短码（如 M-204 或 #M-204）；禁止夹带标题、正文或隐私信息。"
+    },
     "RefusedEnvelope": {
       "type": "object",
       "required": ["state", "code"],
