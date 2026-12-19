@@ -31,6 +31,8 @@ source: ai
 | 外源候选池（本文件 114 卡） | 只作候选供给线索；`fit` 为建议接入级，不证明 Sage 已实现、专家已胜任或生产可用 | 62 仓进入 337 行筛选视图、52 仓 `not_in_selected_matrix`；未入筛选视图者不并入首批 18 包（[D-63](../architecture/sage-decisions-native-agenticos-stable.md#d-63)） |
 | 三仓产品拓扑 | `Sage` / `Sage-2.0` / `Sage-Native-soul`（[D-84](../architecture/sage-decisions-native-agenticos-stable.md#d-84)） | 外源池成员不是产品仓：不受 `docs/contracts/` 契约 pin 约束，也不属 D-66 追认对象 |
 
+**编号隔离规则（2026-12-20 裁定）**：外源仓自有 `Dxx` 类编号（如 voc-workbench 的数据集码 `D01..D34`）与灵魂仓能力域 `D01..D10` 同号不同义，进入映射层时一律带仓前缀（如 `voc.dataset:D06`）；无前缀的 `D01..D10` 为 Sage 侧唯一权威域标识，`D04-05` 卖家脱敏扫描只作用于 Sage 内部标识，改名由接入映射层负责。
+
 ### `sage_workflow`｜T1 外源候选仓，复核后 candidate 归零
 
 底稿：[sage-design-dual-product-trace-draft-20261216.json](../../drafts/docs/sage-design-dual-product-trace-draft-20261216.json)（`repositories[7]`）与图册全仓名称索引；逐文件行号、抽取方案与拦停全文留在底稿，本文件只记结论。
@@ -49,7 +51,7 @@ source: ai
 
 ### `voc-workbench`｜T1 工作台样例（首批成员，2026-12-20 拍板）
 
-`https://github.com/lillian-maker/voc-workbench`（2026-12-15 建，Python + React，活跃至 2026-12-19）。Sage 客户声音工作台：持续算 / 看与钻 / 喂数与验效；不做聊天、草稿、审批。**资产类型 `workbench`（E90）**，桌面归口「专家」，语义接口 `mcp-voc-insight-v1`；经「连接专家」向 53 席开放 9 项只读为主的能力（`voc.search_evidence` / `get_theme_stats` / `list_opportunities` / `get_product_health` / `get_nps_report` / `list_risks` / `get_phrases` / `create_action`(3 级写) / `get_action_effect`），专家四级硬权限（`expert_grants`）、PII 接口层硬剔除、日 100 次查询配额。**不进 Store 售卖目录**：入口为官网「产品」下拉与专家详情受控深跳（零凭据 Claim-Check，只传脱敏事项短码/一次性票据）；计费随专家订阅 + 8 类报告按份扣 credits。回传产物必须过 `D07` 独立复核（WB01～WB03），不把「打开网页」当接入验收。用户已拍板（2026-12-20）：补 MIT——owner 落 LICENSE 前许可门维持 `needs_license_review`；本仓为分批规划首批工作台样例，规划稿见 [能力接入分批规划](../../drafts/analysis/analysis-capability-ingestion-batch-plan-draft-20261220.md)。
+`https://github.com/lillian-maker/voc-workbench`（2026-12-15 建，Python + React，活跃至 2026-12-19）。Sage 客户声音工作台：持续算 / 看与钻 / 喂数与验效；不做聊天、草稿、审批。**资产类型 `workbench`（E90）**，桌面归口「专家」，语义接口 `mcp-voc-insight-v1`；经「连接专家」开放的能力**以代码 `backend/api/server.py:94-104` 的 `VOC_CAPABILITIES` 为准，9 项全为读侧**：`voc.get_overview` / `list_findings` / `get_product_health` / `compare_competitors` / `query_voices` / `get_nps_report` / `get_risk_alerts` / `get_effect_review` / `get_report`；配套专家四级硬权限（`expert_grants`）、PII 接口层硬剔除、日 100 次查询配额。**原位勘误（2026-12-20）**：本条首版误录 PRD §8.10 的九项名单——其中 7 项（含 `create_action` 三级写）在 `server.py` 全仓零命中，与代码仅 `get_product_health` / `get_nps_report` 重合；登记一律以代码为准，PRD 名单记为 `spec_only_unimplemented`，`create_action` 与任何工作台写操作不得进入 `AccessPlan`（Store 侧 `permission_tier` 恒为 `read_only`），写需求走 `manual_handoff` 人工交接。**不进 Store 售卖目录**：入口为官网「产品」下拉与专家详情受控深跳（零凭据 Claim-Check，只传脱敏事项短码/一次性票据）；计费随专家订阅 + 8 类报告按份扣 credits。回传产物必须过 `D07` 独立复核（WB01～WB03），不把「打开网页」当接入验收。用户已拍板（2026-12-20，原话「是补 MIT」）并由 owner 授权代落：**已提交 `LICENSE`（MIT，`lillian-maker/voc-workbench@0430b5b`），GitHub license 字段已识别为 `MIT`**；本仓许可门由 `needs_license_review` 转「开放许可可抽」，仍须在快照中锁源版本（缺 `source_revision` 不放行）。**注意本仓自身 MIT 不覆盖其上游依赖**：`backend/nlp/themes_60_core.json` 头部标注 `version: 7.5.1`，口径源自 `zjgulai/ai-nlp-voc`（实测 private 且无 LICENSE），打标字典与真实采集能力分别落在该仓与 `data_achieve` 侧，须 owner 逐仓授权或走 D-78 clean-room 重写，否则首批演练只能停在合成 fixture（M2 以下）。本仓为分批规划首批工作台样例，规划稿见 [能力接入分批规划](../../drafts/analysis/analysis-capability-ingestion-batch-plan-draft-20261220.md)。
 
 ## Top-10 优先抽取
 1. `kb` — 全域外部证据面最广：7 条非基线 verified candidate 全部落在 P0 且 entry risk=none，覆盖 7 条互不重复的能力插槽——D03-01 只追加 JSONL 账本写入器（no-follow fd 绑定、逐事件字节上限、前缀 SHA-256 连续校验、operation_id 去重，本能力唯一 candidate）、D06-0…

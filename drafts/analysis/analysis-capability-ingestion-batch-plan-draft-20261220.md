@@ -60,7 +60,24 @@ source: human+ai
 
 **10 快赢仓**（依 [贡献指针 Top-10](../../docs/integration/sage-repo-contribution-pointer-stable.md)）：`kb`、`audits`、`mas_router_method`、`Reddit_VOC`、`SV-Agent`、`data_achieve`、`pmo`、`kgraph`、`lute-dsh-platform`、`plugin_hub`。
 
-**+ voc-workbench（工作台样例）**：`https://github.com/lillian-maker/voc-workbench`，定位 `workbench`（E90），桌面归口「专家」，语义接口 `mcp-voc-insight-v1`；9 项「连接专家」能力（`voc.search_evidence` / `get_theme_stats` / `list_opportunities` / `get_product_health` / `get_nps_report` / `list_risks` / `get_phrases` / `create_action` / `get_action_effect`）按 tool_service/MCP 描述符登记 M09；**不进 Store 售卖目录**，入口为官网产品下拉与专家详情深跳；计费随专家订阅 + 8 类报告按份扣 credits。已拍板补 MIT：owner 落 LICENSE 前许可门维持待授权，落卡时如实记录。
+**+ voc-workbench（工作台样例）**：`https://github.com/lillian-maker/voc-workbench`，定位 `workbench`（E90），桌面归口「专家」，语义接口 `mcp-voc-insight-v1`；**不进 Store 售卖目录**，入口为官网产品下拉与专家详情深跳；计费随专家订阅 + 8 类报告按份扣 credits。已拍板补 MIT（用户 2026-12-20 原话「是补 MIT」），owner 落 LICENSE 前许可门维持待授权。
+
+`voc-workbench` 登记前须先处置四处事实冲突，否则按错误名单接入会签发无效 `AccessPlan`：
+
+1. **能力名单以代码为准**：`backend/api/server.py:94-104` 的 `VOC_CAPABILITIES` = `get_overview` / `list_findings` / `get_product_health` / `compare_competitors` / `query_voices` / `get_nps_report` / `get_risk_alerts` / `get_effect_review` / `get_report`，**无 `create_action`**。PRD §8.10 的九项中有七项（`search_evidence`、`get_theme_stats`、`list_opportunities`、`list_risks`、`get_phrases`、`create_action`、`get_action_effect`）在该仓代码零命中，仅两名重合；PRD 名单记 `spec_only_unimplemented`，不当已交付能力入契约。
+2. **权限封顶**：`AccessPlan` item 的 `permission_tier` 为 `const read_only`。PRD 的 `create_action`（三级写）与之直接冲突，写需求只能走 `manual_handoff` 人工交接，不为其扩受控写契约。
+3. **上游许可未闭合**：仓根补 MIT **不覆盖依赖**。`backend/nlp/themes_60_core.json` 标 `version: 7.5.1`，口径源自 `zjgulai/ai-nlp-voc`（实测 private 且无 LICENSE）；真实公开采集在 `data_achieve`（DIH）侧。上游授权或 D-78 clean-room 重写完成前，首批演练证据上限锁 M2 以下合成 fixture。
+4. **编号空间冲突（2026-12-20 已裁）**：voc 数据集码 `D01..D34` 与灵魂仓能力域 `D01..D10` 同号不同义，`D04-05` 卖家脱敏规则会误切字段。裁定：外源仓自有编号一律带仓前缀（`voc.dataset:D06`）进入映射层，Sage 侧无 prefix 的 `D01..D10` 为唯一权威域标识；`D04-05` 脱敏扫描只作用于 Sage 内部标识，改名由接入映射层负责。
+5. **已落地（2026-12-20）**：owner 授权代落 MIT，`lillian-maker/voc-workbench@0430b5b` 新增 `LICENSE`，GitHub license 字段已识别为 MIT；本仓许可门转「开放许可可抽」，但源版本仍须冻结。
+
+## 4b. 首批前置地基缺口（实测 2026-12-20，卡住 SOP 第 6 步）
+
+- **绑定契约只覆盖两类资产**：[capability-binding.v1.json](../../docs/contracts/bindings/capability-binding.v1.json) 现有 8 条 = `workflow` 6 + `tool_service` 2；`skill` / `knowledge_base` / `workbench` / `extension_package` **绑定条目为 0**。即「paper_to_skills 给 53 席供 skill」当前**没有可机读绑定通道**，这是能力集成停在口号层的直接原因之一。
+- **源版本全缺**：1102 条贡献边与 337 行矩阵的 `source_revision` 全空；337 行 `selection_status` 全为 `source_suggestion_not_adopted`；`adopted_sources=0`、`executed_runtime_scenarios=0`。按 D-63「缺版本不放行」，**今天没有任何一仓可直接进入上架流程**——首批先做 L1 合规可抽取，不直接冲上架。
+- **候选口径分叉**：卡层 `candidate` 边 161 条 vs 矩阵层 `card_fit=candidate` 83 行，另有 78 条 candidate 边 `matrix_refs` 为空；差集未逐条裁定前不得把卡层数字当可施工范围。
+- **证据态非机读**：矩阵 `evidence_state` 有 96 个自由文本值（如 `SPEC-ONLY / 源卡 verified（0/321 完成）`），须先归一化到 5 个主值，否则批次门禁无法自动判定。
+- **双七维枚举有两套正文**：`GATE-ADM-7D` 七项维名在 [CONTEXT.md](../../CONTEXT.md) 与 [六类标准](../../docs/api/sage-standard-six-type-access-and-acceptance-stable.md) 不一致（后者含依赖闭包披露 / 离线盲测 / 退出策略，前者含独立验收签认 / 租户授权）。**已裁定并落地（2026-12-20）**：以 CONTEXT.md + M09 的七维为唯一真源（4 处一致且蓝图 HTML 已按此发布）；六类标准 §1.2 第 2 条已改为同名引用式，其并行表述中多出的执行细则（不越 `read_only` 上界、依赖闭包与显式缺口披露、离线盲测/合成夹具证据、撤权/退出策略可执行）明确归入 §4.1 六联单第 3/4/5/6 项，不再另立维名清单。理由：`docs/api` 不是蓝图派生输入，改它零重生成成本；改 `CONTEXT.md` 会触发 blueprint HTML 重生成与分母校验。
+- **评审力量未确认**：SOP 第 6 步要求 `producer ≠ verifier ≠ publisher` 三名互异实名 `is_staff`。该账号在 `Sage-2.0` 评审台的实备数量本轮**未核**（不在本仓），首批演练前由有权方确认，否则五门评审空转。
 
 ## 5. 首批 SOP（P1 执行骨架，逐仓可重放）
 
