@@ -66,7 +66,7 @@ source: human+ai
 
 1. **能力名单以代码为准**：`backend/api/server.py:94-104` 的 `VOC_CAPABILITIES` = `get_overview` / `list_findings` / `get_product_health` / `compare_competitors` / `query_voices` / `get_nps_report` / `get_risk_alerts` / `get_effect_review` / `get_report`，**无 `create_action`**。PRD §8.10 的九项中有七项（`search_evidence`、`get_theme_stats`、`list_opportunities`、`list_risks`、`get_phrases`、`create_action`、`get_action_effect`）在该仓代码零命中，仅两名重合；PRD 名单记 `spec_only_unimplemented`，不当已交付能力入契约。
 2. **权限封顶**：`AccessPlan` item 的 `permission_tier` 为 `const read_only`。PRD 的 `create_action`（三级写）与之直接冲突，写需求只能走 `manual_handoff` 人工交接，不为其扩受控写契约。
-3. **上游许可未闭合**：仓根补 MIT **不覆盖依赖**。`backend/nlp/themes_60_core.json` 标 `version: 7.5.1`，口径源自 `zjgulai/ai-nlp-voc`（实测 private 且无 LICENSE）；真实公开采集在 `data_achieve`（DIH）侧。上游授权或 D-78 clean-room 重写完成前，首批演练证据上限锁 M2 以下合成 fixture。
+3. **上游许可未闭合**：仓根补 MIT **不覆盖依赖**。`backend/nlp/themes_60_core.json` 标 `version: 7.5.1`，口径源自本地项目 `~/project/ai_nlp_voc/`（2026-12-20 用户指定为真源、不用 GitHub；本地分支 `codex/voc-api-candidate-ci` HEAD `764ca3b`，仓内无 LICENSE 文件，`configs/tag-dictionaries/releases/voc-v7.5.1-final/release-manifest.json` 记录 4,783 行字典及 SHA-256，证据等级 `L2-local-operator-instructed`）；真实公开采集在 `data_achieve`（DIH）侧。上游授权或 D-78 clean-room 重写完成前，首批演练证据上限锁 M2 以下合成 fixture。
 4. **编号空间冲突（2026-12-20 已裁）**：voc 数据集码 `D01..D34` 与灵魂仓能力域 `D01..D10` 同号不同义，`D04-05` 卖家脱敏规则会误切字段。裁定：外源仓自有编号一律带仓前缀（`voc.dataset:D06`）进入映射层，Sage 侧无 prefix 的 `D01..D10` 为唯一权威域标识；`D04-05` 脱敏扫描只作用于 Sage 内部标识，改名由接入映射层负责。
 5. **已落地（2026-12-20）**：owner 授权代落 MIT，`lillian-maker/voc-workbench@0430b5b` 新增 `LICENSE`，GitHub license 字段已识别为 MIT；本仓许可门转「开放许可可抽」，但源版本仍须冻结。
 
