@@ -47,6 +47,10 @@ source: ai
 
 **定位**：设计态参考与候选供给，非能力基线、非产品仓、非契约对象。晋升前置为许可 / 内容剥离 / 数据范围三查与源版本冻结，再按 D-61 同规格另立 D 编号；本轮未提出晋升。
 
+### `voc-workbench`｜T1 工作台样例（首批成员，2026-12-20 拍板）
+
+`https://github.com/lillian-maker/voc-workbench`（2026-12-15 建，Python + React，活跃至 2026-12-19）。Sage 客户声音工作台：持续算 / 看与钻 / 喂数与验效；不做聊天、草稿、审批。**资产类型 `workbench`（E90）**，桌面归口「专家」，语义接口 `mcp-voc-insight-v1`；经「连接专家」向 53 席开放 9 项只读为主的能力（`voc.search_evidence` / `get_theme_stats` / `list_opportunities` / `get_product_health` / `get_nps_report` / `list_risks` / `get_phrases` / `create_action`(3 级写) / `get_action_effect`），专家四级硬权限（`expert_grants`）、PII 接口层硬剔除、日 100 次查询配额。**不进 Store 售卖目录**：入口为官网「产品」下拉与专家详情受控深跳（零凭据 Claim-Check，只传脱敏事项短码/一次性票据）；计费随专家订阅 + 8 类报告按份扣 credits。回传产物必须过 `D07` 独立复核（WB01～WB03），不把「打开网页」当接入验收。用户已拍板（2026-12-20）：补 MIT——owner 落 LICENSE 前许可门维持 `needs_license_review`；本仓为分批规划首批工作台样例，规划稿见 [能力接入分批规划](../../drafts/analysis/analysis-capability-ingestion-batch-plan-draft-20261220.md)。
+
 ## Top-10 优先抽取
 1. `kb` — 全域外部证据面最广：7 条非基线 verified candidate 全部落在 P0 且 entry risk=none，覆盖 7 条互不重复的能力插槽——D03-01 只追加 JSONL 账本写入器（no-follow fd 绑定、逐事件字节上限、前缀 SHA-256 连续校验、operation_id 去重，本能力唯一 candidate）、D06-0…
 2. `audits` — D01-02 跨主体隔离在本能力域唯一可执行的归属绑定参考实现：DSH Host 构造期五类私有数据根两两 disjoint + 与 workspace cwd disjoint，且每次 I/O 前复验 mode 0700/0600、nlink==1、非 symlink、uid 一致——D01 审计自己判定这是「值得马上抽」的两件之一。另三条独立插槽：D03…
