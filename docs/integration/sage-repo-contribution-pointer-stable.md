@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repo-contribution-pointer
 status: stable
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-20
 owner: self
 source: ai
 ---
@@ -18,6 +18,34 @@ source: ai
 - 114 卡：T1 31 / T2 35 / T3 48；能力映射 1102 条。
 - 反向覆盖：strong 88 / partial 13 / gap 7。
 - GAP：`D01-01, D01-05, D01-07, D01-08, D02-04, D02-09, D05-09`（其中 P0：D01-01, D01-05, D01-07, D02-04）。
+
+## 非六仓外源池的分层口径
+
+<a id="source-pool-tier"></a>
+
+> 回答「某个 GitHub 仓不在六仓能力来源清单里，它在体系里算什么」。六仓基线（`Career` / `VOA` / `Native-ai-organ` / `AI组织变革` / `Sage` / `paper_to_skills`，见 [D-61](../architecture/sage-decisions-native-agenticos-stable.md#d-61)）是唯一能力来源口径；本文件其余 114 卡成员统称「外源候选池」。
+
+| 层 | 成员与含义 | 硬边界 |
+|---|---|---|
+| 六仓能力来源基线 | D-61 裁定的六仓，承载 10 域 / 36 子模块 / 108 项原子能力、证据态与 `P0 69 / P1 36 / P2 3` | 外源池成员不并入基线；任一仓要进基线，须按 D-61 同规格另立 D 编号裁定 |
+| 外源候选池（本文件 114 卡） | 只作候选供给线索；`fit` 为建议接入级，不证明 Sage 已实现、专家已胜任或生产可用 | 62 仓进入 337 行筛选视图、52 仓 `not_in_selected_matrix`；未入筛选视图者不并入首批 18 包（[D-63](../architecture/sage-decisions-native-agenticos-stable.md#d-63)） |
+| 三仓产品拓扑 | `Sage` / `Sage-2.0` / `Sage-Native-soul`（[D-84](../architecture/sage-decisions-native-agenticos-stable.md#d-84)） | 外源池成员不是产品仓：不受 `docs/contracts/` 契约 pin 约束，也不属 D-66 追认对象 |
+
+### `sage_workflow`｜T1 外源候选仓，复核后 candidate 归零
+
+底稿：[sage-design-dual-product-trace-draft-20261216.json](../../drafts/docs/sage-design-dual-product-trace-draft-20261216.json)（`repositories[7]`）与图册全仓名称索引；逐文件行号、抽取方案与拦停全文留在底稿，本文件只记结论。
+
+| 项 | 值 |
+|---|---|
+| 层级 / 原判定 | T1 深读仓、`verdict=contribute`、原 `contribution_level=candidate` |
+| 复核后 11 条能力边 | supporting 3（`D08-10`、`D10-07`、`D08-03`）· context 1（`D10-04`）· none 7（`D02-01`、`D03-08`、`D04-04`、`D05-01`、`D06-09`、`D08-11`、`D10-05`）；无 candidate 幸存 |
+| 筛选矩阵 | `not_in_selected_matrix`，属 52 仓，不并入首批 18 包 |
+| 许可 / 源版本 / 采用态 | `needs_license_review` · 源修订未冻结 · `adoption_status=not_decided` |
+| 拦停 | 品牌专属岗位与品类内容禁整体迁入；`adapters` 默认 mock，MOCK 不得作经营证据；产出无消费方、自造端点零调用方；检索路由仅单例样本 |
+| 重叠口径 | `D10-07` / `D08-10` / `D05-01` / `D10-04` 均以 D-61 基线为主，本仓只供方法与检查表 |
+| 在本文件的位置 | 未进入 Top-10 与按域最强清单（candidate 边复核归零所致） |
+
+**定位**：设计态参考与候选供给，非能力基线、非产品仓、非契约对象。晋升前置为许可 / 内容剥离 / 数据范围三查与源版本冻结，再按 D-61 同规格另立 D 编号；本轮未提出晋升。
 
 ## Top-10 优先抽取
 1. `kb` — 全域外部证据面最广：7 条非基线 verified candidate 全部落在 P0 且 entry risk=none，覆盖 7 条互不重复的能力插槽——D03-01 只追加 JSONL 账本写入器（no-follow fd 绑定、逐事件字节上限、前缀 SHA-256 连续校验、operation_id 去重，本能力唯一 candidate）、D06-0…
