@@ -103,7 +103,7 @@ CONTRACTS_SECTION_HTML = """      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->
           </div>
           <div class="card">
             <h3>云端供给站同源双树 × 诚实未解封边界（Sage-2.0@5e46681c / abc5ce6）</h3>
-            <p>采用 Next.js 15.2.4 同源双树静态导出（Stitch 92 画板）：<strong>公开 5 大导航支柱</strong>（发现目录 / 试用与远程 / 我的能力[5 子页] / 缺口反馈 / 控制台，中英共 <strong>52 个公开静态路由</strong>）＋ <strong>物理隔离内部官方评审台 <code>/internal/store-official/</code></strong>（Basic Auth ＋ OIDC <code>is_staff</code> ＋ 三权分离 DB <code>CheckConstraint</code> ＋ 五道准入硬门）＋ <code>store.sagegogo.com</code> 统一 <code>9444</code> 栈四工具端点。<strong>诚实运行边界</strong>：生产 8 条工作流仍维持 <code>preparing</code>，4 项 <code>BILLING_*_ENABLED=False</code> 未开人民币实扣，后 5 类含 <code>explicit_gap</code> 硬拦截。</p>
+            <p>采用 Next.js 15.2.4 同源双树静态导出（Stitch 92 画板）：<strong>公开 5 大导航支柱</strong>（发现目录 / 试用与远程 / 我的能力[5 子页] / 缺口反馈 / 控制台，中英共 <strong>52 个公开静态路由</strong>）＋ <strong>物理隔离内部官方评审台 <code>/internal/store-official/</code></strong>（Basic Auth ＋ OIDC <code>is_staff</code> ＋ 三权分离 DB <code>CheckConstraint</code> ＋ 五道准入硬门）＋ <code>store.sagegogo.com</code> 统一 <code>9444</code> 栈四工具端点。<strong>诚实运行边界</strong>：<code>UD-29 / VAL-01..04</code> 已冻结（<code>FROZEN (2026-12-19 · purchase-2026-12)</code>），SaaS 套餐与点数包进入真钱开售（前台自助退款开关维持 <code>False</code>）；但生产 8 条工作流仍维持 <code>preparing</code> 待 <code>store-official</code> 三权分离评审激活、外部平台 <code>L2-L4</code> 高危写穿透仍保持关闭、后 5 类含 <code>explicit_gap</code> 硬拦截。</p>
           </div>
         </div>
 
@@ -194,7 +194,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
 
     meta = dict(prd["meta"])  # type: ignore[arg-type]
     meta["version"] = "v1.1-stable (D-01～D-86 · 106术语 · 18契约锁)"
-    meta["updated"] = "2026-12-18"
+    meta["updated"] = "2026-12-19"
     counts = dict(meta["counts"])  # type: ignore[arg-type]
     counts["decisions"] = len(decisions)
     counts["glossary"] = len(glossary)
@@ -225,7 +225,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
                 "＋ 云端 Sage-2.0 Store V2@5e46681c/abc5ce6（Next.js 同源双树 5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/ 三权五门）"
             )
             repo["boundary"] = (
-                "双端壳层与 18 份契约消费门禁已就位；生产 8 条工作流仍维持 preparing、BILLING_*_ENABLED=False 未开人民币实扣、官网公开下载仍为 0.2.7"
+                "双端壳层与 18 份契约消费门禁已就位；UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售；生产 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭、官网公开下载仍为 0.2.7"
             )
 
     prd["decisions"] = decisions
@@ -236,7 +236,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
     prd["deterministic_calculators"] = calculators
     prd["contracts_pin"] = contracts_pin
     prd["store_v2_topology"] = {
-        "updated": "2026-12-18",
+        "updated": "2026-12-19",
         "desktop_sidebar_zones": [
             "区① 顶栏品牌行：新任务 (M01)",
             "区② 主导航置顶：搜索 (M02) ＋ 工作分组 4 项 (M03→M06) ＋ 资源分组 4 项 (M07→M10)",
@@ -248,7 +248,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
         "store_stitch_screens": 92,
         "store_internal_isolated_route": "/internal/store-official/",
         "store_tool_endpoints": ["/mcp/v1", "/oauth/device", "/oauth/token", "/install/market.md"],
-        "honest_runtime_boundary": "生产 8 条工作流维持 preparing；4 项 BILLING_*_ENABLED=False 零人民币实扣；官网下载页仍为 0.2.7。",
+        "honest_runtime_boundary": "UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售（前台自助退款开关维持 False）；生产 8 条工作流仍维持 preparing 待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透保持关闭；官网下载页仍为 0.2.7。",
     }
     return prd
 

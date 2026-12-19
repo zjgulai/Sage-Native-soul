@@ -5,7 +5,7 @@ module: sage-store
 topic: capability-ecosystem-and-app-integration
 status: draft
 created: 2026-12-16
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: human+ai
 ---
@@ -502,11 +502,11 @@ E 编号是 D-12 内的访谈补充标识，不代表按编号新增同数量的
 
 
 <a id="engineering-handover"></a>
-## 15. 工程化基线核验与分波演进对齐（2026-12-18 同步）
+## 15. 工程化基线核验与分波演进对齐（2026-12-19 同步）
 
 > 对齐 [决策总册（D-01～D-86）](../../docs/architecture/sage-decisions-native-agenticos-stable.md)、[双产品设计总章 §11](sage-design-dual-product-atlas-draft-20261216.md#store-rebuild) 与 [分波演进路线图与发版列车宪法](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)。
 
 - **后端与同源主站栈**：保留 Django 5.2 + PostgreSQL 16 + Gunicorn，`store.sagegogo.com` 统一收口宿主机 `9444` 栈并暴露四条工具端点（`/mcp/v1`、`/oauth/device`、`/oauth/token`、`/install/market.md`）。
 - **前端同源双树静态导出**：已按 `D-66` 追认落地 `web-store/` Next.js 15.2.4 静态导出（Stitch `SageWeb_Store` **92 张画板**），覆盖 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部官方评审台 **`/internal/store-official/`**（三权分离 DB `CheckConstraint` ＋ 五道清洗硬门）。
 - **跨端契约与五桶接入**：由 `docs/contracts/contracts-pin.json` 锁定 **18 份**契约 SHA-256，配对 `Sanbao` `ADR-0687` 五类资源挂载桶（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）与双七维门禁（`GATE-ADM-7D` vs `GATE-RUN-7D`），冷启动三包锁定 `[5, 5, 6]` 核心必选席位。
-- **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing`（`runnable=false`）、4 项 `BILLING_*_ENABLED=False` 未开人民币实扣、官网下载仍为 `0.2.7`，后续按 Wave 2～Wave 4 硬门禁逐波解封。
+- **诚实运行边界**：已合入 D-01～D-86 正式标准与双仓门禁基线；UD-29 / VAL-01..04 与法务退款条款锁已正式冻结为 FROZEN (2026-12-19 · purchase-2026-12)，SaaS 套餐与弹性点数包进入真钱开售（renewal: none、next-midnight-v1、首批前台自助退款开关维持 False）；同时明确区分：生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True）待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透仍保持关闭、后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。 官网下载仍为 `0.2.7`，后续按 Wave 2～Wave 4 硬门禁逐波解封。

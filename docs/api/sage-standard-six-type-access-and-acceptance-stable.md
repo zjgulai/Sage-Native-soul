@@ -204,7 +204,7 @@ source: human+ai
 3. **输入、交付与确定性边界**：输入/输出 Schema、四类核心计算对应的确定性核算器绑定版本（如适用）、缺依据返回 `INDETERMINATE_MISSING_INPUT` 的弃权边界、最大权限等级（Store 固定 `read_only`）。
 4. **生命周期与退出锁**：`AccessPlan / AccessReceipt` 四态回执映射（需重启时诚实报 `pending`）、`D08-08` 停跑与释额双事实通道、第 3.6 节六动作退出支持度及 `#WO-*` 共享依赖锁核验。
 5. **回放与场景覆盖**：对应 `W / WB / SK / KB / XP / TS` 场景 ID、`RG-01～RG-07` 端到端回放事件流覆盖（见 [sage-matter-event-replay-v1.schema.json](../contracts/sage-matter-event-replay-v1.schema.json)）、冻结被测版本（`D-76`）与正反黄金夹具。
-6. **四方签认与未结缺口**：`D-77` 四项责任具名签认、无利益冲突声明、已知 `explicit_gap` 披露及 `UD-29 / VAL-01..04` 商业数值待签边界说明。
+6. **四方签认与未结缺口**：`D-77` 四项责任具名签认、无利益冲突声明、已知 `explicit_gap` 披露及 `UD-29 / VAL-01..04` 商业冻结口径（`FROZEN (2026-12-19 · purchase-2026-12)`）与单店经营收益边界说明。
 
 ### 4.2 实际测试实例登记模板
 

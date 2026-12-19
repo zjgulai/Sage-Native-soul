@@ -49,7 +49,7 @@ def render_atlas_baseline_sections(baseline: dict[str, object]) -> str:
     return f"""<!-- BEGIN AUTO-SYNC:DUAL-PRODUCT-BASELINE -->
 <section class="section" id="store-rebuild" aria-labelledby="storeRebuildTitle">
 <div class="section-head"><div><h2 id="storeRebuildTitle">双产品实态核验、原待裁项 A～G 收口与双七维门禁（{esc(baseline['baseline_date'])}）</h2><p>对齐正式宪法基线：<strong>{counts['decisions']} 项决策（{esc(counts['decision_range'])}）</strong>、<strong>{counts['glossary_terms']} 项标准经营术语</strong>（含 <code>专家模板</code>、<code>{esc(adm['name'])} [{esc(adm['code'])}]</code>、<code>{esc(run['name'])} [{esc(run['code'])}]</code>）、<strong>{counts['pinned_contracts']} 份受 <code>contracts-pin.json</code> SHA-256 锁定的跨端契约</strong>与 <strong><code>{esc(counts['cold_start_required_seats'])}</code> 三套冷启动行业包</strong>。</p></div></div>
-<div class="note"><strong>证据与未解封边界：</strong>已合入 <code>D-01～D-86</code> 正式标准与双仓门禁基线；生产 8 条工作流仍维持 <code>preparing</code> 且未开人民币实扣（4 项 <code>BILLING_*_ENABLED=False</code>），后 5 类含 <code>explicit_gap</code> 硬拦截，官网公开下载页仍为 <code>0.2.7</code>。本图册由仓内受追踪基线 <code>drafts/analysis/dual-product-verified-baseline.json</code> 100% 自包含生成。</div>
+<div class="note"><strong>证据与未解封边界：</strong>{esc(store['honest_runtime_boundary'])} 官网公开下载页仍为 <code>0.2.7</code>。本图册由仓内受追踪基线 <code>drafts/analysis/dual-product-verified-baseline.json</code> 100% 自包含生成。</div>
 <div class="grid2 seam">
 <div class="card"><h3>云端供给站 · {esc(store['repo_name'])}</h3><ul>
 <li><strong>同源双树与 92 画板</strong>：{esc(store['frontend_stack'])}；{esc(store['stitch_baseline'])}。</li>
@@ -80,6 +80,7 @@ def render_atlas_baseline_sections(baseline: dict[str, object]) -> str:
 
 def render_atlas_md_section11(baseline: dict[str, object]) -> str:
     counts = baseline["constitutional_counts"]  # type: ignore[index]
+    store = baseline["dual_product_verified_state"]["sage_store"]  # type: ignore[index]
     rulings = baseline["resolved_rulings_a_to_g"]  # type: ignore[index]
     wrt = baseline["wave_roadmap_and_train"]  # type: ignore[index]
 
@@ -91,7 +92,7 @@ def render_atlas_md_section11(baseline: dict[str, object]) -> str:
         f"[标准经营术语表（{counts['glossary_terms']} 项）](../../CONTEXT.md) · "
         f"[分波演进路线图、发版列车与兼容矩阵](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md) · "
         f"[跨端机器契约锁（{counts['pinned_contracts']} 份）](../../docs/contracts/README.md)。",
-        "> **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing` 且未开人民币实扣（4 项 `BILLING_*_ENABLED=False`），官网公开下载页仍为 `0.2.7`。",
+        f"> **诚实运行边界**：{store['honest_runtime_boundary']} 官网公开下载页仍为 `0.2.7`。",
         "",
         "- **云端供给站（`Sage-2.0@5e46681c` / 台账 `abc5ce6`）**：后端保留 Django 5.2 + PostgreSQL 16 + Gunicorn（`store.sagegogo.com` 统一收口 `9444` 主站栈）；前端升级为 `web-store/` Next.js 15.2.4 同源双树静态导出（Stitch `SageWeb_Store` **92 张画板**），导出 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部评审台 **`/internal/store-official/`**（Basic Auth ＋ OIDC `is_staff` ＋ 三权分离 DB `CheckConstraint` ＋ 五道准入硬门）。",
         "- **桌面经营主场（`Sanbao@d8b04e2` · `v0.2.10` + `ADR-0681/0682/0687`）**：锁死 Stitch SageOS 2.7 四区左侧栏（零独立侧栏治理分组）；落地 `sage://store/access-plan` 协议防火墙、**5 类资源归口挂载协调器**（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）、双七维门禁分立（`GATE-ADM-7D` 供给准入七维门禁 vs `GATE-RUN-7D` 运行就绪七维门禁）与 `0600` 回执重传队列；冷启动三包锁定 **`[5, 5, 6]`** 核心必选席位。",
@@ -112,6 +113,7 @@ def render_atlas_md_section11(baseline: dict[str, object]) -> str:
 
 def render_store_prd_section15(baseline: dict[str, object]) -> str:
     counts = baseline["constitutional_counts"]  # type: ignore[index]
+    store = baseline["dual_product_verified_state"]["sage_store"]  # type: ignore[index]
     return "\n".join([
         "<a id=\"engineering-handover\"></a>",
         f"## 15. 工程化基线核验与分波演进对齐（{baseline['baseline_date']} 同步）",
@@ -121,6 +123,6 @@ def render_store_prd_section15(baseline: dict[str, object]) -> str:
         "- **后端与同源主站栈**：保留 Django 5.2 + PostgreSQL 16 + Gunicorn，`store.sagegogo.com` 统一收口宿主机 `9444` 栈并暴露四条工具端点（`/mcp/v1`、`/oauth/device`、`/oauth/token`、`/install/market.md`）。",
         "- **前端同源双树静态导出**：已按 `D-66` 追认落地 `web-store/` Next.js 15.2.4 静态导出（Stitch `SageWeb_Store` **92 张画板**），覆盖 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部官方评审台 **`/internal/store-official/`**（三权分离 DB `CheckConstraint` ＋ 五道清洗硬门）。",
         "- **跨端契约与五桶接入**：由 `docs/contracts/contracts-pin.json` 锁定 **18 份**契约 SHA-256，配对 `Sanbao` `ADR-0687` 五类资源挂载桶（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）与双七维门禁（`GATE-ADM-7D` vs `GATE-RUN-7D`），冷启动三包锁定 `[5, 5, 6]` 核心必选席位。",
-        "- **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing`（`runnable=false`）、4 项 `BILLING_*_ENABLED=False` 未开人民币实扣、官网下载仍为 `0.2.7`，后续按 Wave 2～Wave 4 硬门禁逐波解封。",
+        f"- **诚实运行边界**：{store['honest_runtime_boundary']} 官网下载仍为 `0.2.7`，后续按 Wave 2～Wave 4 硬门禁逐波解封。",
         "",
     ])

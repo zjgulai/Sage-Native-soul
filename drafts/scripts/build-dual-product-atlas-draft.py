@@ -102,6 +102,7 @@ def build_trace_payload(trace: dict[str, object], baseline: dict[str, object]) -
         "resolved_rulings_a_to_g": baseline["resolved_rulings_a_to_g"],
         "cold_start_bundles_summary": baseline["cold_start_bundles_summary"],
         "wave_roadmap_and_train": baseline["wave_roadmap_and_train"],
+        "ud29_commercial_freeze": baseline["ud29_commercial_freeze"],
     }
     trace["metadata"] = meta
 
@@ -124,7 +125,7 @@ def build_atlas_html(raw_html: str, trace: dict[str, object], baseline: dict[str
     )
     out = re.sub(
         r'<span class="status">设计草稿 · [^<]+</span>',
-        '<span class="status">设计草稿 · 已对齐 D-01～D-86 / 106 术语 / 18 契约锁 · 2026-12-18</span>',
+        f'<span class="status">设计草稿 · 已对齐 D-01～D-86 / 106 术语 / 18 契约锁 · {baseline["baseline_date"]}</span>',
         out,
         count=1,
     )

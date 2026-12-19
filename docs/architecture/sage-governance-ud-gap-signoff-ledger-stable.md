@@ -37,8 +37,8 @@ source: human+ai
 | `UD-05` | 能力边界 | P1 | `DUTY-AGT-004-01` 是否新增原子能力与 `DUTY-AGT-049-02` 单一 owner：前者保留显式职责缺口（不扩 109 项），后者保留 6 项局部步骤映射缺口。 | [D-60](sage-decisions-native-agenticos-stable.md#d-60) · [D-86 #22](sage-decisions-native-agenticos-stable.md#d-86) | 保持 10 域 36 子模块 108 原子能力基数零膨胀；待 16 槽 fixture 实跑复盘后再议是否另立新决策。 | **已裁冻结 · 维持 108 能力基数** |
 | `UD-06` | 评测校准 | P1 | 16 槽 68 个 fixture 与首链 9 槽 36 个 fixture 的样本执行、硬门 100%＋功能 ≥80% 校准及失败复盘。 | [D-60](sage-decisions-native-agenticos-stable.md#d-60) · [D-86 #1, #22](sage-decisions-native-agenticos-stable.md#d-86) | 评测阈值与复核人隔离规则已冻结；68 + 36 个具体合成夹具尚未完成两轮实跑与独立签认。 | **规则已裁 · 待实跑两轮盲测** |
 | `UD-07` | 来源质量 | P2 | 第六仓 `paper_to_skills` 90 行能力映射台账的业务质量复核 owner 与更新机制（先 `candidate` 13 行 100%，`supporting` 57 行抽样 ≥20%）。 | [D-61](sage-decisions-native-agenticos-stable.md#d-61) | 映射快照已固化于审计报告与 `M0→M4` 净室晋级阶梯；业务 owner 逐行人工 `review_status` 回写待执行。 | **原则已定 · 待业务 owner 抽检回写** |
-| `UD-08` | 产品商业 | P1 | 许可主体、席位/店铺并发用量及计费模式：专家模板按「模板 × 治理 `Tenant`」周期订阅（付款挂 `BillingAccount`），工作流按合格成果计 Credits。 | [D-85 #8–11](sage-decisions-native-agenticos-stable.md#d-85) · [D-86 #2](sage-decisions-native-agenticos-stable.md#d-86) | `Sage-2.0` 线上 4 项 `BILLING_*_ENABLED=False` 全部关闭，8 条工作流与模板均标 `price_placeholder=True`；`Tenant` 表未建前严禁真实收费。 | **模式已裁 · 真实定价与扣费未解封** |
-| `UD-09` | 产品商业 | P1 | 退款申诉、受控取消生效与未知预留释放期限：取消即时阻止未派发步骤，停止执行与预占释放分账核验（`D08-08`），3 天申诉复核闭环。 | [D-12 E57/E98](sage-decisions-native-agenticos-stable.md#d-12) · [六类标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) | `Sage-2.0` `store_v2_trial_remote.py` 已实现 `build_d08_08_stop_release_audit`（拆分执行终止态与 `held/released_zero_charge/reconciliation_pending` 释放态）。 | **机制已落地 · 商业结算期参数待签** |
+| `UD-08` | 产品商业 | P1 | 许可主体、席位/店铺并发用量及计费模式：专家模板按「模板 × 治理 `Tenant`」周期订阅（付款挂 `BillingAccount`），工作流按合格成果计 Credits；SaaS 固定期限套餐与弹性点数包正式目录已由 `UD-29` 冻结（见 [§六](#ud29-commercial-freeze)）。 | [D-85 #8–11](sage-decisions-native-agenticos-stable.md#d-85) · [D-86 #2](sage-decisions-native-agenticos-stable.md#d-86) | SaaS 套餐（`pro/pro_plus/ultra/teams/enterprise`）与 4 档点数包按 `purchase-2026-12` 进入真钱开售；Store 8 条工作流仍维持 `preparing`（`price_placeholder=True`）待 `store-official` 评审激活，`Tenant` 组织模板订阅权益表待 Wave 3 交付。 | **SaaS 定价已冻结 · 工作流与模板计费仍待激活** |
+| `UD-09` | 产品商业 | P1 | 退款申诉、受控取消生效与未知预留释放期限：取消即时阻止未派发步骤，停止执行与预占释放分账核验（`D08-08`），3 天申诉复核闭环；正式购买与退款条款由版本键 `purchase-2026-12` 冻结（见 [§六](#ud29-commercial-freeze)）。 | [D-12 E57/E98](sage-decisions-native-agenticos-stable.md#d-12) · [六类标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) | `Sage-2.0` `store_v2_trial_remote.py` 已实现 `build_d08_08_stop_release_audit`；`purchase-2026-12` 已锁定 24h 零消耗全退、未开始顺延单全退、年付折算退未开始整月与首批前台自助退款开关保持 `False`（走客服核验 + 商户后台原路退 + 账本核减）。 | **机制与 `purchase-2026-12` 退款条款已冻结** |
 | `UD-10` | 数据合规 | P1 | 数据驻留、托管留存与成果取回期限（日志/缓存/交付物/审计分级最短保留，到期不阻碍取回已交付合法成果）。 | [D-81 `P-01`](sage-decisions-native-agenticos-stable.md#d-81) · [D-83](sage-decisions-native-agenticos-stable.md#d-83) · [D-86 #8, #18](sage-decisions-native-agenticos-stable.md#d-86) | `Sage-2.0` 上传通道已设 24h 签名拉取与 30 天文件留存清理；服务端指标 30d / 日志 90d / 审计告警 365d 已由 `D-86` 定锚，完整合规矩阵归 `DEV-10 P-01`。 | **基线已裁 · `DEV-10 P-01` 承接深化** |
 | `UD-11` | 责任安排 | P0 | 能力制作、Sage 接入、独立验收与发布四项责任落位及利益冲突回避：制作=周健、接入=Sage 研发、独立验收=李梁（禁自签/禁同会话）、发布=企业方。 | [D-64](sage-decisions-native-agenticos-stable.md#d-64) · [D-77](sage-decisions-native-agenticos-stable.md#d-77) · [D-86 #13](sage-decisions-native-agenticos-stable.md#d-86) | `Sage-2.0` `StoreOfficialReviewRecord` 已由数据库双重 `CheckConstraint` 物理封死三权兼任（返 `409 SEPARATION_OF_DUTIES_VIOLATION`）；生产库 `is_staff` 实名账号待开通。 | **已裁并落 DB 硬约束 · 生产待配 3 实名号** |
 | `UD-12` | 分类口径 | P2 | 六类能力与卖家十类经营问题目录的具体词条及「多域 / 真正通用」判据（未分类或空值禁入通用入口）。 | [D-12 E37–E47](sage-decisions-native-agenticos-stable.md#d-12) · [模块详案 C.3.1](../product/sage-prd-modules-and-nodes-spec-stable.md) | 详案已补齐三维双向分类学映射表；`Sage-2.0` 目录当前仍使用 8+2 组织业务域，待波 2 对齐卖家十类问题导购词表。 | **标准已定 · Store 导购词表待波 2 对齐** |
@@ -58,7 +58,7 @@ source: human+ai
 | `UD-26` | 来源口径 | P2 | 矩阵存在但无卡级记录的 4 条边（`SRC-042/055/115/308`）处置：保留原审计记录，不自动晋升为已采用，启用前须补卡级登记与许可三查。 | [D-63](sage-decisions-native-agenticos-stable.md#d-63) | 已锁定在未采用状态（`adopted_sources=0`）。 | **已确认冻结** |
 | `UD-27` | 分类口径 | P2 | 108 项原子能力是否强行指派唯一二级子模块字段：维持 10 大域 × 36 二级子模块真实目录结构，不伪造逐行硬指派精度。 | [六仓 MECE 审计报告 §二/§三](sage-audit-six-repo-mece-capabilities-stable.md) | 审计报告与离线蓝图均保持 10 域 / 36 子模块 / 108 原子能力正交结构。 | **已确认闭环** |
 | `UD-28` | 来源口径 | P1 | `red` 历史仓禁抽与候选边的关系：`red` 仓因历史凭据与合规风险维持永久禁抽，存在候选边绝不豁免许可与数据门。 | [D-63](sage-decisions-native-agenticos-stable.md#d-63) · [D-86 #23](sage-decisions-native-agenticos-stable.md#d-86) | 与 `BOS` 禁抽同级执行，零代码抽取。 | **已裁永久禁抽** |
-| `UD-29` | 价值口径 | P0 | 四大价值目标（`VAL-01～04`）及首链转化窗口/护栏的经营收益数值冻结：首批与首链研发验收**仅用功能性与确定性状态机判据**；具体商业目标数值、基线与观察期延后至真实企业采用验收前由企业方与数据治理方共同签署。 | [D-75](sage-decisions-native-agenticos-stable.md#d-75) · [D-85 #13–15, #22](sage-decisions-native-agenticos-stable.md#d-85) · [D-86 #3, #14](sage-decisions-native-agenticos-stable.md#d-86) | 原则已裁定；**商业经营数值（`VAL-01～04` 阈值、真实店铺转化目标幅度与护栏实数）当前明确未冻结**，界面与报告只准标注「功能与状态机通过，经营结果待签/未判定」。 | **原则已裁 · 商业数值诚实未冻结** |
+| `UD-29` | 价值口径 | P0 | 商业定价、单位经济红线（`VAL-01～04`）与法务退款条款锁已由创始人拍板正式冻结：汇率 `1 USD = 7.30 CNY`、`1 Credit <= ¥0.025`（`¥25.00 / 1,000 Credits`，向上取整）、个人/企业套餐与 4 档点数包（人民币、`renewal: "none"`、`next-midnight-v1`）及 `purchase-2026-12` 退款规则（全表见 [§六](#ud29-commercial-freeze)）；首批 18 包研发验收与真实企业单店转化基线仍严守 [D-75](sage-decisions-native-agenticos-stable.md#d-75) 不以技术通过替代经营收益原则。 | [D-75](sage-decisions-native-agenticos-stable.md#d-75) · [D-85 #13–15, #22](sage-decisions-native-agenticos-stable.md#d-85) · [D-86 #3, #14](sage-decisions-native-agenticos-stable.md#d-86) | **已正式冻结**：SaaS 套餐与弹性点数包进入真钱开售（前台自助退款开关维持 `False`）；明确区分于 **Store 8 条工作流仍维持 `preparing`**（待 `/internal/store-official/` 三权分离评审激活）与 **外部平台 `L2-L4` 高危写穿透仍保持关闭**。 | **`FROZEN (2026-12-19 · purchase-2026-12)`** |
 | `UD-30` | 验收口径 | P1 | 双产品图册 25 页 / 67 动作设计提案的正式采用判据：必须逐动作补齐责任主体、权限边界、成功/缺条件/未知三分支、服务端脱敏及真实契约消费测试后方可由 `design_proposal` 升为完成。 | [D-66](sage-decisions-native-agenticos-stable.md#d-66) · [六类标准 E86–E99](../api/sage-standard-six-type-access-and-acceptance-stable.md) | `Sage-2.0` 52 公开路由与 `Sanbao` 13 主入口壳层已上线，但端到端 52 验收场景实跑仍为 `0/52`（见 `GAP-14`）。 | **标准已定 · 按波次逐动作实跑销项** |
 
 ---
@@ -129,7 +129,50 @@ source: human+ai
 任何对外汇报、PRD 导读、Store 页面文案或验收报告，必须如实遵守以下 **5 条当前真实边界**，严禁夸大或超前宣称：
 
 1. **生产工作流供给状态**：`Sage-2.0`（生产镜像 `5e46681c`）数据库内 8 条 `StoreWorkflow` 当前全部处于 **`status='preparing'`** 且 **`price_placeholder=True`**，线上执行器外部凭据与出站代理域名尚未注入（诚实返回未就绪并自动 `0 credit` 释放预占），生产库实名 `is_staff` 评审账号数仍为 `0`（需在 Wave 2 先开通 3 名互异自然人账号走 `/internal/store-official/` 五道硬门准入后方可点亮）。
-2. **商业实扣人民币总开关**：`BILLING_SALES_ENABLED`、`BILLING_CREDITS_PURCHASE_ENABLED`、`BILLING_ALIPAY_LIVE_ENABLED`、`BILLING_WECHAT_LIVE_ENABLED`（及 `BILLING_SEAT_PURCHASE_ENABLED`）全部硬锁定为 **`False`**，线上零人民币实扣。
+2. **商业收费解封与工作流/外部写物理分立边界**：`UD-29 / VAL-01..04` 与法务退款条款锁已正式冻结为 **`FROZEN (2026-12-19 · purchase-2026-12)`**（全量参数见 [§六](#ud29-commercial-freeze)），**SaaS 固定期限套餐与弹性点数包进入真钱开售**（`renewal: "none"` 不自动扣款，首批前台自助退款开关保持 `False`，走客服核验 + 商户后台原路退 + 账本核减）；**严禁将 SaaS 套餐开售混同于工作流已上线或外部写已放开**——Store 8 条工作流仍维持 `preparing` 待 `/internal/store-official/` 三权分离评审激活，外部商业平台 `L2-L4` 高危写穿透仍保持关闭。
 3. **后五类资产真实包体载荷**：`store_v2_registry.py` 中工作台、Skill、知识库、扩展包、连接与工具服务的目录条目目前仅具声明式注册元数据（权限上限锁定 `permission_tier='read_only'`）；向 `Sanbao` 下发真实签名 `.sagepack` 知识包与完整 `SKILL.md` 文件体的载荷桥属 Wave 2 待交付项。
 4. **双层胜任台账物理分域**：`Sage-2.0` `desktop_governance.0002_ud04_capability_ledger` 仅代表**云端供给侧 `M2` 上架门禁凭证**，绝不代表任何企业 AI 专家已在具体 `OperatingScope` 获得 `D-60` 职责胜任（`M3→M4`）或经营执行授权。
-5. **经营收益数值未冻结**：`UD-29`（`VAL-01～04`）与 `D-85` 首链转化率目标幅度、观察窗口及护栏阈值在真实企业采用签署前一律保持候选/未判定态，严禁以功能测试全绿宣称经营业绩提升。
+5. **`UD-29` 商业冻结与单店经营收益边界**：`UD-29 / VAL-01..04` 商业定价、单位经济锚点与 `purchase-2026-12` 退款条款已正式冻结（`FROZEN (2026-12-19 · purchase-2026-12)`）；但单个真实企业的店铺转化率目标幅度与观察期归因仍须在企业采用验收前结合店铺基线签认，严禁以 SaaS 开售或功能测试全绿宣称未评审工作流已上线或经营业绩已提升。
+
+---
+
+<a id="ud29-commercial-freeze"></a>
+
+## 六、`UD-29 / VAL-01..04` 商业定价、单位经济锚点与法务退款条款冻结参数表（`FROZEN (2026-12-19 · purchase-2026-12)`）
+
+> **状态与分母声明**：状态 **`FROZEN (2026-12-19 · purchase-2026-12)`**；决策总册分母严格维持 **`86 项（D-01～D-86）`** 不变（原位回写于 [D-75](sage-decisions-native-agenticos-stable.md#d-75) 与 [D-86](sage-decisions-native-agenticos-stable.md#d-86)）。本节为商业定价、单位经济红线与退款条款的唯一权威参数表。
+
+### 6.1 单位经济与成本红线（`UD-29` / `VAL-01..04`）
+
+| 锚点项 | 正式冻结参数与执行口径 |
+| :--- | :--- |
+| **内部核算汇率锚点** | `1 USD = 7.30 CNY` |
+| **`1 Credit` 可变成本上限** | 云端推理与公开采集综合可变成本上限 **`<= ¥0.025`**（即 **`¥25.00 / 1,000 Credits`**，不足 `1 Credit` 向上取整） |
+| **零扣点范围（`0 Credit`）** | `Sage.app` 本地四大确定性核算器、本地知识检索与文件 Diff 写回、以及有效评论样本不足（`<= 29` 条）自动解冻免扣单，均为 **`0 Credit`** |
+| **套餐到期后基础任务范围** | 到期回落个人基础档；仍在有效期内的独立点数包可继续执行**单专家会话、Store 单次网页运行与已授权 API Key 调用**；**定期自动化巡检、多店铺并发与企业共享池暂停**，续费后恢复 |
+
+### 6.2 正式固定期限套餐与弹性点数包目录
+
+> **统一交易规则**：全量人民币（CNY）计价；固定期限套餐锁死 **`renewal: "none"`**（不自动扣款）；到期与点数包有效期一律遵循 **`next-midnight-v1`**（次日零点截止）；弹性点数包 **1 个自然月顺延次日零点有效，优先扣减最早到期额度**。
+
+| 类别 | SKU / 档位键 | 正式定价（CNY） | 含 Credits / 席位与准入条件 |
+| :--- | :--- | :--- | :--- |
+| **个人版固定期限套餐** | `pro` | **¥199/月** · **¥1,990/年** | 月含 `2,000` Credits；`renewal: "none"` · `next-midnight-v1` |
+| **个人版固定期限套餐** | `pro_plus` | **¥499/月** · **¥4,990/年** | 月含 `6,000` Credits；`renewal: "none"` · `next-midnight-v1` |
+| **个人版固定期限套餐** | `ultra` | **¥1,990/月** · **¥19,900/年** | 月含 `26,000` Credits；`renewal: "none"` · `next-midnight-v1` |
+| **企业版固定期限套餐** | `teams` | **¥699/席/月** · **¥6,990/席/年** | 1 席起，每席月含 `8,000` Credits 入组织共享池；`renewal: "none"` · `next-midnight-v1` |
+| **企业版定制套餐** | `enterprise` | 线下定制报价 | 10 席起，通过线下咨询与 `/sales/` 开通 |
+| **个人直购加油点数包** | `credits_pack_1k` | **¥119** | `1,000` Credits；1 个自然月顺延次日零点有效，优先扣最早到期额度 |
+| **个人直购加油点数包** | `credits_pack_5k` | **¥549** | `5,000` Credits；1 个自然月顺延次日零点有效，优先扣最早到期额度 |
+| **企业增购加油点数包** | `credits_pack_10k_biz` | **¥990** | `10,000` Credits；**须有生效企业套餐**；1 个自然月顺延次日零点有效，优先扣最早到期额度 |
+| **企业增购加油点数包** | `credits_pack_50k_biz` | **¥4,690** | `50,000` Credits；**须有生效企业套餐**；1 个自然月顺延次日零点有效，优先扣最早到期额度 |
+
+### 6.3 法务与退款条款锁（版本键 `purchase-2026-12`）与诚实实态边界
+
+| 条款项 | 正式冻结规则（`purchase-2026-12`） |
+| :--- | :--- |
+| **24h 零消耗全额退** | 订单成交 24h 内且 **`0` Credit 消耗**，全额原路退款 |
+| **提前顺延单全额退** | 尚未开始新周期的提前顺延订单，全额原路退款 |
+| **年付过 24h 折算退** | 年付订单超过 24h 仅退**未开始的完整自然月**；退款额 = 实付金额 −（已历经整月按标准月付原价折算额 + 超额消耗点数费） |
+| **首批退款执行通路** | 首批前台自助退款开关保持 **`False`**，统一走 **客服核验 + 商户后台原路退 + 账本核减** 闭环 |
+| **诚实实态边界（严禁混淆）** | 明确区分 **「SaaS 套餐与点数包进入真钱开售」** 与 **「Store 8 条工作流仍维持 `preparing` 待 `store-official` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭」** |

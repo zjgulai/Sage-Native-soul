@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: dual-product-macro-micro-atlas
 status: draft
 created: 2026-12-16
-updated: 2026-12-18
+updated: 2026-12-19
 owner: self
 source: human+ai
 ---
@@ -420,10 +420,10 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 
 
 <a id="store-rebuild"></a>
-## 11. 双产品实态核验、原待裁项 A～G 收口与分波发版列车（2026-12-18 同步）
+## 11. 双产品实态核验、原待裁项 A～G 收口与分波发版列车（2026-12-19 同步）
 
 > **权威真源**：[决策总册（D-01～D-86，共 86 项）](../../docs/architecture/sage-decisions-native-agenticos-stable.md) · [标准经营术语表（106 项）](../../CONTEXT.md) · [分波演进路线图、发版列车与兼容矩阵](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md) · [跨端机器契约锁（18 份）](../../docs/contracts/README.md)。
-> **诚实运行边界**：已合入 `D-01～D-86` 正式标准与双仓门禁基线；生产 8 条工作流仍维持 `preparing` 且未开人民币实扣（4 项 `BILLING_*_ENABLED=False`），官网公开下载页仍为 `0.2.7`。
+> **诚实运行边界**：已合入 D-01～D-86 正式标准与双仓门禁基线；UD-29 / VAL-01..04 与法务退款条款锁已正式冻结为 FROZEN (2026-12-19 · purchase-2026-12)，SaaS 套餐与弹性点数包进入真钱开售（renewal: none、next-midnight-v1、首批前台自助退款开关维持 False）；同时明确区分：生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True）待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透仍保持关闭、后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。 官网公开下载页仍为 `0.2.7`。
 
 - **云端供给站（`Sage-2.0@5e46681c` / 台账 `abc5ce6`）**：后端保留 Django 5.2 + PostgreSQL 16 + Gunicorn（`store.sagegogo.com` 统一收口 `9444` 主站栈）；前端升级为 `web-store/` Next.js 15.2.4 同源双树静态导出（Stitch `SageWeb_Store` **92 张画板**），导出 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部评审台 **`/internal/store-official/`**（Basic Auth ＋ OIDC `is_staff` ＋ 三权分离 DB `CheckConstraint` ＋ 五道准入硬门）。
 - **桌面经营主场（`Sanbao@d8b04e2` · `v0.2.10` + `ADR-0681/0682/0687`）**：锁死 Stitch SageOS 2.7 四区左侧栏（零独立侧栏治理分组）；落地 `sage://store/access-plan` 协议防火墙、**5 类资源归口挂载协调器**（`工作流 / 专家 / 知识中心 / 扩展 / 自动化`）、双七维门禁分立（`GATE-ADM-7D` 供给准入七维门禁 vs `GATE-RUN-7D` 运行就绪七维门禁）与 `0600` 回执重传队列；冷启动三包锁定 **`[5, 5, 6]`** 核心必选席位。
@@ -433,7 +433,7 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 | **A 前端形态与构建链** | `D-66 / Store ADR-001` | 已落定关闭：采用 web-store/ Next.js 15.2.4 同源双树静态导出（5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/），Stitch 画板扩充至 92 张，旧 /pages/store*.html 降级为兼容跳转桥。 |
 | **B 域名、同源登录与端口栈** | `D-66 / D-72` | 已落定关闭：坚守同源部署不跨域共享 Cookie，store.sagegogo.com 统一收口至 9444 主站栈（旧 8003 栈于 Wave 2 完成 24h 零流量审计归档退役）；三条鉴权通路按 Web Session / Desktop Bearer v1.1 / OAuth+MCP 分治。 |
 | **C 桌面代码基线与壳层门禁** | `D-66 / D-76 / ADR-0681..0687` | 已落定冻结：锚定 Sanbao@d8b04e2（锁死 4 区侧栏、eventSchemaVersion: 2 交付/结果分离及 ADR-0687 五桶挂载协调器），Wave 2 发布 >=0.2.11 签名公证包替换官网 0.2.7。 |
-| **D UD-29 经营收益数值判据** | `D-75 / D-85 / D-86 #14` | 已裁定边界：首批与首链研发验收仅使用功能性与确定性状态机判据；VAL-01～04 商业目标数值、基线与护栏阈值诚实保持未冻结，延后至真实企业采用前及 Wave 4 计费解封前由企业方与数据治理方共同签署。 |
+| **D UD-29 经营收益与商业定价冻结** | `D-75 / D-85 / D-86 #14 · FROZEN (2026-12-19 · purchase-2026-12)` | 已正式冻结（FROZEN (2026-12-19 · purchase-2026-12)，决策总册维持 86 项 D-01～D-86 不变）：① 单位经济红线：汇率 1 USD = 7.30 CNY，1 Credit 综合可变成本上限 <= ¥0.025（¥25.00 / 1,000 Credits，向上取整）；Sage.app 本地四大核算器、本地检索/Diff 与有效评论 <= 29 条自动解冻均 0 Credit；套餐到期回落个人基础档，有效点数包可续跑单专家会话/Store 单次网页运行/已授权 API Key（定期巡检/多店铺并发/企业共享池暂停，续费恢复）。② 人民币定价（renewal: none、next-midnight-v1）：个人 pro ¥199/月·¥1,990/年（2,000 Credits/月）、pro_plus ¥499/月·¥4,990/年（6,000）、ultra ¥1,990/月·¥19,900/年（26,000）；企业 teams ¥699/席/月·¥6,990/席/年（1 席起，8,000/席/月入共享池）、enterprise（10 席起，/sales/ 开通）；加油包（1 自然月顺延次日零点、先扣最早到期）credits_pack_1k ¥119、credits_pack_5k ¥549、credits_pack_10k_biz ¥990、credits_pack_50k_biz ¥4,690（企业包须有生效企业套餐）。③ 退款锁 purchase-2026-12：24h 且 0 Credit 全退、未开始顺延单全退、年付过 24h 退未开始完整自然月（扣已历经整月标准月价折算及超额点数费），首批前台自助退款开关维持 False。④ 诚实边界：SaaS 套餐与点数包进入真钱开售，与 Store 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭严格区分。 |
 | **E D-63 来源三查与净室隔离** | `D-63 / D-78 / D-86 #15` | 已裁定净室路径：六维经营范围（store_operating_scope.py / operating-scope.ts）确认为独立非侵权净室设计；首批 56 行逐行冻结源码修订，2026-12-25 前完成 WP-D01-06 七字段静态隔离扫描签认闭环。 |
 | **F 被测环境与合成测试数据** | `D-64 / D-76 / D-86 #12` | 已裁定冻结：授权纯合成 B/C 测试环境（费用上限 0 人民币，严禁导出真实客户租户数据），填毕 DR-01～17 模版并优先实跑 8 个高价值场景（C01/C10/C12/W01/W03/H02/H10/L02）。 |
 | **G AccessPlan 协议归属与五桶状态机** | `D-68 / D-74 / D-86 #11` | 已落定配对：由灵魂仓 18 份受锁契约统一逻辑版与线协议版 AccessPlan/AccessReceipt v1；Store 签发只读计划信封，Sage.app 校验 frozenPlanDigest 后按 5 类资源桶幂等挂载并回传分项四态回执（必选未全绿强制锁 partial_blocked）。 |
@@ -442,4 +442,4 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 - **Wave 1（已闭环封版 · 2026-12-18）**：灵魂仓 D-01～D-86 + 106 术语 + 18 受锁契约；Store V2 52 公开路由 + /internal/store-official/ + 9444 统一栈；Sanbao ADR-0687 五桶挂载与 GATE-RUN-7D（门禁/边界：生产 8 工作流维持 preparing、BILLING_*_ENABLED=False、官网下载仍为 0.2.7）。
 - **Wave 2（真供给受控点亮与桌面分发拉齐）**：W2-1 6 条工作流经三权五门（ORV-*）沙盒破零 + M0→M2 签名 .sagepack/SKILL.md 与 [5,5,6] 冷启动包；W2-2 双仓同步 18 契约锁 + 4 大确定性核算器 + >=0.2.11 公证 DMG 上官网 + 退役旧 8003 栈；W2-3 2026-12-25 前完成 D-67/D-78 补签 + RG-01～RG-07 全绿（门禁/边界：维持零人民币实扣与 read_only 封顶；双仓 CI 跑通 RG-01～RG-07 与首批 8 场景）。
 - **Wave 3（企业多席位治理与 M2→M4 胜任晋级）**：control_plane 独立 Tenant 与 X-Billing-Account 强制校验（400 ACCOUNT_CONTEXT_REQUIRED）；企业职责胜任三实体 M3 影子对照与 M4 独立复核晋级；D-65 跨租户最小共享与 6 步独立退出生产演练（门禁/边界：连续 2 轮 M3 影子跑零红线；跨租户拒绝门 XT-01..04 与 30 天观察期清退通过）。
-- **Wave 4（商业计费解封与受控写穿透 GA）**：解封 BILLING_*_ENABLED=True 与获批范围 L2→L4 外部平台受控写穿透（门禁/边界：五项前置铁律 100% 签认：UD-29 经营指标冻结、法务版本锁匹配、充值/申诉/退款对账 0 差错、写审批+补偿回滚 RG-05/06 100% 过门、独立安全审计签认）。
+- **Wave 4（商业计费解封与受控写穿透 GA）**：SaaS 固定期限套餐与弹性点数包按 UD-29 FROZEN (2026-12-19 · purchase-2026-12) 进入真钱开售；外部平台 L2→L4 受控写穿透待全绿后开放（门禁/边界：铁律一（UD-29 / VAL-01..04 商业定价与单位经济红线）与铁律二（法务退款锁 purchase-2026-12，前台自助退款=False）已冻结；仍严格区分并硬阻断：Store 8 条工作流维持 preparing 待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透（RG-05/06 与安全审计）保持关闭）。

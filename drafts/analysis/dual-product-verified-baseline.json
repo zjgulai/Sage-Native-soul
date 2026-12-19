@@ -1,6 +1,6 @@
 {
   "schema_version": "dual-product-verified-baseline-v1",
-  "baseline_date": "2026-12-18",
+  "baseline_date": "2026-12-19",
   "status": "verified_in_repo_self_contained",
   "purpose": "仓内受 Git 追踪的脱敏双产品架构与契约核验基线快照，100% 取代未入库的仓外 external-source-snapshots/，供 drafts/scripts/build-dual-product-atlas-draft.py 确定性幂等构建双产品设计总章与追溯底稿。",
   "authority_chain": {
@@ -71,7 +71,7 @@
       "public_routes": "5 大公开导航支柱（发现目录 / 试用与远程 / 我的能力[owned,access,entitlements,version,exit 5 子页] / 缺口反馈 / 控制台[5 子页]），中英静态展开共 52 个公开路由",
       "internal_official_surface": "物理隔离 /internal/store-official/（网关 Basic Auth ＋ OIDC is_staff ＋ StoreOfficialReviewRecord 三权分离 DB CheckConstraint ＋ 五道清洗准入硬门）",
       "tool_endpoints": ["/mcp/v1", "/oauth/device", "/oauth/token", "/install/market.md"],
-      "honest_runtime_boundary": "已合入 D-01～D-86 正式标准与双仓门禁基线；生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True），4 项 BILLING_*_ENABLED=False 锁定未开人民币实扣，后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。"
+      "honest_runtime_boundary": "已合入 D-01～D-86 正式标准与双仓门禁基线；UD-29 / VAL-01..04 与法务退款条款锁已正式冻结为 FROZEN (2026-12-19 · purchase-2026-12)，SaaS 套餐与弹性点数包进入真钱开售（renewal: none、next-midnight-v1、首批前台自助退款开关维持 False）；同时明确区分：生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True）待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透仍保持关闭、后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。"
     }
   },
   "dual_seven_dim_gates": {
@@ -121,9 +121,10 @@
       "resolution": "已落定冻结：锚定 Sanbao@d8b04e2（锁死 4 区侧栏、eventSchemaVersion: 2 交付/结果分离及 ADR-0687 五桶挂载协调器），Wave 2 发布 >=0.2.11 签名公证包替换官网 0.2.7。"
     },
     {
-      "code": "D UD-29 经营收益数值判据",
-      "decision_ref": "D-75 / D-85 / D-86 #14",
-      "resolution": "已裁定边界：首批与首链研发验收仅使用功能性与确定性状态机判据；VAL-01～04 商业目标数值、基线与护栏阈值诚实保持未冻结，延后至真实企业采用前及 Wave 4 计费解封前由企业方与数据治理方共同签署。"
+      "code": "D UD-29 经营收益与商业定价冻结",
+      "decision_ref": "D-75 / D-85 / D-86 #14 · FROZEN (2026-12-19 · purchase-2026-12)",
+      "status": "FROZEN (2026-12-19 · purchase-2026-12)",
+      "resolution": "已正式冻结（FROZEN (2026-12-19 · purchase-2026-12)，决策总册维持 86 项 D-01～D-86 不变）：① 单位经济红线：汇率 1 USD = 7.30 CNY，1 Credit 综合可变成本上限 <= ¥0.025（¥25.00 / 1,000 Credits，向上取整）；Sage.app 本地四大核算器、本地检索/Diff 与有效评论 <= 29 条自动解冻均 0 Credit；套餐到期回落个人基础档，有效点数包可续跑单专家会话/Store 单次网页运行/已授权 API Key（定期巡检/多店铺并发/企业共享池暂停，续费恢复）。② 人民币定价（renewal: none、next-midnight-v1）：个人 pro ¥199/月·¥1,990/年（2,000 Credits/月）、pro_plus ¥499/月·¥4,990/年（6,000）、ultra ¥1,990/月·¥19,900/年（26,000）；企业 teams ¥699/席/月·¥6,990/席/年（1 席起，8,000/席/月入共享池）、enterprise（10 席起，/sales/ 开通）；加油包（1 自然月顺延次日零点、先扣最早到期）credits_pack_1k ¥119、credits_pack_5k ¥549、credits_pack_10k_biz ¥990、credits_pack_50k_biz ¥4,690（企业包须有生效企业套餐）。③ 退款锁 purchase-2026-12：24h 且 0 Credit 全退、未开始顺延单全退、年付过 24h 退未开始完整自然月（扣已历经整月标准月价折算及超额点数费），首批前台自助退款开关维持 False。④ 诚实边界：SaaS 套餐与点数包进入真钱开售，与 Store 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭严格区分。"
     },
     {
       "code": "E D-63 来源三查与净室隔离",
@@ -183,8 +184,8 @@
       },
       {
         "wave": "Wave 4（商业计费解封与受控写穿透 GA）",
-        "focus": "解封 BILLING_*_ENABLED=True 与获批范围 L2→L4 外部平台受控写穿透",
-        "gate": "五项前置铁律 100% 签认：UD-29 经营指标冻结、法务版本锁匹配、充值/申诉/退款对账 0 差错、写审批+补偿回滚 RG-05/06 100% 过门、独立安全审计签认"
+        "focus": "SaaS 固定期限套餐与弹性点数包按 UD-29 FROZEN (2026-12-19 · purchase-2026-12) 进入真钱开售；外部平台 L2→L4 受控写穿透待全绿后开放",
+        "gate": "铁律一（UD-29 / VAL-01..04 商业定价与单位经济红线）与铁律二（法务退款锁 purchase-2026-12，前台自助退款=False）已冻结；仍严格区分并硬阻断：Store 8 条工作流维持 preparing 待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透（RG-05/06 与安全审计）保持关闭"
       }
     ],
     "release_train_steps": [
@@ -198,5 +199,87 @@
       "Sage.app >= 0.2.11（Wave 2 公证版）：原生支持 Bearer v1.1（显式 X-Billing-Account）、sage://store/access-plan 五桶挂载、4 大核算器与 eventSchemaVersion: 2（只读兼容 v1，升 v2 后禁旧客户端降级写）",
       "资产引擎语义接口：mcp-review-v1 / mcp-sentiment-v1 / mcp-voc-insight-v1 / sage-pack-v1 / skill-cv-v1 / desktop-wb-v1 / ext-rubric-v1 / svc-collector-v1 / mcp-v1 / cordis-v1 / sage-v1 / sage-v2 白名单可挂载；gap-*-v1 双端 Fail-Closed 硬阻断（422 EXPLICIT_GAP_NOT_MOUNTABLE）"
     ]
+  },
+  "ud29_commercial_freeze": {
+    "ud_id": "UD-29",
+    "val_refs": ["VAL-01", "VAL-02", "VAL-03", "VAL-04"],
+    "status": "FROZEN (2026-12-19 · purchase-2026-12)",
+    "frozen_at": "2026-12-19",
+    "terms_version_key": "purchase-2026-12",
+    "decision_denominator_invariant": "86 项（D-01～D-86）保持不变",
+    "unit_economics": {
+      "fx_anchor": "1 USD = 7.30 CNY",
+      "credit_variable_cost_cap_cny": 0.025,
+      "credit_variable_cost_cap_per_1k_cny": 25.0,
+      "credit_rounding_rule": "不足 1 Credit 向上取整",
+      "zero_credit_scope": [
+        "Sage.app 本地四大确定性核算器",
+        "本地知识检索与文件 Diff 写回",
+        "有效评论样本不足（<= 29 条）自动解冻免扣单"
+      ],
+      "expired_plan_fallback": {
+        "tier": "个人基础档",
+        "allowed_with_active_credit_packs": [
+          "单专家会话",
+          "Store 单次网页运行",
+          "已授权 API Key 调用"
+        ],
+        "paused_until_renewal": [
+          "定期自动化巡检",
+          "多店铺并发",
+          "企业共享池"
+        ]
+      }
+    },
+    "catalog": {
+      "currency": "CNY",
+      "renewal": "none",
+      "expiry_rule": "next-midnight-v1",
+      "personal_plans": [
+        {"sku": "pro", "monthly_cny": 199, "annual_cny": 1990, "monthly_credits": 2000},
+        {"sku": "pro_plus", "monthly_cny": 499, "annual_cny": 4990, "monthly_credits": 6000},
+        {"sku": "ultra", "monthly_cny": 1990, "annual_cny": 19900, "monthly_credits": 26000}
+      ],
+      "enterprise_plans": [
+        {
+          "sku": "teams",
+          "min_seats": 1,
+          "monthly_per_seat_cny": 699,
+          "annual_per_seat_cny": 6990,
+          "monthly_credits_per_seat": 8000,
+          "pool_mode": "入组织共享池"
+        },
+        {
+          "sku": "enterprise",
+          "min_seats": 10,
+          "pricing_mode": "线下咨询与 /sales/ 开通"
+        }
+      ],
+      "credit_packs": {
+        "validity_rule": "1 个自然月顺延次日零点有效（next-midnight-v1）",
+        "deduction_order": "优先扣减最早到期额度",
+        "personal_direct_packs": [
+          {"sku": "credits_pack_1k", "price_cny": 119, "credits": 1000},
+          {"sku": "credits_pack_5k", "price_cny": 549, "credits": 5000}
+        ],
+        "enterprise_addon_packs": [
+          {"sku": "credits_pack_10k_biz", "price_cny": 990, "credits": 10000, "requires_active_enterprise_plan": true},
+          {"sku": "credits_pack_50k_biz", "price_cny": 4690, "credits": 50000, "requires_active_enterprise_plan": true}
+        ]
+      }
+    },
+    "legal_and_refund_lock": {
+      "version_key": "purchase-2026-12",
+      "full_refund_24h_zero_usage": "24h 且 0 Credit 消耗全额原路退",
+      "full_refund_unstarted_extension": "未开始新周期的提前顺延单全额退",
+      "annual_refund_after_24h": "年付过 24h 仅退未开始的完整自然月（实付减已历经整月按标准月付原价折算额及超额消耗点数费）",
+      "self_serve_frontend_refund_enabled": false,
+      "refund_channel": "客服核验 + 商户后台原路退 + 账本核减"
+    },
+    "honest_runtime_boundary": {
+      "saas_plans_and_packs_real_money_sale": true,
+      "store_8_workflows_status": "preparing（待 store-official 三权分离评审激活）",
+      "external_platform_l2_l4_write_penetration": "closed（保持关闭）"
+    }
   }
 }
