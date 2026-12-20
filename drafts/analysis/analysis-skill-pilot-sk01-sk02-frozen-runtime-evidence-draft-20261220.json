@@ -1,0 +1,47 @@
+{
+  "schema": "sage.skill-pilot.sk01-sk02-frozen-runtime-evidence.v1",
+  "run_date": "2026-12-20",
+  "frozen_env": {
+    "decision": "D-76",
+    "sage_commit": "d8b04e2726a52e74e6a90c72b3bbb96c8ac63c5c",
+    "sage_product_version": "0.2.11",
+    "store_commit_seen": "abc5ce6",
+    "worktree": "tmp/frozen-sage-d8b04e2",
+    "note": "Sage 0.2.11 frozen test build; Store commit existence checked; no Store runtime executed in this probe."
+  },
+  "commands": [
+    {
+      "command": "node scripts/test.mjs run test/skill-install.spec.ts test/skill-uninstall.spec.ts test/store-v2-access-plan-e2e.spec.ts test/store-v2-access-plan-t02.spec.ts",
+      "result": "4 files / 18 tests passed"
+    },
+    {
+      "command": "node scripts/test.mjs run test/sk01-sk02-frozen-runtime.spec.ts",
+      "result": "1 file / 5 tests passed",
+      "note": "Temporary probe spec written in the frozen worktree only; not committed to Sage."
+    }
+  ],
+  "cases": {
+    "SK01-01": "PASS(runtime): mountSingleAccessPlanItem installed paper-萃取 SKILL.md under harnessHome/skills/skill-paper-extraction; physicalMounted=true; skillBodyExists=true.",
+    "SK01-02": "NOT_EXECUTED: Sage 0.2.11 frozen runtime has no skill executor for prompt-method skills; INDETERMINATE_MISSING_INPUT is only a deterministic-calculator contract here.",
+    "SK01-03": "PASS(runtime): scanSkillContentSecurity rejected dangerous-eval content; isAccessPlanItemCompatible rejected gap-skill-v1 engine interface.",
+    "SK01-04": "PASS(runtime): inspectExistingAccessPlanComponent reported reused=true for pinned_version 0.1.0 and reused=false for 0.1.1.",
+    "SK02-01": "PASS(runtime-adjacent): official EXPERT_PRESET_BUNDLES has shared skill customer-voice-analyzer across multiple experts (including AGT-006); AccessPlan e2e/t02 skill mounting passed.",
+    "SK02-02": "PARTIAL: preset data shows 4 of 53 seats reference customer-voice-analyzer (not auto-bound to all); no dedicated runtime API assertion.",
+    "SK02-03": "PASS(runtime): computeCapabilitySevenDimVector authorized=false -> evaluateCapabilitySevenDimGate allPassed=false, unmetDimensions includes authorized.",
+    "SK02-04": "NOT_COVERED: frozen Sage 0.2.11 source has no CompetencyEvidence write path in this scope."
+  },
+  "summary": {
+    "total_mapped": 8,
+    "runtime_pass": 5,
+    "partial": 1,
+    "not_executed_or_not_covered": 2,
+    "existing_frozen_tests_passed": 18,
+    "probe_tests_passed": 5
+  },
+  "not_claimed": [
+    "D-77 independent verification sign-off is still PENDING.",
+    "No desktop UI/Electron end-to-end session was launched; tests are in-process vitest against frozen production modules.",
+    "Not a formal SK01/SK02 pass and not M1→M2 approval.",
+    "Candidate frontmatter/license gaps remain unchanged."
+  ]
+}
