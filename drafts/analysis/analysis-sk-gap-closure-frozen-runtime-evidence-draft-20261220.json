@@ -1,0 +1,72 @@
+{
+  "schema": "sage.skill-pilot.sk-gap-closure.runtime-evidence.v1",
+  "run_date": "2026-12-20",
+  "frozen_env": {
+    "sage_commit": "d8b04e2726a52e74e6a90c72b3bbb96c8ac63c5c",
+    "sage_product_version": "0.2.11",
+    "store_commit": "abc5ce6",
+    "note": "Both frozen worktrees were temporary; removed after evidence capture. Main Sage 545090383 was read-only for post-freeze comparison."
+  },
+  "results": {
+    "SK01-02": {
+      "status": "BLOCKED_NEEDS_REFREEZE",
+      "closed": false,
+      "frozen_check": "git grep -l INDETERMINATE_MISSING_INPUT d8b04e2 -- apps/sage-shell => 0 files",
+      "post_freeze_main": {
+        "commit": "545090383",
+        "calculator_commit": "ecf755f9d (2026-12-19, after freeze)",
+        "tests": {
+          "deterministic-calculators-contract.spec.ts": "17 passed (includes 3-state honest abstention across 4 calculators)",
+          "cold-start-skills-cleanroom.spec.ts": "3 passed"
+        }
+      },
+      "closure_options": [
+        "Re-freeze Sage to a commit at/after ecf755f9d per D-76 re-freeze clause and rerun",
+        "Add skill-level input preflight that returns INDETERMINATE_MISSING_INPUT"
+      ]
+    },
+    "SK02-02": {
+      "status": "PASS_FROZEN_RUNTIME_PROBE",
+      "closed": true,
+      "evidence": {
+        "EXPERT_PRESET_BUNDLES": {
+          "seats": 53,
+          "unique_skills": 251,
+          "max_seats_per_skill": 4,
+          "max_skill": "customer-voice-analyzer",
+          "all_seats_bound": false
+        },
+        "capability-binding.v1.json": {
+          "entries": 8,
+          "distinct_seats": ["AGT-006", "AGT-023", "AGT-030"],
+          "distinct_seat_count": 3
+        }
+      }
+    },
+    "SK02-04": {
+      "status": "PASS_FROZEN_STORE_PROBE",
+      "closed": true,
+      "evidence": {
+        "store_commit": "abc5ce6",
+        "temp_test": "backend.sk_gap_probe_tests.Sk02SkillAdmissionBoundaryTests.test_skill_publish_creates_supply_evidence_but_no_duty_slot_event",
+        "result": "OK (1 test)",
+        "baseline_tests": {
+          "backend.store_v2_m1_tests": "OK (12 tests)",
+          "backend.store_v2_m2_tests": "OK (10 tests)"
+        },
+        "observed": {
+          "capability_candidate_published": true,
+          "supply_side_competency_evidence_verifier_role": "independent_staff_verifier",
+          "duty_slot_events": 0
+        },
+        "note": "Store CompetencyEvidenceRecord is the cloud supply-side ledger record, not the D-60 enterprise CompetencyEvidence; the enterprise DutySlotEvent stream stayed empty."
+      }
+    }
+  },
+  "not_claimed": [
+    "SK01-02 is NOT closed in frozen d8b04e2.",
+    "D-77 independent verification remains PENDING.",
+    "No upstream product repo files were committed or modified permanently.",
+    "Not a formal SK01/SK02 pass and not M1→M2 approval."
+  ]
+}
