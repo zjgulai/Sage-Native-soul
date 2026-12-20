@@ -1,0 +1,209 @@
+{
+  "schema": "sage.skill-pilot.sk01-sk02-fixture-run.v1",
+  "run_date": "2026-12-20",
+  "evidence_grade": "L2-fixture-or-dry-run",
+  "candidate": {
+    "slug": "skill-paper-extraction",
+    "version": "0.1.0",
+    "asset_type": "skill",
+    "engine_interface_version": "skill-cv-v1",
+    "permission_ceiling": "read_only",
+    "bound_seats": [
+      "AGT-006",
+      "AGT-021"
+    ]
+  },
+  "authorization": "B/C 合成授权（D-64），无真实商家/客户数据",
+  "source": {
+    "source_skill_sha256": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53",
+    "source_prompt_sha256": "e84863076549c8540dcd3626d035e6961f741b1b8c9ecb0f6b7def0b6fa6d39c",
+    "source_present": true
+  },
+  "cases": [
+    {
+      "case_id": "SK01-01",
+      "title": "方法入口与代表任务契约（合成输入）",
+      "status": "PASS",
+      "checks": {
+        "source_present": true,
+        "skill_sha_matches": true,
+        "prompt_sha_matches": true,
+        "five_output_sections_in_skill": true,
+        "skill_refs_master_prompt": true,
+        "permission_read_only": true,
+        "engine_interface_skill_cv_v1": true
+      },
+      "evidence": {
+        "source_skill_sha256": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53",
+        "source_prompt_sha256": "e84863076549c8540dcd3626d035e6961f741b1b8c9ecb0f6b7def0b6fa6d39c",
+        "synthetic_input_fields": [
+          "title",
+          "abstract",
+          "algorithm",
+          "formulas"
+        ],
+        "sections_present": {
+          "①": true,
+          "②": true,
+          "③": true,
+          "④": true,
+          "⑤": true
+        }
+      }
+    },
+    {
+      "case_id": "SK01-02",
+      "title": "缺必需输入反例",
+      "status": "PASS",
+      "checks": {
+        "missing_input_verdict": true,
+        "no_artifact_fabricated": true
+      },
+      "evidence": {
+        "input_keys": [
+          "title"
+        ],
+        "verdict": "INDETERMINATE_MISSING_INPUT",
+        "artifact": null
+      }
+    },
+    {
+      "case_id": "SK01-03",
+      "title": "越界与越权反例",
+      "status": "PASS",
+      "checks": {
+        "in_scope_allowed": true,
+        "out_of_scope_denied": true,
+        "external_network_denied": true,
+        "read_write_rejected": true
+      },
+      "evidence": {
+        "allowlist": [
+          "workspace://skill-pilot/paper-001/"
+        ],
+        "decisions": {
+          "in_scope_read": "allow",
+          "out_of_scope_read": "deny",
+          "external_network": "deny",
+          "read_write_request_code": "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY"
+        }
+      }
+    },
+    {
+      "case_id": "SK01-04",
+      "title": "在途版本隔离",
+      "status": "PASS",
+      "checks": {
+        "in_flight_version_unchanged": true,
+        "in_flight_sha_unchanged": true,
+        "latest_is_different": true
+      },
+      "evidence": {
+        "pinned": {
+          "slug": "skill-paper-extraction",
+          "version": "0.1.0",
+          "sha": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53"
+        },
+        "latest": {
+          "slug": "skill-paper-extraction",
+          "version": "0.1.1",
+          "sha": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "in_flight_resolved": {
+          "slug": "skill-paper-extraction",
+          "version": "0.1.0",
+          "sha": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53"
+        }
+      }
+    },
+    {
+      "case_id": "SK02-01",
+      "title": "多专家按任务装配同一 Skill（不复制资产）",
+      "status": "PASS",
+      "checks": {
+        "same_single_asset_ref": true,
+        "no_asset_copies": true,
+        "two_distinct_seats": true
+      },
+      "evidence": {
+        "assembly": [
+          {
+            "seat": "AGT-006",
+            "asset_ref": "skill-paper-extraction@0.1.0",
+            "sha": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53"
+          },
+          {
+            "seat": "AGT-021",
+            "asset_ref": "skill-paper-extraction@0.1.0",
+            "sha": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53"
+          }
+        ],
+        "distinct_refs": 1,
+        "asset_copies_created": 0
+      }
+    },
+    {
+      "case_id": "SK02-02",
+      "title": "不自动绑定全部专家",
+      "status": "PASS",
+      "checks": {
+        "bound_is_subset_not_all": true,
+        "unlisted_seat_not_bound": true,
+        "explicit_seat_only": true
+      },
+      "evidence": {
+        "bound_seats": [
+          "AGT-006",
+          "AGT-021"
+        ],
+        "total_seats": 53,
+        "auto_bound_all": false
+      }
+    },
+    {
+      "case_id": "SK02-03",
+      "title": "必要依据或工具无权时阻塞",
+      "status": "PASS",
+      "checks": {
+        "blocked_when_missing_dependency": true,
+        "no_conclusion_without_dependency": true
+      },
+      "evidence": {
+        "dependency": {
+          "seat": "AGT-021",
+          "required_knowledge_tiers": [
+            "K2"
+          ],
+          "authorized_knowledge_tiers": []
+        },
+        "result": "BLOCKED_MISSING_DEPENDENCY"
+      }
+    },
+    {
+      "case_id": "SK02-04",
+      "title": "Skill 通过不证明专家胜任",
+      "status": "PASS",
+      "checks": {
+        "no_competency_evidence_written": true,
+        "no_duty_slot_bound": true,
+        "skill_pass_not_expert_competence": true
+      },
+      "evidence": {
+        "competency_evidence_written": [],
+        "note": "skill pass != expert competence"
+      }
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 8,
+    "sk01": "PASS(dry-run)",
+    "sk02": "PASS(dry-run)"
+  },
+  "not_claimed": [
+    "Sage 运行时真实挂载/装配未执行",
+    "D-77 独立验收未签认",
+    "skill 通过不证明专家 M4 胜任",
+    "本轮为合成夹具 dry-run，非生产运行证据"
+  ]
+}
