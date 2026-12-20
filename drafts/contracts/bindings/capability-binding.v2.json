@@ -1,0 +1,31 @@
+{
+  "schema_version": "2.0-draft",
+  "binding_set": "v2-extensions-pilot",
+  "notes": "D-73/D-86 扩展绑定通道草案：为 skill/knowledge_base/workbench/extension_package 四类资产增加机读绑定通道。仅作设计态仿真用，禁止直接应用于现行 v1 契约生产。需配合 AccessPlan 桌面实现绑定解析。",
+  "entries": [
+    {
+      "asset_type": "skill",
+      "slug": "skill-paper-extraction",
+      "version_lock": "ae69bd6ba18500b2936b4a4454cae5019e97518273bc6175b238bce048613b53",
+      "required_seats": ["AGT-006"]
+    },
+    {
+      "asset_type": "knowledge_base",
+      "slug": "sagepack-compliance-rules",
+      "version_lock": "n/a",
+      "required_seats": ["MGT-002"]
+    },
+    {
+      "asset_type": "workbench",
+      "slug": "voc-workbench",
+      "version_lock": "0430b5b8d4e414c01740ec326e6403d6d53951f2",
+      "required_seats": ["AGT-006"]
+    },
+    {
+      "asset_type": "extension_package",
+      "slug": "ext-rubric-inspector",
+      "version_lock": "n/a",
+      "required_seats": ["MGT-001"]
+    }
+  ]
+}
