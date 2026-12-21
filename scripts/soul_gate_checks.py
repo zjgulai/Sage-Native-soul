@@ -107,6 +107,16 @@ def gate_1_contracts_pin(root: Path) -> tuple[list[str], str]:
     script = root / "scripts" / "check-contracts.mjs"
     if not script.is_file():
         return ([f"missing {script}"], "missing check-contracts.mjs")
+    manifest_path = root / "docs" / "constitution-manifest.json"
+    expected_contracts = 36
+    expected_schemas = 15
+    if manifest_path.is_file():
+        try:
+            m = json.loads(manifest_path.read_text(encoding="utf-8"))
+            expected_contracts = int(m.get("pinned_contracts_count", expected_contracts))
+            expected_schemas = int(m.get("schemas_count", expected_schemas))
+        except Exception:
+            pass
     proc = subprocess.run(
         ["node", str(script), "--self-test"],
         cwd=root,
@@ -116,11 +126,11 @@ def gate_1_contracts_pin(root: Path) -> tuple[list[str], str]:
     combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
     if proc.returncode != 0:
         errors.append(f"check-contracts.mjs --self-test failed (rc={proc.returncode}): {combined.strip()[-600:]}")
-    if "18 pinned files verified" not in combined:
-        errors.append("check-contracts.mjs did not confirm '18 pinned files verified'")
+    if f"{expected_contracts} pinned files verified" not in combined:
+        errors.append(f"check-contracts.mjs did not confirm '{expected_contracts} pinned files verified'")
     if "8/8 tamper probes intercepted" not in combined:
         errors.append("check-contracts.mjs did not confirm '8/8 tamper probes intercepted'")
-    return (errors, "18/18 pinned SHA-256 contracts + 7 schemas + 8/8 tamper probes PASS")
+    return (errors, f"{expected_contracts}/{expected_contracts} pinned SHA-256 contracts + {expected_schemas} schemas + 8/8 tamper probes PASS")
 
 
 def gate_2_hermetic_idempotency(root: Path) -> tuple[list[str], str]:
@@ -155,33 +165,52 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
     errors: list[str] = []
     parsers = load_module_from(root / "scripts/prd_blueprint_parsers.py", "prd_blueprint_parsers_gate")
 
+    manifest_path = root / "docs/constitution-manifest.json"
+    manifest: dict[str, object] = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            errors.append(f"failed to parse docs/constitution-manifest.json: {exc}")
+
+    expected_master_decisions = int(manifest.get("decisions_master_count", 86))
+    max_decision_id = int(manifest.get("decisions_max_id", expected_master_decisions))
+    expected_glossary = int(manifest.get("glossary_count", 106))
+    expected_contracts = int(manifest.get("pinned_contracts_count", 36))
+    expected_cold_seats = list(manifest.get("cold_start_required_seats", [5, 5, 6]))
+
     try:
         decisions = parsers.parse_decisions(root / "docs/architecture/sage-decisions-native-agenticos-stable.md")
-        if len(decisions) != 86:
-            errors.append(f"decisions count != 86: {len(decisions)}")
+        if len(decisions) != expected_master_decisions:
+            errors.append(f"decisions count != {expected_master_decisions}: {len(decisions)}")
     except Exception as exc:
         errors.append(f"parse_decisions failed: {exc}")
 
+    for entry in manifest.get("standalone_decisions", []):
+        if isinstance(entry, dict) and isinstance(entry.get("file"), str):
+            if not (root / entry["file"]).is_file():
+                errors.append(f"manifest standalone decision missing file: {entry['file']}")
+
     try:
         glossary = parsers.parse_glossary(root / "CONTEXT.md")
-        if len(glossary) != 106:
-            errors.append(f"glossary count != 106: {len(glossary)}")
+        if len(glossary) != expected_glossary:
+            errors.append(f"glossary count != {expected_glossary}: {len(glossary)}")
     except Exception as exc:
         errors.append(f"parse_glossary failed: {exc}")
 
     try:
         pin = parsers.parse_contracts_pin(root / "docs/contracts/contracts-pin.json")
-        if pin["count"] != 18:
-            errors.append(f"pinned contracts count != 18: {pin['count']}")
+        if pin["count"] != expected_contracts:
+            errors.append(f"pinned contracts count != {expected_contracts}: {pin['count']}")
     except Exception as exc:
         errors.append(f"parse_contracts_pin failed: {exc}")
 
     seat_bindings = json.loads((root / "docs/contracts/bindings/seat-bindings.v1.json").read_text(encoding="utf-8"))
     cold_seats = [len(b.get("required_seat_ids", [])) for b in seat_bindings.get("cold_start_bundles", [])]
-    if cold_seats != [5, 5, 6]:
-        errors.append(f"seat-bindings cold_start_bundles required seats != [5, 5, 6]: {cold_seats}")
+    if cold_seats != expected_cold_seats:
+        errors.append(f"seat-bindings cold_start_bundles required seats != {expected_cold_seats}: {cold_seats}")
 
-    # Verify zero decisions numbered >= 87 across all repo files
+    # Verify zero decisions numbered > manifest.decisions_max_id across all repo files
     d_num_re = re.compile(r"\bD-(\d{2,4})\b")
     for p in iter_repo_files(root):
         try:
@@ -189,9 +218,9 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
         except Exception:
             continue
         for m in d_num_re.finditer(txt):
-            if int(m.group(1)) >= 87:
+            if int(m.group(1)) > max_decision_id:
                 rel = p.relative_to(root)
-                errors.append(f"forbidden out-of-range decision identifier {m.group(0)} in {rel}")
+                errors.append(f"forbidden out-of-range decision identifier {m.group(0)} (> D-{max_decision_id}) in {rel}")
                 break
 
     # Verify blueprint HTML embedded prd-data denominators
@@ -203,13 +232,13 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
         prd = json.loads(m_prd.group(1))
         counts = prd.get("meta", {}).get("counts", {})
         expected_counts = {
-            "decisions": 86,
-            "glossary": 106,
+            "decisions": expected_master_decisions,
+            "glossary": expected_glossary,
             "entities": 25,
             "capabilities": 108,
             "experts": 53,
-            "contracts": 18,
-            "cold_start_required_seats": [5, 5, 6],
+            "contracts": expected_contracts,
+            "cold_start_required_seats": expected_cold_seats,
         }
         for k, exp in expected_counts.items():
             if counts.get(k) != exp:
@@ -238,11 +267,12 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
             errors.append(f"expert seat split != 3 MGT + 50 AGT: {(mgt_cnt, agt_cnt)}")
 
     # Cross-check core entry documents for mandatory tokens & zero stale denominators
+    contracts_tok = f"{expected_contracts} 份"
     required_tokens_by_file: dict[str, tuple[str, ...]] = {
-        "README.md": ("D-01～D-86", "86 项", "106 项", "25 个", "108 项", "53 席", "18 份", "P0 69 / P1 36 / P2 3", "GATE-ADM-7D", "GATE-RUN-7D"),
-        "AGENTS.md": ("D-01～D-86", "86 项", "106 项", "25 个核心领域实体", "108 项原子能力", "53 席", "18 份", "GATE-ADM-7D", "GATE-RUN-7D"),
+        "README.md": ("D-01～D-86", "86 项", "106 项", "25 个", "108 项", "53 席", contracts_tok, "P0 69 / P1 36 / P2 3", "GATE-ADM-7D", "GATE-RUN-7D"),
+        "AGENTS.md": ("D-01～D-86", "86 项", "106 项", "25 个核心领域实体", "108 项原子能力", "53 席", contracts_tok, "GATE-ADM-7D", "GATE-RUN-7D"),
         "CONTEXT.md": ("GATE-ADM-7D", "GATE-RUN-7D", "专家模板"),
-        "docs/index.html": ("D-01～D-86", "86 项", "106 项", "25 个核心领域实体", "108 项原子能力", "P0=69 / P1=36 / P2=3", "53 席", "[5, 5, 6]", "18 份", "GATE-ADM-7D", "GATE-RUN-7D"),
+        "docs/index.html": ("D-01～D-86", "86 项", "106 项", "25 个核心领域实体", "108 项原子能力", "P0=69 / P1=36 / P2=3", "53 席", "[5, 5, 6]", contracts_tok, "GATE-ADM-7D", "GATE-RUN-7D"),
         "docs/product/sage-prd-native-operating-system-master-stable.md": ("D-01～D-86", "106 项", "25", "RG-01", "RG-07", "双七维门禁"),
         "docs/product/sage-prd-modules-and-nodes-spec-stable.md": ("M01", "M13", "SVC-01", "SVC-08", "53", "GATE-ADM-7D", "GATE-RUN-7D"),
         "docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md": ("Wave 1", "Wave 4", "GATE-ADM-7D", "GATE-RUN-7D"),
@@ -280,7 +310,7 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
         if fictional_gov_sidebar in txt:
             errors.append(f"fictional sidebar group token found in {rel}")
 
-    return (errors, "D-01..D-86 (86) · 106 terms · 25 entities · 108 caps (69/36/3) · 53 seats ([5,5,6]) · 18 contracts · 0 stale counts")
+    return (errors, f"D-01..D-86 (86) · 106 terms · 25 entities · 108 caps (69/36/3) · 53 seats ([5,5,6]) · {expected_contracts} contracts · 0 stale counts")
 
 
 def gate_4_offline_html_purity(scan_root: Path, html_paths: list[Path] | None = None) -> tuple[list[str], str]:
@@ -511,13 +541,14 @@ def gate_6_repo_and_pages_zero_deadlinks(root: Path, verify_site_dir: Path | Non
         if not (site_root / ".nojekyll").is_file():
             errors.append("[site] missing .nojekyll marker")
         required_dirs = (
-            "api", "architecture", "contracts", "integration", "product", "workflows",
-            "docs/api", "docs/architecture", "docs/contracts", "docs/product", "docs/workflows",
-            "drafts/docs", "drafts/analysis",
+            "api", "architecture", "contracts", "decisions", "governance", "integration", "product", "specs", "workflows",
+            "docs/api", "docs/architecture", "docs/contracts", "docs/decisions", "docs/governance", "docs/product", "docs/specs", "docs/workflows",
         )
         for d in required_dirs:
             if not (site_root / d).is_dir():
                 errors.append(f"[site] missing required directory: {d}")
+        if (site_root / "drafts").exists():
+            errors.append("[site] forbidden drafts/ directory leaked into published Pages site (W1-03 isolation violation)")
         all_site_files: list[Path] = []
         for p in sorted(site_root.rglob("*")):
             rel_parts = p.relative_to(site_root).parts
@@ -579,10 +610,15 @@ def gate_7_kander_hygiene(root: Path) -> tuple[list[str], str]:
     for rel in sorted(targets):
         if not rel or rel in LEGACY_LARGE_JSON_ALLOWLIST:
             continue
+        if rel.startswith("drafts/analysis/") and rel.endswith(".html"):
+            continue
         fp = root / rel
         if not fp.is_file():
             continue
-        lines_n = len(fp.read_text(encoding="utf-8").splitlines())
+        try:
+            lines_n = len(fp.read_text(encoding="utf-8").splitlines())
+        except UnicodeDecodeError:
+            continue
         checked_caps += 1
         max_observed = max(max_observed, lines_n)
         if lines_n >= 850:

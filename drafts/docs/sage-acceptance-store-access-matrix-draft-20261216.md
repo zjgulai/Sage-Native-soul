@@ -69,8 +69,8 @@ source: human+ai
 | 已有材料 | 当前可支持的结论 | 仍缺的实际证据 |
 |---|---|---|
 | E75–E78 结构、字段校验、Schema 与样例认可 | 设计基线已记录，仍有专业阈值及协议等未决项 | 产品实现、真实适配及运行验收 |
-| [合成样例包](store-contracts/store-contracts-examples-draft-20261216.json) | 22 个基础记录、80 个用例 | 真实主体/引用/权限及服务行为 |
-| [合成校验记录](store-contracts/store-contracts-validation-draft-20261216.json) | 80/80 与预期一致：22 正例、23 结构反例、35 合成语义反例 | 实际签名、动态授权、条件性依赖、多签发方回执及副作用幂等 |
+| [合成样例包](../../docs/contracts/sage-store-registration-access-v1.examples.json) | 22 个基础记录、80 个用例 | 真实主体/引用/权限及服务行为 |
+| [合成校验记录](../../docs/contracts/sage-store-registration-access-v1.validation.json) | 80/80 与预期一致：22 正例、23 结构反例、35 合成语义反例 | 实际签名、动态授权、条件性依赖、多签发方回执及副作用幂等 |
 | 契约规格第11章的本地源码核对 | Sage 与 AD-Growth 的字段及接口结构存在 | 当前构建、部署配置、实际安装/握手及数据隔离 |
 | 2026-12-15 的 Store 公开页面快照 | 当时的目录与筹备展示 | 本轮没有刷新现站，不能当当前发布或接入状态 |
 

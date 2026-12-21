@@ -288,11 +288,16 @@ def parse_deterministic_calculators(calc_schema_path: Path, modules_md_path: Pat
 def parse_contracts_pin(contracts_pin_path: Path) -> dict[str, object]:
     pin = json.loads(contracts_pin_path.read_text(encoding="utf-8"))
     contracts = list(pin.get("contracts", []))
-    if len(contracts) != 18:
-        raise AssertionError(f"expected 18 pinned contracts in contracts-pin.json, got {len(contracts)}")
+    manifest_path = contracts_pin_path.resolve().parents[2] / "docs" / "constitution-manifest.json"
+    expected_count = 36
+    if manifest_path.is_file():
+        expected_count = int(json.loads(manifest_path.read_text(encoding="utf-8")).get("pinned_contracts_count", expected_count))
+    if len(contracts) != expected_count:
+        raise AssertionError(f"expected {expected_count} pinned contracts in contracts-pin.json, got {len(contracts)}")
     return {
         "pin_format": pin["pin_format"],
-        "baseline_date": "2026-12-18",
+        "contract_epoch": pin.get("contract_epoch", "1.1"),
+        "baseline_date": pin.get("generated_at", "2026-12-21"),
         "count": len(contracts),
         "contracts": [
             {

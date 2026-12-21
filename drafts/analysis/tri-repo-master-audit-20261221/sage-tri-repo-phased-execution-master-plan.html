@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sage 三仓分波次推进作战总控台（Wave 0 → Wave 4 · 32 工作包）</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafd;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-2: #cbd5e1;
+    --soul: #1e40af; --soul-bg: #eff6ff;
+    --sanbao: #0f766e; --sanbao-bg: #ecfdf8;
+    --store: #6d28d9; --store-bg: #f5f3ff;
+    --joint: #b45309; --joint-bg: #fef3c7;
+    --ok: #15803d; --ok-bg: #dcfce7;
+    --danger: #b91c1c; --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "SF Pro Text", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, sans-serif;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  code, .mono { font-family: "SF Mono", "JetBrains Mono", "Menlo", monospace; }
+  code {
+    background: rgba(15, 23, 42, 0.065);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.88em;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 24px 28px 72px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(110deg, #0b1630 0%, #162e66 56%, #2b1b5e 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .eyebrow { font-size: 11.5px; letter-spacing: 1.8px; color: #93c5fd; font-weight: 700; text-transform: uppercase; }
+  .hero h1 { font-size: 25px; font-weight: 800; margin-top: 4px; }
+  .hero p { font-size: 13.8px; color: #dbeafe; margin-top: 5px; max-width: 840px; }
+  .hero-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    color: #fff; text-decoration: none;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+    cursor: pointer;
+  }
+  .hbtn:hover { background: rgba(255,255,255,0.22); }
+
+  /* PROGRESS BAR */
+  .prog-panel {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 13px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 12.8px; margin-bottom: 6px; color: #e2e8f0; }
+  .prog-track { height: 11px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, #34d399, #60a5fa); width: 0%; transition: width .25s ease; }
+
+  /* WAVE TIMELINE STRIP */
+  .wave-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .wcard {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .wcard:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.08); }
+  .wcard.active { border-color: var(--soul); background: #f7faff; }
+  .wcard-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13.5px; }
+  .wcard-time { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .wcard-name { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .wcard-kpi { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .wcard-bar { height: 5px; background: #e2e8f0; border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .wcard-bar > div { height: 100%; background: #16a34a; width: 0%; transition: width .2s; }
+
+  /* MAIN TABS */
+  .nav-tabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    background: var(--surface); padding: 8px; border-radius: 12px; border: 1px solid var(--line);
+  }
+  .ntab {
+    padding: 8px 16px; border-radius: 8px; border: none; background: transparent;
+    font-size: 13.5px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .ntab.active { background: var(--soul); color: #fff; }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* CONTROLS */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .search {
+    flex: 1; min-width: 240px; padding: 8px 12px;
+    border: 1.5px solid var(--line-2); border-radius: 8px; font-size: 13px; outline: none;
+  }
+  .search:focus { border-color: var(--soul); }
+  .pill-btn {
+    padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line-2);
+    background: #fff; font-size: 12.2px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+  }
+  .pill-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+  /* WP CARDS */
+  .wave-section { margin-bottom: 22px; }
+  .wave-banner {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--soul);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .wb-w0 { border-left-color: #dc2626; }
+  .wb-w1 { border-left-color: #1d4ed8; }
+  .wb-w2 { border-left-color: #0f766e; }
+  .wb-w3 { border-left-color: #6d28d9; }
+  .wb-w4 { border-left-color: #15803d; }
+
+  .wp-grid { display: flex; flex-direction: column; gap: 9px; }
+  .wp {
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .wp.done { border-color: #86efac; background: #fbfffc; }
+  .wp-head {
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 26px 82px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+  }
+  .wp-head:hover { background: var(--surface-2); }
+  .wp-chk { width: 18px; height: 18px; accent-color: #16a34a; cursor: pointer; }
+  .wp-id { font-weight: 800; font-size: 13px; color: var(--soul); }
+  .wp-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .wp.done .wp-title { text-decoration: line-through; color: var(--muted); }
+  .wp-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .t-soul { background: var(--soul-bg); color: var(--soul); }
+  .t-sanbao { background: var(--sanbao-bg); color: var(--sanbao); }
+  .t-store { background: var(--store-bg); color: var(--store); }
+  .t-joint { background: var(--joint-bg); color: var(--joint); }
+  .t-dep { background: #f1f5f9; color: #475569; }
+  .t-p0 { background: var(--danger-bg); color: var(--danger); }
+  .t-ok { background: var(--ok-bg); color: var(--ok); }
+
+  .wp-body {
+    display: none;
+    padding: 0 18px 14px 54px;
+    border-top: 1px dashed var(--line);
+    background: var(--surface-2);
+    font-size: 13px;
+  }
+  .wp.open .wp-body { display: block; padding-top: 12px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .dbox { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+  .dbox h5 { font-size: 11.8px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 5px; }
+  .cmd-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 9px 12px;
+    font-size: 12px; overflow-x: auto;
+  }
+  .cmd-box code { background: transparent; color: #93c5fd; font-weight: 500; }
+
+  /* TABLES & CARDS IN OTHER TABS */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; box-shadow: 0 5px 18px rgba(15,23,42,0.045); }
+  .panel h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+  th { background: #f1f5f9; padding: 10px 12px; text-align: left; border-bottom: 1.5px solid var(--line-2); white-space: nowrap; }
+  td { padding: 9.5px 12px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  tr:last-child td { border-bottom: none; }
+
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .icard { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+  .icard h4 { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--ink); }
+
+  @media (max-width: 1024px) {
+    .wave-strip, .detail-grid, .g2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">SAGE TRI-REPO PHASED MASTER PLAN · WAVE 0 → WAVE 4 · 32 WORK PACKAGES · 5 RELEASE TRAINS</div>
+        <h1>Sage 三仓完整分波次推进作战总控台</h1>
+        <p>覆盖 <b>Soul（宪法与契约）</b> × <b>Sanbao（桌面主场）</b> × <b>Sage-2.0（云端 Store 与企业控制面）</b>，从今日 <code>56.5 / 100</code> 稳步推进至 <code>≥ 95 / 100</code> 全生态 GA 闭环。点击任意工作包可展开精准文件路径、契约接口与验收命令，勾选状态自动保存至本地。</p>
+      </div>
+      <div class="hero-links">
+        <a class="hbtn" href="./sage-tri-repo-integration-and-soul-evolution-report.html">📊 审计主报告 HTML</a>
+        <a class="hbtn" href="./sage-tri-repo-war-room-sandbox-uhd.png" target="_blank">🗺 6.4K 作战沙盘</a>
+        <a class="hbtn" href="./sage-tri-repo-phased-execution-master-plan.md" target="_blank">📄 MD 完整方案</a>
+        <button class="hbtn" onclick="resetProgress()">↺ 重置勾选</button>
+      </div>
+    </div>
+
+    <div class="prog-panel">
+      <div>
+        <div class="prog-meta">
+          <span><b>总推进进度</b>（全部 32 个原子工作包 · 100% 覆写 22 P0 矛盾 + 16 P0 原子能力缺口）</span>
+          <span class="mono" id="progText">0 / 32 (0%)</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      </div>
+      <div class="mono" style="font-size:12px;color:#cbd5e1;text-align:right;">
+        在途前置锁定：<br/>Sanbao feat/f3@061b68c11 (47文件)
+      </div>
+    </div>
+  </header>
+
+  <!-- WAVE STRIP -->
+  <section class="wave-strip" id="waveStrip"></section>
+
+  <!-- TOP NAVIGATION TABS -->
+  <nav class="nav-tabs">
+    <button class="ntab active" onclick="openMainTab('tab-wps', this)">🎯 分波次工作包看板（32 包）</button>
+    <button class="ntab" onclick="openMainTab('tab-d87', this)">📜 D-87 完整裁决草案（8 条）</button>
+    <button class="ntab" onclick="openMainTab('tab-trains', this)">🚄 5 班发版列车 &amp; 回滚协议</button>
+    <button class="ntab" onclick="openMainTab('tab-kander', this)">🧩 Kander 任务组编排与热点串行</button>
+    <button class="ntab" onclick="openMainTab('tab-cov', this)">✅ 全量缺陷与 P0 能力 100% 消项表</button>
+  </nav>
+
+  <!-- TAB 1: WORK PACKAGES -->
+  <section class="pane active" id="tab-wps">
+    <div class="controls">
+      <input class="search" id="wpSearch" placeholder="按工作包编号（W0-01）、文件路径、能力 ID（D07-01）、缺陷号（W4-01）检索…" oninput="renderWPs()" />
+      <button class="pill-btn active" onclick="setRepoFilter('ALL', this)">全部仓库</button>
+      <button class="pill-btn" onclick="setRepoFilter('Soul', this)">Soul</button>
+      <button class="pill-btn" onclick="setRepoFilter('Sanbao', this)">Sanbao</button>
+      <button class="pill-btn" onclick="setRepoFilter('Sage-2.0', this)">Sage-2.0</button>
+      <button class="pill-btn" onclick="setRepoFilter('Joint', this)">跨仓协同</button>
+      <button class="pill-btn" onclick="toggleAllDetails(true)">全部展开</button>
+      <button class="pill-btn" onclick="toggleAllDetails(false)">全部收起</button>
+    </div>
+    <div id="wpContainer"></div>
+  </section>
+
+  <!-- TAB 2: D-87 DRAFT -->
+  <section class="pane" id="tab-d87">
+    <div class="panel">
+      <h2>立宪启动器｜D-87《宪法一致性统一与商业/供给解耦裁决》完整草案</h2>
+      <p style="color:var(--muted);margin-bottom:12px;">作为 Wave 0（<code>W0-04</code>）的核心立宪物，经创始人审签后落盘 <code>Soul:docs/decisions/D-87-constitution-unification.md</code>，一次性终结 18 项 P0 内部矛盾。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>条款</th><th>裁决主题</th><th>唯一权威生效口径（即刻覆盖历史冲突）</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><b>D-87.1</b></td><td>唯一双层状态机与事件集</td><td>事项 9 态唯一 <code>snake_case</code>：<code>draft / initiated / in_progress / delivered_observing / outcome_reviewed_met / outcome_reviewed_missed / closed_with_obligations / fully_settled / reopened</code>（含只读兼容态 <code>legacy_delivery_completed</code>）；工单 8 阶段 <code>STG-01..08</code> + 独立异常态 <code>none|waiting|rework_required|frozen</code>；29 类事件统一 <code>kebab-case</code>。</td></tr>
+            <tr><td class="mono"><b>D-87.2</b></td><td>RG / RT 双轨拆号</td><td>还原 <code>RG-01..07</code> 专指 PRD 总纲七大业务宪法重放门禁并补齐真实事件流夹具；将运行时接入门禁独立编号为 <code>RT-01..05</code>（7D 门禁/未知超时/撤权后执行/停跑释额/摘要防篡改），双轨 12 门全进 CI。</td></tr>
+            <tr><td class="mono"><b>D-87.3</b></td><td>三开关物理拆偶 &amp; DEV-10 解环</td><td>生产开关拆为三套正交布尔位：<code>SAAS_SUBSCRIPTION_BILLING_ENABLED</code>（已开）、<code>STORE_SUPPLY_ACTIVATION_ENABLED</code>（独立解开 W4-01 死锁）、<code>EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED</code>（保持 False 至 Wave 4）；<code>capability-binding.v1</code> 拆分 <code>target_binding_state</code> vs <code>prod_registry_state</code>；<code>DEV-10</code> 前移 <code>P-07/08</code> 最小闭环至 Wave 2 并解环 <code>P-01a → P-02 → P-01b</code>。</td></tr>
+            <tr><td class="mono"><b>D-87.4</b></td><td>RACI 防利益冲突 &amp; D-78 勘误</td><td>硬断言同版本 <code>interface_owners ∩ independent_verifiers == ∅</code>，落盘 <code>docs/governance/raci-roster.yaml</code>，配齐 3 名互异实名 <code>is_staff</code>；原位勘误 <code>D-78</code> <code>operating-scope.ts</code> 为 <code>web-store/src/lib/scope-validator.ts</code>（DV-1）。</td></tr>
+            <tr><td class="mono"><b>D-87.5</b></td><td>知识库 6×4 正交模型</td><td>正式追认双仓 6 层单选组织归属域为<b>横向可见隔离轴</b>，Soul D-54 四层为<b>纵向治理成熟度轴</b>，双轴正交组合，零推倒重写。</td></tr>
+            <tr><td class="mono"><b>D-87.6</b></td><td>全域命名空间防撞前缀</td><td>强制前缀：<code>WR-L0..L4</code>（执行控制）、<code>MDT-L0..L4</code>（管理决策）、<code>M0..M4</code>（成熟度）、<code>R-Wave 0..4</code>（路线图波次）、<code>B01-Tier 0/1</code>（D-62 批次）、<code>P-Phase 1..3</code>（DEV-10）、<code>INV-01..12</code>（架构不变量）、<code>52</code> 必须带名词。</td></tr>
+            <tr><td class="mono"><b>D-87.7</b></td><td>核算器与脱敏规则补完</td><td>核算器 Schema 新增细分 <code>reason_code</code>、公式/<code>ROUND_HALF_UP</code>/开闭区间与 ISO 4217 零辅币（<code>JPY=1</code>）；<code>D04-05</code> 补齐详案 C.3.2 全部漏网禁词并分硬阻断与 UI 告警两档。</td></tr>
+            <tr><td class="mono"><b>D-87.8</b></td><td>下游既成事实反哺与 72h 制度</td><td>吸收 <code>SageOS_APP_V2.0</code> 148 屏、<code>0.2.11</code> 公证切流与旧 <code>8003</code> 退役；确立下游 <code>Tier-X ADR</code> 合入后 <b>72 小时内向 Soul 提 Backfeed PR</b>；<code>AccessPlan</code> 明确区分七态计划 / 五态聚合 / 四态分项。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: RELEASE TRAINS -->
+  <section class="pane" id="tab-trains">
+    <div class="panel">
+      <h2>5 班三仓锁步发版列车排班表 &amp; 分级回滚矩阵</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>班次 Tag</th><th>对应波次</th><th>Soul 契约纪元</th><th>Sage-2.0 发布顺序</th><th>Sanbao 发布顺序</th><th>触发回滚级与 RTO</th></tr></thead>
+          <tbody>
+            <tr><td class="mono"><b>train/2026.12-r0</b></td><td>Wave 0 止血</td><td><code>v1.1 + D-87</code></td><td><code>app</code> 滚动更新（零破坏 DB 改）</td><td>合 <code>feat/f3</code> + 修目录/JPY → <code>0.2.11-r0</code></td><td><span class="tag t-p0">R2 ≤10m</span> 切回上一容器 tag</td></tr>
+            <tr><td class="mono"><b>train/2027.01-r1</b></td><td>Wave 1 重构</td><td><b><code>v1.2</code></b></td><td>Expand-Only + 消费升级 + <code>web</code></td><td>切 <code>v1.2</code> + 运行态 <code>D04-05</code> → <code>0.2.12</code></td><td><span class="tag t-joint">R1/R2 ≤10m</span> 前端切快照 / app 回退</td></tr>
+            <tr><td class="mono"><b>train/2027.02-r2</b></td><td>Wave 2 供给</td><td><b><code>v1.3</code></b></td><td>Expand-Only (<code>DesktopTokenRevocation</code>) → 6 工作流 <code>ORV-*</code> 激活</td><td><code>artifacts</code> 拉取桥 + <code>bind-matter</code> → 公证 <code>0.3.0</code> + 切 <code>latest-mac.json</code></td><td><span class="tag t-joint">R3 ≤15m</span> 供给 <code>Quarantined</code> + 秒吊凭据</td></tr>
+            <tr><td class="mono"><b>train/2027.03-r3</b></td><td>Wave 3 控制面</td><td><b><code>v2.0</code> (双栈)</b></td><td>Expand-Only (<code>control_plane</code> 与 <code>Tenant</code> 桥) → <code>app</code> → <code>web</code></td><td>双层 9 态/8 阶段 + 离线禁写 + 四轨收件 → 公证 <code>0.4.0</code></td><td><span class="tag t-p0">R4 ≤30m</span> 旧版遇高 Schema 失败闭合，备份恢复</td></tr>
+            <tr><td class="mono"><b>train/2027.04-r4</b></td><td>Wave 4 GA</td><td><b><code>v2.0-ga</code></b></td><td>全量对账 + 异地灾备 + 单店白名单 <code>WR-L2</code></td><td>全量 52 场景验收版 <code>1.0.0 GA</code></td><td><span class="tag t-p0">R2+Kill-Switch</span> 瞬时拉停一切外部写</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: KANDER GROUPS -->
+  <section class="pane" id="tab-kander">
+    <div class="panel">
+      <h2>Kander 看板任务组（Task Group）拆卡蓝图与热点串行约束</h2>
+      <p style="color:var(--muted);margin-bottom:12px;">严格遵循 <code>KANDER-TASK-GROUP-RULES.md</code>（每组 ≤4 卡、按仓库隔离外部依赖、共享热点文件严禁并行）。</p>
+      <div class="g2">
+        <div class="icard">
+          <h4>Wave 0 · 3 个并行起步组 + 1 收口卡</h4>
+          <p>• <b>Soul 组（2 卡线性）</b>：<code>W0-04</code> → <code>W0-03a</code> → 合 <code>Soul:main</code><br/>
+             • <b>Sage-2.0 组（3 卡）</b>：<code>W0-01</code> ∥ <code>W0-05</code> → <code>W0-03c</code>（外依 <code>W0-03a</code>）→ 合 <code>Sage-2.0:main</code><br/>
+             • <b>Sanbao 组（3 卡强串行，防 47 文件冲突）</b>：<code>W0-02</code>（先合 <code>feat/f3</code>）→ <code>W0-06</code> → <code>W0-03b</code> → 合 <code>Sanbao:main</code><br/>
+             • <b>收口卡</b>：<code>W0-07</code> → 发车 <code>train/2026.12-r0</code></p>
+        </div>
+        <div class="icard">
+          <h4>Wave 1 · Soul 契约组先行 → 双仓并行消费组</h4>
+          <p>• <b>Soul 宪法组（4 卡线性，串行热点 <code>contracts-pin.json</code>）</b>：<code>W1-01</code> → <code>W1-02</code> → <code>W1-03</code> → <code>W1-04</code> → 合 <code>Soul:main</code><br/>
+             • <b>Sage-2.0 适配组（2 卡，外依 W1-02）</b>：<code>W1-05</code> → <code>W1-06</code> → 合 <code>Sage-2.0:main</code><br/>
+             • <b>Sanbao 适配单卡（外依 W1-02 &amp; W0-06）</b>：<code>W1-07</code> → 合 <code>Sanbao:main</code><br/>
+             • <b>收口卡</b>：<code>W1-08</code> → 发车 <code>train/2027.01-r1</code></p>
+        </div>
+        <div class="icard">
+          <h4>Wave 2 · 供给与追溯组链</h4>
+          <p>• <b>Soul 追溯契约组</b>：<code>W2-01</code> → 合 <code>Soul:main</code><br/>
+             • <b>双仓供给与鉴权并行组</b>：<code>W2-02</code> (Sanbao) ∥ <code>W2-03</code> (Sage-2.0) → <code>W2-04</code>（双仓 D-69/71/72）→ <code>W2-05</code>（五段追溯打标）<br/>
+             • <b>联调收口组</b>：<code>W2-06</code>（8 场景 + 68+36 盲测）→ <code>W2-07</code>（DEV-10 第一波 + P-07/08 最小）→ <code>train/2027.02-r2</code></p>
+        </div>
+        <div class="icard">
+          <h4>Wave 3 &amp; Wave 4 · 控制面与 GA 组链</h4>
+          <p>• <b>Wave 3 控制面主组（串行保护 <code>control_plane/models.py</code> 与 <code>business-matter.ts</code>）</b>：<code>W3-01</code> → <code>W3-02</code> → (<code>W3-03</code> ∥ <code>W3-04</code>) → <code>W3-05</code> → <code>W3-06</code> → <code>train/2027.03-r3</code><br/>
+             • <b>Wave 4 GA 收官组</b>：(<code>W4-01</code> ∥ <code>W4-02</code>) → <code>W4-03</code>（单店白名单 <code>WR-L2</code>）→ <code>W4-04</code> → <code>train/2027.04-r4</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: FULL COVERAGE MATRIX -->
+  <section class="pane" id="tab-cov">
+    <div class="panel">
+      <h2>全量问题 100% 消项覆盖核对总表（零遗漏核验）</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>问题来源类别</th><th>覆盖范围全集</th><th>落位工作包</th><th>闭环波次</th></tr></thead>
+          <tbody>
+            <tr><td><b>Top 5 一级火情</b></td><td><code>W4-01</code> · <code>W5-01</code> · <code>W2-01/W5-02</code> · <code>W1-12..15</code> · <code>W1-19/W2-02</code></td><td><code>W0-01</code> / <code>W0-02</code> / <code>W0-03</code> / <code>W0-04+W1-01</code> / <code>W0-04</code></td><td><span class="tag t-p0">Wave 0–1</span></td></tr>
+            <tr><td><b>Soul 内部 P0 矛盾（18 项）</b></td><td><code>S-P0-01..18</code>（涵盖 <code>W1-01..60</code> 全部关键缺陷）</td><td><code>W0-04</code>, <code>W1-01</code>, <code>W1-02</code>, <code>W1-03</code>, <code>W1-04</code></td><td><span class="tag t-soul">Wave 0–1</span></td></tr>
+            <tr><td><b>Soul 机器层缺陷（15 项）</b></td><td><code>W2-01..15</code>（引擎白名单孤儿、<code>purchase-2026-12</code>、<code>426</code>、草案隔离、<code>.kiro</code>）</td><td><code>W0-03</code>, <code>W0-04</code>, <code>W1-02..06</code>, <code>W2-01</code></td><td><span class="tag t-soul">Wave 0–2</span></td></tr>
+            <tr><td><b>Sanbao 冲突与缺口（12 项）</b></td><td><code>W3-01..12</code>（版本号、6×4 知识、状态机、25 实体、L0-L4、D04-05、148 屏、浮点双轨）</td><td><code>W0-04</code>, <code>W0-06</code>, <code>W0-07</code>, <code>W1-03</code>, <code>W1-07</code>, <code>W3-02</code>, <code>W3-04</code></td><td><span class="tag t-sanbao">Wave 0–3</span></td></tr>
+            <tr><td><b>Sage-2.0 漂移与断层（14 项）</b></td><td><code>W4-01..14</code>（死锁、0.2.11/8003、control_plane/6 解析、D-69/71/72、<code>voc_dataset</code>、ADR-0542）</td><td><code>W0-01</code>, <code>W0-05</code>, <code>W0-07</code>, <code>W1-05</code>, <code>W1-06</code>, <code>W2-03/04</code>, <code>W3-01</code>, <code>W4-01</code></td><td><span class="tag t-store">Wave 0–4</span></td></tr>
+            <tr><td><b>跨仓 Top 10 断点</b></td><td><code>W5-01..10</code>（5 端点、CI 假绿、<code>artifacts</code>、工作流目录、治理写、<code>bind-matter</code>、技能 0 交集等）</td><td><code>W0-02/03/05/06</code>, <code>W1-01/05/08</code>, <code>W2-01..04</code></td><td><span class="tag t-joint">Wave 0–2</span></td></tr>
+            <tr><td><b>16 项 P0 原子能力零代码缺口</b></td><td><code>D01-04/05</code>, <code>D02-03</code>, <code>D03-04/05</code>, <code>D04-01/02</code>, <code>D05-03</code>, <code>D06-01/02</code>, <code>D07-01/04/05/06/09</code>, <code>D08-07</code></td><td><code>W3-01</code>(#1) + <code>W3-02</code>(#2-3) + <code>W3-03</code>(#4-8) + <code>W3-04</code>(#9-14) + <code>W3-05</code>(#15-16)</td><td><span class="tag t-store">Wave 3</span></td></tr>
+            <tr><td><b>UD / GAP / DEV-10 台账</b></td><td><code>UD-01..30</code> 阻断项 · <code>GAP-01..20</code> · <code>DEV-10 P-01..15</code></td><td><code>W0-04</code> + <code>W2-06/07</code> + <code>W3-06</code> + <code>W4-01/02</code></td><td><span class="tag t-ok">Wave 0–4</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const WAVES = [
+  { id:'W0', name:'Wave 0 · 一级止血', time:'Day 1–3', train:'train/2026.12-r0', kpi:'打通 ≥68 · CI 100% 0-skip · 拆死锁', cls:'wb-w0',
+    desc:'解除 W4-01 代码死锁、合入 Sanbao feat/f3、双仓 CI 检出 Soul 禁 skip、立 D-87 & 4 包书面补签、修限流误杀/AGT-005/JPY。' },
+  { id:'W1', name:'Wave 1 · 宪法重构', time:'Week 1–2', train:'train/2027.01-r1', kpi:'22 P0 归零 · 指挥家 ≥88 · GATE_8', cls:'wb-w1',
+    desc:'Soul 升 Epoch v1.2（补商业/兼容/错误码/建档契约）、四层拆分 + GATE_8 上线、drafts 撤出 Pages、双仓清洗冲突 ID 并废 Mock 切真重放。' },
+  { id:'W2', name:'Wave 2 · 供给破零', time:'Week 3–6', train:'train/2027.02-r2', kpi:'6 工作流激活 · 首链闭环 · 追溯 ≥85%', cls:'wb-w2',
+    desc:'配 3 名实名 is_staff 点亮 6 条工作流、接通 artifacts 拉取桥与桌面 bind-matter、D-69/71/72 闭环、五段追溯入 CI、首批 8 场景实跑 + P-07/08 最小闭环。' },
+  { id:'W3', name:'Wave 3 · 控制面攻坚', time:'Week 7–12', train:'train/2027.03-r3', kpi:'16 P0 缺口归零 · SVC ≥4.0 · 打通 ≥92', cls:'wb-w3',
+    desc:'新建 Sage-2.0:backend/control_plane/ 与独立 Tenant，落地双层 9 态/8 阶段同步，一次性清零全部 16 项 P0 零代码原子能力缺口 + DEV-10 第二波。' },
+  { id:'W4', name:'Wave 4 · 全量 GA', time:'Week 13–16', train:'train/2027.04-r4', kpi:'52/52 场景 · 0 差错对账 · WR-L2 GA', cls:'wb-w4',
+    desc:'完成 DEV-10 第三波（含异地灾备 RPO/RTO 实测与全量财税对账）、52 场景全实跑与 9 MGT P0 补证、单店白名单受控开放 WR-L2 写穿透。' }
+];
+
+const WPS = [
+  // Wave 0
+  { id:'W0-01', wave:'W0', repo:'Sage-2.0', title:'解除商业开售 vs 供给激活代码死锁（W4-01）', deps:['无'], fixes:'W4-01, F1',
+    files:'Modify: backend/store_v2_supply_admission.py:37-65,107; backend/settings.py; Test: backend/store_v2_wave2_admission_tests.py',
+    iface:'新增 STORE_SUPPLY_ACTIVATION_ENABLED & STORE_WORKFLOW_LIVE_CHARGE_ENABLED；仅守卫工作流按次实扣，不误拦 SaaS 开售。',
+    cmd:'python3 manage.py test backend.store_v2_wave2_admission_tests backend.billing_launch_202612_tests' },
+  { id:'W0-02', wave:'W0', repo:'Sanbao', title:'评审合入 feat/f3@061b68c11（47 文件）并补真客户端契约测试（W5-01）', deps:['无（Sanbao 热点强前置）'], fixes:'W5-01',
+    files:'Merge: feat/f3-cloud-ledger-billing-accounts-and-store-lifecycle -> main; Modify: apps/sage-shell/test/desktop-bearer-contract.spec.ts:70-130',
+    iface:'直连 createCloudCommerceClient 验证 5 路账本 X-Billing-Account 透传、account_context 解析、429 保态与拒绝码映射。',
+    cmd:'pnpm --dir apps/sage-shell test -- test/desktop-bearer-contract.spec.ts test/cloud-commerce-client.spec.ts && node scripts/gate.mjs --scope sage --profile full' },
+  { id:'W0-03', wave:'W0', repo:'Joint', title:'三仓联合终结 CI 跨仓契约 100% 静默跳过（W2-01 / W5-02）', deps:['W0-02'], fixes:'W2-01, W2-07, W5-02, F2',
+    files:'Soul: scripts/dev/verify-pin.mjs; Sanbao: .github/workflows/gate.yml, scripts/gate.mjs, test/*contract*.spec.ts; Sage-2.0: .github/workflows/gate.yml, scripts/gate.sh, backend/desktop_contract_tests.py',
+    iface:'两仓 CI 按 soul_commit 只读检出 Soul，注入 SAGE_REQUIRE_CONTRACTS=1；缺契约抛 SOUL_CONTRACTS_REQUIRED_IN_CI，Vitest skipped===0，gate.sh requireNoSkip=True。',
+    cmd:'SAGE_REQUIRE_CONTRACTS=1 SAGE_CONTRACTS_DIR=/nonexistent (预期必败 rc!=0) && 真实路径全量 0 skip PASS' },
+  { id:'W0-04', wave:'W0', repo:'Soul', title:'立项 D-87、解除李梁违宪双身份、解 DEV-10 环与 D-67 逾期硬阻断', deps:['无'], fixes:'W1-19, W1-32, W1-34, W1-41, W2-02',
+    files:'Create: docs/decisions/D-87-constitution-unification.md, docs/governance/raci-roster.yaml; Modify: scripts/check-evidence-sync.mjs:48-65, scripts/soul_gate_checks.py:185-205, docs/workflows/sage-dev-10-platform-ledger-stable.md',
+    iface:'逾期 TODAY>DEADLINE 时 failed+=oral.length 返 rc=1；拆 P-01a→P-02→P-01b 解环；2026-12-25 前完成 4 包（D-67×3 + D-78×1）独立书面签认。',
+    cmd:'node scripts/check-evidence-sync.mjs --today 2026-12-26 (预期 rc=1) && python3 scripts/gate_soul_constitution.py --self-test' },
+  { id:'W0-05', wave:'W0', repo:'Sage-2.0', title:'修复 GET /account 限流误杀与 knowledge_validate_range 权限/审计漏洞', deps:['无'], fixes:'W4-04b, W4-05a, W5-08a, F5',
+    files:'Modify: backend/desktop_auth.py:244-286; backend/desktop_governance/api.py:457-535,686-745; Test: desktop_auth_tests.py, desktop_governance_tests.py',
+    iface:'已建档正常读取 GET /account 不扣建档限流桶（连读 20 次 200 OK）；validate-range 补 _require_manager；全治理写追加 AuditEvent。',
+    cmd:'python3 manage.py test backend.desktop_auth_tests backend.desktop_governance_tests' },
+  { id:'W0-06', wave:'W0', repo:'Sanbao', title:'修复冷启动包漏 AGT-005、工作流目录漂移与 JPY×100 精度错', deps:['W0-02'], fixes:'W5-04, W6-冷启动/核算器, F4',
+    files:'Modify: src/product/experts/cold-start-skill-bodies-*.ts; src/product/app/desktop/extensions/store-workflow-catalog.ts:36-184; src/domain/deterministic-calculators.ts:236-243',
+    iface:'3 套包全补 AGT-005（新品包补 AGT-008）；清 4 旧别名/4 错席位/8 悬空 skillId 与硬编码 released；ISO 4217 零辅币 JPY 乘数=1。',
+    cmd:'pnpm --dir apps/sage-shell test -- test/cold-start-skills-cleanroom.spec.ts test/deterministic-calculators-contract.spec.ts' },
+  { id:'W0-07', wave:'W0', repo:'Joint', title:'清理双仓版本/过期文档漂移并发车 train/2026.12-r0', deps:['W0-01..06'], fixes:'W3-01, W4-07, W4-09',
+    files:'Sanbao: README.md:10,175; Sage-2.0: drafts/restricted-deploy/desktop-bearer-contract.md, docs/adr/ADR-0542-STORE-AND-AUTH.md (标 Superseded)',
+    iface:'三仓统一完成 Wave 0 零跳过全量 CI + bash Soul/scripts/dev/dev-check.sh → 同打 Tag train/2026.12-r0。',
+    cmd:'bash Soul/scripts/dev/dev-check.sh && git tag train/2026.12-r0' },
+
+  // Wave 1
+  { id:'W1-01', wave:'W1', repo:'Soul', title:'升级核心重放/核算器/脱敏/Bearer v1.2 契约（消灭状态机与 RG 掉包）', deps:['W0-04'], fixes:'S-P0-01..09, S-P0-11',
+    files:'Modify: docs/contracts/sage-{matter-event-replay,deterministic-calculators,d04-05-seller-sanitization,desktop-bearer}-v1.*, bindings/capability-binding.v1.json',
+    iface:'唯一 9 态+STG-01..08+3 异常态+29 kebab 事件；拆 RG-01..07 与 RT-01..05；补核算器 reason_code、D04-05 遗漏词、426 升级码与 artifacts 端点。',
+    cmd:'node scripts/check-contracts.mjs --self-test' },
+  { id:'W1-02', wave:'W1', repo:'Soul', title:'补齐 5 类 P0 缺失机器契约并发布 contracts-pin.json v1.1 (Epoch v1.2)', deps:['W1-01'], fixes:'W2-03..06, S-P0-10/14',
+    files:'Create: docs/constitution-manifest.json; docs/contracts/registries/{sage-commercial-catalog-purchase-2026-12,sage-compatibility-matrix,sage-error-codes}-v1.json; schemas/{sage-identity-provisioning,sage-bindings}-v1.schema.json; Modify: contracts-pin.json',
+    iface:'商业定价/退款条款入锁；AccessPlan $ref 兼容矩阵引擎白名单消灭孤儿；静默建档 JSON Schema 机器化；pin 含 contract_epoch:"1.2"。',
+    cmd:'node scripts/check-contracts.mjs --self-test' },
+  { id:'W1-03', wave:'W1', repo:'Soul', title:'执行 Soul 四层信息架构重构与 drafts/ 物理隔离出 Pages', deps:['W1-02'], fixes:'W1-33..37, W1-51..60, W2-08/14',
+    files:'Create: CONSTITUTION.md, docs/specs/*.md (<500L), docs/governance/{test-target-freeze.json,dr-01-17-template.md}; Split: 504KB 决策总册 -> docs/decisions/; Modify: .kiro/steering/planning-context.md, scripts/build_pages_site.py',
+    iface:'晋升 5 份核心草案入 docs/；补 NFR/SLO/RPO/数据保留标准；4MB HTML 蓝图改单向全量编译 CI 产物；_site 0 份 drafts。',
+    cmd:'python3 scripts/build_pages_site.py --out /tmp/site_chk && test ! -d /tmp/site_chk/drafts' },
+  { id:'W1-04', wave:'W1', repo:'Soul', title:'上线 GATE_8 六道语义级宪法硬门禁与 constitution-ci.yml', deps:['W1-02','W1-03'], fixes:'W1-53, W2-06/13',
+    files:'Create: scripts/{check-draft-isolation.mjs,check-governance-ledger.py,check-release-train.mjs}, .github/workflows/constitution-ci.yml; Modify: scripts/soul_gate_checks.py, scripts/check-contracts.mjs',
+    iface:'8.1 状态机 0 差集 / 8.2 RG-RT 真重放 / 8.3 错误码全注册 / 8.4 RACI 空交集 / 8.5 DAG 无环+逾期 rc=1 / 8.6 docs↛drafts + repository_dispatch 广播。',
+    cmd:'python3 scripts/gate_soul_constitution.py --self-test --json (预期 8/8 PASS + 11/11 篡改探针拦截)' },
+  { id:'W1-05', wave:'W1', repo:'Sage-2.0', title:'同步 Epoch v1.2、清洗 _trace() / workforce.json / 引擎白名单与消费测试', deps:['W1-02','W0-03'], fixes:'W2-03/04/09, W4-08/12/13, W6-ID污染',
+    files:'Modify: contracts-pin.json, backend/billing_launch_202612_tests.py:35, backend/store_v2_registry.py:243-680, digital-employees/workforce.json, backend/desktop_contract_tests.py',
+    iface:'计费单测改读 Soul 商业契约；WP-D05-13..16→WP-ST-001..025；补 MGT-001..003、AGT-051..102→EXT-001..052；补 registration-access-v1 测试并移除 RG 17 行假重放。',
+    cmd:'SAGE_REQUIRE_CONTRACTS=1 ./scripts/gate.sh full' },
+  { id:'W1-06', wave:'W1', repo:'Sage-2.0', title:'落地常驻 Clean-Room 审计、引擎白名单门禁与 Expand-Only 迁移静态守卫', deps:['W1-05'], fixes:'W2-10, DV-2, DV-3',
+    files:'Create: tests/clean-room-audit.py, tests/engine-interface-registry-audit.py, tests/expand_only_migration_check.py; Modify: scripts/gate.sh, .github/workflows/gate.yml',
+    iface:'生产零命中 BOS/SRC-015/SRC-017/ASIN；100% 引擎版本命中白名单；AST 静态拦截非 Expand-Only 破坏性迁移。',
+    cmd:'python3 tests/clean-room-audit.py && python3 tests/engine-interface-registry-audit.py && python3 tests/expand_only_migration_check.py' },
+  { id:'W1-07', wave:'W1', repo:'Sanbao', title:'同步 Epoch v1.2、落地 D04-05 运行态脱敏、下线旧浮点核算器并废除 RG Mock', deps:['W1-02','W0-03','W0-06'], fixes:'W3-06/09, F3',
+    files:'Modify: contracts-pin.json, src/domain/deterministic-calculators.ts, src/product/commerce/overseas-commerce-engine.ts, test/matter-event-replay-contract.spec.ts:115-160; Create: src/domain/seller-sanitization-pipeline.ts',
+    iface:'D04-05 规则接入 UI/LLM 气泡/产物导出管线；旧浮点引擎委托给 BigInt 确定性内核；RG-01 + RT-* 直连 projectBusinessMatter 真重放（附突变自测 F3）。',
+    cmd:'SAGE_REQUIRE_CONTRACTS=1 pnpm --dir apps/sage-shell test -- test/*contract*.spec.ts && node scripts/gate.mjs --scope sage --profile full' },
+  { id:'W1-08', wave:'W1', repo:'Joint', title:'上线双仓签名证据回传与发版列车 train/2027.01-r1', deps:['W1-04','W1-06','W1-07'], fixes:'W5-10',
+    files:'Create: Soul:scripts/generate-evidence-bundle.mjs; Modify: Soul:scripts/check-evidence-sync.mjs (同时校验 Sanbao + Sage-2.0)',
+    iface:'两仓 CI 自动产出 evidence-bundle.json (skipped_contract_tests:0) → Soul 自动核验 → 三仓共打 train/2027.01-r1。',
+    cmd:'node Soul/scripts/check-release-train.mjs && git tag train/2027.01-r1' },
+
+  // Wave 2
+  { id:'W2-01', wave:'W2', repo:'Soul', title:'补齐 Wave 2 契约族与五段追溯真源（capability-trace-manifest & Epoch v1.3）', deps:['W1-08'], fixes:'W2-11/15, W5-07, GAP-19',
+    files:'Create: docs/contracts/bindings/capability-trace-manifest.v1.json, schemas/{operating-scope,acceptance-ledger,governance-signoff}-v1.schema.json, catalogs/*.v1.json, scripts/check-trace-chain.mjs; Promote: capability-binding.v2.json',
+    iface:'补齐首批 18 包中 13 包空依赖数组；建 DUTY-*↔Store slug↔Sanbao 技能显式映射；重锁 Epoch v1.3。',
+    cmd:'node scripts/check-contracts.mjs --self-test && python3 scripts/gate_soul_constitution.py --self-test' },
+  { id:'W2-02', wave:'W2', repo:'Sanbao', title:'接通 Wave 2 签名包体拉取桥（artifacts/<slug>）与首链桌面回绑', deps:['W1-08','W2-01'], fixes:'W5-03, W5-06a, GAP-15',
+    files:'Modify: src/main/commerce/{desktop-store-client.ts,access-plan-item-mounters.ts}, src/product/app/desktop/extensions/access-plan-pairing-drawer.tsx; Test: store-v2-access-plan-t02.spec.ts',
+    iface:'拉取 .sagepack/SKILL.md → 核验 SHA-256 + Ed25519 + Skill AST 扫描 → 幂等挂载；新增 uploadVocDataset / bindRunToMatter / confirmMatterReceipt。',
+    cmd:'pnpm --dir apps/sage-shell test -- test/store-v2-access-plan-t02.spec.ts test/desktop-store-client.spec.ts' },
+  { id:'W2-03', wave:'W2', repo:'Sage-2.0', title:'接通 voc_dataset/桌面 bind-matter，配 3 实名 is_staff 点亮 6 条工作流', deps:['W0-01','W1-08','W2-01'], fixes:'W4-06, W4-11, W5-06b, UD-11/17',
+    files:'Modify: backend/store_web.py:61-73,321-385, backend/desktop_store.py:90-114, backend/store_catalog.py:161-164; Ops: 3 实名 is_staff + 6 条 ORV-*',
+    iface:'开放 voc_dataset CSV/JSONL 与桌面 bind-matter/confirm-matter-receipt 转发；摘除 6 条工作流占位价并经三权五门受控沙盒激活；上线首批签名 .sagepack。',
+    cmd:'python3 manage.py test backend.desktop_store_tests backend.store_v2_wave2_admission_tests' },
+  { id:'W2-04', wave:'W2', repo:'Joint', title:'双仓闭环 D-69 静默建档、D-71 governance.write、D-72 秒级踢下线与 426 协商', deps:['W1-08'], fixes:'W4-04/05/07, W5-05/08, W2-05',
+    files:'Sage-2.0: backend/desktop_auth.py, desktop_governance/api.py, Expand-Only 迁移 DesktopTokenRevocation; Sanbao: src/main/authority/oidc-config.ts, desktop-governance-client.ts',
+    iface:'D-69 静默建档 + IP 3/h·10/d & 设备 2/d 滑动窗；D-71 切 desktop.governance.write + 90 天弃用头；D-72 Bearer 1 秒踢下线；超低版本返 426 HOST_VERSION_UNSUPPORTED。',
+    cmd:'双仓联调回归：首登建档 + 第4次429 + 吊销1s返401 + 低版本426 全通过' },
+  { id:'W2-05', wave:'W2', repo:'Joint', title:'双仓全量打标 @sage-trace 接入五段追溯链 CI 门禁（覆盖 ≥85%）', deps:['W2-01'], fixes:'W6-97.2%断链',
+    files:'Sanbao & Sage-2.0 核心源码/测试顶部注释 @sage-trace / @sage-test；两仓 gate.yml 接入 check-trace-chain.mjs；同步 Soul 37 项超前能力实态',
+    iface:'正向校验 manifest 符号存在，反向校验无非法 ID；D04-05 扫描确认 0 条注解泄漏到打包产物或 API 响应。',
+    cmd:'node Soul/scripts/check-trace-chain.mjs --repo . --soul ../Sage-Native-soul (覆盖率 >=85%)' },
+  { id:'W2-06', wave:'W2', repo:'Joint', title:'填毕 DR-01..17 合成数据集、实跑首批 8 场景与 68+36 职责槽盲测', deps:['W2-02','W2-03','W2-04'], fixes:'UD-06/19, GAP-09/14/16',
+    files:'Create: Soul:docs/governance/dr-01-17-filled-v1.json, acceptance-ledger-w2.v1.json',
+    iface:'纯合成 0 费用环境实跑 C01/C10/C12/W01/W03/H02/H10/L02 首批 8 场景 + 9 槽 36 例/16 槽 68 例首轮盲测（硬门 100% + 功能 ≥80%）。',
+    cmd:'node Soul/scripts/check-contracts.mjs --verify-ledger docs/governance/acceptance-ledger-w2.v1.json' },
+  { id:'W2-07', wave:'W2', repo:'Joint', title:'交付 DEV-10 第一波（P-10/11/15）+ 前移 P-07/08 最小对账并打标 train/2027.02-r2', deps:['W2-05','W2-06'], fixes:'DEV-10 P-07/08/10/11/15',
+    files:'Sage-2.0 财务日终分币对账 & Credit > ¥0.025 熔断告警；P-10 迁移回滚演练；Sanbao 公证 0.3.0 DMG + 原子切 latest-mac.json',
+    iface:'SaaS/点数包日终对账 0 差错；零遥测探针仍绿；三仓共打 train/2027.02-r2。',
+    cmd:'node Soul/scripts/check-release-train.mjs && git tag train/2027.02-r2' },
+
+  // Wave 3
+  { id:'W3-01', wave:'W3', repo:'Sage-2.0', title:'新建 backend/control_plane/ 与 BillingAccount→Tenant Expand-Only 迁移', deps:['W2-07'], fixes:'W4-03, D05-03(P0#1), UD-04, GAP-12',
+    files:'Create: backend/control_plane/{models,context,api,urls}.py & migrations/0001_initial_tenant_and_competency.py; Refactor: 6 处分散租户解析收敛为唯一 resolve_account_context()',
+    iface:'独立 Tenant/TenantMembership/OrgUnit/EnterpriseExpert/企业胜任三实体（与 M2 供给台账物理分表 + PG Append-Only 触发器）；统一越权码 ACCOUNT_FORBIDDEN。',
+    cmd:'python3 manage.py test backend.control_plane && python3 tests/expand_only_migration_check.py' },
+  { id:'W3-02', wave:'W3', repo:'Joint', title:'双仓落地「9 态事项 + STG-01..08 工单 + 29 不可变事件」与端云增量同步', deps:['W3-01'], fixes:'W3-03, D03-04/05(P0#2-3), GAP-01/02, RG-01/02/07',
+    files:'Sage-2.0: backend/control_plane/{matter_kernel,case_orchestrator,sync_gateway}.py; Sanbao: src/domain/business-matter.ts, matter-partition-page.tsx (M04/M06 升级)',
+    iface:'9 态 + 8 阶段 + 3 异常态 + event_seq SSE 增量同步 + 断网硬拦 BLOCKED_OFFLINE_AUTHORITY_REQUIRED + 重连三方合并；保留 v1 legacy_delivery_completed。',
+    cmd:'双仓真引擎重放 RG-01 / RG-02 / RG-07 全部 PASS (0 Mock)' },
+  { id:'W3-03', wave:'W3', repo:'Joint', title:'攻坚最薄域 D07：四维独立复核、保障不可篡改、三类拦停、规则例外与四轨收件', deps:['W3-02'], fixes:'D07-01/04/05/06/09(P0#4-8), RG-03/04',
+    files:'Sage-2.0: backend/control_plane/{assurance_engine,rule_exception,risk_release,review_packet_router}.py; Sanbao: M05 收件全局四轨工作台',
+    iface:'DB 触发器锁死 AssuranceDecision 不可改；三类拦停分流（403 HARD_BLOCK / 先正事实再限期例外 / 限时风险承接超时自动止损）；四轨 SLA 超时只升级不静默放行。',
+    cmd:'双仓真引擎重放 RG-03 / RG-04 全部 PASS (0 Mock)' },
+  { id:'W3-04', wave:'W3', repo:'Joint', title:'落地权威指标口径字典、跨平台主数据对象档案、信号幂等去重与平行入口 WR-L1 封顶', deps:['W3-01','W3-02'], fixes:'D06-01/02, D01-04/05, D02-03, D08-07(P0#9-14), RG-06',
+    files:'Sage-2.0: backend/control_plane/{metric_dictionary,object_archive,signal_dedupe,execution_broker}.py; Sanbao: M08(6×4正交)/M10/M11/M13(双轨委托)',
+    iface:'指标提案与冻结分离 + 维度绑定；ASIN/SKU 长期档案；case_dedupe_key 幂等；事务型 Outbox + 未受控平行写入口探测自动锁定 WR-L1 上限。',
+    cmd:'双仓真引擎重放 RG-06（6种并发交错超额履约=0 + 平行入口锁 WR-L1）全部 PASS' },
+  { id:'W3-05', wave:'W3', repo:'Joint', title:'落地三大主链/9 BVS 模板引擎、专家生命周期分轨、CrossTenantGrant 与 6 动作独立退出', deps:['W3-02','W3-04'], fixes:'D04-01/02(P0#15-16), UD-01, GAP-03/07/08, RG-05',
+    files:'Sage-2.0: backend/control_plane/{value_stream_engine,expert_lifecycle,cross_tenant_grant,exit_orchestrator}.py; Sanbao: M03/M07/M12(承诺权利台账)',
+    iface:'16/16 P0 原子能力缺口全清零；专家拆分/合并/退任分轨秒撤权；CrossTenantGrant 双向签署 + XT-01..04 + 6 动作独立退出；连续 2 轮 M3 影子对照零红线。',
+    cmd:'双仓真引擎重放 RG-05 + XT-01..04 + 6 动作退出全通过' },
+  { id:'W3-06', wave:'W3', repo:'Joint', title:'完成 DEV-10 第二波（P-01a/02/01b/03/04/13/14）并发车 train/2027.03-r3', deps:['W3-03','W3-04','W3-05'], fixes:'DEV-10 第二波全闭环',
+    files:'数据分类/DSR 擦除、SBOM/密钥轮换、提示注入对抗+全局 Kill-Switch 急停演练、SSO/SCIM 离职秒撤、SLO 值班与灰度回滚',
+    iface:'全部 12 道重放门禁（RG-01..07 + RT-01..05）双仓真引擎 100% 绿灯；control_plane 均分 ≥ 4.0/5 → 共打 train/2027.03-r3。',
+    cmd:'node Soul/scripts/check-release-train.mjs && git tag train/2027.03-r3' },
+
+  // Wave 4
+  { id:'W4-01', wave:'W4', repo:'Sage-2.0', title:'完成 DEV-10 第三波（P-05/06/07全量/08全量/09/12）与异地灾备 RPO/RTO 实测', deps:['W3-06'], fixes:'W4-09(ADR-0542灾备冲突), 铁律三/五',
+    files:'废止 ADR-0542 取消异地备份条款；落地跨地域加密 PG 异地灾备与恢复演练；全量财税/多币种/退款拒付分币级 0 差错对账与 FinOps 熔断',
+    iface:'实测 RPO ≤ 15min、RTO ≤ 30min；全链路资金/点数对账分币级 0 差错。',
+    cmd:'异地灾备恢复演练签认 + 全量财务对账脚本 0 差错退出码 0' },
+  { id:'W4-02', wave:'W4', repo:'Joint', title:'完成全量 52/52 场景实跑、9 MGT P0 补证与首家真实企业单店对照复核', deps:['W3-06'], fixes:'GAP-05/09/10/14',
+    files:'Create: Soul:docs/governance/acceptance-ledger-ga.v1.json; 首家真实企业（Shopify 单店单市场）VOC 改版前后对照与增量归因留证',
+    iface:'52/52 场景实跑入账签认；9 席 MGT P0 缺口槽补证签署；D09-03/04/05 实测闭环。',
+    cmd:'node Soul/scripts/check-contracts.mjs --verify-ledger docs/governance/acceptance-ledger-ga.v1.json' },
+  { id:'W4-03', wave:'W4', repo:'Joint', title:'首个外部商业连接器受控接入与 WR-L2 预授权写穿透单店灰度放行', deps:['W4-01','W4-02'], fixes:'铁律四/五, 外部写 GA',
+    files:'Sage-2.0: Service Identity Broker + Shopify Admin GraphQL 受控写连接器 + 平行入口清查守卫；独立安全渗透审计签认',
+    iface:'五项前置铁律 100% 绿灯后，按单店白名单受控开启 EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED（仅 WR-L2 预授权边界）。',
+    cmd:'渗透测试签认 + Kill-Switch 急停实测 + Shopify 沙盒/单店 WR-L2 幂等双轨核验 PASS' },
+  { id:'W4-04', wave:'W4', repo:'Joint', title:'全生态 GA 发版列车 train/2027.04-r4、Contract 清理与双环常态化交接', deps:['W4-01','W4-02','W4-03'], fixes:'生态终局 GA',
+    files:'执行首批过期兼容位安全 Contract 清理；108 原子能力追溯覆盖率 100%；固化每周五三仓列车对账与 72h Tier-X ADR 反哺机制',
+    iface:'综合打通度 ≥ 95 / 100、Soul 指挥家 ≥ 95 / 100、69/69 P0 能力 100% 闭环 → 三仓共打 train/2027.04-r4。',
+    cmd:'node Soul/scripts/check-release-train.mjs --ga && git tag train/2027.04-r4' }
+];
+
+const STORE_KEY = 'sage_tri_repo_plan_done_v1';
+let doneMap = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+let activeWave = 'ALL';
+let activeRepo = 'ALL';
+
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(doneMap)); }
+
+function toggleDone(id, ev) {
+  ev.stopPropagation();
+  doneMap[id] = !doneMap[id];
+  if (!doneMap[id]) delete doneMap[id];
+  saveState();
+  renderAll();
+}
+
+function resetProgress() {
+  if (!confirm('确认清空全部工作包勾选进度？')) return;
+  doneMap = {};
+  saveState();
+  renderAll();
+}
+
+function setWaveFilter(wId) {
+  activeWave = (activeWave === wId) ? 'ALL' : wId;
+  renderAll();
+}
+
+function setRepoFilter(r, btn) {
+  activeRepo = r;
+  btn.parentElement.querySelectorAll('.pill-btn').forEach(b => {
+    if (['全部仓库','Soul','Sanbao','Sage-2.0','跨仓协同'].includes(b.innerText)) b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  renderWPs();
+}
+
+function toggleAllDetails(open) {
+  document.querySelectorAll('.wp').forEach(el => el.classList.toggle('open', open));
+}
+
+function openMainTab(tabId, btn) {
+  document.querySelectorAll('.ntab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+function repoBadge(r) {
+  if (r === 'Soul') return '<span class="tag t-soul">仓库2 · Soul</span>';
+  if (r === 'Sanbao') return '<span class="tag t-sanbao">仓库1 · Sanbao</span>';
+  if (r === 'Sage-2.0') return '<span class="tag t-store">仓库3 · Sage-2.0</span>';
+  return '<span class="tag t-joint">三仓协同</span>';
+}
+
+function renderWaveStrip() {
+  const strip = document.getElementById('waveStrip');
+  strip.innerHTML = '';
+  const totalDone = WPS.filter(w => doneMap[w.id]).length;
+  document.getElementById('progText').innerText = `${totalDone} / ${WPS.length} (${Math.round(totalDone/WPS.length*100)}%)`;
+  document.getElementById('progFill').style.width = `${(totalDone/WPS.length*100).toFixed(1)}%`;
+
+  WAVES.forEach(w => {
+    const list = WPS.filter(x => x.wave === w.id);
+    const done = list.filter(x => doneMap[x.id]).length;
+    const pct = Math.round(done / list.length * 100);
+    const card = document.createElement('div');
+    card.className = 'wcard' + (activeWave === w.id ? ' active' : '');
+    card.onclick = () => setWaveFilter(w.id);
+    card.innerHTML = `
+      <div class="wcard-top"><span>${w.name}</span><span class="wcard-time mono">${w.time}</span></div>
+      <div class="wcard-name mono" style="font-size:11.5px;color:#1e40af">${w.train} · ${done}/${list.length} 完成</div>
+      <div class="wcard-kpi">${w.kpi}</div>
+      <div class="wcard-bar"><div style="width:${pct}%"></div></div>
+    `;
+    strip.appendChild(card);
+  });
+}
+
+function renderWPs() {
+  const q = (document.getElementById('wpSearch')?.value || '').trim().toLowerCase();
+  const container = document.getElementById('wpContainer');
+  container.innerHTML = '';
+
+  WAVES.filter(w => activeWave === 'ALL' || w.id === activeWave).forEach(w => {
+    const items = WPS.filter(x => {
+      if (x.wave !== w.id) return false;
+      if (activeRepo !== 'ALL' && x.repo !== activeRepo) return false;
+      if (!q) return true;
+      const hay = `${x.id} ${x.title} ${x.repo} ${x.fixes} ${x.files} ${x.iface} ${x.cmd}`.toLowerCase();
+      return hay.includes(q);
+    });
+    if (!items.length) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'wave-section';
+    const doneCnt = items.filter(x => doneMap[x.id]).length;
+    sec.innerHTML = `
+      <div class="wave-banner ${w.cls}">
+        <div>
+          <div style="font-size:15.5px;font-weight:800">${w.name} <span class="mono" style="font-size:12px;color:#475569;margin-left:6px">${w.time} · ${w.train}</span></div>
+          <div style="font-size:12.5px;color:#475569;margin-top:2px">${w.desc}</div>
+        </div>
+        <span class="tag ${doneCnt===items.length?'t-ok':'t-dep'}">${doneCnt} / ${items.length} 完成</span>
+      </div>
+    `;
+
+    const grid = document.createElement('div');
+    grid.className = 'wp-grid';
+    items.forEach(x => {
+      const isDone = !!doneMap[x.id];
+      const card = document.createElement('div');
+      card.className = 'wp' + (isDone ? ' done' : '');
+      card.innerHTML = `
+        <div class="wp-head" onclick="this.parentElement.classList.toggle('open')">
+          <input type="checkbox" class="wp-chk" ${isDone?'checked':''} onclick="toggleDone('${x.id}', event)" />
+          <span class="wp-id mono">${x.id}</span>
+          <span class="wp-title">${x.title}</span>
+          <div class="wp-meta">
+            ${repoBadge(x.repo)}
+            <span class="tag t-dep">依赖: ${x.deps.join(', ')}</span>
+            <span class="tag t-p0">闭环: ${x.fixes}</span>
+          </div>
+        </div>
+        <div class="wp-body">
+          <div class="detail-grid">
+            <div class="dbox"><h5>精确改动文件清单</h5><div>${x.files}</div></div>
+            <div class="dbox"><h5>核心接口 / 契约规格</h5><div>${x.iface}</div></div>
+          </div>
+          <div class="cmd-box"><span style="color:#94a3b8;font-weight:700">验证命令与预期：</span><code>${x.cmd}</code></div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    sec.appendChild(grid);
+    container.appendChild(sec);
+  });
+}
+
+function renderAll() { renderWaveStrip(); renderWPs(); }
+renderAll();
+</script>
+</body>
+</html>

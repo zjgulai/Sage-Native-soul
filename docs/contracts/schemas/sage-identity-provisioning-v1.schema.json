@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:identity-provisioning:v1",
+  "title": "Sage Desktop Silent Identity Provisioning & Rate-Limit Contract v1 (D-69 / D-70 / D-86 #7)",
+  "description": "将 D-69 桌面首登静默建档与防滥用限流散文契约机器化：明确 email_verified / phone_verified 校验规则、IP（3/h·10/d）与设备指纹（2/d）限流、Retry-After 响应头及已绑定用户常态读豁免（F5）。",
+  "contract_version": "1.2",
+  "metadata": {
+    "status": "stable",
+    "created": "2026-12-21",
+    "updated": "2026-12-21",
+    "decisions": ["D-69", "D-70", "D-86", "D-87"],
+    "source_of_truth": "docs/contracts/schemas/sage-identity-provisioning-v1.schema.json"
+  },
+  "rate_limit_policy": {
+    "ip_hourly_max": 3,
+    "ip_daily_max": 10,
+    "device_daily_max": 2,
+    "linked_steady_read_consumes_quota": false,
+    "throttled_http_status": 429,
+    "throttled_error_code": "PROVISIONING_RATE_LIMITED",
+    "retry_after_header_required": true
+  },
+  "$defs": {
+    "IdpClaims": {
+      "type": "object",
+      "required": ["iss", "sub", "email_verified", "phone_verified"],
+      "properties": {
+        "iss": {"type": "string", "format": "uri", "minLength": 8},
+        "sub": {"type": "string", "minLength": 1, "maxLength": 128},
+        "email": {"type": ["string", "null"]},
+        "email_verified": {"type": "boolean"},
+        "phone_number": {"type": ["string", "null"]},
+        "phone_verified": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "ProvisioningContext": {
+      "type": "object",
+      "required": ["already_linked", "client_ip_hash", "device_fingerprint_hash", "ip_hour_count", "ip_day_count", "device_day_count"],
+      "properties": {
+        "already_linked": {"type": "boolean"},
+        "client_ip_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "device_fingerprint_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "ip_hour_count": {"type": "integer", "minimum": 0},
+        "ip_day_count": {"type": "integer", "minimum": 0},
+        "device_day_count": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "ProvisioningOutcome": {
+      "type": "object",
+      "required": ["decision", "http_status", "consumes_quota", "created_personal_account"],
+      "properties": {
+        "decision": {"enum": ["allow_existing", "provision_personal", "fallback_browser_first", "rate_limited"]},
+        "http_status": {"enum": [200, 403, 429]},
+        "error_code": {"enum": [null, "desktop-account-not-linked", "PROVISIONING_RATE_LIMITED"]},
+        "retry_after_seconds": {"type": ["integer", "null"], "minimum": 1},
+        "consumes_quota": {"type": "boolean"},
+        "created_personal_account": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"decision": {"const": "rate_limited"}}},
+          "then": {
+            "required": ["error_code", "retry_after_seconds"],
+            "properties": {
+              "http_status": {"const": 429},
+              "error_code": {"const": "PROVISIONING_RATE_LIMITED"},
+              "retry_after_seconds": {"type": "integer", "minimum": 1},
+              "created_personal_account": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"decision": {"const": "allow_existing"}}},
+          "then": {
+            "properties": {
+              "http_status": {"const": 200},
+              "consumes_quota": {"const": false},
+              "created_personal_account": {"const": false}
+            }
+          }
+        }
+      ]
+    },
+    "ProvisioningDecisionRecord": {
+      "type": "object",
+      "required": ["schema_version", "case_id", "claims", "context", "outcome"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "case_id": {"type": "string", "minLength": 1},
+        "claims": {"$ref": "#/$defs/IdpClaims"},
+        "context": {"$ref": "#/$defs/ProvisioningContext"},
+        "outcome": {"$ref": "#/$defs/ProvisioningOutcome"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/$defs/ProvisioningDecisionRecord"
+}

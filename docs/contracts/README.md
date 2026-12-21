@@ -5,18 +5,18 @@ module: integration
 topic: cross-product-contracts
 status: stable
 created: 2026-12-18
-updated: 2026-12-19
+updated: 2026-12-21
 owner: self
 source: human+ai
 ---
 
 # 跨产品契约之家
 
-[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68) 裁定：`Sage.app`（`Sanbao`）、`Sage Store`（`Sage-2.0`）与灵魂仓（`Sage-Native-soul`）之间的跨产品机器契约，唯一真源在本目录。散文标准、ADR 与产品仓实现代码仅作背景或消费端实现；发生冲突时一律以本目录的 JSON Schema、规则集与黄金测试夹具为准。
+[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68) 与 [D-87](../decisions/D-87-constitution-unification.md) 裁定：`Sage.app`（`Sanbao`）、`Sage Store`（`Sage-2.0`）与灵魂仓（`Sage-Native-soul`）之间的跨产品机器契约，唯一真源在本目录。当前契约纪元：**`Epoch v1.3`**（`sage-contracts-pin-v1.1`）。散文标准、ADR 与产品仓实现代码仅作背景或消费端实现；发生冲突时一律以本目录的 JSON Schema、注册表、规则集、目录基线与黄金测试夹具为准。
 
-本目录只冻结跨端接口形状、状态机枚举、身份与账务上下文策略、确定性核算 I/O、卖家脱敏规则与标准拒绝码，不构成生产运行证据，也不授予修改下游产品源码、生产发布或执行真实外部经营动作的权限。
+本目录只冻结跨端接口形状、状态机枚举、身份与账务上下文策略、确定性核算 I/O、卖家脱敏规则、商业定价与兼容矩阵、五段机器追溯总账及全域错误码闭表，不构成生产运行证据，也不授予修改下游产品源码、生产发布或执行真实外部经营动作的权限。
 
-## 文件清单（18 份受锁契约文件 + 契约锁清单）
+## 文件清单（36 份受锁契约文件 + 契约锁清单）
 
 | 文件 | 类型 | 内容与决策锚点 | 状态 |
 |---|---|---|---|
@@ -38,9 +38,27 @@ source: human+ai
 | `bindings/capability-binding.v1.json` | Binding | 首链最小绑定集：AGT-006/023/030 9 槽、6 个可运行工作流、受控上传通道与 Shopify 只读连接，绑定不可变 `seat_id` 与 5 类归口桶 | stable，v1 |
 | `bindings/seat-bindings.v1.json` | Binding | 首链席位绑定与三大冷启动行业包（`[5, 5, 6]` 核心必选 `all` + 阶段二 `optional` 席位）权威清单；锁定 `seat_id` 为唯一跨仓连接主键，`store_seat_ref` 标注为内部弃用兼容桥接键 | stable，v1 |
 | `desktop-identity-provisioning-v1.md` | Prose | 桌面首登静默建档与身份/租户/账号合并契约（`contract_version: "1.0"`）；对应 D-69/D-70/D-86 #6-#7 | stable，v1 |
-| `contracts-pin.json` | Pin | 全部 18 份契约文件的版本与精确 SHA-256 锁清单；`Sage` 与 `Sage-2.0` 仓根各持一份同步 pin | stable，清单 |
+| `registries/sage-commercial-catalog-purchase-2026-12.v1.schema.json` | Schema | `UD-29 / purchase-2026-12` 商业目录、单位经济与三开关拆耦 Schema（`Epoch v1.2`） | stable，v1.2 |
+| `registries/sage-commercial-catalog-purchase-2026-12.v1.json` | Registry | 冻结 5 档 SaaS 套餐 + 4 档点数包、汇率 `7.30`、成本红线 `<= ¥0.025`、退款锁与运行时配置模板 | stable，v1.2 |
+| `registries/sage-compatibility-matrix-v1.schema.json` | Schema | 三仓版本兼容矩阵、可挂载引擎接口白名单与 90 天过渡时钟 Schema | stable，v1.2 |
+| `registries/sage-compatibility-matrix-v1.json` | Registry | `Epoch 1.2` 最低桌面版本 `0.2.11`、14 个可挂载引擎接口白名单及 90 天过渡截止日（`TR-*`） | stable，v1.2 |
+| `registries/sage-error-codes-v1.json` | Registry | 全域错误码闭表（131 码，合并桌面 Bearer、AccessPlan/Receipt、Replay、核算器与治理溢出码） | stable，v1.2 |
+| `schemas/sage-identity-provisioning-v1.schema.json` | Schema | `D-69` 桌面首登静默建档与防滥用限流机器 Schema（IP 3/h·10/d、设备 2/d、已绑定稳态读豁免） | stable，v1.2 |
+| `fixtures/identity-provisioning/contract.fixtures.json` | Fixture | `D-69` 静默建档 4 正 + 2 反黄金测试夹具（含 F5 已绑定稳态读豁免与 429 `Retry-After`） | stable，v1.2 |
+| `schemas/sage-bindings-v1.schema.json` | Schema | 校验 `capability-binding.v1.json` 与 `seat-bindings.v1.json` 的 Draft 2020-12 Schema | stable，v1.2 |
+| `schemas/capability-trace-manifest-v1.schema.json` | Schema | 五段机器追溯总账 Schema（108 项能力 × 契约 × 双仓模块 × 证据态） | stable，v1.3 |
+| `bindings/capability-trace-manifest.v1.json` | Binding | 108 项原子能力五段机器追溯真源，由 `scripts/check-trace-chain.mjs` 双向验真 | stable，v1.3 |
+| `bindings/capability-binding.v2.json` | Binding | 六类扩展资产（skill / knowledge_base / workbench / extension_package）机读绑定通道，清除 `n/a` 占位 | stable，v2.0 |
+| `schemas/sage-operating-scope-v1.schema.json` | Schema | 六维经营范围元组 `OperatingScope` 机器 Schema（禁真实 ASIN） | stable，v1.3 |
+| `schemas/sage-acceptance-ledger-v1.schema.json` | Schema | 端到端场景验收台账 Schema（区分自动沙盒验证态与真人独立验收签认态） | stable，v1.3 |
+| `schemas/sage-governance-signoff-v1.schema.json` | Schema | `ORV-*` 三权五门官方评审单与 `DR-01..17` 合成测试数据集 Schema | stable，v1.3 |
+| `catalogs/experts-53.v1.json` | Catalog | 3+50（53 席）行业标准专家机读名录 | stable，v1.3 |
+| `catalogs/duty-slots.v1.json` | Catalog | 首链 9 槽、D-59 确认槽与 MGT P0 9 补证槽机读清单 | stable，v1.3 |
+| `catalogs/seller-taxonomy-117.v1.json` | Catalog | 10 类卖家经营目录 × 13 条价值流 × 3 套冷启动包机读真源 | stable，v1.3 |
+| `catalogs/work-packages-138.v1.json` | Catalog | 首批 18 工作包非空依赖图（解决 `GAP-19`）与 138 包总览 | stable，v1.3 |
+| `contracts-pin.json` | Pin | 全部 36 份契约文件的版本、`schema_ref` 与精确 SHA-256 锁清单（`sage-contracts-pin-v1.1` / `Epoch 1.3`）；`Sage` 与 `Sage-2.0` 仓根各持一份同步 pin | stable，清单 |
 
-可执行校验器：`scripts/check-contracts.mjs`（支持 `--self-test` 内存篡改反向自测）与 `scripts/dev/dev-check.sh`。接口 owner：Sage 侧周健、Store 侧李梁（D-68 / D-86 #19 共签；接口 owner 不参与同版本独立验收签认）。
+可执行校验器：`scripts/check-contracts.mjs`（支持 `--self-test` 内存篡改反向自测）与 `scripts/dev/dev-check.sh`。接口 owner：Sage 侧周健、Store 侧平台接口主责（依 `D-87.4` 与独立验收人李梁严格拆离，见 [raci-roster.yaml](../governance/raci-roster.yaml)）。
 
 ## 版本与向后兼容承诺
 

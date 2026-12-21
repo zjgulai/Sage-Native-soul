@@ -1,0 +1,145 @@
+{
+  "contract": "sage-identity-provisioning-v1",
+  "contract_version": "1.2",
+  "notice": "D-69 桌面首登静默建档与防滥用限流合成黄金夹具（含 F5 已绑定稳态读豁免与 429 Retry-After 强校验）。",
+  "valid_cases": [
+    {
+      "id": "prov-linked-steady-read-exempt-f5",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-linked-steady-read-exempt-f5",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-existing-01",
+          "email": "member@example.test",
+          "email_verified": true,
+          "phone_number": null,
+          "phone_verified": false
+        },
+        "context": {
+          "already_linked": true,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "ip_hour_count": 20,
+          "ip_day_count": 50,
+          "device_day_count": 20
+        },
+        "outcome": {
+          "decision": "allow_existing",
+          "http_status": 200,
+          "error_code": null,
+          "retry_after_seconds": null,
+          "consumes_quota": false,
+          "created_personal_account": false
+        }
+      }
+    },
+    {
+      "id": "prov-first-login-verified-email-silent-create",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-first-login-verified-email-silent-create",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-new-01",
+          "email": "new.seller@example.test",
+          "email_verified": true,
+          "phone_number": null,
+          "phone_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "device_fingerprint_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+          "ip_hour_count": 0,
+          "ip_day_count": 0,
+          "device_day_count": 0
+        },
+        "outcome": {
+          "decision": "provision_personal",
+          "http_status": 200,
+          "error_code": null,
+          "retry_after_seconds": null,
+          "consumes_quota": true,
+          "created_personal_account": true
+        }
+      }
+    },
+    {
+      "id": "prov-unverified-contact-browser-first-fallback",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-unverified-contact-browser-first-fallback",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-unverified-01",
+          "email": "unverified@example.test",
+          "email_verified": false,
+          "phone_number": null,
+          "phone_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+          "device_fingerprint_hash": "6666666666666666666666666666666666666666666666666666666666666666",
+          "ip_hour_count": 1,
+          "ip_day_count": 1,
+          "device_day_count": 1
+        },
+        "outcome": {
+          "decision": "fallback_browser_first",
+          "http_status": 403,
+          "error_code": "desktop-account-not-linked",
+          "retry_after_seconds": null,
+          "consumes_quota": true,
+          "created_personal_account": false
+        }
+      }
+    },
+    {
+      "id": "prov-ip-hourly-limit-429-retry-after",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-ip-hourly-limit-429-retry-after",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-burst-04",
+          "email": "burst@example.test",
+          "email_verified": true,
+          "phone_number": null,
+          "phone_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "7777777777777777777777777777777777777777777777777777777777777777",
+          "device_fingerprint_hash": "8888888888888888888888888888888888888888888888888888888888888888",
+          "ip_hour_count": 3,
+          "ip_day_count": 3,
+          "device_day_count": 1
+        },
+        "outcome": {
+          "decision": "rate_limited",
+          "http_status": 429,
+          "error_code": "PROVISIONING_RATE_LIMITED",
+          "retry_after_seconds": 3600,
+          "consumes_quota": false,
+          "created_personal_account": false
+        }
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "invalid-linked-read-consuming-quota",
+      "base": "prov-linked-steady-read-exempt-f5",
+      "mutations": [{"op": "set", "path": ["outcome", "consumes_quota"], "value": true}],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-429-missing-retry-after",
+      "base": "prov-ip-hourly-limit-429-retry-after",
+      "mutations": [{"op": "set", "path": ["outcome", "retry_after_seconds"], "value": null}],
+      "expect": "fail"
+    }
+  ]
+}

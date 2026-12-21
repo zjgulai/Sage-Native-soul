@@ -21,7 +21,7 @@
       "供给准入七维门禁（GATE-ADM-7D）",
       "运行就绪七维门禁（GATE-RUN-7D）"
     ],
-    "pinned_contracts": 18,
+    "pinned_contracts": 36,
     "cold_start_required_seats": [5, 5, 6],
     "core_entities": 25,
     "atomic_capabilities": 108,

@@ -3,14 +3,14 @@
   "$id": "urn:sage:contracts:desktop-bearer:v1",
   "title": "Sage 桌面 Bearer 契约 v1",
   "description": "桌面 App 与 Store 之间 /api/desktop/* 的机器可读契约：身份来源、scope 归属、读资源与动作、拒绝码闭表。契约描述已裁定的目标状态，并逐端点标注当前实现落差；契约通过不代表运行放行。",
-  "contract_version": "1.1",
+  "contract_version": "1.2",
   "matter_ref_pattern": "^#?([A-Z]{1,4}-\\d{1,6})$",
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
-    "updated": "2026-12-19",
-    "owner": "Sage 接口 owner 周健 / Store 接口 owner 李梁 共签（D-68 / D-86 #19）",
-    "decisions": ["D-68", "D-69", "D-70", "D-71", "D-74", "D-85", "D-86"],
+    "updated": "2026-12-21",
+    "owner": "Sage 接口 owner 周健 / Store 平台接口主责 共签（D-68 / D-86 #19 / D-87.4；严禁独立验收人兼任）",
+    "decisions": ["D-68", "D-69", "D-70", "D-71", "D-74", "D-85", "D-86", "D-87"],
     "source_of_truth": "本文件；散文契约 drafts/restricted-deploy/desktop-bearer-contract.md 与 docs/specs/2026-11-25-account-identity-contract.md 仅作背景，冲突以本文件为准。",
     "evidence_boundary": "静态契约。不含运行证据；当前实现落差见各端点 scope_status 与 implementation。"
   },
@@ -50,6 +50,18 @@
         "required": "conditional",
         "format": "string",
         "notes": "访问计划回执等动作按端点要求；重复键冲突返回 IDEMPOTENCY_CONFLICT。"
+      },
+      {
+        "name": "X-Sage-Desktop-Version",
+        "required": "recommended",
+        "format": "semver",
+        "notes": "桌面端出货版本协商头（如 0.2.11）；低于兼容矩阵下限时服务端返回 426 HOST_VERSION_UNSUPPORTED。"
+      },
+      {
+        "name": "X-Sage-Contract-Epoch",
+        "required": "recommended",
+        "format": "string",
+        "notes": "消费端锁定的 Soul 契约纪元（当前 1.2）；跨代不兼容时返回 426 UPGRADE_REQUIRED。"
       }
     ]
   },
@@ -301,6 +313,7 @@
       "account_context_policy": "required_fail_closed",
       "account_context_status": "transitional_legacy_code"
     },
+    {"resource": "access-plan-artifact", "kind": "read", "method": "GET", "path": "/api/desktop/store/access-plans/{plan_code}/artifacts/{slug}", "scope": "desktop.store", "scope_current": "desktop.store", "scope_status": "aligned", "account": "required", "account_context_policy": "required_fail_closed", "account_context_status": "aligned", "request": "拉取已授权 AccessPlan 对应资产的签名载荷（.sagepack / SKILL.md）与 sha256 校验元数据。", "success": "200 signed artifact payload", "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-expired", "desktop-token-scope-denied", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH", "ACCESS_PLAN_NOT_FOUND", "NOT_FOUND", "HOST_VERSION_UNSUPPORTED", "UPGRADE_REQUIRED"]},
     {
       "resource": "open-website",
       "kind": "action",
@@ -392,6 +405,7 @@
       "account_context_policy": "required_fail_closed",
       "account_context_status": "transitional_legacy_code"
     },
+    {"resource": "store-draft-copy", "kind": "action", "method": "POST", "path": "/api/desktop/store/drafts/{draft_id}/copy", "scope": "desktop.store", "scope_current": "desktop.store", "scope_status": "aligned", "account": "required", "account_context_policy": "required_fail_closed", "account_context_status": "transitional_legacy_code", "request": "draft_id 为 UUID；复制已复核草稿并返回可粘贴正文。", "success": "200 {draft:{id, title, body, expert_id, state}}", "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-expired", "desktop-token-scope-denied", "ACCOUNT_REQUIRED", "ACCOUNT_UNAVAILABLE", "NOT_FOUND", "REVIEW_REQUIRED", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"]},
     {
       "resource": "knowledge-validate-range",
       "kind": "action",
@@ -405,8 +419,8 @@
       "success": "200 validated range",
       "implementation": {
         "decision": "D-71",
-        "current": "实际按 desktop.commerce.read 鉴权；未校验 owner/billing_admin；未写审计事件。",
-        "required_until_issued": ["owner/billing_admin 角色校验", "审计事件", "desktop.governance.write 签发后停止接受旧 scope"]
+        "current": "W0-05 已补齐非个人库/全局 owner|billing_admin 校验与 AuditEvent 落盘；待 Wave 2 签发 desktop.governance.write 后停止接受旧 scope。",
+        "required_until_issued": ["desktop.governance.write 签发后停止接受旧 scope（过渡截止 2027-03-21）"]
       },
       "refusal_codes": ["desktop-auth-unconfigured", "desktop-bearer-required", "desktop-token-malformed", "desktop-token-expired", "desktop-token-scope-denied", "desktop-account-not-linked", "desktop-account-ambiguous", "desktop-account-disabled", "ACCOUNT_REQUIRED", "ACCOUNT_FORBIDDEN", "ROLE_FORBIDDEN", "desktop-content-type-required", "desktop-request-too-large", "desktop-request-invalid", "knowledge-base-not-found", "knowledge-sage-pack-read-only", "knowledge-scope-denied", "knowledge-write-not-granted", "knowledge-range-connection-mismatch", "knowledge-range-mode-invalid", "knowledge-range-containers-invalid", "knowledge-range-containers-required", "ACCOUNT_CONTEXT_REQUIRED", "ACCOUNT_MISMATCH"],
       "account_context_policy": "required_fail_closed",
@@ -540,6 +554,7 @@
     {"code": "desktop-token-audience-mismatch", "http": 401, "envelopes": ["refused"], "when": "aud 不包含配置 audience。"},
     {"code": "desktop-token-client-mismatch", "http": 401, "envelopes": ["refused"], "when": "client_id 与配置 client id 不一致。"},
     {"code": "desktop-token-expired", "http": 401, "envelopes": ["refused"], "when": "exp 超过 60 秒时钟偏移后已过期。"},
+    {"code": "desktop-token-revoked", "http": 401, "envelopes": ["refused"], "when": "D-72：令牌 jti 或用户 subject 已被 DesktopTokenRevocation 即时吊销（1 秒内生效）。"},
     {"code": "desktop-token-not-yet-valid", "http": 401, "envelopes": ["refused"], "when": "nbf 超过 60 秒时钟偏移后仍未生效。"},
     {"code": "desktop-token-scope-denied", "http": 403, "envelopes": ["refused"], "when": "token scope 不包含该端点声明的 scope。"},
     {"code": "desktop-account-not-linked", "http": 403, "envelopes": ["refused"], "when": "(iss, sub) 没有 ExternalIdentity；当前不自动建档（D-69 待实现）。"},
@@ -615,7 +630,15 @@
     {"code": "MATTER_ALREADY_BOUND", "http": 409, "envelopes": ["error"], "when": "该运行已绑定其他事项引用，不可覆写。"},
     {"code": "MATTER_BINDING_NOT_FOUND", "http": 404, "envelopes": ["error"], "when": "该运行尚未绑定任何事项引用。"},
     {"code": "INDEPENDENT_RECIPIENT_REQUIRED", "http": 409, "envelopes": ["error"], "when": "运行发起人或事项绑定发起人不得自行确认接收验收。"},
-    {"code": "RUN_NOT_DELIVERED", "http": 409, "envelopes": ["error"], "when": "仅已交付且尚在留存期内的运行允许绑定事项。"}
+    {"code": "RUN_NOT_DELIVERED", "http": 409, "envelopes": ["error"], "when": "仅已交付且尚在留存期内的运行允许绑定事项。"},
+    {"code": "UPGRADE_REQUIRED", "http": 426, "envelopes": ["error", "refused"], "when": "桌面契约纪元低于服务端最低支持纪元，须升级客户端。"},
+    {"code": "HOST_VERSION_UNSUPPORTED", "http": 426, "envelopes": ["error", "refused"], "when": "X-Sage-Desktop-Version 低于兼容矩阵最低允许版本，须升级桌面宿主。"},
+    {"code": "TERMS_VERSION_MISMATCH", "http": 409, "envelopes": ["error", "refused"], "when": "下单或购点提交的购买条款版本键与当前冻结条款（purchase-2026-12）不一致。"},
+    {"code": "SEPARATION_OF_DUTIES_VIOLATION", "http": 409, "envelopes": ["error"], "when": "三权分离评审中提交人、独立验证人与发布决断人存在同人兼任。"},
+    {"code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED", "http": 409, "envelopes": ["error"], "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门。"},
+    {"code": "operation-step-not-retryable", "http": 409, "envelopes": ["refused"], "when": "操作步骤非 failed 或 retryable_single_step=false，禁止重试。"},
+    {"code": "operation-reconcile-not-required", "http": 409, "envelopes": ["refused"], "when": "操作无 unknown_timeout 步骤，无需执行对账。"},
+    {"code": "operation-reconcile-inconclusive", "http": 409, "envelopes": ["refused"], "when": "对账后外部连接器仍处 unavailable/unknown_timeout，禁止冒进重试。"}
   ],
   "$defs": {
     "MatterRef": {

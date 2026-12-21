@@ -4,14 +4,14 @@
   "title": "Sage 事项与工单双层事件导出及 RG-01～RG-07 重放门禁契约 v1",
   "description": "Sage 本机事项事件导出、观察期计时器、结果复核记录、双层闭环（事项 9 态 + 工单 8 阶段 + 9 类治理/独立复核/风险承接/补偿回退/结算对账/即时撤权事件）以及七大端到端回放门禁（RG-01～RG-07）的机器可读契约。event_types 保留本机 15 类核心 BusinessMatterEvent 向后兼容，governance_event_types 与 $defs.GateReplayBundle 扩展覆盖全量七大门禁。契约通过不代表生产迁移运行证据。",
   "$ref": "#/$defs/MatterExport",
-  "contract_version": "1.0",
+  "contract_version": "1.2",
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
-    "updated": "2026-12-19",
-    "owner": "Sage 接口 owner 周健 / Store 接口 owner 李梁 共签（D-68 / D-86 #19）",
-    "decisions": ["D-02", "D-18", "D-26", "D-51", "D-53", "D-60", "D-68", "D-85", "D-86"],
-    "source_of_truth": "本文件；核心事项流对齐 Sage apps/sage-shell/src/domain/business-matter.ts，七大回放门禁对齐全景架构与 PRD 总纲 §5.4 / §7.2。",
+    "updated": "2026-12-21",
+    "owner": "Sage 接口 owner 周健 / Store 平台接口主责 共签（D-68 / D-86 #19 / D-87.4；严禁独立验收人兼任）",
+    "decisions": ["D-02", "D-18", "D-26", "D-51", "D-53", "D-60", "D-68", "D-85", "D-86", "D-87"],
+    "source_of_truth": "本文件；核心事项流对齐 Sage apps/sage-shell/src/domain/business-matter.ts，七大业务宪法重放门禁（RG-01..07）与五项运行时接入门禁（RT-01..05）依 D-87.1 / D-87.2 拆号统一。",
     "evidence_boundary": "静态契约与合成黄金 fixture。不含真实企业数据、签名或迁移运行证据。",
     "note": "事件 payload 以 canonical JSON（键排序、无多余空白）编码后计算 payload_sha256；stream_digest 对按 stream_version 顺序拼接的 canonical JSON 字节计算 sha256。"
   },
@@ -44,6 +44,29 @@
     "closed",
     "stopped"
   ],
+  "canonical_matter_lifecycle_states": [
+    "draft",
+    "initiated",
+    "in_progress",
+    "delivered_observing",
+    "outcome_reviewed_met",
+    "outcome_reviewed_missed",
+    "closed_with_obligations",
+    "fully_settled",
+    "reopened",
+    "legacy_delivery_completed"
+  ],
+  "legacy_to_canonical_matter_state_map": {
+    "draft": "draft",
+    "clarifying": "initiated",
+    "authorized": "initiated",
+    "executing": "in_progress",
+    "delivering": "delivered_observing",
+    "observing": "delivered_observing",
+    "outcome_review_due": "delivered_observing",
+    "closed": "fully_settled",
+    "stopped": "closed_with_obligations"
+  },
   "case_stage_states": [
     "intake",
     "evidence_check",
@@ -53,6 +76,39 @@
     "dispatched",
     "reconciled",
     "accepted_or_rolled_back"
+  ],
+  "canonical_case_stage_states": [
+    "STG-01",
+    "STG-02",
+    "STG-03",
+    "STG-04",
+    "STG-05",
+    "STG-06",
+    "STG-07",
+    "STG-08"
+  ],
+  "legacy_to_canonical_case_stage_map": {
+    "intake": "STG-01",
+    "evidence_check": "STG-02",
+    "plan_drafted": "STG-03",
+    "independent_review": "STG-04",
+    "approval_gate": "STG-05",
+    "dispatched": "STG-06",
+    "reconciled": "STG-07",
+    "accepted_or_rolled_back": "STG-08"
+  },
+  "case_exception_states": [
+    "none",
+    "waiting",
+    "rework_required",
+    "frozen"
+  ],
+  "orchestration_event_types": [
+    "case-created",
+    "case-assigned",
+    "case-exception-raised",
+    "case-exception-cleared",
+    "matter-reopened"
   ],
   "governance_event_types": [
     "case-stage-transitioned",
@@ -148,6 +204,38 @@
       "blocking_error_codes": ["non-canonical-payload", "duplicate-event-id", "semantic-replay-failed"]
     }
   ],
+  "runtime_admission_gates": [
+    {
+      "gate_id": "RT-01",
+      "legacy_rg_alias": "RG-02",
+      "name": "GATE-RUN-7D 运行就绪七维门禁与 partial_blocked 派发拦截",
+      "blocking_error_codes": ["gate-run-7d-unmet-dispatch"]
+    },
+    {
+      "gate_id": "RT-02",
+      "legacy_rg_alias": "RG-04",
+      "name": "外部写超时未知禁止盲重试（先对账后决策）",
+      "blocking_error_codes": ["unreconciled-unknown-timeout-retry", "missing-compensation-or-rollback-trail"]
+    },
+    {
+      "gate_id": "RT-03",
+      "legacy_rg_alias": "RG-05",
+      "name": "D08-01 即时撤权与高危急停后禁止继续派发",
+      "blocking_error_codes": ["post-revocation-execution-forbidden"]
+    },
+    {
+      "gate_id": "RT-04",
+      "legacy_rg_alias": "RG-06",
+      "name": "StoreRun 停跑状态与额度释额双事实独立对账",
+      "blocking_error_codes": ["stop-and-quota-release-conflated"]
+    },
+    {
+      "gate_id": "RT-05",
+      "legacy_rg_alias": "RG-07",
+      "name": "Canonical JSON 摘要防篡改与幂等重放",
+      "blocking_error_codes": ["non-canonical-payload", "duplicate-event-id", "semantic-replay-failed"]
+    }
+  ],
   "outcome_review_event_type": "matter-outcome-reviewed",
   "observation_window_default_days": 14,
   "$defs": {
@@ -165,11 +253,26 @@
     "GateId": {
       "enum": ["RG-01", "RG-02", "RG-03", "RG-04", "RG-05", "RG-06", "RG-07"]
     },
+    "RuntimeGateId": {
+      "enum": ["RT-01", "RT-02", "RT-03", "RT-04", "RT-05"]
+    },
     "MatterLifecycleState": {
       "enum": ["draft", "clarifying", "authorized", "executing", "delivering", "observing", "outcome_review_due", "closed", "stopped"]
     },
+    "CanonicalMatterLifecycleState": {
+      "enum": ["draft", "initiated", "in_progress", "delivered_observing", "outcome_reviewed_met", "outcome_reviewed_missed", "closed_with_obligations", "fully_settled", "reopened", "legacy_delivery_completed"]
+    },
     "CaseStageState": {
       "enum": ["intake", "evidence_check", "plan_drafted", "independent_review", "approval_gate", "dispatched", "reconciled", "accepted_or_rolled_back"]
+    },
+    "CanonicalCaseStageState": {
+      "enum": ["STG-01", "STG-02", "STG-03", "STG-04", "STG-05", "STG-06", "STG-07", "STG-08"]
+    },
+    "CaseExceptionState": {
+      "enum": ["none", "waiting", "rework_required", "frozen"]
+    },
+    "OrchestrationEventType": {
+      "enum": ["case-created", "case-assigned", "case-exception-raised", "case-exception-cleared", "matter-reopened"]
     },
     "CoreEventType": {
       "enum": [

@@ -3,7 +3,7 @@
   "$id": "urn:sage:contracts:d04-05-seller-sanitization:v1",
   "title": "Sage D04-05 卖家视角禁用内部标识符机器规则集 Schema v1",
   "description": "定义卖家公开 UI、Store 公开静态路由与卖家可见 API 响应必须服务端物理剥离的内部产研/治理/净室标识符正则规则集与正反校验样本结构。",
-  "contract_version": "1.0",
+  "contract_version": "1.2",
   "$defs": {
     "SanitizationRule": {
       "type": "object",
@@ -16,8 +16,13 @@
             "expert_and_duty_code",
             "governance_and_work_package",
             "legacy_agent_and_source_repo",
-            "clean_room_and_customer_asin"
+            "clean_room_and_customer_asin",
+            "internal_protocol_and_billing_metric"
           ]
+        },
+        "severity": {
+          "enum": ["hard_block", "ui_warning"],
+          "description": "D-87.7 两档处置：hard_block 服务端物理剥离/CI 阻断；ui_warning 卖家 UI 提示避免技术行话。"
         },
         "pattern": {"type": "string", "minLength": 1},
         "flags": {"type": "string", "pattern": "^[imu]*$"},
@@ -66,7 +71,7 @@
   "required": ["contract", "contract_version", "decision_refs", "enforcement_mode", "rules", "clean_samples", "blocked_samples"],
   "properties": {
     "contract": {"const": "sage-d04-05-seller-sanitization-v1"},
-    "contract_version": {"const": "1.0"},
+    "contract_version": {"enum": ["1.0", "1.2"]},
     "updated_at": {"type": "string"},
     "decision_refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
     "enforcement_mode": {"const": "server_side_physical_strip_and_ci_gate"},

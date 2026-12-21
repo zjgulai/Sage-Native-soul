@@ -22,6 +22,7 @@ from pathlib import Path
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 
 ROOT_FILES: tuple[str, ...] = (
+    "CONSTITUTION.md",
     "CONTEXT.md",
     "README.md",
     "AGENTS.md",
@@ -32,15 +33,19 @@ DOCS_SUBDIRS: tuple[str, ...] = (
     "api",
     "architecture",
     "contracts",
+    "decisions",
+    "governance",
     "integration",
     "product",
+    "specs",
     "workflows",
 )
 
-DRAFTS_SUBDIRS: tuple[str, ...] = (
-    "docs",
-    "analysis",
+DOCS_TOP_FILES: tuple[str, ...] = (
+    "constitution-manifest.json",
 )
+
+ARCHIVE_DRAFTS_BASE = "https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/"
 
 EXCLUDED_NAMES: frozenset[str] = frozenset({
     "tmp",
@@ -58,11 +63,11 @@ EXCLUDED_NAMES: frozenset[str] = frozenset({
 EXCLUDED_SUFFIXES: tuple[str, ...] = (".pyc", ".pyo", ".pyd")
 
 ROOT_BOUND_TARGETS: tuple[str, ...] = (
+    "CONSTITUTION.md",
     "CONTEXT.md",
     "README.md",
     "AGENTS.md",
     "LICENSE",
-    "drafts/",
     "docs/",
 )
 
@@ -98,6 +103,21 @@ def rewrite_portal_root_links(html_text: str) -> str:
     return out
 
 
+def rewrite_archived_drafts_links(text: str) -> str:
+    """Convert any residual relative `drafts/` links inside emitted Pages docs to archive URLs."""
+    text = re.sub(
+        r"(\]\()(?:\.\./)*drafts/([^)#\s]+)(#[^)\s]*)?(\))",
+        lambda m: f"{m.group(1)}{ARCHIVE_DRAFTS_BASE}{m.group(2)}{m.group(3) or ''}{m.group(4)}",
+        text,
+    )
+    text = re.sub(
+        r"""(\b(?:href|src)=["'])(?:\.\./)*drafts/([^"'#\s]+)(#[^"'\s]*)?(["'])""",
+        lambda m: f"{m.group(1)}{ARCHIVE_DRAFTS_BASE}{m.group(2)}{m.group(3) or ''}{m.group(4)}",
+        text,
+    )
+    return text
+
+
 def rewrite_hoisted_docs_links(text: str, depth_under_docs: int) -> str:
     """Adapt `../../<root_target>` links when `docs/<subdir>/...` is mirrored at `<site>/<subdir>/...`."""
     old_prefix = "../" * (depth_under_docs + 1)
@@ -107,7 +127,7 @@ def rewrite_hoisted_docs_links(text: str, depth_under_docs: int) -> str:
     html_pat = re.compile(r"""(\b(?:href|src)=["'])""" + re.escape(old_prefix) + f"({targets_alt})")
     out = md_pat.sub(r"\1" + new_prefix + r"\2", text)
     out = html_pat.sub(r"\1" + new_prefix + r"\2", out)
-    return out
+    return rewrite_archived_drafts_links(out)
 
 
 def validate_output_path(root: Path, out_dir: Path) -> None:
@@ -157,13 +177,27 @@ def build_site(root: Path, out_dir: Path) -> dict[str, object]:
     write_bytes(out_dir / "docs" / "index.html", portal_text.encode("utf-8"))
     write_bytes(out_dir / "index.html", rewrite_portal_root_links(portal_text).encode("utf-8"))
 
-    # 3. All `docs/<subdir>/**` at both `<site>/docs/<subdir>/**` (verbatim) and `<site>/<subdir>/**` (hoisted)
+    # 2b. Top-level docs JSON manifests (e.g. constitution-manifest.json)
+    for fname in DOCS_TOP_FILES:
+        src = root / "docs" / fname
+        if src.is_file():
+            copy_verbatim(src, out_dir / "docs" / fname)
+            copy_verbatim(src, out_dir / fname)
+
+    # 3. All `docs/<subdir>/**` at both `<site>/docs/<subdir>/**` and `<site>/<subdir>/**` (hoisted)
+    # Note: `docs/contracts/**` is always copied verbatim to preserve contracts-pin.json SHA-256 100%.
     for subdir in DOCS_SUBDIRS:
         src_base = root / "docs" / subdir
         for src_file in iter_clean_files(src_base):
             rel_in_subdir = src_file.relative_to(src_base)
-            # Verbatim under `<site>/docs/<subdir>/...` (preserves contracts-pin.json SHA-256 100%)
-            copy_verbatim(src_file, out_dir / "docs" / subdir / rel_in_subdir)
+            if subdir != "contracts" and src_file.suffix in (".md", ".html"):
+                raw_text = src_file.read_text(encoding="utf-8")
+                write_bytes(
+                    out_dir / "docs" / subdir / rel_in_subdir,
+                    rewrite_archived_drafts_links(raw_text).encode("utf-8"),
+                )
+            else:
+                copy_verbatim(src_file, out_dir / "docs" / subdir / rel_in_subdir)
 
             # Hoisted compatibility mirror under `<site>/<subdir>/...`
             hoisted_dest = out_dir / subdir / rel_in_subdir
@@ -177,12 +211,7 @@ def build_site(root: Path, out_dir: Path) -> dict[str, object]:
             else:
                 copy_verbatim(src_file, hoisted_dest)
 
-    # 4. Public drafts (`drafts/docs/**` and `drafts/analysis/**`)
-    for subdir in DRAFTS_SUBDIRS:
-        src_base = root / "drafts" / subdir
-        for src_file in iter_clean_files(src_base):
-            rel = src_file.relative_to(src_base)
-            copy_verbatim(src_file, out_dir / "drafts" / subdir / rel)
+    # 4. Physical isolation (W1-03): `drafts/` is intentionally NOT copied into public Pages `_site`.
 
     # 5. Disable Jekyll processing on GitHub Pages
     write_bytes(out_dir / ".nojekyll", b"")

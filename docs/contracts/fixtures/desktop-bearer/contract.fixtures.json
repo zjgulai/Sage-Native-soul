@@ -1,6 +1,6 @@
 {
   "contract": "sage-desktop-bearer-v1",
-  "contract_version": "1.1",
+  "contract_version": "1.2",
   "notice": "共享合成 fixture。Sage 端用它验证 cloud-commerce 请求/动作语法；Store 端用它验证路由、scope 与拒绝信封。grammar=desktop-bearer 的用例只验证契约形状，不进入 cloud-commerce 语法。不代表运行证据。",
   "cases": [
     {
@@ -36,6 +36,8 @@
         "accepted": false
       }
     },
+    {"id": "read-access-plan-artifact", "op": "read", "grammar": "desktop-bearer", "input": {"resource": "access-plan-artifact", "planCode": "AP-20261219-0001", "slug": "voc-opportunity-insight"}, "expect": {"accepted": true}},
+    {"id": "action-store-draft-copy-v12", "op": "action", "grammar": "desktop-bearer", "input": {"action": "store-draft-copy", "draftId": "33333333-3333-4333-8333-333333333333"}, "expect": {"accepted": true}},
     {
       "id": "read-billing",
       "op": "read",
@@ -678,7 +680,9 @@
         "code": "RUN_NOT_DELIVERED",
         "envelope": "error"
       }
-    }
+    },
+    {"id": "error-host-version-unsupported", "body": {"error": {"code": "HOST_VERSION_UNSUPPORTED", "message": "请升级至 Sage 0.2.11 及以上版本"}}, "expect": {"code": "HOST_VERSION_UNSUPPORTED", "envelope": "error"}},
+    {"id": "error-terms-version-mismatch", "body": {"error": {"code": "TERMS_VERSION_MISMATCH", "message": "请确认最新购买条款 purchase-2026-12"}}, "expect": {"code": "TERMS_VERSION_MISMATCH", "envelope": "error"}}
   ],
   "matter_ref_cases": [
     {

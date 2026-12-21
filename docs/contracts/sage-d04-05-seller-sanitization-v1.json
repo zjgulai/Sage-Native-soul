@@ -1,8 +1,8 @@
 {
   "contract": "sage-d04-05-seller-sanitization-v1",
-  "contract_version": "1.0",
-  "updated_at": "2026-12-19",
-  "decision_refs": ["D-63", "D-67", "D-68", "D-73", "D-78", "D-86"],
+  "contract_version": "1.2",
+  "updated_at": "2026-12-21",
+  "decision_refs": ["D-63", "D-67", "D-68", "D-73", "D-78", "D-86", "D-87"],
   "enforcement_mode": "server_side_physical_strip_and_ci_gate",
   "rules": [
     {
@@ -144,10 +144,65 @@
     {
       "rule_id": "RULE-REAL-ASIN-LITERAL",
       "category": "clean_room_and_customer_asin",
+      "severity": "hard_block",
       "pattern": "\\bB0[A-Z0-9]{8}\\b",
       "flags": "",
       "forbidden_scope": "seller_public_ui_and_api",
       "replacement_guidance": "公开目录与样例一律使用脱敏合成 SKU 短码（如 SKU-DEMO-01）。"
+    },
+    {
+      "rule_id": "RULE-OFFICIAL-REVIEW-ID",
+      "category": "governance_and_work_package",
+      "severity": "hard_block",
+      "pattern": "\\bORV-\\d{8}-[A-Z0-9-]+\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "内部三权分离官方评审单号严禁暴露给卖家公开面。"
+    },
+    {
+      "rule_id": "RULE-INTERNAL-FLOW-ID",
+      "category": "internal_route_and_domain",
+      "severity": "hard_block",
+      "pattern": "\\bFLOW-[A-Z0-9-]+\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "展示标准业务工作流中文/英文名称，隐藏内部 FLOW-* 编排编号。"
+    },
+    {
+      "rule_id": "RULE-MGT-SKILL-SLOT-ID",
+      "category": "expert_and_duty_code",
+      "severity": "hard_block",
+      "pattern": "\\bSKILL-MGT-\\d+-[A-Z0-9-]+\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "管理层治理补证槽编号仅限内部使用，严禁出现在卖家面。"
+    },
+    {
+      "rule_id": "RULE-SOURCE-CATALOG-ID",
+      "category": "legacy_agent_and_source_repo",
+      "severity": "hard_block",
+      "pattern": "\\bSRC-\\d{3,4}\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "外部筛选矩阵来源编号（SRC-*）严禁暴露至卖家公开面。"
+    },
+    {
+      "rule_id": "RULE-INTERNAL-COST-MICROS",
+      "category": "internal_protocol_and_billing_metric",
+      "severity": "hard_block",
+      "pattern": "\\bcost_micros\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "内部微元成本字段严禁泄漏；卖家面仅展示标准 Credits 或人民币含税报价。"
+    },
+    {
+      "rule_id": "RULE-INTERNAL-PROTOCOL-JARGON",
+      "category": "internal_protocol_and_billing_metric",
+      "severity": "ui_warning",
+      "pattern": "\\b(?:MCP|JSON-RPC|Cordis)\\b",
+      "flags": "",
+      "forbidden_scope": "seller_public_ui_and_api",
+      "replacement_guidance": "面向卖家的说明与界面文案应替换为「工具服务 / 桌面运行引擎」，避免底层协议缩写。"
     }
   ],
   "clean_samples": [
@@ -175,6 +230,12 @@
     {"id": "block-legacy-agent", "sample_text": "调用旧版 SV-Agent 与 AD-Growth 投放引擎", "expected_rule_ids": ["RULE-LEGACY-AGENT-BRAND"]},
     {"id": "block-p2s-repo", "sample_text": "方法抽取自 paper_to_skills 候选库", "expected_rule_ids": ["RULE-INTERNAL-SOURCE-REPO"]},
     {"id": "block-cleanroom-red", "sample_text": "引用 SRC-015 与 BOS 众智之门字段", "expected_rule_ids": ["RULE-CLEANROOM-RED-SOURCE"]},
-    {"id": "block-real-asin", "sample_segments": ["对标竞品 ", "B0", "SYNTH009", " 评论转化表现"], "expected_rule_ids": ["RULE-REAL-ASIN-LITERAL"]}
+    {"id": "block-real-asin", "sample_segments": ["对标竞品 ", "B0", "SYNTH009", " 评论转化表现"], "expected_rule_ids": ["RULE-REAL-ASIN-LITERAL"]},
+    {"id": "block-orv-review", "sample_text": "该工作流由 ORV-20261219-001 审核放行", "expected_rule_ids": ["RULE-OFFICIAL-REVIEW-ID"]},
+    {"id": "block-flow-id", "sample_text": "执行主链路编排 FLOW-VOC-SHOPIFY-01", "expected_rule_ids": ["RULE-INTERNAL-FLOW-ID"]},
+    {"id": "block-mgt-skill-slot", "sample_text": "管理层补证槽 SKILL-MGT-001-02 待验", "expected_rule_ids": ["RULE-MGT-SKILL-SLOT-ID"]},
+    {"id": "block-source-catalog-id", "sample_text": "方法来源矩阵编号 SRC-042 尚未采用", "expected_rule_ids": ["RULE-SOURCE-CATALOG-ID"]},
+    {"id": "block-cost-micros", "sample_text": "底层推理成本 cost_micros 折算明细", "expected_rule_ids": ["RULE-INTERNAL-COST-MICROS"]},
+    {"id": "block-protocol-jargon", "sample_text": "请检查 Cordis 与 MCP 的 JSON-RPC 通道", "expected_rule_ids": ["RULE-INTERNAL-PROTOCOL-JARGON"]}
   ]
 }

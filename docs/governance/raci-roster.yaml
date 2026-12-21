@@ -1,0 +1,70 @@
+# Sage Tri-Repo RACI & Separation-of-Duties Roster (D-64 / D-77 / D-87.4)
+# Enforces strict separation: interface_owners ∩ independent_verifiers == empty set per release train.
+
+schema_version: "1.0"
+updated_at: "2026-12-21"
+authority_refs:
+  - "D-64"
+  - "D-77"
+  - "D-86#13"
+  - "D-87.4"
+
+separation_invariants:
+  require_disjoint_owner_and_verifier: true
+  require_distinct_store_official_review_staff_count: 3
+  forbid_same_session_self_signoff: true
+
+repo_dris:
+  soul:
+    repo: "zjgulai/Sage-Native-soul"
+    role: "constitution_and_contracts_owner"
+    dri_id: "person:founder-soul-maintainer"
+    display_name: "创始人 / 灵魂仓维护人"
+  sanbao:
+    repo: "zjgulai/Sanbao"
+    role: "desktop_maker_and_integration_owner"
+    dri_id: "person:zhou-jian"
+    display_name: "周健（Jian Zhou）"
+  sage_store:
+    repo: "zjgulai/Sage-2.0"
+    role: "store_platform_interface_owner"
+    dri_id: "person:store-backend-lead"
+    display_name: "Store 平台接口主责（待实名登记，严禁与独立验收人同人）"
+    note: "按 D-87.4 强制与独立验收人李梁拆离，不再由独立验收人兼任 Store 接口 owner。"
+
+release_train_roles:
+  active_train: "train/2026.12-r0"
+  interface_owners:
+    - "person:founder-soul-maintainer"
+    - "person:zhou-jian"
+    - "person:store-backend-lead"
+  independent_verifiers:
+    - "person:li-liang"
+  verifier_profiles:
+    "person:li-liang":
+      display_name: "李梁"
+      scope:
+        - "D-67 oral-relayed written re-signoff (WP-D03-01, WP-D03-02, WP-D04-05)"
+        - "D-78 WP-D01-06 7-field clean-room review signoff"
+        - "D-76 8-scenario acceptance verification"
+      conflict_rule: "不得在同班列车担任任一被测仓制作主责、契约修改人或 Store 接口 owner"
+
+store_official_review_is_staff_policy:
+  endpoint: "/internal/store-official/"
+  db_constraints:
+    - "submitted_by != verified_by"
+    - "verified_by != decided_by"
+    - "submitted_by != decided_by"
+  slots:
+    submitted_by:
+      role: "capability_producer_staff"
+      assigned_person_id: "person:zhou-jian"
+      prod_staff_account_status: "pending_wave2_provisioning"
+    verified_by:
+      role: "independent_verifier_staff"
+      assigned_person_id: "person:li-liang"
+      prod_staff_account_status: "pending_wave2_provisioning"
+    decided_by:
+      role: "release_authority_staff"
+      assigned_person_id: "person:founder-soul-maintainer"
+      prod_staff_account_status: "pending_wave2_provisioning"

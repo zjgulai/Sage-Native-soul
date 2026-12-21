@@ -1,0 +1,27 @@
+{
+  "contract": "sage-catalog-work-packages-138-v1",
+  "contract_version": "1.3",
+  "updated_at": "2026-12-21",
+  "summary": {"business_workpackages": 116, "dev10_platform_packages": 16, "first_chain_concurrent_packages": 6, "total_tracked": 138},
+  "gap_19_resolved": true,
+  "first_wave_18_packages": [
+    {"wp_id": "WP-D01-01", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["D-69", "D-70"], "title": "企业租户治理单元与主体上下文"},
+    {"wp_id": "WP-D01-06", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D01-01", "D-78"], "title": "多渠道经营状态只读聚合（Clean-Room 替代）"},
+    {"wp_id": "WP-D02-01", "wave": "W1", "owner_repo": "Sage-2.0", "depends_on": ["WP-D01-01"], "title": "六类能力目录与显式缺口治理"},
+    {"wp_id": "WP-D03-01", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D01-01"], "title": "经营事项事件存储与重放内核"},
+    {"wp_id": "WP-D03-02", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D03-01"], "title": "工单交付验收与事项结果复核分离"},
+    {"wp_id": "WP-D04-01", "wave": "W1", "owner_repo": "Sage-2.0", "depends_on": ["WP-D02-01"], "title": "工业级图文内容合规审核工作流"},
+    {"wp_id": "WP-D04-02", "wave": "W1", "owner_repo": "Sage-2.0", "depends_on": ["WP-D02-01"], "title": "公开评论情绪与 VOC 机会洞察工作流"},
+    {"wp_id": "WP-D04-03", "wave": "W1", "owner_repo": "Sage-2.0", "depends_on": ["WP-D02-01"], "title": "跨平台公开市场数据采集工作流"},
+    {"wp_id": "WP-D04-04", "wave": "W1", "owner_repo": "Sage-2.0", "depends_on": ["WP-D02-01"], "title": "广告归因异动只读诊断工作流"},
+    {"wp_id": "WP-D04-05", "wave": "W1", "owner_repo": "tri-repo", "depends_on": ["WP-D02-01", "D-68"], "title": "D04-05 卖家面 24 规则零泄漏脱敏门禁"},
+    {"wp_id": "WP-D05-01", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D03-01"], "title": "3+50 不可变席位 ID 与职责槽映射"},
+    {"wp_id": "WP-D05-02", "wave": "W2", "owner_repo": "Sanbao", "depends_on": ["WP-D05-01", "WP-D04-05"], "title": "冷启动三套 [5,5,6] 专家技能包"},
+    {"wp_id": "WP-D06-01", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D01-01"], "title": "K0-K8 知识中心与 sage_pack 只读挂载"},
+    {"wp_id": "WP-D07-01", "wave": "W2", "owner_repo": "Sage-2.0", "depends_on": ["WP-D04-02", "WP-D08-01"], "title": "voc_dataset 受控上传与脱敏校验"},
+    {"wp_id": "WP-D08-01", "wave": "W1", "owner_repo": "tri-repo", "depends_on": ["WP-D01-01", "D-74"], "title": "AccessPlan / AccessReceipt 协议防火墙与签名挂载"},
+    {"wp_id": "WP-D08-02", "wave": "W2", "owner_repo": "Sage-2.0", "depends_on": ["WP-D08-01"], "title": "三权五门 /internal/store-official/ 供给激活闸门"},
+    {"wp_id": "WP-D09-01", "wave": "W1", "owner_repo": "Sanbao", "depends_on": ["WP-D03-01"], "title": "四大跨境确定性 BigInt/Decimal 核算器"},
+    {"wp_id": "WP-D10-01", "wave": "W1", "owner_repo": "tri-repo", "depends_on": ["WP-D01-01", "WP-D08-01"], "title": "端云 Bearer v1.2 / D-69/71/72 鉴权与版本协商"}
+  ]
+}

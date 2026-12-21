@@ -36,7 +36,7 @@ source: human+ai
 |---|---|---|
 | Sage 本地仓 | 初次 `e24bd216fba68c7c7dcf684b5db614f8e0a00906`；补核 `b8e9c0d5ecedcdb568aee84058fa3e3cfe97e729`，两次工作区均不干净 | 下列8个定向文件与补核 HEAD 一致，两个提交间这些文件无差异；不代表全仓未变化或 App 已构建 |
 | AD-Growth 本地仓 | `409f303499ef2e3ae3a390be1892588364b69901`，初次读取时工作区干净 | 本地源码快照，不等于公开源、远程部署或商家接入版本 |
-| 本仓契约包 | [Schema](store-contracts/store-contracts-schema-draft-20261216.json)、[样例](store-contracts/store-contracts-examples-draft-20261216.json)、[校验记录](store-contracts/store-contracts-validation-draft-20261216.json) | 设计与纯合成静态证据，不是运行资产或真实服务 |
+| 本仓契约包 | [Schema](../../docs/contracts/sage-store-registration-access-v1.schema.json)、[样例](../../docs/contracts/sage-store-registration-access-v1.examples.json)、[校验记录](../../docs/contracts/sage-store-registration-access-v1.validation.json) | 设计与纯合成静态证据，不是运行资产或真实服务 |
 | Store 历史页面 | 2026-12-15 目录快照（本地临时取证，不随站点发布） | 当时 8 个筹备条目、0 个已上架；本轮未重新访问现站 |
 
 来源核对不使用客户凭据、不启动服务或测试。若后续核对观察到不同 HEAD，应保留不同观察点并检查相关文件，不将不同修订合并为同一冻结测试版本。

@@ -14,6 +14,12 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import {
+  EPOCH_ALL_PINNED_FILES,
+  EPOCH_ALL_SCHEMAS,
+  evaluateReplayStreamInvariants,
+  verifyEpoch12Contracts,
+} from './contracts/epoch12-checks.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIR = join(ROOT, 'docs/contracts')
@@ -36,21 +42,10 @@ const SANITIZE_SCHEMA = 'sage-d04-05-seller-sanitization-v1.schema.json'
 const SANITIZE_RULESET = 'sage-d04-05-seller-sanitization-v1.json'
 const CAPABILITY_BINDING = 'bindings/capability-binding.v1.json'
 const SEAT_BINDINGS = 'bindings/seat-bindings.v1.json'
-const IDENTITY_PROSE = 'desktop-identity-provisioning-v1.md'
 const CONTRACTS_PIN = 'contracts-pin.json'
 
-const ALL_SCHEMAS = [
-  REG_SCHEMA, BEARER_SCHEMA, REPLAY_SCHEMA, ACCESS_PLAN_SCHEMA,
-  ACCESS_RECEIPT_SCHEMA, CALC_SCHEMA, SANITIZE_SCHEMA,
-]
-
-const ALL_PINNED_FILES = [
-  REG_SCHEMA, REG_EXAMPLES, REG_VALIDATION,
-  BEARER_SCHEMA, BEARER_FIXTURES, REPLAY_SCHEMA, REPLAY_FIXTURES,
-  ACCESS_PLAN_SCHEMA, ACCESS_PLAN_FIXTURES, ACCESS_RECEIPT_SCHEMA, ACCESS_RECEIPT_FIXTURES,
-  CALC_SCHEMA, CALC_FIXTURES, SANITIZE_SCHEMA, SANITIZE_RULESET,
-  CAPABILITY_BINDING, SEAT_BINDINGS, IDENTITY_PROSE,
-]
+const ALL_SCHEMAS = EPOCH_ALL_SCHEMAS
+const ALL_PINNED_FILES = EPOCH_ALL_PINNED_FILES
 
 let failures = 0
 function check(name, fn) {
@@ -121,30 +116,8 @@ export function evaluateAccountContextCase(schema, testCase) {
   return { accepted: true }
 }
 
-export function evaluateReplayGateSemanticViolation(gateSpec, violationPayload) {
-  if (violationPayload.caseCompletedClaimedAsMatterOutcomeWithoutReview === true) {
-    return 'work-order-conflated-as-matter-outcome'
-  }
-  if (violationPayload.runtime_gate_7d) {
-    const allGreen = Object.values(violationPayload.runtime_gate_7d).every((v) => v === true)
-    if (!allGreen && violationPayload.dispatchedAnyway === true) return 'gate-run-7d-unmet-dispatch'
-  }
-  if (violationPayload.producerId && violationPayload.producerId === violationPayload.reviewerId) {
-    return 'self-review-forbidden'
-  }
-  if (violationPayload.reconciledFirst === false && violationPayload.retriedWithNewIdempotencyKey === true) {
-    return 'unreconciled-unknown-timeout-retry'
-  }
-  if (typeof violationPayload.postRevocationDispatches === 'number' && violationPayload.postRevocationDispatches > 0) {
-    return 'post-revocation-execution-forbidden'
-  }
-  if (violationPayload.dualFactsSeparated === false) {
-    return 'stop-and-quota-release-conflated'
-  }
-  if (violationPayload.canonicalDigestTampered === true) {
-    return 'non-canonical-payload'
-  }
-  return null
+export function evaluateReplayGateSemanticViolation(gateSpec, violationPayload, baseBundle = null) {
+  return evaluateReplayStreamInvariants(baseBundle ?? { gate_id: gateSpec?.gate_id, events: [] }, violationPayload)
 }
 
 export function scanSellerText(rules, text) {
@@ -156,7 +129,7 @@ export function scanSellerText(rules, text) {
   return matched
 }
 
-check('README.md lists all 18 contract files, contracts-pin.json, migration guide and checker', () => {
+check('README.md lists all contract files, contracts-pin.json, migration guide and checker', () => {
   const file = join(DIR, 'README.md')
   assert(existsSync(file), 'missing docs/contracts/README.md')
   const text = readFileSync(file, 'utf8')
@@ -166,7 +139,7 @@ check('README.md lists all 18 contract files, contracts-pin.json, migration guid
   return `${ALL_PINNED_FILES.length} contracts documented`
 })
 
-check('all 7 contract schemas are JSON Schema 2020-12 with unique $id and local $refs only', () => {
+check('all contract schemas are JSON Schema 2020-12 with unique $id and local $refs only', () => {
   const ids = new Set()
   for (const name of ALL_SCHEMAS) {
     const schema = readJson(name)
@@ -234,12 +207,12 @@ print(json.dumps({'total': len(examples['cases']), 'mismatches': mismatches}))
   return `${res.total}/80 structural expectations matched`
 })
 
-check('desktop-bearer v1.1 enforces account_context_policy, bootstrap discovery and refusal closed set', () => {
+check('desktop-bearer v1.2 enforces account_context_policy, bootstrap discovery and refusal closed set', () => {
   const schema = readJson(BEARER_SCHEMA)
   const fixtures = readJson(BEARER_FIXTURES)
   assert(schema.$id === 'urn:sage:contracts:desktop-bearer:v1', 'unexpected $id')
-  assert(schema.contract_version === '1.1', 'contract_version must be 1.1')
-  assert(fixtures.contract_version === '1.1', 'fixture contract_version must be 1.1')
+  assert(schema.contract_version === '1.2', 'contract_version must be 1.2')
+  assert(fixtures.contract_version === '1.2', 'fixture contract_version must be 1.2')
   const scopes = schema.scopes?.map((s) => s.name) ?? []
   for (const s of ['desktop.commerce.read', 'desktop.store', 'desktop.governance.write']) {
     assert(scopes.includes(s), `missing scope ${s}`)
@@ -247,7 +220,7 @@ check('desktop-bearer v1.1 enforces account_context_policy, bootstrap discovery 
   const eps = schema.endpoints ?? []
   const reads = eps.filter((e) => e.kind === 'read').length
   const actions = eps.filter((e) => e.kind === 'action').length
-  assert(reads === 12 && actions === 13, `expected 12 reads + 13 actions, got ${reads} + ${actions}`)
+  assert(reads === 13 && actions === 14, `expected 13 reads + 14 actions, got ${reads} + ${actions}`)
   const byResource = new Map(eps.map((e) => [e.resource, e]))
   assert(byResource.get('store-accounts')?.account_context_policy === 'bootstrap_discovery_no_header', 'store-accounts must be bootstrap_discovery_no_header')
   assert(byResource.get('billing')?.account_context_policy === 'required_fail_closed', 'billing must be required_fail_closed')
@@ -379,14 +352,24 @@ print(json.dumps({
   assert(traversedGovEvents.size === 9, `expected all 9 governance event types covered across RG bundles, got ${traversedGovEvents.size}`)
 
   const badBundles = fixtures.rg_gate_bundles.invalid_gate_replays
+  const validById = new Map(fixtures.rg_gate_bundles.valid_gate_replays.map((b) => [b.bundle_id, b]))
+  for (const bundle of fixtures.rg_gate_bundles.valid_gate_replays) {
+    const cleanVerdict = evaluateReplayStreamInvariants(bundle)
+    assert(cleanVerdict === null, `${bundle.bundle_id}: valid stream rejected with ${cleanVerdict}`)
+  }
   assert(badBundles.length >= 7, 'expected >=7 negative gate replay bundles')
   for (const bad of badBundles) {
     const spec = gateSpecs.get(bad.gate_id)
-    const code = evaluateReplayGateSemanticViolation(spec, bad.semantic_violation)
+    const code = evaluateReplayGateSemanticViolation(spec, bad.semantic_violation, validById.get(bad.base_bundle_id))
     assert(code === bad.expected_blocking_code, `${bad.id}: expected ${bad.expected_blocking_code}, got ${code}`)
     assert(spec.blocking_error_codes.includes(code), `${bad.id}: ${code} not declared in ${bad.gate_id}`)
   }
-  return `${res.exports} MatterExports + ${res.gate_valid} RG-01..07 positive + ${badBundles.length} RG blocking negatives`
+  assert(schema.canonical_matter_lifecycle_states?.length === 10, 'expected 9+1 canonical_matter_lifecycle_states')
+  assert(schema.canonical_case_stage_states?.length === 8, 'expected 8 STG-01..08 canonical_case_stage_states')
+  assert(schema.orchestration_event_types?.length === 5, 'expected 5 orchestration_event_types')
+  assert(schema.runtime_admission_gates?.length === 5, 'expected 5 RT-01..05 runtime_admission_gates')
+  assert(fixtures.rt_gate_bundles?.gates?.length === 5, 'expected 5 RT-01..05 rt_gate_bundles')
+  return `${res.exports} MatterExports + ${res.gate_valid} RG + 5 RT + ${badBundles.length} blocking negatives`
 })
 
 check('access-plan v1 + access-receipt v1 unify 5 buckets, SeatId regex, semantic interfaces & canonical digests', () => {
@@ -509,13 +492,16 @@ for x in fixtures['valid_invocations']:
         continue
     inp, out = rec['inputs'], rec['outputs']
     kind = rec['calculator_kind']
+    exp_map = schema.get('currency_minor_exponents', {})
+    minor_scale = Decimal(10) ** int(exp_map.get(rec['currency'], 2))
     if kind == 'gross_margin_breakeven_roas':
         price = Decimal(inp['selling_price'])
         costs = sum(Decimal(inp.get(k, '0')) for k in ('landed_cogs', 'platform_referral_fee', 'fulfillment_fee', 'return_reserve'))
         gp = (price - costs).quantize(Decimal('0.01'))
         gm = (gp / price * Decimal('100')).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP)
         roas = (price / gp).quantize(Decimal('0.0001'), rounding=ROUND_HALF_UP)
-        if Decimal(out['gross_profit_before_ad']) != gp or Decimal(out['gross_margin_pct']) != gm or Decimal(out['breakeven_roas']) != roas:
+        exp_minor = int((gp * minor_scale).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+        if Decimal(out['gross_profit_before_ad']) != gp or out['gross_profit_minor_units'] != exp_minor or Decimal(out['gross_margin_pct']) != gm or Decimal(out['breakeven_roas']) != roas:
             errs.append(f"math_margin:{x['id']}")
     elif kind == 'first_leg_dimensional_freight':
         dim_w = (Decimal(inp['carton_length']) * Decimal(inp['carton_width']) * Decimal(inp['carton_height']) / Decimal(inp['dimensional_divisor'])).quantize(Decimal('0.0001'))
@@ -561,7 +547,7 @@ print(json.dumps({'valid': len(fixtures['valid_invocations']), 'invalid': len(fi
   return `${res.valid} golden math vectors + ${res.invalid} negative vectors`
 })
 
-check('d04-05-seller-sanitization v1 schema + 18 regex rules + clean/blocked samples validate', () => {
+check('d04-05-seller-sanitization v1.2 schema + 24 regex rules + clean/blocked samples validate', () => {
   const ruleset = readJson(SANITIZE_RULESET)
   const py = String.raw`
 import json, sys
@@ -575,7 +561,7 @@ print(json.dumps({'errs': errs}))
   assert(res.errs.length === 0, `sanitization schema errors: ${res.errs.join('; ')}`)
 
   const ruleIds = new Set(ruleset.rules.map((r) => r.rule_id))
-  assert(ruleIds.size === 18, `expected 18 unique sanitization rules, got ${ruleIds.size}`)
+  assert(ruleIds.size === 24, `expected 24 unique sanitization rules, got ${ruleIds.size}`)
   for (const sample of ruleset.clean_samples) {
     const hits = scanSellerText(ruleset.rules, sample.sample_text)
     assert(hits.length === 0, `clean sample ${sample.id} hit rules: ${hits.join(',')}`)
@@ -589,8 +575,12 @@ print(json.dumps({'errs': errs}))
       coveredRules.add(want)
     }
   }
-  assert(coveredRules.size === 18, `expected all 18 rules covered by blocked_samples, got ${coveredRules.size}`)
+  assert(coveredRules.size === 24, `expected all 24 rules covered by blocked_samples, got ${coveredRules.size}`)
   return `${ruleset.rules.length} rules / ${ruleset.clean_samples.length} clean / ${ruleset.blocked_samples.length} blocked`
+})
+
+check('Epoch v1.2 registries, identity-provisioning, bindings schemas & cross-contract invariants validate', () => {
+  return verifyEpoch12Contracts({ dir: DIR, runPythonJson, assert, readJson })
 })
 
 check('capability-binding + seat-bindings v1 enforce immutable SeatId regex & [5,5,6] cold-start bundles', () => {
@@ -625,7 +615,9 @@ check('capability-binding + seat-bindings v1 enforce immutable SeatId regex & [5
 
 check('contracts-pin.json covers 100% of docs/contracts files and SHA-256 hashes match exactly', () => {
   const pin = readJson(CONTRACTS_PIN)
-  assert(pin.pin_format === 'sage-contracts-pin-v1', 'pin_format mismatch')
+  const manifest = JSON.parse(readFileSync(join(ROOT, 'docs/constitution-manifest.json'), 'utf8'))
+  assert(pin.pin_format === 'sage-contracts-pin-v1.1', 'pin_format mismatch')
+  assert(pin.contract_epoch === manifest.contract_epoch, `contract_epoch mismatch (${pin.contract_epoch} != ${manifest.contract_epoch})`)
   assert(pin.contracts.length === ALL_PINNED_FILES.length, `expected ${ALL_PINNED_FILES.length} pinned files, got ${pin.contracts.length}`)
 
   const pinnedSet = new Set()

@@ -1,6 +1,6 @@
 {
   "contract": "sage-deterministic-calculators-v1",
-  "contract_version": "1.0",
+  "contract_version": "1.2",
   "notice": "四大跨境确定性核算器黄金测试向量：正向样例由 Python decimal.Decimal 精确交叉验算，负向样例验证二进制浮点注入、缺币种/单位、缺输入编造估算值及允许 LLM 心算均被硬性拦截。",
   "valid_invocations": [
     {
@@ -191,6 +191,37 @@
           "total_quote_amount": "30120.00",
           "total_quote_minor_units": 3012000,
           "landed_unit_cost": "25.1000"
+        }
+      }
+    },
+    {
+      "id": "calc-margin-jpy-zero-exponent",
+      "record": {
+        "schema_version": "1.0",
+        "invocation_id": "calc-inv-007",
+        "calculator_kind": "gross_margin_breakeven_roas",
+        "formula_version": "calc-margin-roas-v1.0.0",
+        "currency": "JPY",
+        "unit_declarations": {"quantity_unit": "piece"},
+        "llm_freehand_arithmetic_allowed": false,
+        "input_snapshot_sha256": "7070707070707070707070707070707070707070707070707070707070707070",
+        "inputs": {
+          "selling_price": "5000",
+          "landed_cogs": "1800",
+          "platform_referral_fee": "750",
+          "fulfillment_fee": "350",
+          "return_reserve": "100",
+          "min_target_margin_pct": "35.0000"
+        },
+        "verdict": "PASS",
+        "reason_code": "OK",
+        "missing_fields": [],
+        "outputs": {
+          "gross_profit_before_ad": "2000.00",
+          "gross_profit_minor_units": 2000,
+          "gross_margin_pct": "40.0000",
+          "breakeven_roas": "2.5000",
+          "meets_target_margin": true
         }
       }
     }

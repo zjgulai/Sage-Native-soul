@@ -3,15 +3,34 @@
   "$id": "urn:sage:contracts:deterministic-calculators:v1",
   "title": "Sage 四大跨境确定性核算器工具契约 v1",
   "description": "覆盖 ① 毛利与保本 ROAS（gross_margin_breakeven_roas）、② 头程材积重与阶梯运费（first_leg_dimensional_freight）、③ 平台 Listing 硬性合规尺寸/阈值（listing_compliance_threshold）、④ 1688 阶梯采购报价（tiered_1688_procurement_quote）四类核心跨境计算的机器可读契约。强制显式币种/物理单位、十进制精确字符串或最小货币整数（严禁二进制浮点近似）、公式版本戳以及 PASS | FAIL | INDETERMINATE_MISSING_INPUT 三态裁决（缺输入严禁 LLM 或工具编造估算值）。",
-  "contract_version": "1.0",
+  "contract_version": "1.2",
   "metadata": {
     "status": "stable",
     "created": "2026-12-19",
-    "updated": "2026-12-19",
-    "owner": "Sage 接口 owner 周健 / Store 接口 owner 李梁 共签（D-68）",
-    "decisions": ["D-12", "D-24", "D-60", "D-68", "D-85", "D-86"],
+    "updated": "2026-12-21",
+    "owner": "Sage 接口 owner 周健 / Store 平台接口主责 共签（D-68 / D-87.4）",
+    "decisions": ["D-12", "D-24", "D-60", "D-68", "D-85", "D-86", "D-87"],
     "source_of_truth": "docs/contracts/sage-deterministic-calculators-v1.schema.json",
     "evidence_boundary": "静态工具 I/O 契约与黄金测试向量；不代表生产计费或真实店铺结算。"
+  },
+  "rounding_mode": "ROUND_HALF_UP",
+  "interval_semantics": "closed_lower_closed_upper_first_match",
+  "currency_minor_exponents": {
+    "USD": 2,
+    "EUR": 2,
+    "GBP": 2,
+    "CNY": 2,
+    "JPY": 0,
+    "CAD": 2,
+    "AUD": 2,
+    "KRW": 0,
+    "VND": 0
+  },
+  "formula_specifications": {
+    "gross_margin_breakeven_roas": "gp = round2(selling_price - sum(costs)); minor = round_exp(gp, currency); gm_pct = round4(gp / selling_price * 100); breakeven_roas = round4(selling_price / gp)",
+    "first_leg_dimensional_freight": "dim_w = round4(L*W*H/divisor); chg_w = max(dim_w, actual_w); tot_w = round4(chg_w*carton_count); tot_amt = round2(tot_w*rate + surcharge); minor = round_exp(tot_amt, currency)",
+    "listing_compliance_threshold": "lpg = longest + 2*(mid + shortest); breach iff longest > max_longest or lpg > max_lpg or weight > max_weight or title_len > max_title_len",
+    "tiered_1688_procurement_quote": "sub = round2(qty*unit_price); tot = round2(sub + mold_fee + domestic_fee); landed = round4(tot/qty); minor = round_exp(tot, currency)"
   },
   "calculator_kinds": [
     "gross_margin_breakeven_roas",
@@ -49,6 +68,18 @@
     },
     "Verdict": {
       "enum": ["PASS", "FAIL", "INDETERMINATE_MISSING_INPUT"]
+    },
+    "ReasonCode": {
+      "enum": [
+        "OK",
+        "NEED_INPUT",
+        "INFEASIBLE_NEGATIVE_MARGIN",
+        "SAMPLE_INSUFFICIENT",
+        "UNVERIFIED_COST_BASIS",
+        "MOQ_NOT_MET",
+        "COMPLIANCE_RULE_BREACHED"
+      ],
+      "description": "D-87.7 细分裁决原因码，消除 PASS/FAIL/INDETERMINATE 的粗粒度歧义。"
     },
     "UnitDeclarations": {
       "type": "object",
@@ -223,6 +254,7 @@
         "input_snapshot_sha256": {"$ref": "#/$defs/Hex64"},
         "inputs": {"type": "object"},
         "verdict": {"$ref": "#/$defs/Verdict"},
+        "reason_code": {"$ref": "#/$defs/ReasonCode"},
         "missing_fields": {
           "type": "array",
           "items": {"type": "string", "minLength": 1},

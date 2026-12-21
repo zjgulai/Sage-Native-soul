@@ -18,7 +18,7 @@ source: human+ai
 
 [PRD 总纲](sage-prd-native-operating-system-master-stable.md) · [六仓 MECE 审计报告](../architecture/sage-audit-six-repo-mece-capabilities-stable.md) · [决策总册（D-01～D-86）](../architecture/sage-decisions-native-agenticos-stable.md) · [UD/GAP 与签认治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md) · [跨产品契约真源](../contracts/README.md) · [业务术语（106 项）](../../CONTEXT.md)
 
-**六类能力共用交付标准（D-12 E86～E88，2026-12-18）**：新能力强制遵循、存量按发布/变更/新增接入补齐；实际冻结 Sage 测试构建中的接入证据与六组开发交付材料是对应声明前提。原有 M03/M07/M08/M09 等分类落位不变；E89～E94 六类最低专项已确认，见[第15章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)，组合覆盖、专业判据、责任及参数规则E95～E98已确认，见[第16～17章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)，六类标准已由E99确认定稿；不要求新建运行引擎。[接入规格第14章](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard) · [验收矩阵第10章](../../drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)
+**六类能力共用交付标准（D-12 E86～E88，2026-12-18）**：新能力强制遵循、存量按发布/变更/新增接入补齐；实际冻结 Sage 测试构建中的接入证据与六组开发交付材料是对应声明前提。原有 M03/M07/M08/M09 等分类落位不变；E89～E94 六类最低专项已确认，见[第15章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，组合覆盖、专业判据、责任及参数规则E95～E98已确认，见[第16～17章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，六类标准已由E99确认定稿；不要求新建运行引擎。[接入规格第14章](../api/sage-standard-six-type-access-and-acceptance-stable.md) · [验收矩阵第10章](../governance/sage-acceptance-store-access-matrix-stable.md#developer-signoff)
 
 ---
 
@@ -470,7 +470,7 @@ source: human+ai
 | deprecate | 3 | 不在 PRD 现行使命，废止且不填充 |
 | supplement | 10 | 保留为 P0 缺口并补证（9 个 MGT P0 槽＋SKILL-AGT-005-03） |
 
-重点裁定槽共 35 行（原草案“高风险必须人工裁定”19 行＋合并/替换/拆分/废止 14 行＋2 个 GAP 保留）；其余 132 个槽直接保留。完整 167 行处置台账、候选证据与冲突说明见 [D-60 草案](../../drafts/analysis/analysis-duty-slot-baseline-draft-20261215.md)。
+重点裁定槽共 35 行（原草案“高风险必须人工裁定”19 行＋合并/替换/拆分/废止 14 行＋2 个 GAP 保留）；其余 132 个槽直接保留。完整 167 行处置台账、候选证据与冲突说明见 [D-60 草案](../specs/sage-duty-slot-baseline-stable.md)。
 
 | 专家 | legacy 职责槽 | 槽名 | 原类型 | 最终处置 | 承接 / 结论 | 说明 |
 |---|---|---|---|---|---|---|

@@ -27,13 +27,12 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 ## 在线浏览（GitHub Pages）
 
-- 入口：[https://zjgulai.github.io/Sage-Native-soul/](https://zjgulai.github.io/Sage-Native-soul/)
-- 双产品设计总章：[Sage × Store 设计图册](https://zjgulai.github.io/Sage-Native-soul/drafts/docs/sage-design-dual-product-atlas-draft-20261216.html)
-- [首批18个工作包与启动条件](drafts/docs/sage-plan-dual-product-development-draft-20261216.md#first-batch)：人工有权受理/交接与只读供给发现；具体采用、源码版本及编码授权仍待确认。
-- [完整链 PRD](drafts/docs/sage-design-dual-product-atlas-draft-20261216.md) · [机器追溯底稿](drafts/docs/sage-design-dual-product-trace-draft-20261216.json)：25页、67动作、108能力、114仓/1102边、337来源对照、116个规划工作包。
-- 原离线蓝图：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)
+- 门户入口：[https://zjgulai.github.io/Sage-Native-soul/](https://zjgulai.github.io/Sage-Native-soul/)
+- 工程宪法总纲：[CONSTITUTION.md](CONSTITUTION.md) · [动态基线清单](docs/constitution-manifest.json) · [D-87 总裁决](docs/decisions/D-87-constitution-unification.md)
+- [首批 18 个工作包与启动条件](docs/governance/sage-plan-dual-product-development-stable.md#first-batch) · [52 场景验收矩阵](docs/governance/sage-acceptance-store-access-matrix-stable.md) · [Layer 3 规范索引](docs/specs/README.md)
+- 离线蓝图：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)
 
-设计总章继续保留 `draft`。来源映射已获公开授权，发布稿移除个人信息、本机路径与私有业务标识；原材料引用及 hash 不证明来源采用、产品运行或生产就绪。网站发布不授权执行首批工作包。
+公开 Pages 站点已按 `W1-03` 与 `drafts/` 物理隔离（历史探索草案保留在仓内 `drafts/`，不随公开站点发布）。网站发布不授权执行首批工作包或外部真实经营写动作。
 
 离线蓝图是单文件自包含 HTML，也可直接双击本地文件打开，无需构建或外部网络。
 
@@ -54,7 +53,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 - [标准经营术语表（106 项）](CONTEXT.md)：统一产品、设计、研发与经营语言（含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧定义）。
 - [UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)：仓内权威追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签死线（`2026-12-25`）与 `D-78 / D-63` Clean-Room 净室隔离核验。
 - [双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)：Wave 1（`2026-12-18` 已封版基线）至 Wave 4（商业计费与写穿透解封五铁律）演进门禁、三仓锁步发版列车规程与跨产品版本/接口兼容矩阵。
-- [跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)：D-68 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **18 份**契约文件的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.1、事项与 `RG-01～RG-07` 双层重放 v1、合一版 `AccessPlan/AccessReceipt` v1、四大跨境确定性核算器 v1、`D04-05` 卖家禁用标识符机器规则集 v1、首链与冷启动席位绑定清单及桌面静默建档 v1，由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 对账。
+- [跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)：D-68 / D-87 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **36 份**契约文件（`Epoch v1.3`）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/Receipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线及桌面静默建档 Schema，由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 对账。
 - **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 已确认共用交付、六类专项、组合覆盖、专业判据、四项责任与参数规则；实际接入及运行验收仍须提供冻结构建实跑证据。
 - 最近落盘：
   - **D-59 / D-60**：专家职责槽基线、fixture 评测设计、9 个 MGT P0 证据规格与 `DutySlot` / `CapabilityCandidate` / `CompetencyEvidence` 三类独立核心实体（22→25）。
@@ -129,7 +128,7 @@ Sage-Native-soul/
 ## 维护规则
 
 - 收到新的明确决策答复时，先更新[决策总册](docs/architecture/sage-decisions-native-agenticos-stable.md)，再同步四件套 PRD、术语表与离线 HTML，保持“一条事实只有一个家”。
-- 六仓能力来源与候选供给口径变更时，同步更新审计报告、离线 HTML 与 [D-61 映射台账](drafts/analysis/analysis-six-repo-capability-mapping-draft-20261215.md)。
+- 六仓能力来源与候选供给口径变更时，同步更新审计报告、离线 HTML 与 [D-61 映射台账](docs/specs/sage-six-repo-capability-mapping-stable.md)。
 - 所有本地链接、锚点、浏览器交互与离线验证以修改后的校验脚本重新执行；静态文档不替代真实产品运行、影子对照或生产验证。
 
 ## License

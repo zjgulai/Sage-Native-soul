@@ -23,7 +23,7 @@ source: human+ai
 - [4. 开发交付与实际测试实例验收登记清单](#handover-checklist)
 - [跨产品机器契约之家与 SHA-256 锁（`docs/contracts/`）](../contracts/README.md)
 - [UD/GAP 统一追踪、口头补签与净室治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md)
-- [原登记/计划/预检/回执设计底稿](../../drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#record-ownership) · [52 场景与验收签认矩阵](../../drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md)
+- [原登记/计划/预检/回执设计底稿](../contracts/README.md) · [52 场景与验收签认矩阵](../governance/sage-acceptance-store-access-matrix-stable.md)
 
 <a id="developer-standard"></a>
 ## 1. 六类开发交付与接入验收共用标准

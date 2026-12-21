@@ -1,0 +1,33 @@
+{
+  "contract": "sage-catalog-duty-slots-v1",
+  "contract_version": "1.3",
+  "updated_at": "2026-12-21",
+  "first_chain_slot_count": 9,
+  "mgt_p0_slot_count": 9,
+  "slots": [
+    {"slot_id": "SKILL-AGT-006-01", "seat_id": "AGT-006", "group": "first_chain", "title": "公开评论清洗与主题归因"},
+    {"slot_id": "SKILL-AGT-006-02", "seat_id": "AGT-006", "group": "first_chain", "title": "未满足需求与痛点聚类"},
+    {"slot_id": "SKILL-AGT-006-03", "seat_id": "AGT-006", "group": "first_chain", "title": "VOC 证据包与反证留痕"},
+    {"slot_id": "SKILL-AGT-023-01", "seat_id": "AGT-023", "group": "first_chain", "title": "ROAS/CPA 异动诊断"},
+    {"slot_id": "SKILL-AGT-023-02", "seat_id": "AGT-023", "group": "first_chain", "title": "Shopify 公开目录与落地页承接诊断"},
+    {"slot_id": "SKILL-AGT-023-03", "seat_id": "AGT-023", "group": "first_chain", "title": "预算稀释与只读调优清单"},
+    {"slot_id": "SKILL-AGT-030-01", "seat_id": "AGT-030", "group": "first_chain", "title": "主图安全留白与合规条款审查"},
+    {"slot_id": "SKILL-AGT-030-02", "seat_id": "AGT-030", "group": "first_chain", "title": "欧美禁用极限词与医疗宣称核验"},
+    {"slot_id": "SKILL-AGT-030-03", "seat_id": "AGT-030", "group": "first_chain", "title": "母婴等高敏类目细则审查"},
+    {"slot_id": "DUTY-AGT-004-01", "seat_id": "AGT-004", "group": "d59_confirmed", "title": "组织能力矩阵与职责缺口诊断"},
+    {"slot_id": "DUTY-AGT-005-01", "seat_id": "AGT-005", "group": "d59_confirmed", "title": "四维独立复核与整改跟踪"},
+    {"slot_id": "DUTY-AGT-048-01", "seat_id": "AGT-048", "group": "d59_confirmed", "title": "K0-K8 知识准入与双人审核包"},
+    {"slot_id": "DUTY-AGT-048-02", "seat_id": "AGT-048", "group": "d59_confirmed", "title": "经验四步晋级验证与范围决定"},
+    {"slot_id": "DUTY-AGT-048-03", "seat_id": "AGT-048", "group": "d59_confirmed", "title": "Skill 盲测与版本快照"},
+    {"slot_id": "DUTY-AGT-048-04", "seat_id": "AGT-048", "group": "d59_confirmed", "title": "行业版本差异与回退接续评估"},
+    {"slot_id": "SKILL-MGT-001-03", "seat_id": "MGT-001", "group": "mgt_p0_evidence", "title": "战略停止评估"},
+    {"slot_id": "SKILL-MGT-001-04", "seat_id": "MGT-001", "group": "mgt_p0_evidence", "title": "自涉争议识别与回避"},
+    {"slot_id": "SKILL-MGT-002-04", "seat_id": "MGT-002", "group": "mgt_p0_evidence", "title": "异常队列类型分派"},
+    {"slot_id": "SKILL-MGT-002-05", "seat_id": "MGT-002", "group": "mgt_p0_evidence", "title": "规则下沉判定"},
+    {"slot_id": "SKILL-MGT-003-03", "seat_id": "MGT-003", "group": "mgt_p0_evidence", "title": "约束记录与边界判定"},
+    {"slot_id": "SKILL-MGT-003-04", "seat_id": "MGT-003", "group": "mgt_p0_evidence", "title": "质量与账号事件状态管理"},
+    {"slot_id": "SKILL-MGT-003-05", "seat_id": "MGT-003", "group": "mgt_p0_evidence", "title": "能力供给与运行审计"},
+    {"slot_id": "SKILL-MGT-003-06", "seat_id": "MGT-003", "group": "mgt_p0_evidence", "title": "管理节拍运行"},
+    {"slot_id": "SKILL-MGT-003-07", "seat_id": "MGT-003", "group": "mgt_p0_evidence", "title": "利益相关性筛查与回避"}
+  ]
+}

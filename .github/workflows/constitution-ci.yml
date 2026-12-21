@@ -1,0 +1,90 @@
+name: Soul Constitution & Contracts CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Daily 09:00 CST (01:00 UTC) clock audit: D-67 signoff DDL & 90-day transition deadlines
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soul-constitution-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  constitutional-gates:
+    name: 8-Gate Constitution + 11 Fault Probes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Sage-Native-soul
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install jsonschema for contract self-tests
+        run: python3 -m pip install --quiet jsonschema
+
+      - name: Verify contracts pin & Epoch v1.2 self-test
+        run: node scripts/check-contracts.mjs --self-test
+
+      - name: Verify draft isolation & release train coherence
+        run: |
+          node scripts/check-draft-isolation.mjs
+          node scripts/check-release-train.mjs
+          python3 scripts/check-governance-ledger.py
+
+      - name: Run full 8-Gate Constitution Verifier + 11 Fail-Closed Probes
+        run: python3 scripts/gate_soul_constitution.py --self-test --json
+
+      - name: Check D-67 oral-signoff deadline clock
+        run: node scripts/check-evidence-sync.mjs --check-deadlines-only
+
+  notify-consumers:
+    name: Broadcast Soul Contracts Epoch Dispatch (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: constitutional-gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Sage-Native-soul
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect docs/contracts/ changes & dispatch downstream consumer notice
+        env:
+          CONSUMER_DISPATCH_TOKEN: ${{ secrets.SOUL_CONTRACTS_DISPATCH_TOKEN }}
+        run: |
+          if ! git diff --name-only HEAD~1 HEAD -- docs/contracts/ | grep -q .; then
+            echo "No docs/contracts/ changes on this commit; skipping consumer dispatch."
+            exit 0
+          fi
+          EPOCH=$(node -e "const fs=require('fs'); console.log(JSON.parse(fs.readFileSync('docs/contracts/contracts-pin.json','utf8')).contract_epoch);")
+          PIN_SHA=$(sha256sum docs/contracts/contracts-pin.json | awk '{print $1}')
+          echo "Detected contracts update: epoch=${EPOCH} commit=${GITHUB_SHA} pin_sha256=${PIN_SHA}"
+          if [ -z "${CONSUMER_DISPATCH_TOKEN}" ]; then
+            echo "::notice::SOUL_CONTRACTS_DISPATCH_TOKEN not configured; skipping repository_dispatch to Sanbao/Sage-2.0."
+            exit 0
+          fi
+          for REPO in zjgulai/Sanbao zjgulai/Sage-2.0; do
+            curl -fsSL -X POST \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${CONSUMER_DISPATCH_TOKEN}" \
+              "https://api.github.com/repos/${REPO}/dispatches" \
+              -d "{\"event_type\":\"soul-contracts-updated\",\"client_payload\":{\"soul_commit\":\"${GITHUB_SHA}\",\"contract_epoch\":\"${EPOCH}\",\"soul_pin_sha256\":\"${PIN_SHA}\"}}"
+          done

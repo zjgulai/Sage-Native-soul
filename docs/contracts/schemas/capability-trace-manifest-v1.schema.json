@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:capability-trace-manifest:v1",
+  "title": "Sage 五段机器追溯总账契约（Capability Trace Manifest v1）",
+  "description": "锁定 108 项原子能力（D01..D10）到跨端契约、Sanbao 桌面模块、Sage-2.0 云端模块、实测用例与证据状态的唯一五段机器追溯真源（W2-01 / W2-05）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "contract_version",
+    "contract_epoch",
+    "updated_at",
+    "total_capabilities",
+    "entries"
+  ],
+  "properties": {
+    "contract": { "const": "sage-capability-trace-manifest-v1" },
+    "contract_version": { "const": "1.3" },
+    "contract_epoch": { "const": "1.3" },
+    "updated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "total_capabilities": { "type": "integer", "const": 108 },
+    "entries": {
+      "type": "array",
+      "minItems": 108,
+      "maxItems": 108,
+      "items": { "$ref": "#/$defs/CapabilityTraceEntry" }
+    }
+  },
+  "$defs": {
+    "CapabilityTraceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_id",
+        "domain",
+        "priority",
+        "name",
+        "trace_status",
+        "contracts",
+        "sanbao_files",
+        "store_files",
+        "evidence_status"
+      ],
+      "properties": {
+        "capability_id": { "type": "string", "pattern": "^D(?:0[1-9]|10)-\\d{2}$" },
+        "domain": { "type": "string", "pattern": "^D(?:0[1-9]|10)$" },
+        "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+        "name": { "type": "string", "minLength": 2 },
+        "trace_status": {
+          "type": "string",
+          "enum": ["wired", "partial", "planned_wave3", "planned_wave4"]
+        },
+        "contracts": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^docs/contracts/" }
+        },
+        "sanbao_files": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^apps/sage-shell/" }
+        },
+        "store_files": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(?:backend|web-store|tests)/" }
+        },
+        "evidence_status": {
+          "type": "string",
+          "enum": ["VERIFIED-SANDBOX", "IMPL-PART", "CONTRACT-ONLY", "SPEC-ONLY"]
+        }
+      }
+    }
+  }
+}

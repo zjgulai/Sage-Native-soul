@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:governance-signoff:v1",
+  "title": "Sage 三权五门官方评审（ORV-*）与合成测试数据集（DR-01..17）契约",
+  "description": "统一约束 /internal/store-official/ 三权分离评审单（ORV-*）与 DR-01..17 零真客合成测试数据基线结构。",
+  "oneOf": [
+    { "$ref": "#/$defs/OfficialReviewRecord" },
+    { "$ref": "#/$defs/SyntheticDatasetRegistry" }
+  ],
+  "$defs": {
+    "OfficialReviewRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "review_number",
+        "candidate_slug",
+        "asset_kind",
+        "engine_interface_version",
+        "submitted_by",
+        "verified_by",
+        "decided_by",
+        "gates",
+        "verdict"
+      ],
+      "properties": {
+        "kind": { "const": "official_review_record" },
+        "review_number": { "type": "string", "pattern": "^ORV-\\d{8}-[A-Z0-9-]+$" },
+        "candidate_slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "asset_kind": {
+          "type": "string",
+          "enum": ["workflow", "workbench", "skill", "knowledge_base", "extension_package", "tool_service"]
+        },
+        "engine_interface_version": { "type": "string", "minLength": 3 },
+        "submitted_by": { "type": "string", "minLength": 2 },
+        "verified_by": { "type": "string", "minLength": 2 },
+        "decided_by": { "type": "string", "minLength": 2 },
+        "gates": {
+          "type": "object",
+          "minProperties": 5,
+          "additionalProperties": { "type": "boolean" }
+        },
+        "verdict": { "type": "string", "enum": ["publish", "reject", "needs_rework"] }
+      }
+    },
+    "SyntheticDatasetRegistry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "schema_version",
+        "updated_at",
+        "real_customer_data_allowed",
+        "synthetic_tenants",
+        "test_instances",
+        "records"
+      ],
+      "properties": {
+        "kind": { "const": "dr_01_17_synthetic_dataset" },
+        "schema_version": { "const": "1.0" },
+        "updated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "real_customer_data_allowed": { "const": false },
+        "synthetic_tenants": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "pattern": "^SYN-TENANT-\\d{2}$" }
+        },
+        "test_instances": {
+          "type": "array",
+          "minItems": 3,
+          "items": { "type": "string", "pattern": "^TEST-\\d{2}$" }
+        },
+        "records": {
+          "type": "array",
+          "minItems": 17,
+          "maxItems": 17,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dr_id", "category", "tenant_id", "synthetic_sku_ref", "summary", "clean_room_verified"],
+            "properties": {
+              "dr_id": { "type": "string", "pattern": "^DR-(?:0[1-9]|1[0-7])$" },
+              "category": { "type": "string", "minLength": 2 },
+              "tenant_id": { "type": "string", "pattern": "^SYN-TENANT-\\d{2}$" },
+              "synthetic_sku_ref": {
+                "type": "string",
+                "pattern": "^SYN[0-9A-Z-]+$",
+                "not": { "pattern": "\\bB0[A-Z0-9]{8}\\b" }
+              },
+              "summary": { "type": "string", "minLength": 4 },
+              "clean_room_verified": { "const": true }
+            }
+          }
+        }
+      }
+    }
+  }
+}

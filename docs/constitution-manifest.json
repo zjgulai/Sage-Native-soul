@@ -1,0 +1,33 @@
+{
+  "manifest_version": "1.1",
+  "updated_at": "2026-12-21",
+  "contract_epoch": "1.3",
+  "active_wave": "R-Wave-2",
+  "decisions_master_count": 86,
+  "decisions_max_id": 87,
+  "standalone_decisions": [
+    {
+      "id": "D-87",
+      "file": "docs/decisions/D-87-constitution-unification.md",
+      "status": "adopted_wave0"
+    }
+  ],
+  "glossary_count": 106,
+  "entities_count": 25,
+  "capabilities_count": 108,
+  "capabilities_priority_split": {
+    "P0": 69,
+    "P1": 36,
+    "P2": 3
+  },
+  "experts_count": 53,
+  "experts_split": {
+    "MGT": 3,
+    "AGT": 50
+  },
+  "pinned_contracts_count": 36,
+  "schemas_count": 15,
+  "sanitization_rules_count": 24,
+  "error_codes_count": 131,
+  "cold_start_required_seats": [5, 5, 6]
+}

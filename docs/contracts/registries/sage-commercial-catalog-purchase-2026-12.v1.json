@@ -1,0 +1,99 @@
+{
+  "contract": "sage-commercial-catalog-purchase-2026-12",
+  "contract_version": "1.2",
+  "terms_version": "purchase-2026-12",
+  "status": "FROZEN",
+  "frozen_at": "2026-12-19",
+  "decision_refs": ["UD-29", "D-75", "D-85", "D-86", "D-87.3"],
+  "currency": "CNY",
+  "unit_economics": {
+    "fx_usd_cny": "7.30",
+    "max_variable_cost_per_credit_cny": "0.025",
+    "rounding_rule": "ceil_to_integer_credit",
+    "zero_credit_scopes": [
+      "desktop_deterministic_calculators",
+      "desktop_local_knowledge_retrieval_and_file_diff",
+      "voc_sample_insufficient_le_29_auto_release"
+    ]
+  },
+  "trade_rules": {
+    "renewal": "none",
+    "expiry_policy": "next-midnight-v1",
+    "credit_pack_validity": "1 calendar month rolled to next 00:00 Beijing time",
+    "consumption_order": "earliest_expiring_first"
+  },
+  "decoupled_switches": {
+    "SAAS_SUBSCRIPTION_BILLING_ENABLED": true,
+    "STORE_SUPPLY_ACTIVATION_ENABLED": false,
+    "STORE_WORKFLOW_LIVE_CHARGE_ENABLED": false,
+    "EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED": false,
+    "SELF_SERVICE_REFUND_ENABLED": false
+  },
+  "plans": [
+    {"code": "pro", "account_kind": "personal", "monthly_price_minor": 19900, "annual_price_minor": 199000, "monthly_credits_per_seat": 2000, "min_seats": 1, "pricing_mode": "fixed_term"},
+    {"code": "pro_plus", "account_kind": "personal", "monthly_price_minor": 49900, "annual_price_minor": 499000, "monthly_credits_per_seat": 6000, "min_seats": 1, "pricing_mode": "fixed_term"},
+    {"code": "ultra", "account_kind": "personal", "monthly_price_minor": 199000, "annual_price_minor": 1990000, "monthly_credits_per_seat": 26000, "min_seats": 1, "pricing_mode": "fixed_term"},
+    {"code": "teams", "account_kind": "business", "monthly_price_minor": 69900, "annual_price_minor": 699000, "monthly_credits_per_seat": 8000, "min_seats": 1, "pricing_mode": "fixed_term"},
+    {"code": "enterprise", "account_kind": "business", "monthly_price_minor": null, "annual_price_minor": null, "monthly_credits_per_seat": null, "min_seats": 10, "pricing_mode": "custom_offline"}
+  ],
+  "credit_packs": [
+    {"code": "credits_pack_1k", "account_kind": "personal", "price_minor": 11900, "credits": 1000, "requires_active_business_plan": false},
+    {"code": "credits_pack_5k", "account_kind": "personal", "price_minor": 54900, "credits": 5000, "requires_active_business_plan": false},
+    {"code": "credits_pack_10k_biz", "account_kind": "business", "price_minor": 99000, "credits": 10000, "requires_active_business_plan": true},
+    {"code": "credits_pack_50k_biz", "account_kind": "business", "price_minor": 469000, "credits": 50000, "requires_active_business_plan": true}
+  ],
+  "refund_policy": {
+    "terms_version": "purchase-2026-12",
+    "full_refund_window_hours": 24,
+    "self_service_enabled": false,
+    "annual_prorated_future_months_only": true,
+    "execution_channel": "support_and_finance_review_original_channel_return"
+  },
+  "sales_runtime_template": {
+    "sales_enabled": true,
+    "alipay_live_enabled": true,
+    "alipay_egress_proxy": true,
+    "wechat_live_enabled": true,
+    "wechat_egress_proxy": true,
+    "credits_purchase_enabled": true,
+    "approved_channels": {
+      "alipay": {
+        "enabled": true,
+        "currency": "CNY",
+        "merchant_entity": "shenzhen-zhongmiao",
+        "regions": ["CN"],
+        "capabilities": ["one_time", "term_monthly", "term_annual"]
+      },
+      "wechat": {
+        "enabled": true,
+        "currency": "CNY",
+        "merchant_entity": "shenzhen-zhongmiao",
+        "regions": ["CN"],
+        "capabilities": ["one_time", "term_monthly", "term_annual"]
+      }
+    },
+    "terms_documents": {
+      "purchase-2026-12": {
+        "approved": true,
+        "zh": {
+          "title": "Sage 付费方案与点数包购买条款（2026-12）",
+          "paragraphs": [
+            "1. 服务主体与计价：本订单由深圳市众妙之门科技有限公司提供服务并收取款项，以人民币（CNY）含税计价，最终开通与额度发放以服务端确认到账记录为准。",
+            "2. 固定期限与不自动续费：套餐按 1 个自然月或 1 个自然年固定期限出售，自确认付款起至对应期满日次日北京时间 00:00（next-midnight-v1）截止，到期不自动续费、不自动扣款，支持同档手动顺延。套餐内含 Sage Credits 按服务月逐月发放（年付分 12 期按月发放），当服务月有效、不跨月结转。",
+            "3. 点数包有效期与使用范围：一次性加购的 Sage Credits 自确认付款起 1 个自然月顺延至次日北京时间 00:00 有效，优先扣减最早到期额度。个人账户可直购个人点数包，企业账户须在生效企业订阅期内购买共享点数包；套餐到期后，有效期内独立点数包仍可用于单专家对话、Sage Store 单次运行与已授权 API Key。",
+            "4. 退款核验与原路退回：订阅付款确认 24 小时内且当期 0 消耗可全额退，未开始的预付续费单可全额退；超 24 小时已开始月付不退，年付可退未开始的未来完整服务月（已开始月份按同档标准月付原价与超额点数折算核减）；有效期内未用付费点数包按实付与未用比例退（套餐内含点数不折现）。退费经人工客服与财务核验后原路退回。"
+          ]
+        },
+        "en": {
+          "title": "Sage Fixed-Term Plan & Credits Purchase Terms (2026-12)",
+          "paragraphs": [
+            "1. Provider & Currency: Services and payment collection for this order are provided by Shenzhen Zhongmiao Zhimen Technology Co., Ltd. in tax-inclusive Chinese yuan (CNY). Activation and credit grants follow server-confirmed payment receipt.",
+            "2. Fixed Term & No Automatic Renewal: Plans are sold for a fixed 1-month or 1-year term ending at 00:00 Beijing time on the day following the period boundary (next-midnight-v1), with no automatic renewal or automatic charge at expiry; manual same-tier extensions are supported. Included plan Sage Credits are granted monthly per service month (12 monthly installments on annual plans) and do not roll over.",
+            "3. Credit Pack Validity & Scope: One-time purchased Sage Credits remain valid for 1 calendar month from confirmed payment until the following 00:00 Beijing time, consuming earliest-expiring Credits first. Personal accounts may buy personal packs directly; business accounts require an active business subscription to buy shared packs. Unexpired standalone packs remain usable after plan expiry for single-specialist chats, one-off Sage Store runs and authorized API keys.",
+            "4. Refund Verification & Original-Channel Return: Plan orders qualify for a full refund within 24 hours of confirmed payment with zero Credits used, and unstarted prepaid renewals refund in full; after 24 hours, started monthly terms are non-refundable, while annual plans refund unstarted future full service months after deducting started months at the standard monthly list price and any excess Credits; unexpired paid credit packs refund proportionally to unused balance. Approved refunds are verified by support and finance and returned to the original payment channel."
+          ]
+        }
+      }
+    }
+  }
+}

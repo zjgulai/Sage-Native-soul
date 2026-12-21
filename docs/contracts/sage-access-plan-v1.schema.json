@@ -135,6 +135,8 @@
         "mcp-review-v1",
         "mcp-sentiment-v1",
         "mcp-voc-insight-v1",
+        "mcp-ad-diagnosis-v1",
+        "mcp-data-collect-v1",
         "desktop-wb-v1",
         "skill-cv-v1",
         "sage-pack-v1",
@@ -144,7 +146,8 @@
         "cordis-v1",
         "sage-v1",
         "sage-v2"
-      ]
+      ],
+      "description": "必须与 docs/contracts/registries/sage-compatibility-matrix-v1.json#engine_interface_registry 保持集合一致。"
     },
     "MountableEngineInterface": {
       "type": "string",

@@ -1,0 +1,70 @@
+{
+  "schema_version": "2.0",
+  "binding_set": "v2-six-type-extensions",
+  "generated_at": "2026-12-21",
+  "seat_id_pattern": "^(MGT-00[1-3]|AGT-0(0[1-9]|[1-4][0-9]|50))$",
+  "source_of_truth": "docs/contracts/bindings/capability-binding.v2.json",
+  "notes": "W2-01 正式转正自 drafts/contracts/bindings/capability-binding.v2.json：彻底清除 n/a 占位，将 Store 六类资产 slug、职责槽 DUTY-*/SKILL-AGT-* 与 Sanbao 桌面技能 ID 建立显式机读绑定。",
+  "entries": [
+    {
+      "binding_id": "CB-V2-001",
+      "asset_type": "skill",
+      "store_slug": "review-topic-clustering",
+      "engine_interface_version": "skill-cv-v1",
+      "version_lock_policy": "ed25519_sha256_manifest",
+      "release_version": "1.0.0",
+      "required_seat_ids": ["AGT-006"],
+      "duty_slot_ids": ["SKILL-AGT-006-01", "SKILL-AGT-006-02"],
+      "sanbao_skill_ids": ["voc-review-clustering"],
+      "prod_registry_state": "preparing"
+    },
+    {
+      "binding_id": "CB-V2-002",
+      "asset_type": "knowledge_base",
+      "store_slug": "platform-general-compliance-pack",
+      "engine_interface_version": "sage-pack-v1",
+      "version_lock_policy": "ed25519_sha256_manifest",
+      "release_version": "1.2.0",
+      "required_seat_ids": ["AGT-030", "AGT-005"],
+      "duty_slot_ids": ["SKILL-AGT-030-01", "SKILL-AGT-030-02"],
+      "sanbao_skill_ids": ["listing-compliance-check"],
+      "prod_registry_state": "runnable"
+    },
+    {
+      "binding_id": "CB-V2-003",
+      "asset_type": "knowledge_base",
+      "store_slug": "ad-diagnosis-methodology-pack",
+      "engine_interface_version": "sage-pack-v1",
+      "version_lock_policy": "ed25519_sha256_manifest",
+      "release_version": "1.1.0",
+      "required_seat_ids": ["AGT-023", "AGT-005"],
+      "duty_slot_ids": ["SKILL-AGT-023-01", "SKILL-AGT-023-03"],
+      "sanbao_skill_ids": ["ad-roas-diagnosis"],
+      "prod_registry_state": "runnable"
+    },
+    {
+      "binding_id": "CB-V2-004",
+      "asset_type": "workbench",
+      "store_slug": "voc-evidence-workbench",
+      "engine_interface_version": "desktop-wb-v1",
+      "version_lock_policy": "ed25519_sha256_manifest",
+      "release_version": "1.0.0",
+      "required_seat_ids": ["AGT-006"],
+      "duty_slot_ids": ["SKILL-AGT-006-02", "SKILL-AGT-006-03"],
+      "sanbao_skill_ids": ["voc-opportunity-synthesis"],
+      "prod_registry_state": "preparing"
+    },
+    {
+      "binding_id": "CB-V2-005",
+      "asset_type": "extension_package",
+      "store_slug": "category-rubric-maternity-baby",
+      "engine_interface_version": "ext-rubric-v1",
+      "version_lock_policy": "ed25519_sha256_manifest",
+      "release_version": "1.0.0",
+      "required_seat_ids": ["AGT-030"],
+      "duty_slot_ids": ["SKILL-AGT-030-03"],
+      "sanbao_skill_ids": ["visual-safety-compliance"],
+      "prod_registry_state": "preparing"
+    }
+  ]
+}

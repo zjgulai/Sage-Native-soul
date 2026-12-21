@@ -458,9 +458,9 @@ Store 的最小补充应是原资产/接口引用与能力、用途、方案依�
 
 | 草稿资产 | 内容 |
 |---|---|
-| [JSON Schema 2020-12](store-contracts/store-contracts-schema-draft-20261216.json) | 六组顶层契约：供给登记、能力说明、方案发布、接入计划、接入回执、校验错误；共享局部 `$defs` |
-| [合成基础记录及用例](store-contracts/store-contracts-examples-draft-20261216.json) | 22 个基础记录、80 个正反例；覆盖六类登记、方案/单资产计划、冻结快照、成功/未知/部分回执及错误 |
-| [本地校验记录](store-contracts/store-contracts-validation-draft-20261216.json) | 80/80 与预期一致：22 正例、23 结构反例、35 合成跨字段反例；不是生产安全或接入验收 |
+| [JSON Schema 2020-12](../../docs/contracts/sage-store-registration-access-v1.schema.json) | 六组顶层契约：供给登记、能力说明、方案发布、接入计划、接入回执、校验错误；共享局部 `$defs` |
+| [合成基础记录及用例](../../docs/contracts/sage-store-registration-access-v1.examples.json) | 22 个基础记录、80 个正反例；覆盖六类登记、方案/单资产计划、冻结快照、成功/未知/部分回执及错误 |
+| [本地校验记录](../../docs/contracts/sage-store-registration-access-v1.validation.json) | 80/80 与预期一致：22 正例、23 结构反例、35 合成跨字段反例；不是生产安全或接入验收 |
 
 **已认可的序列化设计**：E78 用户原答「认可 Schema 与样例」，认可 JSON Schema 2020-12、`schema_version = draft-20261216`、`ObjectKind/AssetType` 英文值及 `declarations` 辅助结构的当前表达。此为设计基线，不新增业务类型，也不代表生产协议已部署或原产品契约已适配。`declarations` 中声明引用与原字段须一致，未声明不等于无依赖/权限；条件必填、复合身份去重、计划修订、配置冻结、回执归属及完整性需跨字段核验。
 

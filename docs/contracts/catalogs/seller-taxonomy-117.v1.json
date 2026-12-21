@@ -1,0 +1,276 @@
+{
+  "contract": "sage-catalog-seller-taxonomy-117-v1",
+  "contract_version": "1.3",
+  "updated_at": "2026-12-21",
+  "total_seller_categories": 10,
+  "total_value_streams": 13,
+  "total_cold_start_packs": 3,
+  "seller_categories": [
+    {
+      "name": "1. 新市场进入与上架",
+      "counts": "9 细分 / 26 任务",
+      "areas": "进入判断、开店建站、商品上新、上架看护、Shopify本地化/AI购物同步、Amazon Listing、TikTok冷启动、多平台资料价格一致",
+      "scns": "SCN-005/09/18",
+      "flows": "BVS-04"
+    },
+    {
+      "name": "2. 新品机会与老品改良",
+      "counts": "4 细分 / 8 任务",
+      "areas": "证据收集与监测、竞品与机会判断、老品改良、新品立项",
+      "scns": "SCN-002/03/04",
+      "flows": "BVS-02"
+    },
+    {
+      "name": "3. 店铺增长与促销",
+      "counts": "7 细分 / 17 任务",
+      "areas": "冷启动起量、店铺问题与机会、价格与竞品、广告监控复盘、大促日历、Shopify转化陈列、TikTok投放活动",
+      "scns": "SCN-010/11/13",
+      "flows": "BVS-01"
+    },
+    {
+      "name": "4. 客服、售后与质量事件",
+      "counts": "7 细分 / 17 任务",
+      "areas": "评论差评、售前咨询、售后质量事件、账号健康、退换货工单、Shopify风控拒付、TikTok店铺合规",
+      "scns": "SCN-014/15/18",
+      "flows": "BVS-05/07"
+    },
+    {
+      "name": "5. 补货、采购与履约",
+      "counts": "5 细分 / 9 任务",
+      "areas": "补货库存、采购成本、物流履约、Amazon FBA库存费用、多平台库存分配",
+      "scns": "SCN-006/07/08",
+      "flows": "BVS-03"
+    },
+    {
+      "name": "6. 经营复盘与财务",
+      "counts": "4 细分 / 8 任务",
+      "areas": "口径与目标、周期复盘、结算税务与利润、跨平台复盘",
+      "scns": "SCN-001/16/17/19/20",
+      "flows": "BVS-08/06"
+    },
+    {
+      "name": "7. 品牌建设",
+      "counts": "4 细分 / 9 任务",
+      "areas": "品牌定位与资料、声量与认知、公关合作复盘、品牌保护",
+      "scns": "SCN-002/05/12",
+      "flows": "BVS-09"
+    },
+    {
+      "name": "8. 内容与社媒",
+      "counts": "5 细分 / 11 任务",
+      "areas": "社媒广告素材、站内内容邮件、达人合作、TikTok达人分销、短视频直播",
+      "scns": "SCN-009/12",
+      "flows": "BVS-09/01"
+    },
+    {
+      "name": "9. 老客复购与会员",
+      "counts": "4 细分 / 8 任务",
+      "areas": "客户分层盘点、复购流失预警、会员订阅权益、触达旅程复购项目",
+      "scns": "SCN-013/15",
+      "flows": "BVS-05"
+    },
+    {
+      "name": "10. 出海准备与政策",
+      "counts": "3 细分 / 4 任务",
+      "areas": "出海启动、政策与关税监测、新平台开通",
+      "scns": "SCN-005/18",
+      "flows": "BVS-04"
+    }
+  ],
+  "value_streams": [
+    {
+      "id": "BVS-01",
+      "family": "业务",
+      "name": "存量 GMV 增长（投/价/库联动）",
+      "lead": "AGT-021/023（按渠道）",
+      "span": "存量波动/目标信号 → 联合行动包复核",
+      "scns": "SCN-001/07/09/10/11/13/16/18",
+      "gate": "组合折扣/预算/库存预留联合校验，完成 GMV＋贡献利润双核验。"
+    },
+    {
+      "id": "BVS-02",
+      "family": "业务",
+      "name": "新品：需求证据到商业验证",
+      "lead": "AGT-008 拓新",
+      "span": "需求/竞品信号 → 继续/转向/停止结论",
+      "scns": "SCN-002/03/04/05/06/09/12/13",
+      "gate": "实物/合规验证须由受控外部回执证明，文档不代替实物验收；过证伪门禁。"
+    },
+    {
+      "id": "BVS-03",
+      "family": "业务",
+      "name": "供需：补货、采购与交付",
+      "lead": "AGT-016 知量",
+      "span": "预测/库存缺口信号 → 到货与可售对齐",
+      "scns": "SCN-006/07/08/10/14/16/17",
+      "gate": "库存预留与采购承诺走分域权威受理与幂等 Outbox，核验实际到货。"
+    },
+    {
+      "id": "BVS-04",
+      "family": "业务",
+      "name": "新市场、新渠道与合规上架",
+      "lead": "AGT-024 拓域",
+      "span": "新市场/新渠道意向 → 首单验证与移交",
+      "scns": "SCN-002/05/08/09/12/14/18",
+      "gate": "闭合新市场五问（机会/路径/准入/首单对账/接续），禁未合规上架。"
+    },
+    {
+      "id": "BVS-05",
+      "family": "业务",
+      "name": "客户旅程：服务、留存与复购",
+      "lead": "AGT-034 续缘",
+      "span": "客诉/流失/会员信号 → 解决与复购验证",
+      "scns": "SCN-002/12/13/14/15/16",
+      "gate": "重大质量事件分流 BVS-07；客服沟通权与承诺权分离（D-36）。"
+    },
+    {
+      "id": "BVS-06",
+      "family": "业务",
+      "name": "需求到数据产品与业务工具",
+      "lead": "AGT-047 接桥",
+      "span": "数据/工具需求 → 合格数据产品与工具上线",
+      "scns": "SCN-001/16/20",
+      "gate": "AGT-045 锁口径、AGT-046 验质量、AGT-050 审安全，不替代业务授权。"
+    },
+    {
+      "id": "BVS-07",
+      "family": "业务",
+      "name": "质量与账号重大事件处理",
+      "lead": "AGT-018/027",
+      "span": "重大质量/账号预警 → 止血/根因/恢复闭合",
+      "scns": "SCN-004/05/06/14/15/18",
+      "gate": "唯一允许触发模型外 Emergency Guard 最小止血；恢复与赔偿必走完整 STG-07。"
+    },
+    {
+      "id": "BVS-08",
+      "family": "业务",
+      "name": "经营复盘与组织能力更新",
+      "lead": "AGT-001 衡远",
+      "span": "周期复盘/重大偏差 → 资源与能力版本更新",
+      "scns": "SCN-001/03/16/17/19/20",
+      "gate": "独立核算＋增量归因；长期策略与配额变更走版本化审批，无权时冻结。"
+    },
+    {
+      "id": "BVS-09",
+      "family": "业务",
+      "name": "品牌资产经营（品效双层）",
+      "lead": "AGT-029 立言",
+      "span": "品牌认知/传播信号 → 品牌资产＋GMV 双复核",
+      "scns": "SCN-002/09/11/12/13",
+      "gate": "长周期品牌资产指标不以单次点击/GMV 替代；同渠道动作共享 correlation_id。"
+    },
+    {
+      "id": "CVS-01",
+      "family": "能力",
+      "name": "岗位与场景产品化",
+      "lead": "AGT-004 知人",
+      "span": "新职责/场景需求 → 可评估岗位五契约",
+      "scns": "SCN-019/20",
+      "gate": "产出 Business/Skill/Runtime/Access/Assurance 五契约候选及 Soul/Role Playbook/Preset 输入草稿，不自动授执行权。"
+    },
+    {
+      "id": "CVS-02",
+      "family": "能力",
+      "name": "知识与 Skill 供应",
+      "lead": "AGT-048 积知",
+      "span": "经验候选/外部资料 → 准入发布知识与 Skill",
+      "scns": "SCN-004/19/20",
+      "gate": "执行 K0–K8 准入＋ReviewPacket v2 双人发布＋四步经验晋级。"
+    },
+    {
+      "id": "CVS-03",
+      "family": "能力",
+      "name": "Tool、MCP 与 API 连接交付",
+      "lead": "AGT-047 接桥",
+      "span": "外部系统集成需求 → 兼容且受控连接器",
+      "scns": "SCN-020",
+      "gate": "通过七维能力登记准入＋幂等与回执适配＋平行入口检测。"
+    },
+    {
+      "id": "CVS-04",
+      "family": "能力",
+      "name": "Release、运行保障与持续改进",
+      "lead": "AGT-049 稳行",
+      "span": "变更/故障/评测反馈 → 不可变 Bundle 发布或隔离",
+      "scns": "SCN-020",
+      "gate": "执行七态 RoleReleaseBundle 门禁，异常一键 Quarantined 与影子重验。"
+    }
+  ],
+  "cold_start_packs": [
+    {
+      "bundle_id": "BUNDLE-COLD-01",
+      "slug": "existing-gmv-growth-pack",
+      "name": "包 1｜存量 GMV 增长包（投×价×库联动）",
+      "flows": "BVS-01 + BVS-03",
+      "required_count": 5,
+      "required_seat_ids": [
+        "AGT-021",
+        "AGT-023",
+        "AGT-026",
+        "AGT-016",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-032",
+        "AGT-041",
+        "AGT-045"
+      ],
+      "readonly_oversight_seat_ids": [
+        "MGT-001",
+        "MGT-002"
+      ],
+      "experts": "核心必选 5 席（all）：AGT-021 北辰、AGT-023 自航、AGT-026 衡价、AGT-016 知量、AGT-005 守衡 ｜ 阶段二可选（optional）：AGT-032 点火、AGT-041 守金、AGT-045 同尺（管理席 MGT-001/MGT-002 只读监督）",
+      "sources": "Amazon/Shopify 订单结算＋广告报表＋库存/FBA 台账",
+      "goal": "Top 5 SKU 跑通「信号 → 联合行动包 → 独立复核 → 审批执行 → 贡献利润率复核」"
+    },
+    {
+      "bundle_id": "BUNDLE-COLD-02",
+      "slug": "new-product-commercial-validation-pack",
+      "name": "包 2｜新品上市商业验证包",
+      "flows": "BVS-02",
+      "required_count": 5,
+      "required_seat_ids": [
+        "AGT-006",
+        "AGT-007",
+        "AGT-008",
+        "AGT-009",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-041",
+        "AGT-044"
+      ],
+      "readonly_oversight_seat_ids": [],
+      "experts": "核心必选 5 席（all）：AGT-006 听澜、AGT-007 望野、AGT-008 拓新、AGT-009 定形、AGT-005 守衡 ｜ 阶段二可选（optional）：AGT-041 守金、AGT-044 安界",
+      "sources": "VOC/评论源＋竞品数据＋目标成本表＋合规清单",
+      "goal": "1 个新品候选跑通需求证据、反证、证伪门禁与「继续/转向/停止」立项评审"
+    },
+    {
+      "bundle_id": "BUNDLE-COLD-03",
+      "slug": "new-market-compliant-entry-pack",
+      "name": "包 3｜新市场合规进入包",
+      "flows": "BVS-04",
+      "required_count": 6,
+      "required_seat_ids": [
+        "AGT-024",
+        "AGT-028",
+        "AGT-019",
+        "AGT-027",
+        "AGT-044",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-007",
+        "AGT-042",
+        "AGT-043",
+        "AGT-040"
+      ],
+      "readonly_oversight_seat_ids": [
+        "MGT-003"
+      ],
+      "experts": "核心必选 6 席（all）：AGT-024 拓域、AGT-028 译境、AGT-019 通途、AGT-027 守店、AGT-044 安界、AGT-005 守衡 ｜ 阶段二可选（optional）：AGT-007 望野、AGT-042 合账、AGT-043 律衡、AGT-040 清账（管理席 MGT-003 只读监督）",
+      "sources": "目标市场规则/税务清单＋产品版本证明＋卖家账号与首单流水",
+      "goal": "1 个商品×1 个新市场闭合「五问」并在首笔真实对账后受控移交持续经营"
+    }
+  ]
+}

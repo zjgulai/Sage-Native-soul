@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Single-command constitutional verifier & fault-injection self-tester for Sage-Native-soul.
 
-Executes all 7 hard constitutional gates serially:
+Executes all 8 hard constitutional gates serially:
   1. GATE_1_CONTRACTS_PIN
   2. GATE_2_HERMETIC_IDEMPOTENCY
   3. GATE_3_CONSTITUTIONAL_DENOMINATORS
@@ -9,10 +9,11 @@ Executes all 7 hard constitutional gates serially:
   5. GATE_5_CLEANROOM_AND_PII_HYGIENE
   6. GATE_6_REPO_AND_PAGES_ZERO_DEADLINKS
   7. GATE_7_KANDER_HYGIENE
+  8. GATE_8_SEMANTIC_CONSTITUTION
 
 Supports:
   - `--verify-site <dir>`: verify an already-assembled Pages `_site` directory in Gate 6.
-  - `--self-test`: run all 7 gates on the real workspace AND execute 5 isolated negative
+  - `--self-test`: run all 8 gates on the real workspace AND execute 11 isolated negative
     fault-injection probes asserting 100% Fail-Closed interception.
 """
 from __future__ import annotations
@@ -32,6 +33,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from build_pages_site import build_site  # noqa: E402
+from gates.gate8_semantic import gate_8_semantic_constitution, run_gate8_fault_probes  # noqa: E402
 from soul_gate_checks import (  # noqa: E402
     EXCLUDED_DIRS,
     EXCLUDED_FILES,
@@ -63,6 +65,7 @@ def evaluate_all_gates(
         ("GATE_5_CLEANROOM_AND_PII_HYGIENE", lambda: gate_5_cleanroom_and_pii_hygiene(root)),
         ("GATE_6_REPO_AND_PAGES_ZERO_DEADLINKS", lambda: gate_6_repo_and_pages_zero_deadlinks(root, site_arg)),
         ("GATE_7_KANDER_HYGIENE", lambda: gate_7_kander_hygiene(root)),
+        ("GATE_8_SEMANTIC_CONSTITUTION", lambda: gate_8_semantic_constitution(root)),
     ]
 
     results: list[dict[str, object]] = []
@@ -132,7 +135,7 @@ def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
         if not caught:
             raise AssertionError(f"Fault 1 (missing glossary term) NOT intercepted! failed={report['failed_gates']}")
         probes.append({"probe": "FAULT_1_MISSING_GLOSSARY_TERM", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 1/5] FAULT_1_MISSING_GLOSSARY_TERM intercepted by {report['failed_gates']}")
+        print(f"PASS  [SELF-TEST 1/11] FAULT_1_MISSING_GLOSSARY_TERM intercepted by {report['failed_gates']}")
 
     # Probe 2: External CDN <script> injected into HTML
     with tempfile.TemporaryDirectory(prefix="soul_fault2_") as td:
@@ -150,7 +153,7 @@ def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
         if not caught:
             raise AssertionError(f"Fault 2 (external CDN script) NOT intercepted! failed={report['failed_gates']}")
         probes.append({"probe": "FAULT_2_EXTERNAL_CDN_SCRIPT", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 2/5] FAULT_2_EXTERNAL_CDN_SCRIPT intercepted by {report['failed_gates']}")
+        print(f"PASS  [SELF-TEST 2/11] FAULT_2_EXTERNAL_CDN_SCRIPT intercepted by {report['failed_gates']}")
 
     # Probe 3: Real Amazon ASIN literal injected into tracked file
     with tempfile.TemporaryDirectory(prefix="soul_fault3_") as td:
@@ -168,7 +171,7 @@ def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
         if not caught:
             raise AssertionError(f"Fault 3 (real ASIN leak) NOT intercepted! failed={report['failed_gates']}")
         probes.append({"probe": "FAULT_3_REAL_ASIN_LEAK", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 3/5] FAULT_3_REAL_ASIN_LEAK intercepted by {report['failed_gates']}")
+        print(f"PASS  [SELF-TEST 3/11] FAULT_3_REAL_ASIN_LEAK intercepted by {report['failed_gates']}")
 
     # Probe 4: Delete `contracts/` from assembled `_site` to trigger Pages 404 deadlink
     with tempfile.TemporaryDirectory(prefix="soul_fault4_") as td:
@@ -182,7 +185,7 @@ def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
         if not caught:
             raise AssertionError(f"Fault 4 (_site missing contracts/ deadlink) NOT intercepted! failed={report['failed_gates']}")
         probes.append({"probe": "FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 4/5] FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK intercepted by {report['failed_gates']}")
+        print(f"PASS  [SELF-TEST 4/11] FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK intercepted by {report['failed_gates']}")
 
     # Probe 5: Tamper upstream-derived `prd-data` (`meta.version` + `decisions[0].title`) in blueprint HTML
     with tempfile.TemporaryDirectory(prefix="soul_fault5_") as td:
@@ -205,23 +208,24 @@ def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
         if not caught:
             raise AssertionError(f"Fault 5 (prd-data derivation drift) NOT intercepted! failed={report['failed_gates']}")
         probes.append({"probe": "FAULT_5_PRD_DATA_DERIVATION_DRIFT", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 5/5] FAULT_5_PRD_DATA_DERIVATION_DRIFT intercepted by {report['failed_gates']}")
+        print(f"PASS  [SELF-TEST 5/11] FAULT_5_PRD_DATA_DERIVATION_DRIFT intercepted by {report['failed_gates']}")
 
+    probes.extend(run_gate8_fault_probes(root, evaluate_all_gates, _copy_clean_workspace))
     return probes
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sage-Native-soul 7-Gate Constitutional Verifier")
+    parser = argparse.ArgumentParser(description="Sage-Native-soul 8-Gate Constitutional Verifier")
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root path")
     parser.add_argument("--verify-site", default=None, help="Verify a pre-built Pages _site directory")
-    parser.add_argument("--self-test", action="store_true", help="Run 5 negative fault-injection self-tests")
+    parser.add_argument("--self-test", action="store_true", help="Run 11 negative fault-injection self-tests")
     parser.add_argument("--json", action="store_true", help="Emit final JSON summary line")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     site_dir = Path(args.verify_site).resolve() if args.verify_site else None
 
-    print("=== Sage-Native-soul Constitutional 7-Gate Verifier ===")
+    print("=== Sage-Native-soul Constitutional 8-Gate Verifier ===")
     report = evaluate_all_gates(root, verify_site_dir=site_dir, quiet=False)
     if not report["ok"]:
         print(f"\nCONSTITUTIONAL GATE: FAIL (failed gates: {report['failed_gates']})")
@@ -229,14 +233,14 @@ def main() -> int:
 
     probes: list[dict[str, object]] = []
     if args.self_test:
-        print("\n=== Fault-Injection Self-Test (5 Fail-Closed Probes) ===")
+        print("\n=== Fault-Injection Self-Test (11 Fail-Closed Probes) ===")
         probes = run_fault_injection_self_test(root)
 
     if args.json:
-        print(json.dumps({"ok": True, "gates_passed": 7, "self_test_probes": len(probes)}, ensure_ascii=False))
+        print(json.dumps({"ok": True, "gates_passed": 8, "self_test_probes": len(probes)}, ensure_ascii=False))
     print(
-        f"\nCONSTITUTIONAL GATE: PASS (7/7 gates green"
-        + (f", {len(probes)}/5 fault-injection probes intercepted)" if args.self_test else ")")
+        f"\nCONSTITUTIONAL GATE: PASS (8/8 gates green"
+        + (f", {len(probes)}/11 fault-injection probes intercepted)" if args.self_test else ")")
     )
     return 0
 

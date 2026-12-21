@@ -1,6 +1,6 @@
 {
   "contract": "sage-matter-event-replay-v1",
-  "contract_version": "1.0",
+  "contract_version": "1.2",
   "notice": "共享合成 fixture：valid_exports 必须通过 Schema；invalid_exports 的变异必须被 Schema 拒绝；matter_ref_cases 验证脱敏短码正则。仅校验结构与枚举，不代表运行证据、签名或真实迁移。",
   "matter_ref_cases": [
     {"value": "M-204", "valid": true},
@@ -401,6 +401,16 @@
         "semantic_violation": {"canonicalDigestTampered": true},
         "expected_blocking_code": "non-canonical-payload"
       }
+    ]
+  },
+  "rt_gate_bundles": {
+    "mapping_note": "D-87.2 拆号：RT-01..05 专指 5 项运行时接入硬门禁，独立于业务宪法重放门禁 RG-01..07。",
+    "gates": [
+      {"rt_id": "RT-01", "legacy_rg_alias": "RG-02", "positive_bundle_id": "rg02-runtime-gate-7d-all-green-pass", "negative_id": "rg02-gate-run-7d-unmet-dispatch-blocked", "expected_blocking_code": "gate-run-7d-unmet-dispatch"},
+      {"rt_id": "RT-02", "legacy_rg_alias": "RG-04", "positive_bundle_id": "rg04-unknown-reconcile-and-compensation-pass", "negative_id": "rg04-unknown-timeout-blind-retry-blocked", "expected_blocking_code": "unreconciled-unknown-timeout-retry"},
+      {"rt_id": "RT-03", "legacy_rg_alias": "RG-05", "positive_bundle_id": "rg05-instant-revocation-halt-pass", "negative_id": "rg05-post-revocation-execution-blocked", "expected_blocking_code": "post-revocation-execution-forbidden"},
+      {"rt_id": "RT-04", "legacy_rg_alias": "RG-06", "positive_bundle_id": "rg06-store-run-bind-and-dual-fact-settlement-pass", "negative_id": "rg06-stop-without-quota-reconcile-blocked", "expected_blocking_code": "stop-and-quota-release-conflated"},
+      {"rt_id": "RT-05", "legacy_rg_alias": "RG-07", "positive_bundle_id": "rg07-canonical-digest-and-competency-evidence-pass", "negative_id": "rg07-non-canonical-digest-tamper-blocked", "expected_blocking_code": "non-canonical-payload"}
     ]
   }
 }

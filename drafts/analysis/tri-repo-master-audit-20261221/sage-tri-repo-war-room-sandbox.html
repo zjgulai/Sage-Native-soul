@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAGE 三仓全景关系与生态协同作战沙盘（2026-12-21）</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --panel: #ffffff;
+    --panel-alt: #f8fafd;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #dbe3ee;
+    --line-strong: #cbd5e1;
+
+    --soul: #1e3a8a;
+    --soul-bg: #eff4ff;
+    --soul-bd: #93b4fd;
+
+    --sanbao: #0f766e;
+    --sanbao-bg: #ecfdf8;
+    --sanbao-bd: #5eead4;
+
+    --store: #6d28d9;
+    --store-bg: #f5f3ff;
+    --store-bd: #c4b5fd;
+
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --info: #1d4ed8;
+    --info-bg: #dbeafe;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "SF Pro Display", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    width: 3200px;
+    height: 1920px;
+    overflow: hidden;
+  }
+
+  .canvas {
+    position: relative;
+    width: 3200px;
+    height: 1920px;
+    padding: 26px 32px 24px 32px;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(15, 118, 110, 0.055), transparent 34%),
+      radial-gradient(circle at 50% 6%, rgba(30, 58, 138, 0.075), transparent 36%),
+      radial-gradient(circle at 88% 8%, rgba(109, 40, 217, 0.055), transparent 34%),
+      linear-gradient(180deg, #f7faff 0%, #f1f5fb 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  code {
+    font-family: "SF Mono", "JetBrains Mono", "Menlo", monospace;
+    font-size: 0.92em;
+    background: rgba(15, 23, 42, 0.065);
+    color: #0f172a;
+    padding: 0.5px 4.5px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .target-card code, .header code, .redline-foot code {
+    background: rgba(255, 255, 255, 0.14);
+    color: #f8fafc;
+  }
+
+  .mono {
+    font-family: "SF Mono", "JetBrains Mono", "Menlo", monospace;
+  }
+
+  /* ── TOP HEADER ── */
+  .header {
+    height: 112px;
+    background: linear-gradient(100deg, #0b1630 0%, #152852 52%, #1d1e4c 100%);
+    border-radius: 16px;
+    padding: 18px 28px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    border: 1px solid rgba(255,255,255,0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .header-left { position: relative; z-index: 2; }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; display: inline-block; box-shadow: 0 0 0 3px rgba(52,211,153,0.25); }
+  .header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+  }
+  .header .sub {
+    font-size: 14.5px;
+    color: #cbd5e1;
+    margin-top: 5px;
+  }
+
+  .kpi-strip {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  .kpi-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 10px 18px;
+    min-width: 196px;
+    backdrop-filter: blur(8px);
+  }
+  .kpi-label { font-size: 12px; color: #cbd5e1; font-weight: 500; }
+  .kpi-val { font-size: 26px; font-weight: 800; margin-top: 2px; line-height: 1.1; display: flex; align-items: baseline; gap: 6px; }
+  .kpi-val span.unit { font-size: 13px; font-weight: 600; color: #94a3b8; }
+  .kpi-note { font-size: 11.5px; color: #cbd5e1; margin-top: 3px; }
+  .kpi-amber .kpi-val { color: #fbbf24; }
+  .kpi-blue .kpi-val { color: #60a5fa; }
+  .kpi-teal .kpi-val { color: #34d399; }
+  .kpi-red .kpi-val { color: #f87171; }
+
+  /* ── LEGEND BAR ── */
+  .legend-bar {
+    height: 36px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .legend-items { display: flex; align-items: center; gap: 22px; }
+  .lg { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .lg-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .lg-line { width: 26px; height: 4px; border-radius: 2px; display: inline-block; }
+  .lg-dash { width: 26px; height: 0; border-top: 3px dashed #7c3aed; display: inline-block; }
+
+  /* ── MIDDLE MAIN STAGE (3 REPOS + CONNECTOR OVERLAY) ── */
+  .main-stage {
+    position: relative;
+    height: 892px;
+    display: grid;
+    grid-template-columns: 960px 116px 984px 116px 960px;
+    align-items: stretch;
+  }
+
+  .repo-card {
+    background: var(--panel);
+    border-radius: 16px;
+    border: 2px solid var(--line);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.055);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+  }
+  .repo-sanbao { border-color: var(--sanbao-bd); }
+  .repo-soul { border-color: var(--soul-bd); box-shadow: 0 10px 30px rgba(30, 58, 138, 0.12); }
+  .repo-store { border-color: var(--store-bd); }
+
+  .repo-head {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  .repo-sanbao .repo-head { background: linear-gradient(90deg, #0d5e57 0%, #0f766e 100%); color: #fff; }
+  .repo-soul .repo-head { background: linear-gradient(90deg, #172554 0%, #1e40af 100%); color: #fff; }
+  .repo-store .repo-head { background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 100%); color: #fff; }
+
+  .repo-title-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .repo-tag {
+    font-size: 11.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    opacity: 0.88;
+  }
+  .repo-title { font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .repo-sha {
+    font-size: 12px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .repo-stats {
+    display: flex;
+    gap: 8px;
+    padding: 9px 16px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 3px 9px;
+  }
+  .stat-pill b { color: var(--ink); }
+  .stat-pill.danger { background: var(--danger-bg); border-color: #fca5a5; color: var(--danger); }
+  .stat-pill.warn { background: var(--warn-bg); border-color: #fcd34d; color: var(--warn); }
+  .stat-pill.ok { background: var(--ok-bg); border-color: #86efac; color: var(--ok); }
+
+  .repo-body {
+    padding: 11px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8.5px;
+    flex: 1;
+  }
+
+  .layer-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #ffffff;
+  }
+  .layer-box.tinted-soul { background: #f7faff; border-color: #bfdbfe; }
+  .layer-box.tinted-sanbao { background: #f4fdfb; border-color: #99f6e4; }
+  .layer-box.tinted-store { background: #faf8ff; border-color: #ddd6fe; }
+  .layer-box.alert-box { background: #fff7f7; border-color: #fca5a5; }
+
+  .layer-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+  .layer-hd h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-danger { background: var(--danger-bg); color: var(--danger); }
+  .b-info { background: var(--info-bg); color: var(--info); }
+  .b-purple { background: #ede9fe; color: #5b21b6; }
+
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    font-size: 11.8px;
+    padding: 3.5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .chip.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .chip.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+  .chip.danger { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  .chip.info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+
+  .mini-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5px;
+    font-size: 12.2px;
+    line-height: 1.38;
+    color: var(--ink-2);
+  }
+  .mini-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .mini-list li .ico { font-weight: 800; flex-shrink: 0; width: 15px; text-align: center; }
+  .ico-ok { color: var(--ok); }
+  .ico-warn { color: var(--warn); }
+  .ico-danger { color: var(--danger); }
+  .ico-info { color: var(--info); }
+
+  .two-col-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .redline-foot {
+    margin-top: auto;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 9px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .redline-foot strong { color: #fbbf24; }
+
+  /* ── CONNECTOR CORRIDORS (CENTER COLUMNS) ── */
+  .corridor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 3;
+  }
+  .corridor-card {
+    width: 108px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 7px 6px;
+    text-align: center;
+    border: 1.5px solid var(--line-strong);
+    box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    font-size: 11px;
+    line-height: 1.3;
+    font-weight: 700;
+    margin: 9px 0;
+  }
+  .corridor-card.cc-ok { border-color: #4ade80; background: #f0fdf4; color: #166534; }
+  .corridor-card.cc-danger { border-color: #f87171; background: #fef2f2; color: #991b1b; }
+  .corridor-card.cc-purple { border-color: #a78bfa; background: #f5f3ff; color: #5b21b6; }
+  .corridor-card.cc-blue { border-color: #60a5fa; background: #eff6ff; color: #1e3a8a; }
+  .corridor-card .cc-sub { font-size: 10px; font-weight: 600; opacity: 0.9; margin-top: 2px; display: block; }
+
+  /* ── RUNTIME BRIDGE BAR (SANBAO <-> SAGE-2.0) ── */
+  .runtime-bridge {
+    height: 118px;
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 10px 18px;
+    display: grid;
+    grid-template-columns: 270px 1fr 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+  }
+  .bridge-lead {
+    border-right: 2px solid var(--line);
+    padding-right: 14px;
+  }
+  .bridge-lead .bl-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+  .bridge-lead .bl-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .bridge-lane {
+    border-radius: 10px;
+    padding: 9px 12px;
+    height: 94px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .lane-ok { background: #f0fdf4; border: 1.5px solid #86efac; }
+  .lane-danger { background: #fef2f2; border: 1.5px solid #fca5a5; }
+  .lane-warn { background: #fffbeb; border: 1.5px solid #fcd34d; }
+  .lane-hd { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+  .lane-ok .lane-hd { color: #166534; }
+  .lane-danger .lane-hd { color: #991b1b; }
+  .lane-warn .lane-hd { color: #92400e; }
+  .lane-body { font-size: 11.8px; color: var(--ink-2); line-height: 1.38; }
+
+  /* ── LOWER ANALYTICS ROW (108 CAPABILITIES + 25 ENTITIES & TOP 5 P0) ── */
+  .lower-row {
+    height: 402px;
+    display: grid;
+    grid-template-columns: 1620px 1fr;
+    gap: 16px;
+  }
+  .panel-card {
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 18px;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 7px;
+  }
+  .panel-hd h2 { font-size: 16.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .panel-hd .p-sub { font-size: 12.2px; color: var(--muted); font-weight: 600; }
+
+  .cap-split {
+    display: grid;
+    grid-template-columns: 940px 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+
+  /* 10 Domain Horizontal Stacked Bar Chart */
+  .dom-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+  }
+  .dom-row {
+    display: grid;
+    grid-template-columns: 44px 242px 1fr 56px 104px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .dom-id { font-weight: 800; color: var(--soul); text-align: center; background: var(--soul-bg); border-radius: 5px; padding: 2px 0; }
+  .dom-name { font-weight: 600; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track {
+    height: 15.5px;
+    background: #e2e8f0;
+    border-radius: 5px;
+    overflow: hidden;
+    display: flex;
+  }
+  .seg-ok { background: #16a34a; }
+  .seg-part { background: #3b82f6; }
+  .seg-static { background: #f59e0b; }
+  .seg-miss { background: #ef4444; }
+  .dom-pct { font-weight: 800; text-align: right; color: var(--ink); }
+  .dom-p0 { font-size: 11px; font-weight: 700; text-align: center; border-radius: 999px; padding: 1.5px 6px; }
+  .p0-hot { background: var(--danger-bg); color: var(--danger); }
+  .p0-zero { background: var(--ok-bg); color: var(--ok); }
+
+  /* 5-Stage Trace Chain Box */
+  .trace-box {
+    background: #f8fafd;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .trace-title { font-size: 13.5px; font-weight: 800; color: var(--soul); display: flex; justify-content: space-between; align-items: center; }
+  .trace-chain {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .t-step {
+    display: grid;
+    grid-template-columns: 28px 104px 1fr;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 5.5px 9px;
+    font-size: 11.8px;
+  }
+  .t-num {
+    width: 24px; height: 24px; border-radius: 6px; background: var(--soul); color: #fff;
+    font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .t-code { font-weight: 700; color: #1e40af; }
+  .t-desc { color: var(--ink-2); }
+
+  /* Right Panel: 25 Entities + Top 5 P0 */
+  .right-split {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr;
+    gap: 14px;
+    flex: 1;
+  }
+  .sov-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sov-card {
+    border-radius: 9px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    flex: 1;
+  }
+  .sov-c { background: #f5f3ff; border-color: #c4b5fd; }
+  .sov-b { background: #eff6ff; border-color: #93c5fd; }
+  .sov-e { background: #ecfdf8; border-color: #5eead4; }
+  .sov-hd { font-size: 12.5px; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .sov-body { font-size: 11.4px; color: var(--ink-2); line-height: 1.38; }
+
+  .p0-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6.5px;
+    justify-content: center;
+  }
+  .p0-item {
+    background: #fff5f5;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+    padding: 6.5px 10px;
+    font-size: 11.8px;
+    line-height: 1.33;
+  }
+  .p0-item .p0-top { font-weight: 800; color: #991b1b; display: flex; justify-content: space-between; margin-bottom: 1.5px; }
+  .p0-item .p0-fix { color: var(--ink-2); }
+
+  /* ── BOTTOM COMMAND BUS: RELEASE TRAIN + 30/60/90 ROADMAP ── */
+  .bottom-bus {
+    height: 244px;
+    background: #ffffff;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 18px;
+    box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .train-row {
+    display: grid;
+    grid-template-columns: 205px repeat(5, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  .row-label {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .row-label.rl-road { background: linear-gradient(135deg, #1e3a8a, #3730a3); }
+  .row-label h4 { font-size: 13.5px; font-weight: 800; }
+  .row-label p { font-size: 11px; color: #cbd5e1; margin-top: 3px; line-height: 1.3; }
+
+  .train-step {
+    background: #f8fafd;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 11px;
+    position: relative;
+  }
+  .train-step .ts-hd { font-size: 12.5px; font-weight: 800; color: var(--soul); margin-bottom: 3px; display: flex; justify-content: space-between; }
+  .train-step p { font-size: 11.4px; color: var(--ink-2); line-height: 1.35; }
+
+  .road-row {
+    display: grid;
+    grid-template-columns: 205px repeat(4, 1fr) 295px;
+    gap: 10px;
+    align-items: stretch;
+    flex: 1;
+  }
+  .sprint-card {
+    border-radius: 10px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sp-0 { background: #fef2f2; border-color: #fca5a5; }
+  .sp-1 { background: #eff6ff; border-color: #93c5fd; }
+  .sp-2 { background: #ecfdf8; border-color: #5eead4; }
+  .sp-3 { background: #f5f3ff; border-color: #c4b5fd; }
+  .sp-hd { font-size: 12.8px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+  .sp-0 .sp-hd { color: #991b1b; }
+  .sp-1 .sp-hd { color: #1e40af; }
+  .sp-2 .sp-hd { color: #115e59; }
+  .sp-3 .sp-hd { color: #5b21b6; }
+  .sprint-card p { font-size: 11.5px; color: var(--ink-2); line-height: 1.36; }
+  .sp-kpi { font-size: 11px; font-weight: 700; color: var(--ink); margin-top: 4px; padding-top: 4px; border-top: 1px dashed rgba(15,23,42,0.16); }
+
+  .target-card {
+    background: linear-gradient(135deg, #0b1630 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .target-card h4 { font-size: 13px; font-weight: 800; color: #93c5fd; }
+  .target-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .tm { background: rgba(255,255,255,0.09); border-radius: 6px; padding: 4px 7px; }
+  .tm .tm-k { font-size: 10.5px; color: #cbd5e1; }
+  .tm .tm-v { font-size: 14px; font-weight: 800; color: #34d399; }
+
+  /* ── SVG OVERLAY ARROWS ── */
+  .svg-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- ═══════════════ TOP WAR-ROOM HEADER ═══════════════ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="eyebrow">
+        <span class="dot"></span>
+        SAGE NATIVE AGENTICOS · TRI-REPO ARCHITECTURE &amp; GOVERNANCE WAR-ROOM SANDBOX · 2026-12-21 VERIFIED BASELINE
+      </div>
+      <h1>Sage 三仓全景关系与生态协同作战沙盘</h1>
+      <div class="sub">
+        仓库 1 <strong style="color:#5eead4">Sanbao（Sage.app 桌面经营主场）</strong> ×
+        仓库 2 <strong style="color:#93c5fd">Sage-Native-soul（全景 PRD / 宪法 / 契约真源）</strong> ×
+        仓库 3 <strong style="color:#d8b4fe">Sage-2.0（Sage Store 云端供给 + 商业计费 + 企业控制面）</strong>
+      </div>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">三仓综合打通度</div>
+        <div class="kpi-val">56.5 <span class="unit">/ 100</span></div>
+        <div class="kpi-note">契约64 · 接口52 · 语义55 · 流程48 · 证据62</div>
+      </div>
+      <div class="kpi-card kpi-blue">
+        <div class="kpi-label">Soul 指挥家指数</div>
+        <div class="kpi-val">62 <span class="unit">/ 100</span></div>
+        <div class="kpi-note">理念 85 · 工程可执行性 48（60缺陷）</div>
+      </div>
+      <div class="kpi-card kpi-teal">
+        <div class="kpi-label">108 原子能力实测</div>
+        <div class="kpi-val">12<span class="unit">完</span> / 60<span class="unit">部</span></div>
+        <div class="kpi-note">6静态 · 30缺失 · P0零代码16 · 37超前</div>
+      </div>
+      <div class="kpi-card kpi-red">
+        <div class="kpi-label">P0 一级阻断 / CI 实跑</div>
+        <div class="kpi-val">22 <span class="unit">P0</span> · 0% <span class="unit">CI</span></div>
+        <div class="kpi-note">双仓 CI 跨仓契约 100% 跳过 · 追溯 &lt;4%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════ LEGEND BAR ═══════════════ -->
+  <div class="legend-bar">
+    <div class="legend-items">
+      <span class="lg"><i class="lg-swatch" style="background:#16a34a"></i>已实现含测试 / 端到端已对齐</span>
+      <span class="lg"><i class="lg-swatch" style="background:#3b82f6"></i>部分实现 / 骨架已落待闭环</span>
+      <span class="lg"><i class="lg-swatch" style="background:#f59e0b"></i>语义漂移 / 静态资产 / 过渡态</span>
+      <span class="lg"><i class="lg-swatch" style="background:#dc2626"></i>P0 协议断裂 / 死锁 / 缺失短板</span>
+      <span class="lg"><i class="lg-line" style="background:#1e40af"></i>自上而下：宪法契约下发 &amp; 锁步校验</span>
+      <span class="lg"><i class="lg-dash"></i>自下而上：Tier-X ADR 72h 反哺 &amp; 签名证据回写</span>
+    </div>
+    <div class="mono" style="font-size:12px;color:#475569;font-weight:700;">
+      基线锚点：Soul@1f98992 · Sanbao main@90a58663b (feat/f3@061b68c11) · Sage-2.0@cc86a07 (prod 276bd81b) · 零改动只读实测
+    </div>
+  </div>
+
+  <!-- ═══════════════ MAIN STAGE: 3 REPOS + CORRIDORS ═══════════════ -->
+  <section class="main-stage">
+    <!-- Background SVG connectors across corridors -->
+    <svg class="svg-overlay" viewBox="0 0 3136 926" preserveAspectRatio="none">
+      <defs>
+        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="#1d4ed8"/>
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/>
+        </marker>
+        <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/>
+        </marker>
+      </defs>
+      <!-- Soul -> Sanbao arrows -->
+      <line x1="1076" y1="210" x2="964" y2="210" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arr-blue)" />
+      <line x1="1076" y1="450" x2="964" y2="450" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arr-red)" />
+      <!-- Sanbao -> Soul backfeed -->
+      <line x1="960" y1="710" x2="1072" y2="710" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr-purple)" />
+
+      <!-- Soul -> Sage-2.0 arrows -->
+      <line x1="2060" y1="210" x2="2172" y2="210" stroke="#1d4ed8" stroke-width="3.5" marker-end="url(#arr-blue)" />
+      <line x1="2060" y1="450" x2="2172" y2="450" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arr-red)" />
+      <!-- Sage-2.0 -> Soul backfeed -->
+      <line x1="2176" y1="710" x2="2064" y2="710" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#arr-purple)" />
+    </svg>
+
+    <!-- ─── REPO 1: SANBAO (LEFT) ─── -->
+    <article class="repo-card repo-sanbao">
+      <div class="repo-head">
+        <div class="repo-title-wrap">
+          <span class="repo-tag">REPO 1 · DESKTOP AGENTIC OS 主场</span>
+          <div class="repo-title">Sanbao（Sage.app）</div>
+        </div>
+        <div class="repo-sha mono">main@90a58663b · v0.2.11</div>
+      </div>
+      <div class="repo-stats">
+        <span class="stat-pill">源码 <b>918</b> 文件 / <b>24.5万</b> 行</span>
+        <span class="stat-pill">测试 <b>699</b> 文件 / <b>17万</b> 行</span>
+        <span class="stat-pill ok"><b>81</b> macos-15 门禁 · 30s 零遥测</span>
+        <span class="stat-pill warn">feat/f3@<b>061b68c</b> 待合</span>
+        <span class="stat-pill">DSH <b>0.2.2-rc.5</b></span>
+      </div>
+      <div class="repo-body">
+        <!-- Layer 1: UI Shell -->
+        <div class="layer-box tinted-sanbao">
+          <div class="layer-hd">
+            <h3>L6 桌面壳层：13 主入口（M01–M13）· 均分 3.35/5</h3>
+            <span class="badge b-ok">148 App 屏（超前 Soul 133 屏）</span>
+          </div>
+          <div class="chip-grid">
+            <span class="chip ok">M09 扩展 4.5</span>
+            <span class="chip ok">M01 新任务 4.0</span>
+            <span class="chip ok">M13 设置 4.0</span>
+            <span class="chip ok">M07 专家 3.5</span>
+            <span class="chip ok">M08 知识 3.5</span>
+            <span class="chip ok">M11 工作区 3.5</span>
+            <span class="chip info">M02 搜索 3.0</span>
+            <span class="chip info">M03 工作流 3.0</span>
+            <span class="chip info">M06 成果 3.0</span>
+            <span class="chip info">M12 全部任务 3.0</span>
+            <span class="chip warn">M04 进行中 2.5</span>
+            <span class="chip warn">M05 收件 2.5</span>
+            <span class="chip warn">M10 自动化 2.5</span>
+          </div>
+          <div style="font-size:11.6px;color:#475569;margin-top:6px;">
+            <b>强项</b>：Stitch 四区侧栏锁死 · 106 唯一路由分母 · 17 张 DS1-* 计费韧性屏 · <code>desktop-bundle.js</code> 3.02 MB &lt; 3.60 MB 红线。<br/>
+            <b>短板</b>：M04 缺工单 8 阶段；M05 仅挂当前会话审批（缺四轨 <code>ReviewPacket</code>）；M10 硬编码单工作流。
+          </div>
+        </div>
+
+        <!-- Layer 2: Domain Kernel & Local Data -->
+        <div class="layer-box">
+          <div class="layer-hd">
+            <h3>L2–L4 本地优先内核（$SAGE_ROOT SQLite 17 表 + Cordis Host）</h3>
+            <span class="badge b-warn">单机强 · 缺企业双层治理</span>
+          </div>
+          <div class="two-col-inner">
+            <ul class="mini-list">
+              <li><span class="ico ico-ok">✓</span><span><b>4 确定性核算器</b>：BigInt 10¹⁸ 13/13 全过；待修 <b>JPY×100</b> &amp; 下线旧浮点引擎</span></li>
+              <li><span class="ico ico-ok">✓</span><span><b>6 层知识归属域</b> + Hybrid RAG + 保公式 Excel Diff + <code>.sagepack</code> 验签</span></li>
+              <li><span class="ico ico-ok">✓</span><span><b>53 席全对齐</b> + DAG Fan-out(Wave F2) + <b>94 项</b>物化 <code>SKILL.md</code>（总池 361）</span></li>
+            </ul>
+            <ul class="mini-list">
+              <li><span class="ico ico-danger">✗</span><span><b>状态机断层</b>：<code>business-matter.ts</code> 仅单层 6 态/15 事件，<b>无 8 阶段工单</b></span></li>
+              <li><span class="ico ico-danger">✗</span><span><b>25 实体缺 22</b>：仅中 <code>BusinessMatter</code> / <code>ActionIntent</code>，缺 <code>OperatingCase/Tenant</code></span></li>
+              <li><span class="ico ico-danger">✗</span><span><b>3 套冷启动包全漏 <code>AGT-005</code></b>；工作流目录 4 旧别名/4 错席位/8 悬空 skillId</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Layer 3: Security & Contracts -->
+        <div class="layer-box">
+          <div class="layer-hd">
+            <h3>安全护栏与契约消费实态（本地 118/118 PASS vs 运行真伪穿透）</h3>
+            <span class="badge b-danger">D04-05 0 消费 · RG 假重放</span>
+          </div>
+          <ul class="mini-list">
+            <li><span class="ico ico-ok">✓</span><span><b>A 档真消费</b>：<code>AccessPlan/Receipt</code> 五桶干跑/0600 队列（36 文件）· 4 核算器 · <code>STRICT_READONLY</code> 写冻结 · Seatbelt · Skill AST 扫描 · CSV PII 脱敏 · SSRF 守卫。</span></li>
+            <li><span class="ico ico-danger">✗</span><span><b>C 档高危假绿</b>：<code>matter-event-replay-contract.spec.ts</code> 用 <b>29 行手写 Mock</b>（未调 <code>projectBusinessMatter</code>）；<code>D04-05</code> 18 条正则在 <code>src/</code> 命中 <b>0</b>；<code>desktop-identity-provisioning</code> 0 消费。</span></li>
+            <li><span class="ico ico-warn">!</span><span><b>第二真源风险</b>：独立演进至 <b>ADR-0700</b>、同仓四版本号（<code>0.2.11 / 0.2.10 / 0.1.11 / 2.0.0</code>）、L0-L4 被复用于 MCP/技能/路由。</span></li>
+          </ul>
+        </div>
+
+        <!-- Layer 4: Next Actions -->
+        <div class="layer-box alert-box">
+          <div class="layer-hd">
+            <h3>Sanbao 近期代码级改造锚点（S0 → S2）</h3>
+            <span class="badge b-info">守主场 · 零绕权</span>
+          </div>
+          <div style="font-size:12px;color:#334155;line-height:1.42;">
+            <b>①</b> 合入 <code>feat/f3@061b68c11</code> 修商业 5 端点并加真实现测试；
+            <b>②</b> 补接 <code>getAccessPlanArtifact(code,slug)</code> 包体拉取桥 + 桌面 <code>bind-matter</code>；
+            <b>③</b> 3 套冷启动包补 <code>AGT-005</code>、清洗 <code>store-workflow-catalog.ts</code>、修 <code>JPY×100</code>；
+            <b>④</b> 落 <code>D04-05</code> 运行态脱敏管线 + 真实 <code>RG-01..07</code> 引擎重放 + <code>@sage-trace</code> 注释。
+          </div>
+        </div>
+      </div>
+      <div class="redline-foot">
+        <span><strong>黄金分工：</strong>守桌面主场 · 本地优先确定性 · 零遥测安全沙盒</span>
+        <span><strong>红线：</strong>禁单边改契约 · 禁离线高危写 · 禁造第二目录</span>
+      </div>
+    </article>
+
+    <!-- ─── LEFT CORRIDOR (SANBAO <-> SOUL) ─── -->
+    <div class="corridor">
+      <div class="corridor-card cc-blue" style="margin-top:-120px;">
+        契约下发<br/>18/18 SHA✓
+        <span class="cc-sub">Pin ce84a87<br/>Epoch v1.1→1.2</span>
+      </div>
+      <div class="corridor-card cc-danger" style="margin-top:95px;">
+        CI 断路器!<br/>0% 检出 Soul
+        <span class="cc-sub">5 spec 全 skip<br/>→强制 0-skip</span>
+      </div>
+      <div class="corridor-card cc-purple" style="margin-top:115px;">
+        双向反哺<br/>ADR-0700 ⇢
+        <span class="cc-sub">148屏/6层域<br/>EVD-* 自动回写</span>
+      </div>
+    </div>
+
+    <!-- ─── REPO 2: SOUL (CENTER COMMAND TOWER) ─── -->
+    <article class="repo-card repo-soul">
+      <div class="repo-head">
+        <div class="repo-title-wrap">
+          <span class="repo-tag">REPO 2 · SUPREME CONSTITUTION &amp; SINGLE SOURCE OF TRUTH</span>
+          <div class="repo-title">Sage-Native-soul（宪法指挥家）</div>
+        </div>
+        <div class="repo-sha mono">main@1f98992 · 18 Pin</div>
+      </div>
+      <div class="repo-stats">
+        <span class="stat-pill"><b>12</b> 不变量 · <b>86</b> 决策 (→D-87)</span>
+        <span class="stat-pill"><b>106</b> 术语 · <b>25</b> 实体 · <b>53</b> 席</span>
+        <span class="stat-pill"><b>108</b> 原子能力 · <b>13</b> 页 / <b>8</b> 服务</span>
+        <span class="stat-pill danger">指挥家 <b>62/100</b> · <b>18 P0</b> 矛盾</span>
+        <span class="stat-pill warn">决策册 504KB · HTML 4MB</span>
+      </div>
+      <div class="repo-body">
+        <!-- Soul Internal Pathology -->
+        <div class="layer-box alert-box">
+          <div class="layer-hd">
+            <h3>【第一件事·诊断】Soul 四大结构性总病根 &amp; 内部 P0 致命分裂</h3>
+            <span class="badge b-danger">亟需立项 D-87 止血</span>
+          </div>
+          <div class="two-col-inner">
+            <ul class="mini-list">
+              <li><span class="ico ico-danger">!</span><span><b>状态机精神分裂</b>：总纲 9 态与 Schema <b>8/9 不相交</b>；8 阶段错位缺 3 异常态；治理事件 14 Pascal vs 9 kebab。</span></li>
+              <li><span class="ico ico-danger">!</span><span><b>RG-01..07 5/7 语义掉包</b>：夹具中 RG-02/04/05/06/07 被掉包为运行时门禁，造成假绿灯。</span></li>
+              <li><span class="ico ico-danger">!</span><span><b>契约撞宪法</b>：<code>capability-binding.v1</code> 标 <code>runnable/active</code> vs 7 份宪法声称全 <code>preparing</code>。</span></li>
+            </ul>
+            <ul class="mini-list">
+              <li><span class="ico ico-danger">!</span><span><b>李梁违宪双身份</b>：同版本兼任 Store 接口 owner 与唯一独立验收人，直接违反 <code>contracts/README:43</code>。</span></li>
+              <li><span class="ico ico-danger">!</span><span><b>一事实多处抄写</b>：8 类事实 3–7 处复写；<code>GATE_1..7</code> 仅查皮毛数字、对语义全盲；<code>check-evidence-sync</code> 逾期仍 <code>rc=0</code>。</span></li>
+              <li><span class="ico ico-warn">!</span><span><b>草案倒挂与漏网</b>：7 份 <code>stable</code> 反链 <code>drafts/</code> 且 Pages 打包草案；<code>D04-05</code> 漏近半禁词；<code>P-01↔P-02</code> 死循环；缺 <code>purchase-2026-12</code> 契约。</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Target 4-Layer Architecture -->
+        <div class="layer-box tinted-soul">
+          <div class="layer-hd">
+            <h3>【第一件事·重构】完美指挥家「四层单向依赖目标架构」（KISS + SOLID）</h3>
+            <span class="badge b-info">CONSTITUTION.md + 4 Layers</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:8px;padding:7px 9px;">
+              <div style="font-size:12.2px;font-weight:800;color:#1e3a8a;margin-bottom:3px;">Layer 1 · 机器唯一真源（<code>docs/contracts/</code>）</div>
+              <div style="font-size:11.4px;color:#334155;line-height:1.36;">
+                • 升级 <code>contracts-pin.json v1.1</code>（含 <code>contract_epoch</code> &amp; <code>schema_ref</code>）<br/>
+                • <b>补齐 P0 契约</b>：<code>commercial-catalog(purchase-2026-12)</code> · <code>compatibility-matrix(426/白名单真源)</code> · <code>error-codes</code> · <code>identity-provisioning</code> Schema<br/>
+                • <b>新增追溯总账</b>：<code>capability-trace-manifest.v1.json</code> + 目录 JSON
+              </div>
+            </div>
+            <div style="background:#fff;border:1.5px solid #93c5fd;border-radius:8px;padding:7px 9px;">
+              <div style="font-size:12.2px;font-weight:800;color:#1e3a8a;margin-bottom:3px;">Layer 2 · 现行生效规格（<code>docs/specs/</code> &lt;500行/文）</div>
+              <div style="font-size:11.4px;color:#334155;line-height:1.36;">
+                • 零删除线、零历史补记；单一事实正文 + 跨文锚点引用<br/>
+                • 统一 9 态/8 阶段+3 异常态、<code>RG-01..07</code> + <code>RT-01..05</code> 双轨<br/>
+                • 补齐 <b>NFR/SLO/RPO/数据保留</b> · <b>知识库 6×4 正交</b> · <b>WR-L0..L4 防撞前缀</b>
+              </div>
+            </div>
+            <div style="background:#fff;border:1.5px solid #bfdbfe;border-radius:8px;padding:7px 9px;">
+              <div style="font-size:12.2px;font-weight:800;color:#1e3a8a;margin-bottom:3px;">Layer 3 · 动态治理台账（<code>docs/governance/</code>）</div>
+              <div style="font-size:11.4px;color:#334155;line-height:1.36;">
+                • <code>raci-roster.yaml</code>（解利益冲突 + 3 实名 <code>is_staff</code>）<br/>
+                • <code>test-target-freeze.json</code> + <code>dr-01-17-template.md</code><br/>
+                • <code>dev-10-platform-ledger.md</code>（解环 + 状态/DRI/DDL 列）
+              </div>
+            </div>
+            <div style="background:#fff;border:1.5px solid #bfdbfe;border-radius:8px;padding:7px 9px;">
+              <div style="font-size:12.2px;font-weight:800;color:#1e3a8a;margin-bottom:3px;">Layer 4 · 只追加 ADR 历史（<code>docs/decisions/</code>）</div>
+              <div style="font-size:11.4px;color:#334155;line-height:1.36;">
+                • 肢解 504KB 单体文件，<b>解除 <code>D-87+</code> 硬禁令</b>，一决议一文件<br/>
+                • 4MB HTML 蓝图改单向全量 CI 编译产物（不进 Git 仓库）<br/>
+                • 物理隔离 <code>drafts/</code>（30 天 TTL，严禁反链 &amp; 严禁进 Pages）
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GATE_8 Shield -->
+        <div class="layer-box" style="background:linear-gradient(90deg,#eff6ff 0%,#f0fdf4 100%);border-color:#60a5fa;">
+          <div class="layer-hd">
+            <h3>宪法守门盾牌：<code>GATE_1..7</code> → 升级 <code>GATE_8</code> 六道语义级硬门禁（Fail-Closed）</h3>
+            <span class="badge b-ok">constitution-ci.yml + 每日定时</span>
+          </div>
+          <div class="chip-grid">
+            <span class="chip info">8.1 状态机/事件 0 差集</span>
+            <span class="chip info">8.2 RG/RT 真重放对齐</span>
+            <span class="chip info">8.3 全域错误码 100% 注册</span>
+            <span class="chip ok">8.4 RACI 利益冲突空交集</span>
+            <span class="chip ok">8.5 DAG 无环 + 逾期 rc=1</span>
+            <span class="chip ok">8.6 docs↛drafts + Pin 强校验</span>
+          </div>
+        </div>
+
+        <!-- 18 Contracts Tier Bar -->
+        <div class="layer-box">
+          <div class="layer-hd">
+            <h3>现有 18 份受锁契约真伪消费分级（<code>docs/contracts/</code>）</h3>
+            <span class="badge b-warn">待补商业/兼容/错误码/追溯</span>
+          </div>
+          <div style="font-size:11.7px;color:#334155;line-height:1.45;">
+            <span style="color:#15803d;font-weight:800;">● A 档真消费 (6)</span>：<code>AccessPlan/Receipt</code>(4) · 4 确定性核算器(2)　
+            <span style="color:#1d4ed8;font-weight:800;">● B 档半通 (4)</span>：Desktop Bearer v1.1(2) · 首链/冷启动绑定(2)<br/>
+            <span style="color:#b91c1c;font-weight:800;">● C 档假绿/缺运行消费 (8)</span>：<code>RG-01..07</code> 重放(2, 双端 Mock) · <code>D04-05</code> 脱敏(2, 桌面 0 消费) · Store 注册接入(3, 双仓 0 测) · 静默建档(1, 纯散文)
+          </div>
+        </div>
+      </div>
+      <div class="redline-foot">
+        <span><strong>黄金分工：</strong>定宪法 · 供契约与黄金向量 · 管五段追溯与验真</span>
+        <span><strong>红线：</strong>不写业务代码 · 禁静态冒充运行 · 禁脱节现网</span>
+      </div>
+    </article>
+
+    <!-- ─── RIGHT CORRIDOR (SOUL <-> SAGE-2.0) ─── -->
+    <div class="corridor">
+      <div class="corridor-card cc-blue" style="margin-top:-120px;">
+        契约下发<br/>18/18 SHA✓
+        <span class="cc-sub">Pin ce84a87<br/>补商业/兼容锁</span>
+      </div>
+      <div class="corridor-card cc-danger" style="margin-top:95px;">
+        CI 断路器!<br/>0% 检出 Soul
+        <span class="cc-sub">7 测试类 skip<br/>requireNoSkip→T</span>
+      </div>
+      <div class="corridor-card cc-purple" style="margin-top:115px;">
+        双向反哺<br/>⇠ 12 SKU/0.2.11
+        <span class="cc-sub">同步 8003 退役<br/>补 Store 证据回传</span>
+      </div>
+    </div>
+
+    <!-- ─── REPO 3: SAGE-2.0 (RIGHT) ─── -->
+    <article class="repo-card repo-store">
+      <div class="repo-head">
+        <div class="repo-title-wrap">
+          <span class="repo-tag">REPO 3 · CLOUD STORE, BILLING &amp; CONTROL PLANE</span>
+          <div class="repo-title">Sage-2.0（云端平台）</div>
+        </div>
+        <div class="repo-sha mono">main@cc86a07 · prod 276bd81b</div>
+      </div>
+      <div class="repo-stats">
+        <span class="stat-pill">Django <b>6.6万</b> 行 / <b>62</b> 迁移</span>
+        <span class="stat-pill">Next.js 15 <b>2.6万</b> 行 / <b>52</b> 路由</span>
+        <span class="stat-pill ok">4 阶段非 root 只读镜像 · <code>egress_proxy</code></span>
+        <span class="stat-pill danger"><b>无 control_plane</b></span>
+      </div>
+      <div class="repo-body">
+        <!-- Layer 1: Commercial & Store V2 -->
+        <div class="layer-box tinted-store">
+          <div class="layer-hd">
+            <h3>商业计费（4.2/5）&amp; Store V2 同源双树（3.5/5）</h3>
+            <span class="badge b-ok">12 档 SKU 真钱在售 · 0.2.11 切流</span>
+          </div>
+          <div class="two-col-inner">
+            <ul class="mini-list">
+              <li><span class="ico ico-ok">✓</span><span><b>商业闭环扎实</b>：12 档 SKU（<code>purchase-2026-12</code>）与 Soul 100% 数值一致；支付宝 RSA2 + 微信 APIv3；前台自退双 <code>False</code>；旧 <code>8003</code> 已退役。</span></li>
+              <li><span class="ico ico-ok">✓</span><span><b>公私隔离标杆</b>：<code>/internal/store-official/</code> 三权互斥 DB <code>CheckConstraint</code> + 五道硬门；<code>D04-05</code> 双层脱敏 5/5；<code>store.sagegogo.com</code> 收口 4 工具端点。</span></li>
+            </ul>
+            <ul class="mini-list">
+              <li><span class="ico ico-danger">✗</span><span><b>W4-01 代码死锁（P0）</b>：<code>store_v2_supply_admission.py:107</code> 硬锁 4 商业开关全 <code>False</code>，导致商业开售后<b>任何过审供给永久拒激活</b>！</span></li>
+              <li><span class="ico ico-danger">✗</span><span><b>供给全堵 <code>preparing</code></b>：8 条工作流占位价全 <code>True</code>，且生产实名 <code>is_staff=0</code>（凑不齐 3 人三权评审）。</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Layer 2: Control Plane Gap -->
+        <div class="layer-box">
+          <div class="layer-hd">
+            <h3>企业权威控制面 <code>SVC-01..08</code>（均分 1.44/5 · 尚无 <code>backend/control_plane/</code>）</h3>
+            <span class="badge b-danger">全生态最薄云端层</span>
+          </div>
+          <div class="chip-grid">
+            <span class="chip warn">SVC-03 执行代理 2.0</span>
+            <span class="chip warn">SVC-07 胜任台账 2.0</span>
+            <span class="chip warn">SVC-02 策略门 1.5</span>
+            <span class="chip warn">SVC-05 复核(仅Store) 1.5</span>
+            <span class="chip warn">SVC-06 知识范围 1.5</span>
+            <span class="chip danger">SVC-04 工单派发 1.0</span>
+            <span class="chip danger">SVC-01 事项内核 0.5</span>
+            <span class="chip danger">SVC-08 同步/重放 0.5</span>
+          </div>
+          <div style="font-size:11.7px;color:#475569;margin-top:6px;">
+            <b>已落基石</b>：UD-04 三张 Append-Only 台账 + PG 不可变触发器；6 维净室 <code>OperatingScope</code>；<code>AccessPlan</code> HMAC 签名与幂等回执。<br/>
+            <b>核心缺口</b>：无独立 <code>Tenant / OrgUnit / CrossTenantGrant</code>（<code>BillingAccount</code> 兼租户且 <b>6 套分散解析</b>）；无云端事项重放与四维复核引擎。
+          </div>
+        </div>
+
+        <!-- Layer 3: Auth, Drift & Fake Greens -->
+        <div class="layer-box">
+          <div class="layer-hd">
+            <h3>鉴权债、编码污染与契约测试穿透（35/35 OK 下的暗礁）</h3>
+            <span class="badge b-warn">W4-03 ～ W4-14</span>
+          </div>
+          <ul class="mini-list">
+            <li><span class="ico ico-danger">✗</span><span><b>D-69/71/72 鉴权未闭环</b>：首登未静默建档且限流 <code>120/60 每 15m</code>（偏离契约 40× 并误杀正常 <code>GET /account</code>）；治理写借只读 scope 且 <code>validate-range</code> 漏角色校验；无 Bearer 秒级踢下线。</span></li>
+            <li><span class="ico ico-danger">✗</span><span><b>ID 命名空间越界污染</b>：<code>digital-employees/workforce.json</code> 缺 3 MGT 且越界增 <b><code>AGT-051..102</code></b>；<code>store_v2_registry.py</code> <code>_trace()</code> 自造冲突编号 <b><code>WP-D05-13..16</code> / <code>CVS-01..25</code></b>；引擎版本出现 10+ 越界值。</span></li>
+            <li><span class="ico ico-warn">!</span><span><b>夹具自验与陈旧第二真源</b>：<code>RG-01..07</code>/核算器无服务端引擎；单测读自 <code>drafts/</code>；缺常驻 <code>tests/clean-room-audit.py</code>（DV-2）；<code>ADR-0542</code> 取消异地备份与 <code>P-12</code> 冲突。</span></li>
+          </ul>
+        </div>
+
+        <!-- Layer 4: Next Actions -->
+        <div class="layer-box alert-box">
+          <div class="layer-hd">
+            <h3>Sage-2.0 近期代码级改造锚点（S0 → S3）</h3>
+            <span class="badge b-purple">守供给 · 建控制面</span>
+          </div>
+          <div style="font-size:12px;color:#334155;line-height:1.42;">
+            <b>①</b> 立刻解除 <code>W4-01</code> 商业/供给互斥死锁 + 配 3 名实名 <code>is_staff</code>；
+            <b>②</b> 修 <code>desktop_auth</code> 限流误杀、<code>validate-range</code> 角色与审计、打通 <code>voc_dataset</code> 与桌面 <code>bind-matter</code>；
+            <b>③</b> 清洗 <code>_trace()</code> / <code>workforce.json</code> / 引擎版本白名单 + 落 <code>clean-room-audit.py</code>；
+            <b>④</b> Wave 3 新建 <code>backend/control_plane/</code>，Expand-Only 引入 <code>Tenant</code> 并收敛 6 套租户解析为 1 套。
+          </div>
+        </div>
+      </div>
+      <div class="redline-foot">
+        <span><strong>黄金分工：</strong>守 Store 三权五门 · 商业计费 · 云端权威控制面</span>
+        <span><strong>红线：</strong>禁单边断接口 · 禁非 Expand-Only 迁移 · 禁自造冲突码</span>
+      </div>
+    </article>
+  </section>
+
+  <!-- ═══════════════ RUNTIME HTTP/MCP BRIDGE BAR (SANBAO <-> SAGE-2.0) ═══════════════ -->
+  <section class="runtime-bridge">
+    <div class="bridge-lead">
+      <div class="bl-title">⇄ 端云运行时接口总桥（41 端点）</div>
+      <div class="bl-sub">
+        <code>Sanbao</code> ⇄ <code>Sage-2.0</code> 全量 HTTP + <code>/mcp/v1</code> 实盘代码逐行对账结果：<br/>
+        <b>14 对齐 (34.1%)</b> · <b style="color:#b91c1c">5 P0 断裂</b> · <b style="color:#b45309">4 漂移</b> · <b>15 服务端孤儿</b> · <b>2 双边未接</b>
+      </div>
+    </div>
+    <div class="bridge-lane lane-ok">
+      <div class="lane-hd"><span>● 绿色畅通轨（14 端点已对齐）</span><span class="badge b-ok">可用基座</span></div>
+      <div class="lane-body">
+        • <code>GET /desktop/store/accounts|runs|drafts</code> · <code>POST /sentiment/estimate|quotes|runs|appeal</code><br/>
+        • <code>GET /access-plans/{code}</code> &amp; <code>POST .../receipt</code>（SHA-256 防篡改 + 幂等回执全对齐）<br/>
+        • <code>GET /connectors/impact</code> · <code>knowledge/resource-tree|query-preview</code> · <code>POST /mcp/v1</code>
+      </div>
+    </div>
+    <div class="bridge-lane lane-danger">
+      <div class="lane-hd"><span>● 红色阻断轨（5 P0 必败 + 关键孤儿/未接）</span><span class="badge b-danger">Sprint 0 必拆</span></div>
+      <div class="lane-body">
+        • <b>W5-01</b>：<code>main</code> 商业 5 端点缺 <code>X-Billing-Account</code> + <code>exact()</code> 拒 <code>account_context</code>（<code>feat/f3</code> 抢修待合）<br/>
+        • <b>W5-03</b>：<code>GET /access-plans/{code}/artifacts/{slug}</code> 签名包体下载客户端 <b>0 调用</b><br/>
+        • <b>W5-06</b>：首链 <code>runs/{n}/bind-matter</code> &amp; <code>confirm-matter-receipt</code> 桌面 Bearer 侧双边返回 404
+      </div>
+    </div>
+    <div class="bridge-lane lane-warn">
+      <div class="lane-hd"><span>● 琥珀漂移轨（4 权限/字段漂移 + 14 闲置孤儿）</span><span class="badge b-warn">Sprint 1-2 收口</span></div>
+      <div class="lane-body">
+        • <b>W5-05</b>：治理写 3 端点借用 <code>desktop.commerce.read</code>（缺 <code>desktop.governance.write</code> &amp; 审计；<code>validate-range</code> 漏角色）<br/>
+        • <b>W5-08</b>：<code>GET /desktop/account</code> 对已建档用户误扣建档限流；D-69 静默建档仍返 403<br/>
+        • <b>W5-09</b>：3 治理操作码溢出 Soul 87 码闭表；Store <code>workflows/signups/files/cancel/accept</code> 待接全
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ LOWER ANALYTICS ROW: 108 CAPABILITIES + 25 ENTITIES / TOP 5 P0 ═══════════════ -->
+  <section class="lower-row">
+    <!-- Left Panel: 108 Capabilities + 5-Stage Trace Chain -->
+    <div class="panel-card">
+      <div class="panel-hd">
+        <h2>原子能力全景热力矩阵（10 域 · 36 子模块 · 108 项实测分布）&amp; 五段机器追溯链</h2>
+        <span class="p-sub">广义代码触达 72/108 (66.7%) · 完整含测 12 (11.1%) · 呈现「壳层/支付强、治理/复核极薄」哑铃形态</span>
+      </div>
+      <div class="cap-split">
+        <!-- 10 Domain Bars -->
+        <div class="dom-bars">
+          <!-- D10: 9 (4 ok, 5 part, 0 static, 0 miss) 100% P0=0 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D10</span>
+            <span class="dom-name">端云控制面、桌面壳层与冷启动 (9)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:44.4%"></div><div class="seg-part" style="width:55.6%"></div></div>
+            <span class="dom-pct">100.0%</span>
+            <span class="dom-p0 p0-zero">P0 缺口 0</span>
+          </div>
+          <!-- D08: 11 (1 ok, 9 part, 0 static, 1 miss) 90.9% P0=1 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D08</span>
+            <span class="dom-name">分域权威受理、执行网关与准入 (11)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:9.1%"></div><div class="seg-part" style="width:81.8%"></div><div class="seg-miss" style="width:9.1%"></div></div>
+            <span class="dom-pct">90.9%</span>
+            <span class="dom-p0 p0-hot">P0 缺 1 (D08-07)</span>
+          </div>
+          <!-- D05: 12 (1 ok, 9 part, 0 static, 2 miss) 83.3% P0=1 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D05</span>
+            <span class="dom-name">3+50 专家目录、企业身份与组队 (12)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:8.3%"></div><div class="seg-part" style="width:75.0%"></div><div class="seg-miss" style="width:16.7%"></div></div>
+            <span class="dom-pct">83.3%</span>
+            <span class="dom-p0 p0-hot">P0 缺 1 (D05-03)</span>
+          </div>
+          <!-- D04: 13 (2 ok, 8 part, 3 static, 0 miss) 76.9% P0=2 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D04</span>
+            <span class="dom-name">业务价值流与场景专业能力引擎 (13)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:15.4%"></div><div class="seg-part" style="width:61.5%"></div><div class="seg-static" style="width:23.1%"></div></div>
+            <span class="dom-pct">76.9%</span>
+            <span class="dom-p0 p0-hot">P0 静 2 (D04-01/2)</span>
+          </div>
+          <!-- D06: 11 (1 ok, 7 part, 0 static, 3 miss) 72.7% P0=2 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D06</span>
+            <span class="dom-name">经营语义、指标口径与四层知识 (11)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:9.1%"></div><div class="seg-part" style="width:63.6%"></div><div class="seg-miss" style="width:27.3%"></div></div>
+            <span class="dom-pct">72.7%</span>
+            <span class="dom-p0 p0-hot">P0 缺 2 (D06-01/2)</span>
+          </div>
+          <!-- D03: 12 (1 ok, 6 part, 0 static, 5 miss) 58.3% P0=2 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D03</span>
+            <span class="dom-name">经营事项内核与双层闭环状态机 (12)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:8.3%"></div><div class="seg-part" style="width:50.0%"></div><div class="seg-miss" style="width:41.7%"></div></div>
+            <span class="dom-pct">58.3%</span>
+            <span class="dom-p0 p0-hot">P0 缺 2 (D03-04/5)</span>
+          </div>
+          <!-- D02: 9 (1 ok, 4 part, 0 static, 4 miss) 55.6% P0=1 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D02</span>
+            <span class="dom-name">经营信号感知、去重与主动立项 (9)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:11.1%"></div><div class="seg-part" style="width:44.4%"></div><div class="seg-miss" style="width:44.5%"></div></div>
+            <span class="dom-pct">55.6%</span>
+            <span class="dom-p0 p0-hot">P0 缺 1 (D02-03)</span>
+          </div>
+          <!-- D01: 11 (1 ok, 5 part, 1 static, 4 miss) 54.5% P0=2 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D01</span>
+            <span class="dom-name">企业租户、主体、多维配置与目标 (11)</span>
+            <div class="bar-track"><div class="seg-ok" style="width:9.1%"></div><div class="seg-part" style="width:45.5%"></div><div class="seg-static" style="width:9.1%"></div><div class="seg-miss" style="width:36.3%"></div></div>
+            <span class="dom-pct">54.5%</span>
+            <span class="dom-p0 p0-hot">P0 缺 2 (D01-04/5)</span>
+          </div>
+          <!-- D09: 10 (0 ok, 4 part, 2 static, 4 miss) 40.0% P0=0 -->
+          <div class="dom-row">
+            <span class="dom-id mono">D09</span>
+            <span class="dom-name">结果复核、增量归因与承诺权利 (10)</span>
+            <div class="bar-track"><div class="seg-part" style="width:40.0%"></div><div class="seg-static" style="width:20.0%"></div><div class="seg-miss" style="width:40.0%"></div></div>
+            <span class="dom-pct" style="color:#b45309">40.0%</span>
+            <span class="dom-p0 p0-zero">P0 缺口 0</span>
+          </div>
+          <!-- D07: 10 (0 ok, 3 part, 0 static, 7 miss) 30.0% P0=5 -->
+          <div class="dom-row">
+            <span class="dom-id mono" style="background:#fee2e2;color:#b91c1c">D07</span>
+            <span class="dom-name" style="color:#991b1b;font-weight:800">独立复核、规则例外与风险承接 (10) ★最薄</span>
+            <div class="bar-track"><div class="seg-part" style="width:30.0%"></div><div class="seg-miss" style="width:70.0%"></div></div>
+            <span class="dom-pct" style="color:#b91c1c">30.0%</span>
+            <span class="dom-p0 p0-hot">P0 缺 5 ★红区</span>
+          </div>
+        </div>
+
+        <!-- 5-Stage Trace Chain -->
+        <div class="trace-box">
+          <div class="trace-title">
+            <span>五段机器追溯链（破除 97.2% ID 断链）</span>
+            <span class="badge b-danger">现状 &lt;4% → 目标 100%</span>
+          </div>
+          <div class="trace-chain">
+            <div class="t-step">
+              <span class="t-num">1</span>
+              <span class="t-code mono">CAP-D01..10</span>
+              <span class="t-desc">Soul 108 原子能力唯一真源（清洗 Store 自造 <code>WP-D05-13..16</code>）</span>
+            </div>
+            <div class="t-step">
+              <span class="t-num">2</span>
+              <span class="t-code mono">CTR-*-vN</span>
+              <span class="t-desc">挂入 <code>contracts-pin.json</code> 与 <code>capability-trace-manifest.v1.json</code></span>
+            </div>
+            <div class="t-step">
+              <span class="t-num">3</span>
+              <span class="t-code mono">MOD-(SB|S2)</span>
+              <span class="t-desc">双仓源码顶注释 <code>@sage-trace</code>（编译自动剥离 · 严守 D04-05 零泄漏）</span>
+            </div>
+            <div class="t-step">
+              <span class="t-num">4</span>
+              <span class="t-code mono">TST-(SB|S2)</span>
+              <span class="t-desc">强制标注 <code>unit/contract/e2e/replay-gate</code>，严禁 Mock 冒充重放</span>
+            </div>
+            <div class="t-step">
+              <span class="t-num">5</span>
+              <span class="t-code mono">EVD-YYYYMMDD</span>
+              <span class="t-desc">CI 零跳过签名 <code>evidence-bundle.json</code> 自动回写 Soul 台账</span>
+            </div>
+          </div>
+          <div style="font-size:11.2px;color:#475569;line-height:1.35;">
+            <b>双向自动扫描</b>：<code>check-trace-chain.mjs</code> 正向验证 manifest 符号存在，反向拦阻非法技能/席位/能力编号。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: 25 Entities Sovereignty + Top 5 P0 Emergency -->
+    <div class="panel-card">
+      <div class="panel-hd">
+        <h2>25 核心实体端云主权切分 &amp; Top 5 一级火情（P0）急诊卡</h2>
+        <span class="p-sub">物理隔离双账本 · Claim-Check 最小引用协同</span>
+      </div>
+      <div class="right-split">
+        <div class="sov-stack">
+          <div class="sov-card sov-c">
+            <div class="sov-hd" style="color:#5b21b6"><span>① 云端控制面独占权威（12 实体）</span><span>Sage-2.0 PG</span></div>
+            <div class="sov-body">
+              <code>Tenant</code>, <code>OperatingScope</code>, <code>GoalAndPortfolio</code>, <code>EffectiveOperatingConfig</code>, <code>IndustryAdoptionRelation</code>, <code>RuleException</code>, <code>ResourceReservation</code>, <code>EnterpriseExpert</code>, <code>DutySlot</code>, <code>CapabilityCandidate</code>, <code>CompetencyEvidence</code>, <code>CrossTenantGrant</code><br/>
+              → <b>Sanbao 仅持只读版本化投影缓存</b>，离线不可篡改。
+            </div>
+          </div>
+          <div class="sov-card sov-b">
+            <div class="sov-hd" style="color:#1e40af"><span>② 端云双向受控协同（8 实体）</span><span>游标增量同步</span></div>
+            <div class="sov-body">
+              <code>BusinessMatter</code>, <code>OperatingCase</code>, <code>ArtifactEnvelope</code>, <code>StageAcceptanceRecord</code>, <code>AssuranceDecision</code>, <code>RiskAcceptanceRelease</code>, <code>ReviewPacket</code>, <code>OperatingSignal</code><br/>
+              → 单机 SQLite 主权；企业态走 <code>event_seq</code> + 离线禁写 + 三方合并。
+            </div>
+          </div>
+          <div class="sov-card sov-e">
+            <div class="sov-hd" style="color:#0f766e"><span>③ 执行代理与长期台账（5+ 实体）</span><span>模型外控权</span></div>
+            <div class="sov-body">
+              <code>ActionIntent</code>（模型仅产意图）→ <code>PolicyDecision</code> + <code>ExecutionAttemptAndOutbox</code>（WR-L1+ 外部写归云端 Broker）；<code>BusinessCommitment</code> / <code>BusinessRight</code> / <code>OperatingObjectArchive</code>。
+            </div>
+          </div>
+        </div>
+
+        <div class="p0-list">
+          <div class="p0-item">
+            <div class="p0-top"><span>🔥 P0-1 · 商业开售 vs 供给激活代码死锁</span><span class="mono">W4-01</span></div>
+            <div class="p0-fix"><code>store_v2_supply_admission.py:107</code> 强锁 4 开关全 False → 拆出独立 <code>STORE_SUPPLY_ACTIVATION_ENABLED</code>。</div>
+          </div>
+          <div class="p0-item">
+            <div class="p0-top"><span>🔥 P0-2 · 商业 5 端点联调 100% 必败</span><span class="mono">W5-01</span></div>
+            <div class="p0-fix"><code>Sanbao main</code> 缺 <code>X-Billing-Account</code> 且 <code>exact()</code> 拒新字段 → 速合 <code>feat/f3@061b68c11</code> + 真实现测。</div>
+          </div>
+          <div class="p0-item">
+            <div class="p0-top"><span>🔥 P0-3 · 双仓 CI 跨仓契约 100% 假绿</span><span class="mono">W2-01/W5-02</span></div>
+            <div class="p0-fix">两仓 <code>gate.yml</code> 均未检出 Soul → 按 <code>soul_commit</code> 只读检出 + <code>SAGE_REQUIRE_CONTRACTS=1</code> 禁 skip。</div>
+          </div>
+          <div class="p0-item">
+            <div class="p0-top"><span>🔥 P0-4 · Soul 9 态分裂 &amp; RG 5/7 掉包</span><span class="mono">W1-12/14</span></div>
+            <div class="p0-fix">总纲 vs Schema 8/9 不相交、夹具 5/7 掉包 → 立项 <code>D-87</code> 统一状态机并拆 <code>RG-01..07</code> / <code>RT-01..05</code>。</div>
+          </div>
+          <div class="p0-item">
+            <div class="p0-top"><span>🔥 P0-5 · 李梁违宪双身份 + D-67 逾期不判红</span><span class="mono">W1-19/W2-02</span></div>
+            <div class="p0-fix">同版本兼任接口 owner 与独立验收；<code>check-evidence-sync</code> 逾期仍 <code>rc=0</code> → 建 <code>raci-roster</code> + 逾期硬失败。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ BOTTOM COMMAND BUS: RELEASE TRAIN + 30/60/90 ROADMAP ═══════════════ -->
+  <section class="bottom-bus">
+    <!-- Row 1: Constitution-First Release Train -->
+    <div class="train-row">
+      <div class="row-label">
+        <h4>三仓锁步发版列车 SOP</h4>
+        <p>Constitution-First Release Train<br/>消除异步断链与单边破坏变更</p>
+      </div>
+      <div class="train-step">
+        <div class="ts-hd"><span>STEP 1 · Soul 立宪重锁</span><span class="mono">D-NN</span></div>
+        <p>修订 Layer 1 Schema + 夹具 + Pin v1.1；过 <b>GATE_8</b> 全绿 + 双端接口 owner 共签合入。</p>
+      </div>
+      <div class="train-step">
+        <div class="ts-hd"><span>STEP 2 · 双仓同步 0 跳过</span><span class="mono">CI</span></div>
+        <p><code>repository_dispatch</code> 广播；双仓检出锁定 Soul，实跑 <b>0-skip 真引擎消费测试</b> 与五段追溯。</p>
+      </div>
+      <div class="train-step">
+        <div class="ts-hd"><span>STEP 3 · 云端零停机扩列</span><span class="mono">Store</span></div>
+        <p><code>Sage-2.0</code> 仅执行 <b>DB Expand-Only</b> 迁移 → <code>app</code> 滚动验活 → <code>web</code> 原子切流，兼容 N-1 桌面。</p>
+      </div>
+      <div class="train-step">
+        <div class="ts-hd"><span>STEP 4 · 桌面公证切流</span><span class="mono">App</span></div>
+        <p><code>Sanbao</code> 过 81 项 <code>macos-15</code> 门禁 → Apple Notarized DMG → 原子切 <code>latest-mac.json</code> + 统一 Train Tag。</p>
+      </div>
+      <div class="train-step">
+        <div class="ts-hd"><span>STEP 5 · 证据回写 &amp; 清理</span><span class="mono">EVD-*</span></div>
+        <p>双仓签名 <code>evidence-bundle.json</code> 自动回写 Soul；度过 90 天窗口或 <code>426</code> 退场后再做 DB Contract。</p>
+      </div>
+    </div>
+
+    <!-- Row 2: 30 / 60 / 90 Day Battle Roadmap -->
+    <div class="road-row">
+      <div class="row-label rl-road">
+        <h4>30 / 60 / 90 天作战路线</h4>
+        <p>从半打通走向生态闭环<br/>每阶段绑定硬门禁 DoD</p>
+      </div>
+      <div class="sprint-card sp-0">
+        <div>
+          <div class="sp-hd"><span>Sprint 0 · 一级止血</span><span class="mono">Day 1–3</span></div>
+          <p>解 <code>W4-01</code> 死锁 · 合 <code>feat/f3</code> · 双仓 CI 检出 Soul 禁 skip · 立 <code>D-87</code> &amp; <code>raci-roster</code> · 修 <code>check-evidence-sync</code> 逾期判红 · 补 <code>AGT-005</code> &amp; 修 <code>JPY×100</code>。</p>
+        </div>
+        <div class="sp-kpi">目标：打通 ≥68 · P0 22→≤6 · CI 实跑 100%</div>
+      </div>
+      <div class="sprint-card sp-1">
+        <div>
+          <div class="sp-hd"><span>Sprint 1 · 宪法重构</span><span class="mono">Week 1–2</span></div>
+          <p>Soul 升 <code>Epoch v1.2</code>（商业/兼容/错误码/建档契约）· 四层拆分 + <code>GATE_8</code> 上线 · 隔离 <code>drafts/</code> 出 Pages · 清洗 <code>_trace()</code>/<code>workforce.json</code> · 废 Mock 真重放。</p>
+        </div>
+        <div class="sp-kpi">目标：打通 ≥78 · 指挥家 ≥88 · P0 归零</div>
+      </div>
+      <div class="sprint-card sp-2">
+        <div>
+          <div class="sp-hd"><span>Sprint 2 · 供给破零</span><span class="mono">Week 3–6</span></div>
+          <p>配 3 实名 <code>is_staff</code> 点亮 6 条工作流 · 接通 <code>artifacts/&lt;slug&gt;</code> 拉取桥 + 桌面 <code>bind-matter</code> · D-69/71/72 闭环 · 上线五段追溯 + <code>DR-01..17</code> 首批 8 场景实跑。</p>
+        </div>
+        <div class="sp-kpi">目标：打通 ≥86 · 首链真闭环 · 追溯 ≥85%</div>
+      </div>
+      <div class="sprint-card sp-3">
+        <div>
+          <div class="sp-hd"><span>Sprint 3 · 控制面攻坚</span><span class="mono">Week 7–12</span></div>
+          <p>新建 <code>Sage-2.0/backend/control_plane/</code> + 独立 <code>Tenant</code> + <code>CrossTenantGrant</code> · 清零 <b>16 项 P0 零代码缺口</b>（D07 独立复核/D06 口径/D03 STG/D01 主数据/D08-07）。</p>
+        </div>
+        <div class="sp-kpi">目标：打通 ≥92 · P0 缺口 0 · SVC ≥4.0/5</div>
+      </div>
+      <div class="target-card">
+        <h4>90 天终局生态指标跃迁</h4>
+        <div class="target-metrics">
+          <div class="tm"><div class="tm-k">综合打通度</div><div class="tm-v">56.5 → 92+</div></div>
+          <div class="tm"><div class="tm-k">Soul 指挥家</div><div class="tm-v">62 → 95+</div></div>
+          <div class="tm"><div class="tm-k">P0 零代码缺口</div><div class="tm-v">16 → 0</div></div>
+          <div class="tm"><div class="tm-k">跨仓追溯 / CI</div><div class="tm-v">100% 真绿</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

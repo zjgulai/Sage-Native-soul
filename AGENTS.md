@@ -36,15 +36,15 @@ source: human+ai
 - **[标准经营术语表（106 项）](CONTEXT.md)**：统一产品、设计、研发与经营语言（**106 项**已澄清术语，含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧边界）。
 - **[UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)**：内化追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签门禁（截止 `2026-12-25`）与 `D-78 / D-63` Clean-Room 净室扫描状态。
 - **[双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)**：定义 Wave 1～Wave 4 硬准入/准出门禁（含商业计费与受控写解封五项前置铁律）、三仓锁步发版列车 SOP 与分级回滚矩阵，以及 `Soul Contract Epoch × Store API × Sage.app × 资产引擎语义版本` 跨端兼容判定准则。
-- **[跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)**：D-68 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **18 份**契约文件的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.1、事项与 `RG-01～RG-07` 双层重放 v1、合一版 `AccessPlan/AccessReceipt` v1、四大跨境确定性核算器 v1、`D04-05` 卖家禁用标识符机器规则集 v1、首链与冷启动席位绑定清单及桌面静默建档 v1，共享 fixture 由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 读取。
+- **[跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)**：D-68 / D-87 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **36 份**契约文件（`Epoch v1.3`）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/AccessReceipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线及桌面静默建档 Schema，共享 fixture 由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 读取。
 - **[GitHub 全仓 → Sage 生态贡献指针（114 卡外源池）](docs/integration/sage-repo-contribution-pointer-stable.md)**：六仓基线（D-61）之外的仓统称**外源候选池**，只作候选供给、不改 108 项能力与证据态计数；三层口径（六仓基线 / 外源池 / 三仓拓扑）与逐仓结论见[非六仓外源池的分层口径](docs/integration/sage-repo-contribution-pointer-stable.md#source-pool-tier)，`sage_workflow` 等已收录仓的入池与晋升前置同节载明。
 - 快速定位：[决策与案例索引](docs/architecture/sage-decisions-native-agenticos-stable.md#index) · [UD 清单](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#ud-ledger) · [GAP 清单](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#gap-ledger) · [实施差距](docs/architecture/sage-decisions-native-agenticos-stable.md#gaps) · [未决问题](docs/architecture/sage-decisions-native-agenticos-stable.md#open) · [访谈与来源](docs/architecture/sage-decisions-native-agenticos-stable.md#sources)。
 
 ## 六类能力接入与验收标准
 
 - **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 确认新旧能力过渡、六组开发交付材料、实际 Sage 接入验收、六类专项、组合覆盖、专业判据、四项责任及参数管理；具体能力实例和实跑证据仍须提供。
-- [Sage 接入验收声明](drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#developer-signoff)：复用已有52场景，绑定实际版本、环境与范围，区分契约、人工交接、实际接入和专业交付；不将标准认可当运行通过。
-- [开发交付登记清单](docs/api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist)与[组合验收签认清单](drafts/docs/sage-acceptance-store-access-matrix-draft-20261216.md#release-signoff-checklist)：供能力制作、Sage接入、独立验收和发布四项责任方填写实际版本、覆盖、专业判据、参数和证据，未知不补成功。
+- [Sage 接入验收声明](docs/governance/sage-acceptance-store-access-matrix-stable.md#developer-signoff)：复用已有52场景，绑定实际版本、环境与范围，区分契约、人工交接、实际接入和专业交付；不将标准认可当运行通过。
+- [开发交付登记清单](docs/api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist)与[组合验收签认清单](docs/governance/sage-acceptance-store-access-matrix-stable.md#release-signoff-checklist)：供能力制作、Sage接入、独立验收和发布四项责任方填写实际版本、覆盖、专业判据、参数和证据，未知不补成功。
 
 ## 增量维护与授权边界
 

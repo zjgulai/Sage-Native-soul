@@ -58,7 +58,7 @@ MODULE_ZONES: dict[str, tuple[str, str]] = {
 
 NAV_CONTRACTS_ITEM = (
     '      <a class="nav-item" href="#sec-contracts-governance">'
-    '<span>跨端契约·M0→M4·核算器</span><span class="nav-badge">18锁</span></a>'
+    '<span>跨端契约·M0→M4·核算器</span><span class="nav-badge">{count}锁</span></a>'
 )
 
 SVG_L6_BLOCK = """            <!-- L6 -->
@@ -77,22 +77,22 @@ MODULE_FILTER_BAR = """        <div class="filter-bar">
           <span class="count-pill" id="modCount">13 / 13</span>
         </div>"""
 
-TOPBAR_PILLS = """        <div class="topbar-pills">
+TOPBAR_PILLS_TEMPLATE = """        <div class="topbar-pills">
           <span class="pill"><strong>86</strong> 项确认决策</span>
           <span class="pill"><strong>106</strong> 项标准术语</span>
-          <span class="pill"><strong>18</strong> 份受锁契约</span>
+          <span class="pill"><strong>{count}</strong> 份受锁契约</span>
           <span class="pill"><strong>13</strong> 壳层模块 × <strong>8</strong> 控制面服务</span>
           <span class="pill"><strong>53</strong> 席标准专家 · <strong>108</strong> 项原子能力</span>
           <span class="pill"><strong>25</strong> 核心领域实体</span>
         </div>"""
 
-CONTRACTS_SECTION_HTML = """      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->
+CONTRACTS_SECTION_TEMPLATE = """      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->
       <section class="section" id="sec-contracts-governance">
         <div class="section-head">
           <div>
             <div class="section-tag">CONTRACTS PIN · M0→M4 PROMOTION · DETERMINISTIC CALCULATORS</div>
-            <h2 class="section-title">跨端 18 份受锁契约、Store V2 同源双树、M0→M4 净室阶梯与四大核算器</h2>
-            <p class="section-desc">对齐 D-68/D-73/D-74/D-85/D-86、分波演进路线图与三仓锁步发版列车宪法：锁定 18 份 SHA-256 跨端契约、双七维门禁（<code>GATE-ADM-7D</code> vs <code>GATE-RUN-7D</code>）、<code>M0→M4</code> 技能晋级硬门与 4 类模型外纯函数核算器。详见 <a href="../architecture/sage-roadmap-release-train-and-compatibility-stable.md">《双产品分波演进路线图、三仓锁步发版列车与兼容矩阵》</a> 与 <a href="../contracts/README.md"><code>docs/contracts/</code></a>。</p>
+            <h2 class="section-title">跨端 {count} 份受锁契约、Store V2 同源双树、M0→M4 净室阶梯与四大核算器</h2>
+            <p class="section-desc">对齐 D-68/D-73/D-74/D-85/D-86/D-87、分波演进路线图与三仓锁步发版列车宪法：锁定 {count} 份 SHA-256 跨端契约（<code>Epoch v{epoch}</code>）、双七维门禁（<code>GATE-ADM-7D</code> vs <code>GATE-RUN-7D</code>）、<code>M0→M4</code> 技能晋级硬门与 4 类模型外纯函数核算器。详见 <a href="../architecture/sage-roadmap-release-train-and-compatibility-stable.md">《双产品分波演进路线图、三仓锁步发版列车与兼容矩阵》</a> 与 <a href="../contracts/README.md"><code>docs/contracts/</code></a>。</p>
           </div>
         </div>
 
@@ -132,7 +132,7 @@ CONTRACTS_SECTION_HTML = """      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->
         </div>
 
         <div class="card">
-          <h3>跨端机器契约与 SHA-256 锁索引（<code>docs/contracts/contracts-pin.json</code> · 18 份）</h3>
+          <h3>跨端机器契约与 SHA-256 锁索引（<code>docs/contracts/contracts-pin.json</code> · {count} 份 · Epoch v{epoch}）</h3>
           <div class="table-wrap" style="margin-top:10px;">
             <table>
               <thead>
@@ -191,10 +191,12 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
     promotion_ladder = parse_promotion_ladder(AUDIT_MD)
     calculators = parse_deterministic_calculators(CALC_SCHEMA_JSON, MODULES_MD)
     contracts_pin = parse_contracts_pin(CONTRACTS_PIN_JSON)
+    c_count = contracts_pin["count"]
+    c_epoch = contracts_pin.get("contract_epoch", "1.3")
 
     meta = dict(prd["meta"])  # type: ignore[arg-type]
-    meta["version"] = "v1.1-stable (D-01～D-86 · 106术语 · 18契约锁)"
-    meta["updated"] = "2026-12-19"
+    meta["version"] = f"v1.1-stable (D-01～D-86 · 106术语 · {c_count}契约锁)"
+    meta["updated"] = str(contracts_pin.get("baseline_date", "2026-12-21"))
     counts = dict(meta["counts"])  # type: ignore[arg-type]
     counts["decisions"] = len(decisions)
     counts["glossary"] = len(glossary)
@@ -225,7 +227,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
                 "＋ 云端 Sage-2.0 Store V2@5e46681c/abc5ce6（Next.js 同源双树 5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/ 三权五门）"
             )
             repo["boundary"] = (
-                "双端壳层与 18 份契约消费门禁已就位；UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售；生产 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭、官网公开下载仍为 0.2.7"
+                f"双端壳层与 {c_count} 份契约消费门禁已就位；UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售；生产 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭、官网公开下载仍为 0.2.7"
             )
 
     prd["decisions"] = decisions
@@ -262,12 +264,25 @@ def sync_html_text(raw: str) -> str:
     prd_json_str = json.dumps(prd, ensure_ascii=False, separators=(",", ":"))
     out = raw[:m.start()] + m.group(1) + prd_json_str + m.group(3) + raw[m.end():]
 
+    c_pin = prd["contracts_pin"]
+    c_count = c_pin["count"]
+    c_epoch = c_pin.get("contract_epoch", "1.3")
+
     # 1. Sidebar nav item for contracts/M0-M4/calculators + glossary badge 106
     if 'href="#sec-contracts-governance"' not in out:
         target_nav = '      <a class="nav-item" href="#sec-roadmap"><span>P0/P1/P2 路线与冷启动</span><span class="nav-badge">3包</span></a>'
         if target_nav not in out:
             raise AssertionError("roadmap nav anchor not found")
-        out = out.replace(target_nav, target_nav + "\n" + NAV_CONTRACTS_ITEM, 1)
+        nav_item_rendered = NAV_CONTRACTS_ITEM.format(count=c_count)
+        out = out.replace(target_nav, target_nav + "\n" + nav_item_rendered, 1)
+    else:
+        out = re.sub(
+            r'(<a class="nav-item" href="#sec-contracts-governance">.*?<span class="nav-badge">)\d+锁(</span></a>)',
+            rf"\g<1>{c_count}锁\2",
+            out,
+            count=1,
+            flags=re.S,
+        )
     out = re.sub(
         r'(<span class="nav-badge" id="navGlossaryCnt">)\d+(</span>)',
         r"\g<1>106\2",
@@ -276,9 +291,10 @@ def sync_html_text(raw: str) -> str:
     )
 
     # 2. Topbar pills (eliminate stale 61 decisions pill)
+    topbar_pills_rendered = TOPBAR_PILLS_TEMPLATE.format(count=c_count)
     out, n_pills = re.subn(
         r'        <div class="topbar-pills">.*?        </div>',
-        TOPBAR_PILLS,
+        topbar_pills_rendered,
         out,
         count=1,
         flags=re.S,
@@ -310,7 +326,7 @@ def sync_html_text(raw: str) -> str:
     # 5. Conflicts section description (D-01～D-65 65/65 -> D-01～D-86 86/86)
     out = re.sub(
         r'(<section class="section" id="sec-conflicts">.*?<p class="section-desc">).*?(</p>)',
-        r"\1逐项消解六仓历史文档/源码口径冲突，并验证 D-01～D-86 全部已确认决策到能力域与平台治理底座的全覆盖（86/86），以及壳层模块（13/13）、服务（8/8）、标准专家（53/53）、价值流（13/13）与受锁跨端契约（18/18）的结构闭合。\2",
+        rf"\1逐项消解六仓历史文档/源码口径冲突，并验证 D-01～D-86 全部已确认决策到能力域与平台治理底座的全覆盖（86/86），以及壳层模块（13/13）、服务（8/8）、标准专家（53/53）、价值流（13/13）与受锁跨端契约（{c_count}/{c_count}）的结构闭合。\2",
         out,
         count=1,
         flags=re.S,
@@ -327,10 +343,11 @@ def sync_html_text(raw: str) -> str:
     out = re.sub(r'(<span class="count-pill" id="decCount">)\d+\s*/\s*\d+(</span>)', r"\g<1>86 / 86\2", out, count=1)
 
     # 7. Contracts / M0->M4 / Calculators section (idempotent bounded block)
+    contracts_sec_rendered = CONTRACTS_SECTION_TEMPLATE.format(count=c_count, epoch=c_epoch)
     if "<!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->" in out:
         out, n_sec = re.subn(
             r"      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE -->.*?      <!-- END AUTO-SYNC:CONTRACTS-GOVERNANCE -->",
-            CONTRACTS_SECTION_HTML,
+            contracts_sec_rendered,
             out,
             count=1,
             flags=re.S,
@@ -341,7 +358,7 @@ def sync_html_text(raw: str) -> str:
         anchor = "      <!-- SECTION 13: D-01..D-86 ALL DECISIONS -->"
         if anchor not in out:
             raise AssertionError("decisions section anchor missing")
-        out = out.replace(anchor, CONTRACTS_SECTION_HTML + "\n\n" + anchor, 1)
+        out = out.replace(anchor, contracts_sec_rendered + "\n\n" + anchor, 1)
 
     # 8. JS rendering updates: RG-01..07 badge, module zone badge, contracts/M0-M4/calculators tables & search
     out = out.replace("GATE-0${g.num}", "${esc(g.id || ('RG-0' + g.num))}")
