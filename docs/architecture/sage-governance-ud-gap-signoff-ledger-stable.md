@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-21
+updated: 2026-12-22
 owner: self
 source: human+ai
 ---
@@ -32,7 +32,7 @@ source: human+ai
 | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | `UD-01` | 治理边界 | P0 | 跨租户协作授权、共享边界与责任归属（原 `OD-01`）：各租户治理主体双向签署 JSON 信封、字段级白名单、责任留原租户、撤回设 30 天观察期清退。 | [D-65](sage-decisions-native-agenticos-stable.md#d-65) · [D-82](sage-decisions-native-agenticos-stable.md#d-82) · [D-86 #17](sage-decisions-native-agenticos-stable.md#d-86) | 规则与四条拒绝路径（`XT-01..04`）已冻结；`CrossTenantGrant` 模型与最小拒绝门挂首批 `WP-D01-02/03`，两仓源码尚未实装表结构。 | **已裁 · 待 `WP-D01-02/03` 编码验收** |
 | `UD-02` | 范围排期 | P0 | 首批 18 包范围、目标产品仓与两波切分：波 1 层 0 共 13 包、波 2 层 1 共 5 包，目标仓锁定 `Sanbao` 壳层/内核与 `Sage-2.0` 目录。 | [D-62](sage-decisions-native-agenticos-stable.md#d-62) · [D-86 #23](sage-decisions-native-agenticos-stable.md#d-86) | `Sanbao` 已建 `docs/evidence/dev-00/` 14 份准入档案；首批 13 个空依赖数组仍须在各包编码前按接口级依赖补齐。 | **已裁 · 逐包过 `DEV-00` 推进中** |
-| `UD-03` | 采用许可 | P0 | 首批 56 条来源行许可三查与 `BOS` 3 行（`SRC-009/015/179`）禁抽替代：`SRC-015` 改走独立净室设计，`red` 维持禁抽。 | [D-63](sage-decisions-native-agenticos-stable.md#d-63) · [D-78](sage-decisions-native-agenticos-stable.md#d-78) · [D-86 #15](sage-decisions-native-agenticos-stable.md#d-86) | `Sage-2.0` 已落净室六维 `OperatingScope`（`store_operating_scope.py` / `operating-scope.ts`）与实时禁词拦截；`Sanbao` `WP-D01-06.md` 待李梁完成 7 字段净室扫描签认。 | **已裁 · 待补净室审查签认（见 §四）** |
+| `UD-03` | 采用许可 | P0 | 首批 56 条来源行许可三查与 `BOS` 3 行（`SRC-009/015/179`）禁抽替代：`SRC-015` 改走独立净室设计，`red` 维持禁抽。 | [D-63](sage-decisions-native-agenticos-stable.md#d-63) · [D-78](sage-decisions-native-agenticos-stable.md#d-78) · [D-86 #15](sage-decisions-native-agenticos-stable.md#d-86) | `Sage-2.0` 已落净室六维 `OperatingScope`（`store_operating_scope.py` / `scope-validator.ts`，依 [D-87.4](../decisions/D-87-constitution-unification.md) 勘正）与实时禁词拦截；`Sanbao` `WP-D01-06.md` 已于 2026-12-22 由李梁完成 7 字段净室扫描书面签认（`D-78` 闭环）。 | **已裁 · 净室审查签认已闭环（2026-12-22，见 §四）** |
 | `UD-04` | 领域模型 | P1 | `DutySlot / CapabilityCandidate / CompetencyEvidence`（第 23～25 核心实体）DDL、索引、迁移与 API Schema。 | [D-60](sage-decisions-native-agenticos-stable.md#d-60) · [D-86 #22](sage-decisions-native-agenticos-stable.md#d-86) | **双层分域澄清**：`Sage-2.0` `desktop_governance.0002_ud04_capability_ledger` 已落三张不可变触发器表，但属**云端供给侧准入与技术门禁台账（`M2`）**；企业控制面按 `OperatingScope` 评定 `M3→M4` 胜任力的正统三实体待随 `control_plane` 交付。 | **已裁分域 · 控制面三实体 DDL 待建** |
 | `UD-05` | 能力边界 | P1 | `DUTY-AGT-004-01` 是否新增原子能力与 `DUTY-AGT-049-02` 单一 owner：前者保留显式职责缺口（不扩 109 项），后者保留 6 项局部步骤映射缺口。 | [D-60](sage-decisions-native-agenticos-stable.md#d-60) · [D-86 #22](sage-decisions-native-agenticos-stable.md#d-86) | 保持 10 域 36 子模块 108 原子能力基数零膨胀；待 16 槽 fixture 实跑复盘后再议是否另立新决策。 | **已裁冻结 · 维持 108 能力基数** |
 | `UD-06` | 评测校准 | P1 | 16 槽 68 个 fixture 与首链 9 槽 36 个 fixture 的样本执行、硬门 100%＋功能 ≥80% 校准及失败复盘。 | [D-60](sage-decisions-native-agenticos-stable.md#d-60) · [D-86 #1, #22](sage-decisions-native-agenticos-stable.md#d-86) | 评测阈值与复核人隔离规则已冻结；68 + 36 个具体合成夹具尚未完成两轮实跑与独立签认。 | **规则已裁 · 待实跑两轮盲测** |
@@ -71,7 +71,7 @@ source: human+ai
 
 | 编号 | 差距主题 | 关联能力 / 模块 / 工作包 | 核验办法与关闭硬条件 | 双仓最新实证进度（截至 2026-12-18） | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GAP-01` | 交付物验收不能证明经营事项可以结案 | `D03-02/03`、`D09-02`；`M04/M06`；`WP-D03-02` | 重放 `RG-01` 大促双工单 `ACCEPT` 但利润率 8% < 15% 案例，能诚实记录 `outcome_reviewed_missed`，且旧 `v1` 事项不伪造为达标。 | `Sanbao` `ADR-0682` 已将修订级 `conclusion` 更名为 `delivery-accepted` 并新增事项级 `outcome` 与 `matter-outcome-reviewed`（`eventSchemaVersion=2`）；但 8 阶段 `OperatingCase`、观察期计时器（`WP-D03-03`）未建，且 `WP-D03-02` 仍待书面补签。 | **部分闭环（单机事项级分离已落，工单层与补签待闭）** |
+| `GAP-01` | 交付物验收不能证明经营事项可以结案 | `D03-02/03`、`D09-02`；`M04/M06`；`WP-D03-02` | 重放 `RG-01` 大促双工单 `ACCEPT` 但利润率 8% < 15% 案例，能诚实记录 `outcome_reviewed_missed`，且旧 `v1` 事项不伪造为达标。 | `Sanbao` `ADR-0682` 已将修订级 `conclusion` 更名为 `delivery-accepted` 并新增事项级 `outcome` 与 `matter-outcome-reviewed`（`eventSchemaVersion=2`）；但 8 阶段 `OperatingCase`、观察期计时器（`WP-D03-03`）未建；`WP-D03-02` 已于 2026-12-22 完成 D-67 八要素书面补签（`verified-written`）。 | **部分闭环（单机事项级分离已落且 D-67 补签已闭，工单层未建）** |
 | `GAP-02` | 本机持久化不能证明企业工作可以连续运行 | `D03-11`、`D08-05/06`、`D10-02/03`；`SVC-01/08` | 验证 20 个 SKU 分批交付中关机、断网、委托人失权与跨设备续做接责一致性。 | 仍为本机 `$SAGE_ROOT` SQLite 优先；云端 `control_plane`（`D-70/D-81`）与跨时区交班接责（`WP-D03-11`）尚未实装。 | **未关闭 · 待控制面与 `WP-D03-11` 实装** |
 | `GAP-03` | 专家目录、能力准入与本次动作许可不是同一事实 | `D05-01/03/10`、`D08-10`；`M07/M09`；`WP-D08-10` | 区分 `design_only` 目录、企业长期专家身份、`GATE-ADM-7D` 准入七维、`GATE-RUN-7D` 运行七维、按范围 `CompetencyEvidence` 与当次 `PolicyDecision`。 | `Sanbao` `ADR-0687` 已在 `capability-registry.ts` 实装 `GATE-RUN-7D` 七维布尔求值并阻断单布尔坍缩；`CONTEXT.md` 已消歧双七维门禁；企业专家长期身份库与 `WP-D08-10` 准入七维档案仍待编码签认。 | **部分闭环（运行七维门禁已落，准入七维与企业专家库待建）** |
 | `GAP-04` | 一次动作获准，不能证明所有入口都受约束 | `D08-03/05/06/07`；`SVC-02/03` | 重放 `RG-06` 双仓补发 6 种交错序超额履约=0，登记未受控平行写入口后该范围自动封顶 `L1`。 | 仅本机 `protected-effect-admission` 局部守卫；跨入口 `Execution Broker` 与平行入口 `L1` 自动封顶守卫尚未实装。 | **未关闭 · 待 `SVC-02/03` 与 `RG-06` 实装** |
@@ -87,8 +87,8 @@ source: human+ai
 | `GAP-14` | Store 52 个运行验收场景实跑数为 `0/52` | 六类接入验收矩阵；全部 `WP-ST-*` | 在 `D-76` 冻结测试实例上先实跑首批 8 个高价值场景并写入 `acceptance-ledger.v1`，严禁以 80 例静态合成校验折算通过。 | 消费端契约单测已跑通，但跨端隔离 staging 联合运行场景仍为 `0/52`。 | **未关闭 · 待 `DR-01～17` 齐备后首跑 8 场景** |
 | `GAP-15` | Store 7 项运行时门禁未全量闭合 | `WP-D08-03..11`、`D09-01`；Store V2 接入链 | 逐项验证签名信任链、租户权限与幂等、条件依赖一致性、版本兼容覆盖、确认有效期、多方部分回执恢复与数据驻留成本披露。 | HMAC 签名验签、`partial_blocked` 阻断、`D08-08` 停止与释资源分核已在代码单测层落地；`.sagepack/SKILL.md` 真实包体下发桥与生产端到端核验未闭环。 | **部分闭环（单测门已落，包体桥与联调待闭）** |
 | `GAP-16` | 隔离测试环境与 `DR-01～17` 测试数据登记表待填毕激活 | `D-64 / D-76 / D-86 #12` | 周健填毕 `DR-01～17`（2 合成租户 + `TEST-01..03` + 4 角色账号，零真实客户数据），李梁确认签认。 | 被测提交已由 `D-86 #12` 冻结（`Sanbao@d8b04e2` + `Sage-2.0@abc5ce6`），`DR-01～17` 实例表待填。 | **部分闭环（版本已冻，数据表待填）** |
-| `GAP-17` | 116 个规划工作包尚未全量过 `DEV-00` 转为 `engineering_ready` | 全量 116 业务/供给包 + `DEV-10` 15 平台包 | 逐包完成 `DEV-00` 六道启动门并获具名独立验收人书面（非口头）签认。 | `Sanbao` 已建 14 份 `DEV-00` 档案（其中 3 份为口头临时授权待补签，其余待签）。 | **进行中 · 严禁无门禁越波扩码** |
-| `GAP-18` | 337 条来源行缺 `source_revision` 且 `BOS / red` 净室隔离记录待签认 | 来源对照 337 行；首批 56 行；`WP-D01-06` | 首批 56 行施工前 100% 冻结 commit 指纹；`WP-D01-06` 补齐 7 字段 `SRC-015` 净室扫描签认（见 §四）。 | `BOS / red` 禁抽已锁死；`Sage-2.0` 序列化层已内置禁词断路器；`WP-D01-06` 书面签认待补。 | **进行中 · 待补 `WP-D01-06` 签认** |
+| `GAP-17` | 116 个规划工作包尚未全量过 `DEV-00` 转为 `engineering_ready` | 全量 116 业务/供给包 + `DEV-10` 15 平台包 | 逐包完成 `DEV-00` 六道启动门并获具名独立验收人书面（非口头）签认。 | `Sanbao` 已建 14 份 `DEV-00` 档案，均已于 2026-12-22 完成具名独立验收人书面签认（其中 `D-67` 三包已补齐八要素并升 `verified-written`，`WP-D01-06` 完成 `D-78` 七字段签认）；全量 116 业务/供给包与 `DEV-10` 15 平台包仍待逐包过 `DEV-00`。 | **进行中 · 首批 14 份已签认，其余待逐包过门禁** |
+| `GAP-18` | 337 条来源行缺 `source_revision` 且 `BOS / red` 净室隔离记录待签认 | 来源对照 337 行；首批 56 行；`WP-D01-06` | 首批 56 行施工前 100% 冻结 commit 指纹；`WP-D01-06` 补齐 7 字段 `SRC-015` 净室扫描签认（见 §四）。 | `BOS / red` 禁抽已锁死；`Sage-2.0` 序列化层已内置禁词断路器；`WP-D01-06` 已于 2026-12-22 完成七字段净室扫描书面签认（`D-78` 闭环）。 | **部分闭环（`WP-D01-06` 签认已闭；其余来源行 `source_revision` 仍待补）** |
 | `GAP-19` | 116 个工作包中 69 包（含首批 18 包中的 13 包）接口级依赖数组为空 | 追溯底稿 `workpackages`；首批 18 包 | 开工前由包主责补齐真实接口/数据/权限依赖并经契约 owner 复核，严禁把空数组当无依赖。 | `D-86 #23` 已定强制前置规则，待 Stage 3/4 与各包 `DEV-00` 档案逐项回填。 | **未关闭 · 开工前强制门** |
 | `GAP-20` | 决策总册 §十四含 72 处指向同级兄弟仓的相对链接，公开单仓浏览不可达 | `sage-decisions-native-agenticos-stable.md` §十四 | 维持决策总册 §十四「同级目录结构 + 2026-12-14 快照」显式声明，并在 Stage 4 链接检查门禁中区分仓内必达链接（0 断链）与兄弟仓快照引用。 | 仓内 Markdown 链接与锚点实测 `0` 断链；72 处兄弟仓引用已加快照边界声明。 | **已声明边界 · Stage 4 固化 CI 检查** |
 
@@ -98,19 +98,19 @@ source: human+ai
 
 ## 三、`D-67` 三份口头签认限期补签倒计时门禁表（截止死线：`2026-12-25`）
 
-按 [D-67](sage-decisions-native-agenticos-stable.md#d-67) 与 [D-86 #14](sage-decisions-native-agenticos-stable.md#d-86)，以下 3 个首批工作包当前处于 `signoff_mode: oral-relayed` 临时准入状态。**在具名独立验收人完成可核验书面补签前，严禁扩大这 3 个包的代码范围；逾期（`> 2026-12-25T23:59:59+08:00`）未补签或未补签先改产品代码，自动化门禁（`scripts/check-evidence-sync.mjs` 与 `Sanbao` `DEV-00` gate）必须直接判红阻断。**
+按 [D-67](sage-decisions-native-agenticos-stable.md#d-67) 与 [D-86 #14](sage-decisions-native-agenticos-stable.md#d-86)，以下 3 个首批工作包曾为口头转达临时准入，**已于 2026-12-22 由具名独立验收人李梁完成可核验书面补签，`signoff_mode` 升为 `verified-written`，限期补签门禁核销**（早于 `2026-12-25` 死线）。
 
 | 工作包 ID | 下游证据卡相对路径（`Sanbao` 仓） | 当前状态 | 制作主责 | 独立验收签认人 | 硬截止日期 | 书面补签必填 8 要素（缺一不可） |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| `WP-D03-01` | `docs/evidence/dev-00/WP-D03-01.md` | `oral-relayed`（仅准入契约映射单测） | 周健 | 李梁 | **`2026-12-25`** | `role`、`signer`、`authority_basis`、`subject_sha256`、`scope`、`signed_at`、`conflict_declaration`（声明非同人/非同会话且无利益冲突）、`evidence_refs`，并将 YAML 头 `signoff_mode` 升为 `verified-written` |
-| `WP-D03-02` | `docs/evidence/dev-00/WP-D03-02.md` | `oral-relayed`（`D-66` 有条件追认越波实现，禁扩面） | 周健 | 李梁 | **`2026-12-25`** | 同上 8 要素，须额外锚定 `ADR-0682` 已合入提交的树摘要与 `<=0.2.11` 读 `eventSchemaVersion=2` 失败闭合（`unsupported-schema`）回归证据 |
-| `WP-D04-05` | `docs/evidence/dev-00/WP-D04-05.md` | `oral-relayed`（仅准入渲染隔离阳性对照单测） | 周健 | 李梁 | **`2026-12-25`** | 同上 8 要素，须同步核验详案 C.3.2 升级后的全集禁用标识符（含 `AGT-/MGT-/DUTY-/P-/UD-/GAP-`）零泄漏 |
+| `WP-D03-01` | `docs/evidence/dev-00/WP-D03-01.md` | `verified-written`（2026-12-22 八要素补签闭环；原口头转达临时准入，仅准入契约映射单测） | 周健 | 李梁 | **`2026-12-25`** | 已补齐：`role`、`signer`、`authority_basis`、`subject_sha256`（与预填 `2a507b22…` 一致）、`scope`、`signed_at`、`conflict_declaration`、`evidence_refs`；YAML 头已升 `verified-written` |
+| `WP-D03-02` | `docs/evidence/dev-00/WP-D03-02.md` | `verified-written`（2026-12-22 八要素补签闭环；原口头转达临时准入，`D-66` 追认越波实现维持冻结排除） | 周健 | 李梁 | **`2026-12-25`** | 已补齐 8 要素并额外锚定：`ADR-0682` 提交 `643e8d7a5ca5`（tree `adbd3d123a9d818e`，与预填一致）；`<=0.2.11` 回归证据 `GAP01-R2` / `GAP01-R5`（`business-matter-outcome-review.spec.ts`）与 `business-matter-event-store-process.spec.ts:1070-1146` `unsupported-schema` 双侧阻断 |
+| `WP-D04-05` | `docs/evidence/dev-00/WP-D04-05.md` | `verified-written`（2026-12-22 八要素补签闭环；原口头转达临时准入，仅准入渲染隔离阳性对照） | 周健 | 李梁 | **`2026-12-25`** | 已补齐 8 要素并核验详案 C.3.2 全集禁用标识符（含 `AGT-/MGT-/DUTY-/P-/UD-/GAP-`）零泄漏（`gate-ui-terminology.mjs` 规则集口径） |
 
 <a id="d67-written-record"></a>
 
 ### 三之一、制作方书面确认记录与独立复验预填包（`2026-12-21`，票据 `TKT-F3-01a`）
 
-> **生效与效力边界**：本节为周健（Jian Zhou）制作主责的书面确认，随创始人回执后 `--ff-only` 合入 `main` 生效；合入前不具效力。依 [D-77](sage-decisions-native-agenticos-stable.md#d-77) 制作方不得自签独立验收，故本记录**不**把任何一包的 `signoff_mode` 升为 `verified-written`，**`2026-12-25` 倒计时门禁未核销**，仍待李梁跨会话独立复验签认。
+> **生效与效力边界**：本节为周健（Jian Zhou）制作主责的书面确认，随创始人回执后 `--ff-only` 合入 `main` 生效；合入前不具效力。依 [D-77](sage-decisions-native-agenticos-stable.md#d-77) 制作方不得自签独立验收，故本节仅作制作方书面确认基线（不代行独立验收）；**后续更新（2026-12-22）：独立验收人李梁已完成跨会话独立复验与可核验书面签认，三包 `signoff_mode` 均已升为 `verified-written`，`2026-12-25` 倒计时门禁已核销**（见 §三与下游 `docs/evidence/dev-00/`）。
 
 | 字段 | 记录值 |
 | :--- | :--- |
@@ -124,12 +124,12 @@ source: human+ai
 
 | 工作包 | 波次（[D-62](sage-decisions-native-agenticos-stable.md#d-62)） | 制作方范围结论 | `subject_sha256`（`Sage` `main` 上 `docs/evidence/dev-00/<WP>.md`） | 追加锚点 | 独立复验 |
 | :--- | :---: | :--- | :--- | :--- | :---: |
-| `WP-D03-01` | Wave 1 | 首发转正候选（仅准入契约映射单测，不扩面） | `2a507b22a9e840cb6b58ee01e8f14c811a8f98ea933c4a129836f9b7caabf559` | — | `PENDING` 李梁 |
-| `WP-D04-05` | Wave 1 | 首发转正候选（仅准入渲染隔离阳性对照，不扩面） | `a77e2f2f53b3ac91cedcdaf2e7ac1a4623b22244adf6da143c674ab4a32c0ed1` | 18 条 D04-05 规则复核见 [§四之一](#clean-room-scan-record) | `PENDING` 李梁 |
-| `WP-D03-02` | Wave 2 | **冻结排除**：保留 [D-66](sage-decisions-native-agenticos-stable.md#d-66) 追认的越波实现，禁向下一包或下一波推进，不随 Wave 1 转正 | `dc321b8dddd99c4401d9fa5c33c56f2834b8feb202c72ec3238c8f11ec95216c` | `ADR-0682` 最近提交 `643e8d7a5ca5`（tree `adbd3d123a9d`）；`unsupported-schema` 闭合回归候选证据 `apps/sage-shell/test/business-matter-event-store-process.spec.ts:1070-1139`（须李梁确认其覆盖 `<=0.2.11` 读 `eventSchemaVersion=2`） | `PENDING` 李梁 |
+| `WP-D03-01` | Wave 1 | 首发转正候选（仅准入契约映射单测，不扩面） | `2a507b22a9e840cb6b58ee01e8f14c811a8f98ea933c4a129836f9b7caabf559` | — | 已签认（2026-12-22，见 §三）· 李梁 |
+| `WP-D04-05` | Wave 1 | 首发转正候选（仅准入渲染隔离阳性对照，不扩面） | `a77e2f2f53b3ac91cedcdaf2e7ac1a4623b22244adf6da143c674ab4a32c0ed1` | 18 条 D04-05 规则复核见 [§四之一](#clean-room-scan-record) | 已签认（2026-12-22，见 §三）· 李梁 |
+| `WP-D03-02` | Wave 2 | **冻结排除**：保留 [D-66](sage-decisions-native-agenticos-stable.md#d-66) 追认的越波实现，禁向下一包或下一波推进，不随 Wave 1 转正 | `dc321b8dddd99c4401d9fa5c33c56f2834b8feb202c72ec3238c8f11ec95216c` | `ADR-0682` 最近提交 `643e8d7a5ca5`（tree `adbd3d123a9d`）；`unsupported-schema` 闭合回归候选证据 `apps/sage-shell/test/business-matter-event-store-process.spec.ts:1070-1139`（已由李梁确认覆盖 `<=0.2.11` 读 `eventSchemaVersion=2`，2026-12-22 完成八要素书面补签（见 §三） | 已签认（2026-12-22，见 §三）· 李梁 |
 
-- **复验口径**：`subject_sha256` 为制作方预填；DEV-00 档案升 `signoff_mode` 会改变其摘要，李梁签认时须按签认瞬间的文件重算并回填。
-- **未代行事项**：`Sage` 仓 `docs/evidence/dev-00/` 的 YAML 头与 `README.md` 回写（[D-86 #14](sage-decisions-native-agenticos-stable.md#d-86)，责任人 Sage 平台负责人）属下游产品仓，本补丁不改下游源码，须由李梁签认后在该仓落笔。
+- **复验口径**：`subject_sha256` 为制作方预填基线；2026-12-22 签认入库时已按签认瞬间落盘文件重算核对，并同步回写 `Sage` 仓 YAML 头与 `README.md`。
+- **未代行事项**：`Sage` 仓 `docs/evidence/dev-00/` 的 YAML 头与 `README.md` 回写（[D-86 #14](sage-decisions-native-agenticos-stable.md#d-86)，责任人 Sage 平台负责人）属下游产品仓，本补丁最初不改下游源码；独立验收人李梁于 2026-12-22 完成签认后，`Sage` 仓 YAML 头与 `README.md` 已同步回写并提交入库。
 
 ---
 
@@ -141,7 +141,7 @@ source: human+ai
 
 | 管控条目 | 受限源标识 | 宪法硬禁令（`D-63 / D-78 / UD-28`） | 原生净室替代落点 | 强制静态扫描与签认闭环标准 | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`WP-D01-06` 六维经营范围模型（`OperatingScope`）** | `BOS` 主源 `SRC-015`（及历史样本 `SRC-017`） | **绝对禁抽**：严禁读取、复制或衍生 `BOS` / `SRC-015` 任何源码、注释、表名或特有标识符；严禁引入 `SRC-017` 任何真实品牌或商品编号样本。 | 六维显式集合原生非侵权设计（`brand × market × channel × product × period × campaign`，空集必拒、越界整版拒收）：<br>1. `Sage-2.0`：`backend/store_operating_scope.py`、`web-store/src/lib/scope-validator.ts`（依 [D-87.4](../decisions/D-87-constitution-unification.md) 正式勘正原计划名 `operating-scope.ts`）<br>2. `Sanbao`：`apps/sage-shell/src/domain/operating-scope.ts`（待准入后编码） | 1. 对上述文件及其直接导入链执行受限源特有标识符静态扫描，命中数必须为 **`0`**；<br>2. 在 `Sanbao` `docs/evidence/dev-00/WP-D01-06.md` 写入 7 项法定字段：**设计来源（无外部源码引用声明）、许可结论、内容边界、数据范围、`SRC-015` 隔离核对结果、独立审查人（李梁）、签认日期**，并清除第 7 节 `待签` 状态；<br>3. 签认入库前严禁扩展 `WP-D01-06` 及其下游包编码范围。 | **代码零污染已核（`2026-12-21` 三仓复核，见 [§四之一](#clean-room-scan-record)）· `DV-1` 已由 D-87.4 勘正，待李梁写入 `WP-D01-06.md` 签认闭环** |
+| **`WP-D01-06` 六维经营范围模型（`OperatingScope`）** | `BOS` 主源 `SRC-015`（及历史样本 `SRC-017`） | **绝对禁抽**：严禁读取、复制或衍生 `BOS` / `SRC-015` 任何源码、注释、表名或特有标识符；严禁引入 `SRC-017` 任何真实品牌或商品编号样本。 | 六维显式集合原生非侵权设计（`brand × market × channel × product × period × campaign`，空集必拒、越界整版拒收）：<br>1. `Sage-2.0`：`backend/store_operating_scope.py`、`web-store/src/lib/scope-validator.ts`（依 [D-87.4](../decisions/D-87-constitution-unification.md) 正式勘正原计划名 `operating-scope.ts`）<br>2. `Sanbao`：`apps/sage-shell/src/domain/operating-scope.ts`（待准入后编码） | 1. 对上述文件及其直接导入链执行受限源特有标识符静态扫描，命中数必须为 **`0`**；<br>2. 在 `Sanbao` `docs/evidence/dev-00/WP-D01-06.md` 写入 7 项法定字段：**设计来源（无外部源码引用声明）、许可结论、内容边界、数据范围、`SRC-015` 隔离核对结果、独立审查人（李梁）、签认日期**，并清除第 7 节 `待签` 状态；<br>3. 签认入库前严禁扩展 `WP-D01-06` 及其下游包编码范围。 | **代码零污染已核（`2026-12-21` 三仓复核，见 [§四之一](#clean-room-scan-record)）· `DV-1` 已由 D-87.4 勘正 · 李梁已于 `2026-12-22` 完成 `WP-D01-06.md` 七字段书面签认（`D-78` 闭环）** |
 | **共享记录与维度绑定受限源剥离** | `BOS` `SRC-009`、`SRC-179` | **绝对禁抽**：不采用该 2 行来源，改由 `Sanbao` 自有数据治理规范与全新编写的 `JSON Schema` 契约承接。 | `WP-D01-03`（Claim-Check 最小共享记录）、`WP-D06-02`（维度成员快照绑定） | `DEV-00` 启动门 2 登记 `source_suggestion_not_adopted`，构建产物与提交说明零受限源字面量。 | **已裁禁抽 · 按净室规格推进** |
 | **`red` 历史仓全量隔离** | `red` 关联候选边 | **永久禁抽**：历史凭据风险仓维持永久封禁，任何卡级候选边均不豁免许可与安全门。 | 全部改用官方公开文档与合成夹具（`SYN0000101` 等）重建 | 全仓与下游双仓 CI 禁词/密钥扫描 `0` 命中。 | **永久封禁生效中** |
 
@@ -176,7 +176,7 @@ source: human+ai
 | `DV-1` | [D-78](sage-decisions-native-agenticos-stable.md#d-78) 与 [D-86 #15](sage-decisions-native-agenticos-stable.md#d-86) 原点名的 `Sage-2.0` `web-store/src/lib/operating-scope.ts` 在已跟踪文件与 Git 历史中均不存在（ADR-005 的计划落点）；现存前端校验为 `web-store/src/lib/scope-validator.ts`（扫描 `0` 命中） | `WP-D01-06` 实际扫描范围为 `backend/store_operating_scope.py` 加 `web-store/src/lib/scope-validator.ts` | **已由 [D-87.4](../decisions/D-87-constitution-unification.md) 正式勘正**：确认范围口径以 `web-store/src/lib/scope-validator.ts` 为准，扫清 `WP-D01-06` 签认歧义 |
 | `DV-2` | ADR-005 承诺的 `Sage-2.0` `tests/clean-room-audit.py` 常驻门禁不存在 | Store 仓无 `BOS` / `SRC-015` 阻断 CI（`Sage` 仓已有 `cold-start-skills-cleanroom.spec.ts`） | 列入 Wave 2 `W2-3` 工单，补建后再宣称 Store 仓常驻阻断 |
 | `DV-3` | `Sage-2.0` 旧官网静态站（`src/*.js`、`index.html`、`dist/`）含内部 `BVS-xx` 与 `AGT-0xx` 字面量，且 `src/pages/catalog.js` 把 `p.id` 渲染进页面文本 | 若该站属卖家公开面，则违反 `RULE-BVS-CODE` / `RULE-SPECIALIST-SEAT-ID`；上述 41 例门禁不覆盖该站 | 先分诊该站是否属 `D04-05` 范围，再决定剥离或下线；不构成 `D-67` / `D-78` 签认阻断项 |
-| `DV-4` | 「首批 18 包中待补签 2 包」的表述与台账实态不符：实态为 `D-67` 三包（`WP-D03-01`、`WP-D03-02`、`WP-D04-05`）`oral-relayed` ＋ `D-78` 一包（`WP-D01-06`）`待签` | 无新增包；本记录按实态覆盖共 `4` 包 | 以本表为准 |
+| `DV-4` | 「首批 18 包中待补签 2 包」的表述与台账实态不符：实态为 `D-67` 三包（`WP-D03-01`、`WP-D03-02`、`WP-D04-05`）原口头转达临时准入 ＋ `D-78` 一包（`WP-D01-06`）待签 | 无新增包；本记录按实态覆盖共 `4` 包（上述 4 包均已于 `2026-12-22` 完成书面签认闭环） | 以本表为准 |
 
 #### 4.4 `WP-D01-06` 七字段与结论
 
@@ -187,10 +187,10 @@ source: human+ai
 | 内容边界 | `Sage` `apps/sage-shell/src` 与 `assets/experts/pilot-skills`；`Sage-2.0` `backend/store_operating_scope.py` 及其标准库导入链（`dataclasses`、`datetime`、`hashlib`、`json`、`re`）、`web-store/src/lib/scope-validator.ts` |
 | 数据范围 | 合成租户与合成商品短码；测试夹具中的 ASIN 形态字面量见 4.1 `Sage-2.0` 行 |
 | `SRC-015` 隔离核对结果 | 字面量静态扫描 `0` 命中（见 4.1）；未做受限源内容比对 |
-| 独立审查人 | 李梁（`PENDING`，`2026-12-21` 前未签） |
-| 日期 | `2026-12-21`（制作方实证扫描日）；独立签认日期留空待填 |
+| 独立审查人 | 李梁（已于 `2026-12-22` 完成书面签认，见 `Sanbao` `docs/evidence/dev-00/WP-D01-06.md` §7） |
+| 日期 | `2026-12-21`（制作方实证扫描日）；独立签认日期：`2026-12-22` |
 
-**结论**：`WP-D01-06` 代码零污染证据复核成立，但独立审查人签认缺失，`D-78` 七字段中「审查人 / 签认日期」**仍未闭环**；`DV-1` 须先裁定。在李梁签认入库前，严禁扩展 `WP-D01-06` 及下游包编码范围。
+**结论**：`WP-D01-06` 代码零污染证据复核成立；`DV-1` 已由 [D-87.4](../decisions/D-87-constitution-unification.md) 正式勘正；独立审查人李梁已于 `2026-12-22` 完成七字段书面签认并入库，`D-78` 七字段**已正式闭环**。`WP-D01-06` 后续编码按 `DEV-00` 与 [D-62](sage-decisions-native-agenticos-stable.md#d-62) / [D-66](sage-decisions-native-agenticos-stable.md#d-66) 波次约束推进。
 
 ---
 
