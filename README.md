@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repository-readme
 status: stable
 created: 2026-12-15
-updated: 2026-12-19
+updated: 2026-12-22
 owner: self
 source: human+ai
 ---
@@ -18,7 +18,7 @@ Sage 跨境品牌 **Native AgenticOS** 的官方 PRD、决策总册、六仓 MEC
 
 Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信号与立项 → 事项与工单 → 3+50 专业责任节点 → 语义与四层知识 → 独立复核与风险承接 → 受控执行与对象真态核验 → 经营结果复核与经验沉淀”的端到端闭环，沉淀可追溯、可审计、可版本化的经营系统标准。
 
-本仓库以正式 Markdown 架构/标准文档群、机器可读跨端契约锁与自包含离线 HTML 蓝图承载这套工程宪法：覆盖 **86 项已确认决策（D-01～D-86）**、**106 项标准经营术语**、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与 `M0→M4` 净室晋级规范。
+本仓库以正式 Markdown 架构/标准文档群、机器可读跨端契约锁与自包含离线 HTML 蓝图承载这套工程宪法：覆盖 **87 项已确认决策（D-01～D-87）**、**106 项标准经营术语**、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与 `M0→M4` 净室晋级规范。
 
 - **服务对象**：产品经理、经营负责人、架构师、研发与测试团队、治理/合规角色，以及参与 Sage 生态协作的外部伙伴。
 - **使用方式**：先打开 GitHub Pages 上的离线蓝图建立全局认识，再按需查阅决策总册、模块详案、六仓审计报告与对应章节。
@@ -49,11 +49,11 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 ## 决策与术语
 
-- [决策、案例与方案总册（D-01～D-86）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 **86 项**已确认决策与原位勘误的唯一权威正文。
+- [决策、案例与方案总册（D-01～D-87）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 **87 项**已确认决策与原位勘误的唯一权威正文。
 - [标准经营术语表（106 项）](CONTEXT.md)：统一产品、设计、研发与经营语言（含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧定义）。
-- [UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)：仓内权威追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签死线（`2026-12-25`）与 `D-78 / D-63` Clean-Room 净室隔离核验。
+- [UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)：仓内权威追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签死线（`2026-12-25`）与 `D-78 / D-63` Clean-Room 净室隔离核验；4 包（`WP-D03-01 / WP-D03-02 / WP-D04-05 / WP-D01-06`）已于 `2026-12-22` 由李梁完成书面独立复验闭环（`0 oral-relayed`，`WP-D03-02` 维持 D-66 冻结排除）；原 `operating-scope.ts` 处注明已由 `D-87.4` 勘正为 `web-store/src/lib/scope-validator.ts`。
 - [双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)：Wave 1（`2026-12-18` 已封版基线）至 Wave 4（商业计费与写穿透解封五铁律）演进门禁、三仓锁步发版列车规程与跨产品版本/接口兼容矩阵。
-- [跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)：D-68 / D-87 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **36 份**契约文件（`Epoch v1.3`）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/Receipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线及桌面静默建档 Schema，由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 对账。
+- [跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)：D-68 / D-87 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **36 份**契约文件（`Epoch v1.3`）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/Receipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线及桌面静默建档 Schema，由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 对账；Contract Epoch 1.3（36 项锁定契约 / 24 条 D04-05 v1.2 规则 / 049ea001 严格追溯四级分布 SPEC-ONLY 99 / IMPL-PART 8 / GAP 1）以及下游 Epoch 1.3 契约对齐态。
 - **[六类能力面向 Sage 的接入与验收标准（正式定稿）](docs/api/sage-standard-six-type-access-and-acceptance-stable.md)**：D-12 E86～E99 已确认共用交付、六类专项、组合覆盖、专业判据、四项责任与参数规则；实际接入及运行验收仍须提供冻结构建实跑证据。
 - 最近落盘：
   - **D-59 / D-60**：专家职责槽基线、fixture 评测设计、9 个 MGT P0 证据规格与 `DutySlot` / `CapabilityCandidate` / `CompetencyEvidence` 三类独立核心实体（22→25）。

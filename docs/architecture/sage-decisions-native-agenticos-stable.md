@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: native-agenticos-decisions
 status: stable
 created: 2026-12-14
-updated: 2026-12-19
+updated: 2026-12-22
 owner: self
 source: human+ai
 ---
@@ -2266,6 +2266,8 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 **待确认**：1）替代来源 / 独立设计记录的存放位置与模板；2）审查人具名；3）SRC-015 隔离核对的扫描范围与执行人。「SRC-015 clean-room」Q78（已由 D-86 第 15 条收口）
 
 **执行记录（2026-12-21，原位补记）**：完成跨三仓净室实证扫描：`BOS`、`SRC-015`、`SRC-017` 与真实商品编码在 `Sage` 与 `Sage-2.0` 生产路径均为 `0` 命中，`D-78` 代码零污染复核成立；但独立审查人李梁签认缺失，`WP-D01-06` 七字段未闭环，继续禁扩面。扫描读数、四项偏差（其中「范围文件 `operating-scope.ts` 不存在」需人工裁定）与七字段记录见[治理台账 §四之一](sage-governance-ud-gap-signoff-ledger-stable.md#clean-room-scan-record)。
+
+**增补（2026-12-22，Wave S2-Soul）**：`DV-2` 已闭环：`CLOSED（2026-12-22，由 Sage-2.0 @ b4600f8 落地 tests/clean-room-audit.py 并串入 gate.sh 闭环）`；`DV-3` 管辖分界：桌面工作台与 Store V2 卖家操作面由 `24/24 D04-05 v1.2` 硬门禁守护，旧官网营销静态页由 `Sage-2.0` `Wave S2-Cloud` 同步净化收口；下游双仓已验证 `Contract Epoch 1.3`（`049ea001`、`36/36 pinned`）基线快照见 [治理台账 §七](sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)（边界注：Sage 固定 HEAD `c30a50ec` 的 `gate-ui-terminology.mjs` 为 `18` 条，工作树 `24` 条与自测断言 `18` 不一致，且 `clean-room-audit.py` 当前射程不含测试文件/commit 消息/显式禁词单测，详见台账 §七）。
 
 [返回索引](#index)
 
