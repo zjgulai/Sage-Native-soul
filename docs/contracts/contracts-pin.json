@@ -118,7 +118,7 @@
       "file": "docs/contracts/bindings/capability-trace-manifest.v1.json",
       "kind": "binding",
       "contract_version": "1.3",
-      "sha256": "a49b4945b41a72e5fce87ae5ebbc5832a7c2b9bcd59b02d89c853f6d76aa21de",
+      "sha256": "af92d0f3042031fa9e2f74db46d5be0e7c8afbe364b964567bc064d29487ba29",
       "schema_ref": "docs/contracts/schemas/capability-trace-manifest-v1.schema.json"
     },
     {
@@ -189,7 +189,7 @@
       "file": "docs/contracts/schemas/capability-trace-manifest-v1.schema.json",
       "kind": "schema",
       "contract_version": "1.3",
-      "sha256": "a2220eb1963e07b072b0462d7557b9ddd745302e63b29edb1844d40299b32785"
+      "sha256": "65db252311cb8df52b3432f83b0e03aeb85ea23925f916a558a3e2799cbd456e"
     },
     {
       "file": "docs/contracts/schemas/sage-operating-scope-v1.schema.json",

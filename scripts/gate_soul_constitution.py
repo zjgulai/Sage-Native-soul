@@ -24,6 +24,7 @@ import re
 import shutil
 import sys
 import tempfile
+from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Callable
 
@@ -33,7 +34,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from build_pages_site import build_site  # noqa: E402
-from gates.gate8_semantic import gate_8_semantic_constitution, run_gate8_fault_probes  # noqa: E402
+from gates.gate8_semantic import gate_8_semantic_constitution, run_fault_probe, run_gate8_fault_probes  # noqa: E402
 from soul_gate_checks import (  # noqa: E402
     EXCLUDED_DIRS,
     EXCLUDED_FILES,
@@ -83,7 +84,7 @@ def evaluate_all_gates(
         results.append({
             "gate": gate_id,
             "ok": passed,
-            "summary": summary,
+            "summary": summary if passed else f"{len(errors)} error(s)",
             "errors": errors,
         })
         if not quiet:
@@ -110,107 +111,126 @@ def _copy_clean_workspace(src_root: Path, dst_root: Path) -> None:
         shutil.copy2(src_file, dest)
 
 
-def run_fault_injection_self_test(root: Path) -> list[dict[str, object]]:
-    """Inject 5 distinct constitutional violations in isolated temp copies and assert Fail-Closed."""
+def run_fault_injection_self_test(root: Path, baseline: dict | None = None) -> list[dict[str, object]]:
+    """Attempt all 11 probes, even if the unmodified workspace failed."""
+    if baseline is None:
+        baseline = evaluate_all_gates(root, quiet=True)
     probes: list[dict[str, object]] = []
+    injected_asin = "B0" + "9X123456"
 
     # Probe 1: Glossary missing 1 term (106 -> 105)
-    with tempfile.TemporaryDirectory(prefix="soul_fault1_") as td:
-        tmp_repo = Path(td) / "repo"
-        _copy_clean_workspace(root, tmp_repo)
-        ctx_path = tmp_repo / "CONTEXT.md"
-        ctx_lines = ctx_path.read_text(encoding="utf-8").splitlines()
-        last_term_idx = max(
-            i for i, line in enumerate(ctx_lines)
-            if line.strip().startswith("**") and "**：" in line
-        )
-        end_idx = last_term_idx + 1
-        if end_idx < len(ctx_lines) and ctx_lines[end_idx].strip().startswith("_避免混用_："):
-            end_idx += 1
-        mutated_lines = ctx_lines[:last_term_idx] + ctx_lines[end_idx:]
-        ctx_path.write_text("\n".join(mutated_lines) + "\n", encoding="utf-8")
+    def probe_1() -> dict:
+        with tempfile.TemporaryDirectory(prefix="soul_fault1_") as td:
+            tmp_repo = Path(td) / "repo"
+            _copy_clean_workspace(root, tmp_repo)
+            ctx_path = tmp_repo / "CONTEXT.md"
+            ctx_lines = ctx_path.read_text(encoding="utf-8").splitlines()
+            last_term_idx = max(
+                i for i, line in enumerate(ctx_lines)
+                if line.strip().startswith("**") and "**：" in line
+            )
+            end_idx = last_term_idx + 1
+            if end_idx < len(ctx_lines) and ctx_lines[end_idx].strip().startswith("_避免混用_："):
+                end_idx += 1
+            mutated_lines = ctx_lines[:last_term_idx] + ctx_lines[end_idx:]
+            ctx_path.write_text("\n".join(mutated_lines) + "\n", encoding="utf-8")
 
-        report = evaluate_all_gates(tmp_repo, quiet=True)
-        caught = (not report["ok"]) and ("GATE_3_CONSTITUTIONAL_DENOMINATORS" in report["failed_gates"])
-        if not caught:
-            raise AssertionError(f"Fault 1 (missing glossary term) NOT intercepted! failed={report['failed_gates']}")
-        probes.append({"probe": "FAULT_1_MISSING_GLOSSARY_TERM", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 1/11] FAULT_1_MISSING_GLOSSARY_TERM intercepted by {report['failed_gates']}")
+            return evaluate_all_gates(tmp_repo, quiet=True)
+
+    probes.append(run_fault_probe(
+        1, "FAULT_1_MISSING_GLOSSARY_TERM", "GATE_3_CONSTITUTIONAL_DENOMINATORS",
+        baseline, probe_1, "parse_glossary failed: expected 106 glossary terms in CONTEXT.md, got 105",
+    ))
 
     # Probe 2: External CDN <script> injected into HTML
-    with tempfile.TemporaryDirectory(prefix="soul_fault2_") as td:
-        tmp_repo = Path(td) / "repo"
-        _copy_clean_workspace(root, tmp_repo)
-        idx_path = tmp_repo / "docs" / "index.html"
-        cdn_tag = '<script src="' + "https:" + '//cdn.jsdelivr.net/npm/tamper@1.0.0/index.js"></script>\n</body>'
-        idx_path.write_text(
-            idx_path.read_text(encoding="utf-8").replace("</body>", cdn_tag, 1),
-            encoding="utf-8",
-        )
+    def probe_2() -> dict:
+        with tempfile.TemporaryDirectory(prefix="soul_fault2_") as td:
+            tmp_repo = Path(td) / "repo"
+            _copy_clean_workspace(root, tmp_repo)
+            idx_path = tmp_repo / "docs" / "index.html"
+            cdn_tag = '<script src="' + "https:" + '//cdn.jsdelivr.net/npm/tamper@1.0.0/index.js"></script>\n</body>'
+            idx_path.write_text(
+                idx_path.read_text(encoding="utf-8").replace("</body>", cdn_tag, 1),
+                encoding="utf-8",
+            )
 
-        report = evaluate_all_gates(tmp_repo, quiet=True)
-        caught = (not report["ok"]) and ("GATE_4_OFFLINE_HTML_PURITY" in report["failed_gates"])
-        if not caught:
-            raise AssertionError(f"Fault 2 (external CDN script) NOT intercepted! failed={report['failed_gates']}")
-        probes.append({"probe": "FAULT_2_EXTERNAL_CDN_SCRIPT", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 2/11] FAULT_2_EXTERNAL_CDN_SCRIPT intercepted by {report['failed_gates']}")
+            return evaluate_all_gates(tmp_repo, quiet=True)
 
-    # Probe 3: Real Amazon ASIN literal injected into tracked file
-    with tempfile.TemporaryDirectory(prefix="soul_fault3_") as td:
-        tmp_repo = Path(td) / "repo"
-        _copy_clean_workspace(root, tmp_repo)
-        readme_path = tmp_repo / "README.md"
-        injected_asin = "B0" + "9X123456"
-        readme_path.write_text(
-            readme_path.read_text(encoding="utf-8") + f"\n<!-- leaked sample {injected_asin} -->\n",
-            encoding="utf-8",
-        )
+    probes.append(run_fault_probe(
+        2, "FAULT_2_EXTERNAL_CDN_SCRIPT", "GATE_4_OFFLINE_HTML_PURITY",
+        baseline, probe_2, "docs/index.html: forbidden external <script src>",
+    ))
 
-        report = evaluate_all_gates(tmp_repo, quiet=True)
-        caught = (not report["ok"]) and ("GATE_5_CLEANROOM_AND_PII_HYGIENE" in report["failed_gates"])
-        if not caught:
-            raise AssertionError(f"Fault 3 (real ASIN leak) NOT intercepted! failed={report['failed_gates']}")
-        probes.append({"probe": "FAULT_3_REAL_ASIN_LEAK", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 3/11] FAULT_3_REAL_ASIN_LEAK intercepted by {report['failed_gates']}")
+    # Gate 5 reports only the first ASIN per file: prepend the injected sample.
+    def probe_3() -> dict:
+        with tempfile.TemporaryDirectory(prefix="soul_fault3_") as td:
+            tmp_repo = Path(td) / "repo"
+            _copy_clean_workspace(root, tmp_repo)
+            readme_path = tmp_repo / "README.md"
+            readme_path.write_text(
+                f"<!-- leaked sample {injected_asin} -->\n" + readme_path.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+
+            return evaluate_all_gates(tmp_repo, quiet=True)
+
+    probes.append(run_fault_probe(
+        3, "FAULT_3_REAL_ASIN_LEAK", "GATE_5_CLEANROOM_AND_PII_HYGIENE",
+        baseline, probe_3, f"README.md: real ASIN literal {injected_asin} detected",
+    ))
 
     # Probe 4: Delete `contracts/` from assembled `_site` to trigger Pages 404 deadlink
-    with tempfile.TemporaryDirectory(prefix="soul_fault4_") as td:
-        tmp_site = Path(td) / "_site"
-        build_site(root, tmp_site)
-        shutil.rmtree(tmp_site / "contracts")
-        shutil.rmtree(tmp_site / "docs" / "contracts")
+    def probe_4() -> dict:
+        with tempfile.TemporaryDirectory(prefix="soul_fault4_") as td:
+            tmp_site = Path(td) / "_site"
+            build_site(root, tmp_site)
+            shutil.rmtree(tmp_site / "contracts")
+            shutil.rmtree(tmp_site / "docs" / "contracts")
 
-        report = evaluate_all_gates(root, verify_site_dir=tmp_site, quiet=True)
-        caught = (not report["ok"]) and ("GATE_6_REPO_AND_PAGES_ZERO_DEADLINKS" in report["failed_gates"])
-        if not caught:
-            raise AssertionError(f"Fault 4 (_site missing contracts/ deadlink) NOT intercepted! failed={report['failed_gates']}")
-        probes.append({"probe": "FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 4/11] FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK intercepted by {report['failed_gates']}")
+            return evaluate_all_gates(root, verify_site_dir=tmp_site, quiet=True)
 
-    # Probe 5: Tamper upstream-derived `prd-data` (`meta.version` + `decisions[0].title`) in blueprint HTML
-    with tempfile.TemporaryDirectory(prefix="soul_fault5_") as td:
-        tmp_repo = Path(td) / "repo"
-        _copy_clean_workspace(root, tmp_repo)
-        bp_path = tmp_repo / "docs/product/sage-prd-native-operating-system-blueprint-stable.html"
-        bp_raw = bp_path.read_text(encoding="utf-8")
-        tampered, n_sub = re.subn(
-            r'("version":")([^"]+)(")',
-            r"\1v0.0-tampered-drift\3",
-            bp_raw,
-            count=1,
-        )
-        if n_sub != 1:
-            raise AssertionError("failed to apply prd-data tamper mutation in Probe 5")
-        bp_path.write_text(tampered, encoding="utf-8")
+    probes.append(run_fault_probe(
+        4, "FAULT_4_SITE_MISSING_CONTRACTS_DEADLINK", "GATE_6_REPO_AND_PAGES_ZERO_DEADLINKS",
+        baseline, probe_4, "[site] missing required directory: contracts",
+        "[site] missing required directory: docs/contracts",
+    ))
 
-        report = evaluate_all_gates(tmp_repo, quiet=True)
-        caught = (not report["ok"]) and ("GATE_2_HERMETIC_IDEMPOTENCY" in report["failed_gates"])
-        if not caught:
-            raise AssertionError(f"Fault 5 (prd-data derivation drift) NOT intercepted! failed={report['failed_gates']}")
-        probes.append({"probe": "FAULT_5_PRD_DATA_DERIVATION_DRIFT", "intercepted_by": report["failed_gates"]})
-        print(f"PASS  [SELF-TEST 5/11] FAULT_5_PRD_DATA_DERIVATION_DRIFT intercepted by {report['failed_gates']}")
+    # Probe 5: Tamper the upstream-derived version in the temporary blueprint.
+    def probe_5() -> dict:
+        with tempfile.TemporaryDirectory(prefix="soul_fault5_") as td:
+            tmp_repo = Path(td) / "repo"
+            _copy_clean_workspace(root, tmp_repo)
+            bp_path = tmp_repo / "docs/product/sage-prd-native-operating-system-blueprint-stable.html"
+            bp_raw = bp_path.read_text(encoding="utf-8")
+            tampered, n_sub = re.subn(
+                r'("version":")([^"]+)(")',
+                r"\1v0.0-tampered-drift\3",
+                bp_raw,
+                count=1,
+            )
+            if n_sub != 1:
+                raise AssertionError("failed to apply prd-data tamper mutation in Probe 5")
+            bp_path.write_text(tampered, encoding="utf-8")
 
-    probes.extend(run_gate8_fault_probes(root, evaluate_all_gates, _copy_clean_workspace))
+            return evaluate_all_gates(tmp_repo, quiet=True)
+
+    probes.append(run_fault_probe(
+        5, "FAULT_5_PRD_DATA_DERIVATION_DRIFT", "GATE_2_HERMETIC_IDEMPOTENCY",
+        baseline, probe_5, "sync_prd_blueprint_html failed under poisoned external env (rc=1): "
+        "FAIL: blueprint HTML is out of sync with upstream Markdown/contracts truth.",
+    ))
+
+    try:
+        probes.extend(run_gate8_fault_probes(root, evaluate_all_gates, _copy_clean_workspace, baseline))
+    except Exception as exc:
+        # No batch result: do not claim that any missing probes were attempted.
+        for idx in range(6, 12):
+            if not any(p["index"] == idx for p in probes):
+                probes.append({
+                    "index": idx, "probe": f"FAULT_{idx}_RESULT_UNAVAILABLE", "ok": False,
+                    "attempted": None, "evaluated": None, "intercepted_by": [],
+                    "matched_errors": [], "error": f"{type(exc).__name__}: {exc}",
+                })
     return probes
 
 
@@ -219,30 +239,54 @@ def main() -> int:
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root path")
     parser.add_argument("--verify-site", default=None, help="Verify a pre-built Pages _site directory")
     parser.add_argument("--self-test", action="store_true", help="Run 11 negative fault-injection self-tests")
-    parser.add_argument("--json", action="store_true", help="Emit final JSON summary line")
+    parser.add_argument("--json", action="store_true", help="Write only the JSON summary to stdout; send logs to stderr")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
     site_dir = Path(args.verify_site).resolve() if args.verify_site else None
 
-    print("=== Sage-Native-soul Constitutional 8-Gate Verifier ===")
-    report = evaluate_all_gates(root, verify_site_dir=site_dir, quiet=False)
-    if not report["ok"]:
-        print(f"\nCONSTITUTIONAL GATE: FAIL (failed gates: {report['failed_gates']})")
-        return 1
+    with redirect_stdout(sys.stderr if args.json else sys.stdout):
+        print("=== Sage-Native-soul Constitutional 8-Gate Verifier ===")
+        baseline_error = None
+        try:
+            report = evaluate_all_gates(root, verify_site_dir=site_dir, quiet=False)
+        except Exception as exc:
+            baseline_error = f"{type(exc).__name__}: {exc}"
+            print(f"FAIL  baseline: {baseline_error}")
+            report = {"ok": False, "failed_gates": [], "results": []}
 
-    probes: list[dict[str, object]] = []
-    if args.self_test:
-        print("\n=== Fault-Injection Self-Test (11 Fail-Closed Probes) ===")
-        probes = run_fault_injection_self_test(root)
+        gates = report["results"]
+        passed = sum(g["ok"] is True for g in gates)
+        baseline_ok = (report["ok"] is True and not report["failed_gates"]
+                       and passed == len(gates) == len({g["gate"] for g in gates}) == 8)
+        probes = []
+        if args.self_test:
+            print("\n=== Fault-Injection Self-Test (11 Fail-Closed Probes) ===")
+            probes = run_fault_injection_self_test(root, report)
+            for probe in probes:
+                status = "PASS" if probe["ok"] else "FAIL"
+                detail = probe["intercepted_by"] if probe["ok"] else probe["error"]
+                print(f"{status}  [SELF-TEST {probe['index']}/11] {probe['probe']}: {detail}")
+
+        attempted = sum(p["attempted"] is True for p in probes)
+        evaluated = sum(p["evaluated"] is True for p in probes)
+        intercepted = sum(p["ok"] is True for p in probes)
+        complete = [p["index"] for p in probes] == list(range(1, 12))
+        probes_ok = not args.self_test or (complete and attempted == evaluated == intercepted == 11)
+        ok = baseline_ok and probes_ok
+        print(f"\nCONSTITUTIONAL GATE: {'PASS' if ok else 'FAIL'} ({passed}/8 gates green"
+              + (f", {intercepted}/11 probes intercepted, complete={complete})" if args.self_test else ")"))
 
     if args.json:
-        print(json.dumps({"ok": True, "gates_passed": 8, "self_test_probes": len(probes)}, ensure_ascii=False))
-    print(
-        f"\nCONSTITUTIONAL GATE: PASS (8/8 gates green"
-        + (f", {len(probes)}/11 fault-injection probes intercepted)" if args.self_test else ")")
-    )
-    return 0
+        print(json.dumps({
+            "ok": ok, "gates_passed": passed, "self_test_probes": attempted,
+            "baseline_ok": baseline_ok, "baseline_error": baseline_error,
+            "failed_gates": report["failed_gates"], "gate_results": gates,
+            "self_test_requested": args.self_test, "self_test_evaluated": evaluated,
+            "self_test_passed": intercepted, "probe_results": probes,
+            "probe_failures": [p for p in probes if not p["ok"]],
+        }, ensure_ascii=False))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

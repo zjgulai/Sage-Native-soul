@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 from typing import Callable
 
@@ -238,25 +239,54 @@ def gate_8_semantic_constitution(root: Path, today_override: str | None = None) 
     )
 
 
+def run_fault_probe(
+    idx: int, name: str, gate: str, baseline: dict, evaluate_mutation: Callable[[], dict],
+    *expected: str,
+) -> dict:
+    """Do not credit a pre-existing error, a different gate, or a failed setup."""
+    result = {
+        "index": idx, "probe": name, "attempted": True, "evaluated": False,
+        "ok": False, "intercepted_by": [], "matched_errors": [], "error": None,
+    }
+    try:
+        report = evaluate_mutation()
+        result["evaluated"] = True
+        before, = (g for g in baseline["results"] if g["gate"] == gate)
+        after, = (g for g in report["results"] if g["gate"] == gate)
+        new_errors = set(after["errors"]) - set(before["errors"])
+        result["matched_errors"] = [e for e in expected if e in new_errors]
+        if (report["ok"] is not False or after["ok"] is not False
+                or gate not in report["failed_gates"] or not expected
+                or not set(expected).issubset(new_errors)):
+            raise AssertionError(f"{gate} did not report all new errors: {expected!r}")
+        result.update(ok=True, intercepted_by=[gate])
+    except Exception as exc:
+        result["error"] = f"{type(exc).__name__}: {exc}"
+    return result
+
+
 def run_gate8_fault_probes(
     root: Path,
     evaluate_all_gates_fn: Callable[..., dict[str, object]],
     copy_clean_workspace_fn: Callable[[Path, Path], None],
+    baseline: dict | None = None,
 ) -> list[dict[str, object]]:
-    """Execute 6 isolated fault-injection probes proving GATE_8 fails closed on every sub-gate."""
+    """Run each semantic probe independently and verify its specific error."""
+    if baseline is None:
+        baseline = evaluate_all_gates_fn(root, quiet=True)
     probes: list[dict[str, object]] = []
 
-    def assert_caught(idx: int, name: str, mutate_fn: Callable[[Path], None]) -> None:
-        with tempfile.TemporaryDirectory(prefix=f"soul_fault{idx}_") as td:
-            tmp_repo = Path(td) / "repo"
-            copy_clean_workspace_fn(root, tmp_repo)
-            mutate_fn(tmp_repo)
-            report = evaluate_all_gates_fn(tmp_repo, quiet=True)
-            failed = report["failed_gates"]
-            if report["ok"] or "GATE_8_SEMANTIC_CONSTITUTION" not in failed:  # type: ignore[operator]
-                raise AssertionError(f"Fault {idx} ({name}) NOT intercepted by GATE_8! failed={failed}")
-            probes.append({"probe": name, "intercepted_by": failed})
-            print(f"PASS  [SELF-TEST {idx}/11] {name} intercepted by {failed}")
+    def assert_caught(idx: int, name: str, mutate_fn: Callable[[Path], None], marker: str) -> None:
+        def evaluate_mutation() -> dict:
+            with tempfile.TemporaryDirectory(prefix=f"soul_fault{idx}_") as td:
+                tmp_repo = Path(td) / "repo"
+                copy_clean_workspace_fn(root, tmp_repo)
+                mutate_fn(tmp_repo)
+                return evaluate_all_gates_fn(tmp_repo, quiet=True)
+
+        probes.append(run_fault_probe(
+            idx, name, "GATE_8_SEMANTIC_CONSTITUTION", baseline, evaluate_mutation, marker,
+        ))
 
     # Probe 6: State machine enum drift
     def _mut6(r: Path) -> None:
@@ -264,7 +294,10 @@ def run_gate8_fault_probes(
         data = json.loads(p.read_text(encoding="utf-8"))
         data["canonical_matter_lifecycle_states"].pop()
         p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    assert_caught(6, "FAULT_6_STATE_MACHINE_ENUM_DRIFT", _mut6)
+    assert_caught(
+        6, "FAULT_6_STATE_MACHINE_ENUM_DRIFT", _mut6,
+        f"[8.1] canonical_matter_lifecycle_states drift: {EXPECTED_CANONICAL_MATTER_STATES[:-1]}",
+    )
 
     # Probe 7: Unregistered error code in bearer contract
     def _mut7(r: Path) -> None:
@@ -272,7 +305,10 @@ def run_gate8_fault_probes(
         data = json.loads(p.read_text(encoding="utf-8"))
         data["refusal_codes"].append({"code": "ROGUE_UNREGISTERED_CODE", "http": 400, "envelopes": ["error"], "when": "fault probe"})
         p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    assert_caught(7, "FAULT_7_UNREGISTERED_ERROR_CODE", _mut7)
+    assert_caught(
+        7, "FAULT_7_UNREGISTERED_ERROR_CODE", _mut7,
+        "[8.3] bearer refusal_codes missing from global registry: ['ROGUE_UNREGISTERED_CODE']",
+    )
 
     # Probe 8: RACI separation violation (independent verifier added to interface_owners)
     def _mut8(r: Path) -> None:
@@ -283,14 +319,21 @@ def run_gate8_fault_probes(
             1,
         )
         p.write_text(txt, encoding="utf-8")
-    assert_caught(8, "FAULT_8_RACI_SEPARATION_CONFLICT", _mut8)
+    assert_caught(
+        8, "FAULT_8_RACI_SEPARATION_CONFLICT", _mut8,
+        "[8.4] raci-roster.yaml: separation violation "
+        "(interface_owners ∩ independent_verifiers != ∅): ['person:li-liang']",
+    )
 
     # Probe 9: DEV-10 dependency cycle re-injected (P-01a depends on P-02)
     def _mut9(r: Path) -> None:
         p = r / "docs/workflows/sage-dev-10-platform-ledger-stable.md"
         txt = p.read_text(encoding="utf-8").replace("| P-10、P-11 |", "| P-10、P-11、P-02 |", 1)
         p.write_text(txt, encoding="utf-8")
-    assert_caught(9, "FAULT_9_DEV10_DAG_CYCLE", _mut9)
+    assert_caught(
+        9, "FAULT_9_DEV10_DAG_CYCLE", _mut9,
+        "[8.4] DEV-10 dependency cycle detected: P-01a -> P-02 -> P-01a",
+    )
 
     # Probe 10: Expired 90-day transition deadline clock
     def _mut10(r: Path) -> None:
@@ -298,12 +341,20 @@ def run_gate8_fault_probes(
         data = json.loads(p.read_text(encoding="utf-8"))
         data["transition_deadlines"][0]["sunset_date"] = "2026-01-01"
         p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    assert_caught(10, "FAULT_10_EXPIRED_TRANSITION_DEADLINE", _mut10)
+    assert_caught(
+        10, "FAULT_10_EXPIRED_TRANSITION_DEADLINE", _mut10,
+        "[8.5] transition_deadlines TR-D71-GOV-WRITE-SCOPE: EXPIRED active_transition "
+        f"(sunset_date=2026-01-01 < today={date.today().isoformat()})",
+    )
 
     # Probe 11: Formal docs/ backlink into drafts/
     def _mut11(r: Path) -> None:
         p = r / "docs/specs/nfr-slo-compliance-v1.md"
         p.write_text(p.read_text(encoding="utf-8") + "\n[forbidden](../../drafts/docs/leaked.md)\n", encoding="utf-8")
-    assert_caught(11, "FAULT_11_DOCS_BACKLINK_TO_DRAFTS", _mut11)
+    assert_caught(
+        11, "FAULT_11_DOCS_BACKLINK_TO_DRAFTS", _mut11,
+        "[8.6] docs/specs/nfr-slo-compliance-v1.md: forbidden relative drafts/ link(s): "
+        "['](../../drafts/docs/leaked.md']",
+    )
 
     return probes

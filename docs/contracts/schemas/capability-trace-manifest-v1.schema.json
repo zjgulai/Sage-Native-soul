@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sage:contracts:capability-trace-manifest:v1",
   "title": "Sage 五段机器追溯总账契约（Capability Trace Manifest v1）",
-  "description": "锁定 108 项原子能力（D01..D10）到跨端契约、Sanbao 桌面模块、Sage-2.0 云端模块、实测用例与证据状态的唯一五段机器追溯真源（W2-01 / W2-05）。",
+  "description": "锁定 108 项原子能力到契约、定义符号、直接测试、EVD 与 @sage-trace 的严格追溯真源。",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,22 +11,169 @@
     "contract_epoch",
     "updated_at",
     "total_capabilities",
+    "d04_05_rule_coverage",
     "entries"
   ],
   "properties": {
-    "contract": { "const": "sage-capability-trace-manifest-v1" },
-    "contract_version": { "const": "1.3" },
-    "contract_epoch": { "const": "1.3" },
-    "updated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-    "total_capabilities": { "type": "integer", "const": 108 },
+    "contract": {
+      "const": "sage-capability-trace-manifest-v1"
+    },
+    "contract_version": {
+      "const": "1.3"
+    },
+    "contract_epoch": {
+      "const": "1.3"
+    },
+    "updated_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "total_capabilities": {
+      "const": 108
+    },
+    "d04_05_rule_coverage": {
+      "type": "object"
+    },
     "entries": {
       "type": "array",
       "minItems": 108,
       "maxItems": 108,
-      "items": { "$ref": "#/$defs/CapabilityTraceEntry" }
+      "items": {
+        "$ref": "#/$defs/CapabilityTraceEntry"
+      }
     }
   },
   "$defs": {
+    "SymbolAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "file",
+        "names"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "enum": [
+            "sanbao",
+            "store"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][0-9A-Za-z_$]*$"
+          }
+        }
+      }
+    },
+    "TestAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "file",
+        "strength",
+        "referenced_symbols"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "enum": [
+            "sanbao",
+            "store"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "strength": {
+          "enum": [
+            "direct",
+            "weak"
+          ]
+        },
+        "referenced_symbols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_$][0-9A-Za-z_$]*$"
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "GateAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "file",
+        "symbols",
+        "scope"
+      ],
+      "properties": {
+        "repo": {
+          "const": "sanbao"
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^scripts/gates/"
+        },
+        "symbols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "EvidenceAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo",
+        "file",
+        "bundle_id"
+      ],
+      "properties": {
+        "repo": {
+          "type": "string",
+          "enum": [
+            "sanbao",
+            "store"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^(?:docs/evidence|evidence)/"
+        },
+        "bundle_id": {
+          "type": "string",
+          "pattern": "^EVD-"
+        }
+      }
+    },
     "CapabilityTraceEntry": {
       "type": "object",
       "additionalProperties": false,
@@ -39,32 +186,100 @@
         "contracts",
         "sanbao_files",
         "store_files",
-        "evidence_status"
+        "symbols",
+        "test_files",
+        "gate_files",
+        "evidence_anchors",
+        "evidence_status",
+        "impl_gap_note"
       ],
       "properties": {
-        "capability_id": { "type": "string", "pattern": "^D(?:0[1-9]|10)-\\d{2}$" },
-        "domain": { "type": "string", "pattern": "^D(?:0[1-9]|10)$" },
-        "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
-        "name": { "type": "string", "minLength": 2 },
-        "trace_status": {
+        "capability_id": {
           "type": "string",
-          "enum": ["wired", "partial", "planned_wave3", "planned_wave4"]
+          "pattern": "^D(?:0[1-9]|10)-\\d{2}$"
+        },
+        "domain": {
+          "type": "string",
+          "pattern": "^D(?:0[1-9]|10)$"
+        },
+        "priority": {
+          "enum": [
+            "P0",
+            "P1",
+            "P2"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2
+        },
+        "trace_status": {
+          "enum": [
+            "wired",
+            "partial",
+            "gap",
+            "planned_wave4"
+          ]
         },
         "contracts": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^docs/contracts/" }
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^docs/contracts/"
+          }
         },
         "sanbao_files": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^apps/sage-shell/" }
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^apps/sage-shell/"
+          }
         },
         "store_files": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^(?:backend|web-store|tests)/" }
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:backend|web-store|tests)/"
+          }
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SymbolAnchor"
+          }
+        },
+        "test_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TestAnchor"
+          }
+        },
+        "gate_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GateAnchor"
+          }
+        },
+        "evidence_anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceAnchor"
+          }
         },
         "evidence_status": {
+          "enum": [
+            "IMPL-FULL",
+            "IMPL-PART",
+            "SPEC-ONLY",
+            "GAP"
+          ]
+        },
+        "impl_gap_note": {
           "type": "string",
-          "enum": ["VERIFIED-SANDBOX", "IMPL-PART", "CONTRACT-ONLY", "SPEC-ONLY"]
+          "minLength": 1
         }
       }
     }
