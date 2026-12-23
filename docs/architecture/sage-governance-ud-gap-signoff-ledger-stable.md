@@ -255,7 +255,7 @@ source: human+ai
 
 ## 七、2026-12-22 Wave S2-Soul 治理增补快照：DV-2 闭环、DV-3 管辖分界与下游 Epoch 1.3 实证基线
 
-> **增补快照边界**：本节为 `2026-12-22` Wave S2-Soul 实证演进增补快照，仅记录最新已核验的偏差核销、管辖分界与下游双仓 `Contract Epoch 1.3` 契约锁对账事实；仓首「`2026-12-18` 采样锚点」及 §四之一「`2026-12-21` 跨三仓 Clean-Room 与 `D04-05` 实证扫描记录」等历史采样记录一律原样保留，不追溯改写。
+> **增补快照边界**：本节为 `2026-12-22` Wave S2-Soul 实证演进增补快照，仅记录最新已核验的偏差核销、管辖分界与下游双仓 `Contract Epoch 1.3` 契约锁对账事实；仓首「`2026-12-18` 采样锚点」及 §四之一「`2026-12-21` 跨三仓 Clean-Room 与 `D04-05` 实证扫描记录」等历史采样记录一律原样保留，不追溯改写。2026-12-23 起 Wave S3-Soul 至 Wave S4-B2 GA 封典增补见 §7.3、§7.4（`8 / 8 VERIFIED-GA（2026-12-23 封典）` 与三仓 `v0.3.0` 同源锚点）。
 
 ### 7.1 `DV-2` 正式核销与 `DV-3` 管辖分界
 
@@ -271,27 +271,41 @@ source: human+ai
 
 ### 7.2 下游双仓已验证 `Contract Epoch 1.3` 增补快照（不改历史采样行）
 
-| 仓库 / 基线 | 最新实证增补快照（`2026-12-22`） | 与历史锚点边界说明 |
-### 7.3 2026-12-23 Wave S3-Soul 增补：桌面满贯链基线与 GA 核验表逐条进度
-
-> 本节为 `2026-12-23` Wave S3-Soul 增补快照，仅登记桌面仓满贯链基线升级与 GA 8 条核验表逐条实证进度；§7.1/§7.2 及历史采样行原样保留。
-
-| GA 条目 | 2026-12-23 实证进度 |
-| :---: | :--- |
-| ① 三仓 36/36 契约同锁 | **VERIFIED-PRE-GA**：三仓 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 一致（含 `Sanbao @ 6193a99`）；本仓 `verify-pin` 恒等复验通过 |
-| ② 0 oral-relayed 且 DV 全闭环 | **VERIFIED-PRE-GA**：`DEV-00 / D-67 / D-78` 四包书面签认零漂移（`c30a50ec0` 签认卡树哈希在 `6193a99` 祖先链零字节漂移）；`DV-1..4` `4/4 CLOSED` |
-| ③ 24/24 D04-05 v1.2 与 clean-room 零泄漏 | **VERIFIED-PRE-GA**：桌面 `gate-wave0-selftest.test.mjs:213` 断言 `D04_05_FORBIDDEN_RULES.length===24`、`seller-sanitization-pipeline.ts` 运行时管道对齐（`wave-f8-cleanmac-spawn-and-soul-rg07-replay.spec.ts:474`）；`Sage-2.0 @ 8fc775b` `tests/clean-room-audit.py` 常驻阻断 `0` 泄漏 |
-| ④ RG-01..07 桌面真实 SQLite 7/7 | **VERIFIED-PRE-GA**：`Sanbao @ 6193a99` `soul-rg-sqlite-replay.ts` + `matter-replay-gate.ts` 确定性求值器，`7/7` 正例束真实 SQLite 回放 + `7` 反例拒绝，digest 链验证通过 |
-| ⑤ manifest 三项创始人解封 | **S4-CEREMONY（待翻转）**：`unapproved` 商标状态维持；留待 Wave S4 发版典礼翻转 |
-| ⑥ KUCMBTLGS8 签名与公证装订 | **S4-CEREMONY（待翻转）**：`0.2.11` 公证分发为 Wave 2 基线（`docs/notes/implemented/packaging/2026-12-19`）；正式版号重签与 `notarytool + stapler` 公证装订留待 Wave S4 |
-| ⑦ /releases/ HTTP 206 分发实装热升 | **S4-CEREMONY（待翻转）**：`latest-mac.json` SHA-256 强校验与 `HTTP 206` 分发实测回执留待 Wave S4 发版典礼 |
-| ⑧ 12 档 purchase-2026-12 与 409 门控 | **VERIFIED-PRE-GA**：现网商业目录 12 档条款锁、未激活工作流 `409 WORKFLOW_NOT_READY` 结构化拒绝与免扣费合成试跑诚实门控就绪 |
-
-> **诚实边界注记**：`Sage-2.0` 本仓 `2026-12-23` 记录的默认 SQLite `21/22` 门禁备注中，`Sage-2.0` 生产与隔离 PG16 已 `22/22`（`1,288 tests + 11/11 Playwright`）全绿；默认 SQLite `InterfaceError` 属本机环境层问题，正由 `Wave S3-Cloud` 同步收口。
-
+| 仓库 / 基线 | 最新实证增补快照（`2026-12-23` GA 封典） | 与历史锚点边界说明 |
 | :--- | :--- | :--- |
-| `Sage-Native-soul`（本仓契约真源） | 契约锁基线 `049ea001`；`contract_epoch: 1.3`；`36/36 pinned`；`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567` | 仓首 `2026-12-18` 采样锚点原样保留 |
-| `Sage-2.0`（Sage Store 供给站） | 基线 `947fe21`（生产镜像锚点 `8fc775b`，生产 `0026` 基线，随现网 `sagegogo.com` 上线）；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`、`updated_at: 2026-12-22` | 仓首 `2026-12-18` 采样（`abc5ce6` / 生产镜像 `5e46681c`）及 `b4600f8` 保留为历史基线 |
-| `Sage / Sanbao`（`Sage.app` 桌面经营主场） | 基线 `6193a99`（`origin/main @ 6193a9939794da73eb613c97a9ee4b63d8d7b9da`，2026-12-23 满贯链）；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`；满贯实证：`24/24 D04-05 v1.2`（`gate-wave0-selftest.test.mjs:213` 断言 `length===24` + `wave-f8-cleanmac-spawn-and-soul-rg07-replay.spec.ts:474` 运行时管道×术语门禁双对齐）、`RG-01..RG-07` `7/7` 真实 SQLite 回放（正例 7 束 + 负例 7 反例，digest 链验证）、`verify-pin 36/36`、`660/660` 测试文件（`6,088` tests）、`81/81 gate:strict`（`expected=1401, checked=1401, skipped=0, failed=0`）、零 Mock 本地 PG16 `Sage-2.0 @ 8fc775b`（`0026` 迁移）跨栈 E2E `5/5` 只读握手；`c30a50ec0` 15 份 `docs/evidence/dev-00/` 签认卡树哈希 `a05a5f0da95dbeebc9b361d685a79e636166e162` 零字节漂移保留于祖先链（2026-12-23 只读核验） | 仓首 `2026-12-18` 采样（`d8b04e2`）保留为历史基线 |
+| `Sage-Native-soul`（本仓契约真源） | 契约锁基线 `049ea001`；`contract_epoch: 1.3`；`36/36 pinned`；`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567`（零改动）；`v0.3.0` GA Tag 签发于此最终封典提交（`8 / 8 VERIFIED-GA（2026-12-23 封典）`） | 仓首 `2026-12-18` 采样锚点原样保留 |
+| `Sage-2.0`（Sage Store 供给站） | `v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4`（Wave S4-B1 `39de231` + Wave S3-Cloud `36b4644` / `1766fbd` 双栈闭环基线）；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`；双栈全量门禁均 `22/22 passed, failed=0, ok=true, requireNoSkip=true`：① 默认文件型 WAL SQLite（`tmp/sage-local-test.sqlite3`、`timeout=30`、`transaction_mode=IMMEDIATE`、`PRAGMA journal_mode=WAL; synchronous=NORMAL`）：`backendModuleCount=50`、`1288 tests`、`OK (skipped=78)` PG-only skips、`verify-pin 36/36`、`web_store 20/20`；② 隔离 PG16（`127.0.0.1:5433`、`sage_cloud_s3`）：`1288 tests`、`# skipped 0`、`11/11 Playwright` real Chrome；原 `947fe21` / 生产镜像 `8fc775b`（生产 `0026` 基线）保留 | 仓首 `2026-12-18` 采样（`abc5ce6` / 生产镜像 `5e46681c`）、`b4600f8` 及 `947fe21` / `8fc775b` 保留为历史基线 |
+| `Sage / Sanbao`（`Sage.app` 桌面经营主场） | `v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`（`origin/main`；构建源提交 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`）；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`；GA 实证：`Sage-0.3.0-arm64.dmg` `445,186,776 B`（SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`）、`Sage-0.3.0-mac.zip` `324,631,914 B`（SHA-256 `db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`）、Developer ID `KUCMBTLGS8` 签名 + Apple 双公证 `Accepted`（DMG Submission ID `8600009c-cb3c-4a49-b938-37301538155b`，`Sage.app` Submission ID `ef7143d8-aae9-494c-aabd-e7f73055bfab`）、`staplerValidated = true`、`root-ownership-matrix` `passed = true`（`verified:6, partial:16, gap:0`）、`81/81 gate:strict`（`1489/1489`）；满贯链实证保留：`6193a99`（`24/24 D04-05 v1.2`、`RG-01..RG-07` `7/7` 真实 SQLite 回放、`verify-pin 36/36`、`660/660` 测试文件 / `6,088` tests、`81/81 gate:strict` `1401/1401`、零 Mock 本地 PG16 跨栈 E2E `5/5`）；`c30a50ec0` 15 份 `docs/evidence/dev-00/` 签认卡树哈希 `a05a5f0da95dbeebc9b361d685a79e636166e162` 零字节漂移保留于祖先链 | 仓首 `2026-12-18` 采样（`d8b04e2`）及 `c30a50ec` / `6193a99` 保留为历史基线 |
 
-> 切正式 GA Tag 前必须逐项打勾的三仓宪法硬门禁与实时缺口，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。
+### 7.3 2026-12-23 Wave S3-Soul → S4-B2 封典增补：桌面满贯链基线与 GA 宪法核验表 8 / 8 VERIFIED-GA
+
+> 本节为 `2026-12-23` Wave S3-Soul 起、并于 Wave S4-B2 封典的增补快照，登记桌面仓满贯链基线、`v0.3.0` GA 封典与 GA 8 条核验表逐条实证进度；§7.1/§7.2 历史锚点与采样行原样保留。
+
+**GA 宪法签发核验表封典结论：`8 / 8 VERIFIED-GA（2026-12-23 封典）`**（①②③④⑤⑥⑦⑧ 全部翻转并确认为 `VERIFIED-GA`，与[路线图 §四 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)同步）。
+
+| GA 条目 | 2026-12-23 封典实证状态 |
+| :---: | :--- |
+| ① 三仓 36/36 契约同锁 | **VERIFIED-GA（2026-12-23 封典）**：三仓 `contract_epoch: 1.3`、`36/36 pinned`、`soul_commit: 049ea001`、`soul_pin_sha256: 71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567` 一致（`Sage-Native-soul`、`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4`、`Sanbao / Sage v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`）；三仓 `verify-pin 36/36 PASS`；本仓 `docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567`（零改动） |
+| ② 0 oral-relayed 且 DV 全闭环 | **VERIFIED-GA（2026-12-23 封典）**：`DEV-00 / D-67 / D-78` 四包 `0 oral-relayed`（`WP-D03-01` / `WP-D03-02` / `WP-D04-05` 为 `verified-written`，`c30a50ec0` 签认卡树哈希在 `d634ccfde7cdfa5a132ea54b35274d8a20d7a91a` 祖先链零字节漂移；`WP-D01-06` 正文 §7 书面签认已于 `2026-12-22` 闭环，YAML 头边界按 §7.1 原注保留）；`WP-D03-02` 维持 Wave 2 冻结排除；`DV-1..4` `4/4 CLOSED` |
+| ③ 24/24 D04-05 v1.2 与 clean-room 零泄漏 | **VERIFIED-GA（2026-12-23 封典）**：桌面 `gate-wave0-selftest.test.mjs:213` 断言 `D04_05_FORBIDDEN_RULES.length===24`、`seller-sanitization-pipeline.ts` 运行时管道对齐（`wave-f8-cleanmac-spawn-and-soul-rg07-replay.spec.ts:474`）；`Sage-2.0` `tests/clean-room-audit.py` 已串入 `scripts/gate.sh` full 常驻阻断，跨端 `0` 违规；`DV-1..4` `4/4 CLOSED` |
+| ④ RG-01..07 桌面真实 SQLite 7/7 | **VERIFIED-GA（2026-12-23 封典）**：`Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a` `soul-rg-sqlite-replay.ts` + `matter-replay-gate.ts` 确定性求值器，`RG-01..RG-07` `7/7` 正例束真实 SQLite 回放 + `7` 反例拒绝，digest 链验证通过 |
+| ⑤ manifest 三项创始人解封 | **VERIFIED-GA（2026-12-23 封典）**：`Sage/assets/sage/manifest.json` 创始人三项批准解封，`rights/trademark/visual = approved`、`approvedBy` Jian Zhou、`approvedAt = 2026-12-23T10:01:16.772Z`、`releaseGate.status = unblocked`、`manifestCanonicalSha256 = 90ad757330efd75436447dd8d768cfe060029c6e659dac3a754e46e532118695` |
+| ⑥ KUCMBTLGS8 签名、双公证与装订 | **VERIFIED-GA（2026-12-23 封典）**：`Sage-0.3.0-arm64.dmg` `445,186,776 B`、SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`；Developer ID `KUCMBTLGS8`（`Developer ID Application: Shenzhen Zhongmiao Zhimen Technology Co., Ltd. (KUCMBTLGS8)`）签名 + Apple 双公证 `Accepted`（DMG notarytool Submission ID `8600009c-cb3c-4a49-b938-37301538155b`，`stapledAt 2026-12-23T11:38:01.015Z`；`Sage.app` notarytool Submission ID `ef7143d8-aae9-494c-aabd-e7f73055bfab`，`stapledAt 2026-12-23T11:23:07.661Z`；采用提交版 Sage `v0.3.0` 发布记录 `d634ccfde` 中权威 36 位 UUID，不采信 `ga-handoff-manifest.json` 中截断为 `...55ab` 之笔误）；`staplerValidated = true`；`root-ownership-matrix` `passed = true`（`verified:6, partial:16, gap:0`）；`81/81 gate:strict`（`1489/1489`）；构建源提交 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`，晋级/发版标签提交 `d634ccfde7cdfa5a132ea54b35274d8a20d7a91a` |
+| ⑦ /releases/ HTTP 206 与 64 位 SHA-256 更新源 | **VERIFIED-GA（2026-12-23 封典）**：`https://sagegogo.com/releases/latest-mac.json` `currentRelease = 0.3.0`、`version = 0.3.0`，内嵌完整 64 位 `sha256 = db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`，与 `Sage-0.3.0-mac.zip`（`324,631,914 B`）实测一致；`https://sagegogo.com/releases/Sage-0.3.0-arm64.dmg` 与 `https://sagegogo.com/releases/Sage-0.3.0-mac.zip` 均实测 `HTTP 206 Partial Content`；`https://sagegogo.com/pages/download.html` 实测 `HTTP 200` 且含 `0.3.0` 与 `f00df929...` |
+| ⑧ 12 档 purchase-2026-12 与 409 门控 | **VERIFIED-GA（2026-12-23 封典）**：现网商业目录 12 档 `purchase-2026-12` 条款锁、未激活工作流 `409 WORKFLOW_NOT_READY` 结构化拒绝与零扣费合成试跑诚实门控就绪；Store 8 条工作流仍维持 `preparing`，外部平台 `L2-L4` 高危写穿透仍保持关闭 |
+
+> **诚实边界注记（2026-12-23 核销更新）**：此前记录的 `Sage-2.0` 默认 SQLite `21/22` 门禁历史注记正式**核销**——`Sage-2.0` Wave S3-Cloud（`36b4644` / `1766fbd`）已完成双栈全量闭环：① 默认文件型 WAL SQLite（`tmp/sage-local-test.sqlite3`、`timeout=30`、`transaction_mode=IMMEDIATE`、`PRAGMA journal_mode=WAL; synchronous=NORMAL`）：`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`backendModuleCount=50`、`1288 tests`、`OK (skipped=78)` PG-only skips、`verify-pin 36/36`、`web_store 20/20`）；② 隔离 PG16（`127.0.0.1:5433`、`sage_cloud_s3`）：`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`1288 tests`、`# skipped 0`、`11/11 Playwright` real Chrome）。双栈均为 `22/22 ok=true`；同时诚实保留生产边界：Store 8 条工作流仍维持 `preparing` 待 `/internal/store-official/` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、首批前台自助退款开关保持 `False`。
+
+### 7.4 2026-12-23 三仓 `v0.3.0` 同源锚点与 GA 封典归档
+
+| 仓库 / 制品 | `v0.3.0` 同源锚点与实证凭据 | 边界与历史锚点保留 |
+| :--- | :--- | :--- |
+| `Sage-Native-soul`（宪法与契约真源） | `Contract Epoch 1.3`、`36/36 pinned`、`soul_commit: 049ea001`、`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567`（零改动）；`v0.3.0` GA Tag 签发于此最终封典提交 | 仓首 `2026-12-18` 采样锚点与 §一～§六历史记录原样保留 |
+| `Sage-2.0`（Sage Store 供给站） | `Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4`；基线 `36b4644` / `1766fbd`（Wave S3-Cloud 双栈 `22/22 ok=true` 闭环）+ `39de231`（Wave S4-B1）；`contracts-pin.json` 同锁 `36/36`、`soul_commit: 049ea001` | 生产现网镜像锚点保持 `36b4644` / `39de231`；`947fe21` / `8fc775b` 等历史锚点保留 |
+| `Sanbao / Sage`（`Sage.app` 桌面经营主场） | `Sanbao / Sage v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`（构建源提交 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`）；`Sage-0.3.0-arm64.dmg` `445,186,776 B`、SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`；`Sage-0.3.0-mac.zip` `324,631,914 B`、SHA-256 `db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`；Apple 双公证 Submission ID：DMG `8600009c-cb3c-4a49-b938-37301538155b`（`stapledAt 2026-12-23T11:38:01.015Z`）、`Sage.app` `ef7143d8-aae9-494c-aabd-e7f73055bfab`（`stapledAt 2026-12-23T11:23:07.661Z`）；`staplerValidated = true`；`root-ownership-matrix` `passed = true`（`verified:6, partial:16, gap:0`）；`81/81 gate:strict`（`1489/1489`） | `ga-handoff-manifest.json` 内 `appNotarySubmissionId` 存在截断为 `...55ab` 之笔误，本台账统一采用提交版 Sage `v0.3.0` 发布记录 `d634ccfde` 权威 36 位 UUID；`6193a99`、`c30a50ec0`、`d8b04e2` 等历史锚点保留 |
+
+- **公网更新源与分发实装（2026-12-23 封典）**：`https://sagegogo.com/releases/latest-mac.json` 实测 `currentRelease = 0.3.0`、`version = 0.3.0`，内嵌完整 64 位 `sha256 = db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f` 与 `Sage-0.3.0-mac.zip`（`324,631,914 B`）一致；`https://sagegogo.com/releases/Sage-0.3.0-arm64.dmg` 与 `https://sagegogo.com/releases/Sage-0.3.0-mac.zip` 均实测 `HTTP 206 Partial Content`；`https://sagegogo.com/pages/download.html` 实测 `HTTP 200` 且含 `0.3.0` 与 `f00df929...`。
+- **SQLite `21/22` 历史注记核销与双栈闭环**：`Sage-2.0` Wave S3-Cloud（`36b4644` / `1766fbd`）已完成双栈全量闭环——默认文件型 WAL SQLite（`tmp/sage-local-test.sqlite3`、`timeout=30`、`transaction_mode=IMMEDIATE`、`PRAGMA journal_mode=WAL; synchronous=NORMAL`）`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`backendModuleCount=50`、`1288 tests`、`OK (skipped=78)` PG-only skips、`verify-pin 36/36`、`web_store 20/20`）；隔离 PG16（`127.0.0.1:5433`、`sage_cloud_s3`）`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`1288 tests`、`# skipped 0`、`11/11 Playwright` real Chrome）。原默认 SQLite `21/22` 备注正式核销，双栈均 `22/22 ok=true`。
+- **诚实边界保持**：Store 8 条工作流仍维持 `preparing` 待 `/internal/store-official/` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、首批前台自助退款开关保持 `False`；生产端到端经营收益与真实企业采用验证仍按诚实边界另行签认。
+
+> GA 封典后的三仓宪法硬门禁与实时缺口对账，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。

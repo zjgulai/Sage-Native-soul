@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repository-readme
 status: stable
 created: 2026-12-15
-updated: 2026-12-22
+updated: 2026-12-23
 owner: self
 source: human+ai
 ---
@@ -95,8 +95,13 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 | 六仓候选供给映射 | 108 项中 candidate 13 / supporting 57 / context 20 / none 18；`P` 引用 90 行 |
 | 证据态分布 | `IMPL-GATE` 8 / `IMPL-PART` 27 / `SPEC-ONLY` 6 / `DESIGN` 39 / `GAP` 28 |
 | 实施优先级 | P0 69 / P1 36 / P2 3 |
+| GA 宪法签发核验表 | **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**（见 [路线图 §四](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist) 与 [治理台账 §七](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)） |
+| 三仓 v0.3.0 同源锚点 | `Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`（构建 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`）；`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4`；`Sage-Native-soul v0.3.0` GA Tag（本封典提交签发） |
+| 跨端契约锁 | `Contract Epoch 1.3`、`36/36 pinned`、`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567`（零改动）；三仓 `verify-pin 36/36 PASS` |
+| 下游双栈门禁 | `Sage-2.0` 已双栈满分闭环：默认文件型 WAL SQLite `22/22, ok=true`（`1288 tests`, skipped=78）与隔离 PG16 `22/22, ok=true`（`1288 tests + 11/11 Playwright`），核销此前 SQLite `21/22` 注记；`Sanbao v0.3.0` `81/81 gate:strict`（`1489/1489`）、`root-ownership-matrix passed=true` |
+| macOS 公证制品与公网源 | `Sage/assets/sage/manifest.json` `rights/trademark/visual=approved`、`releaseGate.status=unblocked`、`manifestCanonicalSha256=90ad757330efd75436447dd8d768cfe060029c6e659dac3a754e46e532118695`；`Sage-0.3.0-arm64.dmg` `445,186,776 B` SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`（Apple DMG Submission `8600009c-cb3c-4a49-b938-37301538155b` `Accepted` + stapler）；`Sage-0.3.0-mac.zip` `324,631,914 B` SHA-256 `db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`（Apple App Submission `ef7143d8-aae9-494c-aabd-e7f73055bfab` `Accepted` + stapler）；`https://sagegogo.com/releases/latest-mac.json` `currentRelease=0.3.0`、`/releases/` 实测 `HTTP 206`、`/pages/download.html` `HTTP 200`（含 `0.3.0` 与 `f00df929...`） |
 
-> **证据边界**：下游双产品仓（`Sage-2.0@5e46681c/abc5ce6` 与 `Sanbao@d8b04e2`）已落地双端壳层契约、Store V2 52 公开路由＋`/internal/store-official/` 五道准入硬门、`ADR-0687` 五类资源挂载框架及 `contracts-pin.json` 消费测试；`UD-29 / VAL-01..04` 商业定价、单位经济锚点与 `purchase-2026-12` 退款条款已正式冻结为 `FROZEN (2026-12-19 · purchase-2026-12)`（SaaS 套餐与弹性点数包进入真钱开售、首批前台自助退款开关保持 `False`），但生产 8 条工作流仍维持 `preparing` 待 `store-official` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入。仓库内静态标准、契约与候选卡不折算为生产内容已上线、专家已胜任或经营执行已授权。
+> **证据边界**：下游双产品仓（`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4` 与 `Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`；历史壳层锚点 `Sage-2.0@5e46681c/abc5ce6` 与 `Sanbao@d8b04e2`）已落地双端壳层契约、Store V2 52 公开路由＋`/internal/store-official/` 五道准入硬门、`ADR-0687` 五类资源挂载框架及 `contracts-pin.json` 消费测试，`Wave 1 Desktop + Store V2` 三仓宪法核验表达成 **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**；但 `UD-29 / VAL-01..04` 商业定价、单位经济锚点与 `purchase-2026-12` 退款条款保持正式冻结口径 `FROZEN (2026-12-19 · purchase-2026-12)`（SaaS 套餐与弹性点数包进入真钱开售、首批前台自助退款开关保持 `False`），且生产 8 条工作流仍维持 `preparing` 待 `store-official` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入。仓库内静态标准、契约与候选卡不折算为生产内容已上线、专家已胜任或经营执行已授权。
 
 ## 目录结构
 
