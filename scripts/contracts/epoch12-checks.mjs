@@ -1,6 +1,6 @@
 /**
  * Epoch v1.2 executable contract verification helpers (W1-01 / W1-02 / W1-04).
- * Kept modular under scripts/contracts/ so scripts/check-contracts.mjs stays < 850 lines.
+ * Kept modular under scripts/contracts/ so every verifier module stays < 650 lines.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
