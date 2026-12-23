@@ -90,7 +90,7 @@ source: ai
 > 五路复核中 4 路 `passed=false`、1 路 `passed=true`；review 0 对 D-M2-01..08、D-M2-10 的具名资产判 BLOCK，唯一 CONDITIONAL 只覆盖四条净室打样。最终机器清单采用更保守的 10 个 CONDITIONAL 包，B+ 不是正式评级。
 
 | 包 | 状态 | 资产 | 硬前置门 |
-|---|---|---|
+|---|---|---|---|
 | `D-M2-01` | CONDITIONAL | `lightweight_ontology / tool_service` OntoKit 只读 REST/CLI 语义微内核 | owner 脱敏裁定、D-78 七字段+独立审查人、`engine_interface_version`、Idempotency-Key、账务上下文 |
 | `D-M2-02` | CONDITIONAL | `lightweight_ontology / extension_package` Sage L2 semantic bridge exporter | Gate 4 proof、0002 注册体、D-78 签认、owner 脱敏裁定 |
 | `D-M2-03` | CONDITIONAL | `Sanbao / tool_service` 只读确定性核算 MCP 与商业连接器契约 | D-63 三查、slug/AccessPlan、`read_only` 封顶 |

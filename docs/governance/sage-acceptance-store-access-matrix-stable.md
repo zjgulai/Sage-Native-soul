@@ -15,7 +15,7 @@ source: human+ai
 > **状态**：2026-12-16 用户原答「认可验收矩阵」，52个场景与证据要求的测试设计基线已认可，真源见 D-12 E79；文件保留 `draft`，具体执行条件仍需核对，不授予产品实现或实际接入权限。
 > **六类标准已定稿**：2026-12-18 用户答「确认定稿，同步更新表格和 HTML」，[正式接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)为规范正文，D-12 E99为确认依据。本矩阵继续保留52场景与执行登记，不将定稿升级为任何运行通过；被检版本、参数与授权须按实际能力提供。
 > **执行结论**：52 个运行验收场景均为**未执行**。已有 80 例合成校验不折算为这些场景已通过；本轮没有运行产品、安装能力、登录账号、传输客户数据或执行扣费。
-> **真源**：[D-12 生态决策](../architecture/sage-decisions-native-agenticos-stable.md#d-12)、[登记与接入契约规格](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md)、[完整生态评审稿](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-prd-store-ecosystem-draft-20261216.md)。有歧义时先核对真源，不为满足测试改写既有授权边界。
+> **真源**：[D-12 生态决策](../architecture/sage-decisions-native-agenticos-stable.md#d-12)、[跨端机器契约之家](../contracts/README.md)、《Sage Store 完整生态评审稿》（2026-12-16 历史归档底稿，无外链）。有歧义时先核对真源，不为满足测试改写既有授权边界。
 
 ## 阅读导航
 
@@ -261,7 +261,7 @@ UI 与工具接口、网页与 App、本地与远程分别绑定实际实例；�
 <a id="developer-signoff"></a>
 ## 10. 开发交付与 Sage 接入验收声明
 
-2026-12-18 用户确认首轮三项共用标准，见 [D-12 E86～E88](../architecture/sage-decisions-native-agenticos-stable.md#e86-e88-source) 与[接入规范第14章](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#developer-standard)。新能力强制遵循，存量在新发布/重大变更/新增 Sage 接入时补齐；不得补发未验证的接入标识。
+2026-12-18 用户确认首轮三项共用标准，见 [D-12 E86～E88](../architecture/sage-decisions-native-agenticos-stable.md#e86-e88-source) 与[六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)。新能力强制遵循，存量在新发布/重大变更/新增 Sage 接入时补齐；不得补发未验证的接入标识。
 
 每次复验绑定实际 Sage 测试构建、资产/接口/方案版本、环境、主体、范围及测试输入，选择适用共用、跨端、专项和生命周期场景，核对正向接入、权限拒绝、异常接续及适用更新/退出。制作方提供六组材料；自测、独立复验与发布签认分开。测试实例数按宣称范围确定，不将52个场景计数当全部产品固定分母，也不因拒绝反例通过就宣称正向可用。
 
@@ -270,7 +270,7 @@ Mock/合成记录、人工交接、实际 Sage 接入与专业交付结果分别
 <a id="type-standard-mapping"></a>
 ## 11. 六类专项标准到验收场景映射
 
-2026-12-18 第二轮 Q4～Q9 已按「六类按推荐」确认，见[规范第15章](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#type-minimum-standard)与 [D-12 E89～E94](../architecture/sage-decisions-native-agenticos-stable.md#e89-e94-source)。下表收紧未来接入的最低要求，不修改历史场景ID或将未执行改为通过。
+2026-12-18 第二轮 Q4～Q9 已按「六类按推荐」确认，见[六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)与 [D-12 E89～E94](../architecture/sage-decisions-native-agenticos-stable.md#e89-e94-source)。下表收紧未来接入的最低要求，不修改历史场景ID或将未执行改为通过。
 
 | 类型/裁决 | 既有场景 | 对应最低断言 | 不能冒充的结论 |
 |---|---|---|---|
@@ -281,12 +281,12 @@ Mock/合成记录、人工交接、实际 Sage 接入与专业交付结果分别
 | 扩展包 E93 | XP01～XP03 | 实际贡献有效；停用后相应宿主贡献不再生效；恢复重核；卸载保护业务数据与共享组件 | 删登记不等停用，staged不等installed，不承诺全部回滚 |
 | 工具服务 E94 | TS01～TS03 | 实例隔离、服务侧拒绝越权；副作用有结果核验/对账及实际幂等，未知不重发 | 名单/annotations不等隔离，接口声明不等真实权限 |
 
-每类还须覆盖适用C/H/L场景，保留原值、权威来源和当前操作权限。实际测试实例的输入、注入条件、观测渠道、预期结果、证据与独立签认须绑定版本和范围，不能用整类一句“通过”替代。工作台人工与自动路径、知识库本地与远程源、工具同步与异步形态分别标注；未宣称的选项可说明不适用，宣称必需项缺证则不得通过。第三轮已确认组合、专业判据、四项责任及参数的制定规则，见[规范第16章](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)；具体实例的专业阈值和签认记录仍须提供，本轮未新增实跑证据。
+每类还须覆盖适用C/H/L场景，保留原值、权威来源和当前操作权限。实际测试实例的输入、注入条件、观测渠道、预期结果、证据与独立签认须绑定版本和范围，不能用整类一句“通过”替代。工作台人工与自动路径、知识库本地与远程源、工具同步与异步形态分别标注；未宣称的选项可说明不适用，宣称必需项缺证则不得通过。第三轮已确认组合、专业判据、四项责任及参数的制定规则，见[六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)；具体实例的专业阈值和签认记录仍须提供，本轮未新增实跑证据。
 
 <a id="release-signoff-checklist"></a>
 ## 12. 组合验收与发布签认清单
 
-> 2026-12-18 第三轮 Q10～Q13 用户答「四项按推荐」，制定规则见 [D-12 E95～E98](../architecture/sage-decisions-native-agenticos-stable.md#e95-e98-source)；具体执行登记沿[规范第16～17章](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#standard-closure)。下列清单组织已有验收要求，不新增通用场景ID或改变52场景的未执行状态。
+> 2026-12-18 第三轮 Q10～Q13 用户答「四项按推荐」，制定规则见 [D-12 E95～E98](../architecture/sage-decisions-native-agenticos-stable.md#e95-e98-source)；具体执行登记沿[六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)。下列清单组织已有验收要求，不新增通用场景ID或改变52场景的未执行状态。
 
 ### 12.1 复验前必须明确
 

@@ -1,26 +1,24 @@
 #!/usr/bin/env node
 /**
- * W1-04 / GATE_8.6: Physical Drafts Isolation Checker (`docs/ ↛ drafts/`).
+ * W1-04 / GATE_8.6 / SOUL-12: Physical Drafts Isolation Checker (`docs/ ↛ drafts/`).
  *
  * Enforces:
  * 1. Formal constitutional & specification docs (`CONSTITUTION.md`, `README.md`, `AGENTS.md`,
- *    `docs/index.html`, and all `docs/**` except explicitly exempted pointer logs) contain ZERO
- *    relative Markdown/HTML links pointing into `drafts/`.
+ *    `README.md`, `docs/index.html`, and all `docs/**`) contain ZERO relative Markdown/HTML
+ *    links and ZERO GitHub `blob/main/drafts/...` absolute URLs pointing into `drafts/`.
  * 2. When `--site <dir>` is given, asserts `<site>/drafts` does not exist.
+ * 3. `--self-test` runs isolated negative probes for relative paths, GitHub drafts URLs and site leak.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(__dirname, '..');
 
-// Pre-existing user-edited external-pool contribution pointer kept read-only by boundary rule.
-const EXEMPT_REL_PATHS = new Set([
-  'docs/integration/sage-repo-contribution-pointer-stable.md',
-]);
-
-const DRAFT_LINK_RE = /(?:\]\(|(?:href|src)=["'])(?:\.\.\/)*drafts\/[^\s"')<>]+/g;
+const DRAFT_LINK_RE = /(?:\]\(|(?:href|src)=["'])(?:\.\.\/)*drafts\/[^\s"'`)<>\]]+/g;
+const GITHUB_DRAFTS_URL_RE = /https?:\/\/github\.com\/[^/\s"'<>`]+\/[^/\s"'<>`]+\/blob\/(?:main|master|HEAD)\/drafts\/[^\s"'<>`)\]]+/g;
 
 function walkFormalDocs(root) {
   const files = [];
@@ -57,19 +55,20 @@ export function checkDraftIsolation(root, siteDir = null) {
   for (const file of files) {
     const rel = path.relative(absRoot, file).split(path.sep).join('/');
     const raw = fs.readFileSync(file, 'utf8');
+    const rawNoFence = file.endsWith('.md') ? raw.replace(/```[\s\S]*?```/g, '') : raw;
     let scanText = raw;
     if (file.endsWith('.md')) {
       scanText = raw.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]+`/g, '');
     } else {
       scanText = raw.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     }
-    const matches = scanText.match(DRAFT_LINK_RE) || [];
-    if (matches.length > 0) {
-      if (EXEMPT_REL_PATHS.has(rel)) {
-        warnings.push(`${rel}: ${matches.length} legacy drafts/ ref(s) in untouched pointer file (rewritten on Pages export)`);
-      } else {
-        errors.push(`${rel}: forbidden relative link(s) to drafts/ -> ${matches.slice(0, 3).join(', ')}`);
-      }
+    const relMatches = scanText.match(DRAFT_LINK_RE) || [];
+    if (relMatches.length > 0) {
+      errors.push(`${rel}: forbidden relative link(s) to drafts/ -> ${relMatches.slice(0, 3).join(', ')}`);
+    }
+    const absMatches = rawNoFence.match(GITHUB_DRAFTS_URL_RE) || [];
+    if (absMatches.length > 0) {
+      errors.push(`${rel}: forbidden GitHub drafts/ URL(s) -> ${absMatches.slice(0, 3).join(', ')}`);
     }
   }
 
@@ -88,11 +87,56 @@ export function checkDraftIsolation(root, siteDir = null) {
   };
 }
 
+function runSelfTest(root) {
+  const results = [];
+  const td = fs.mkdtempSync(path.join(os.tmpdir(), 'sage-draft-isolation-selftest-'));
+  try {
+    const docsDir = path.join(td, 'docs');
+    const siteDir = path.join(td, '_site');
+    fs.mkdirSync(docsDir, { recursive: true });
+    fs.mkdirSync(siteDir, { recursive: true });
+    fs.writeFileSync(path.join(docsDir, 'clean.md'), '# clean\n[ok](../contracts/README.md)\n', 'utf8');
+    fs.writeFileSync(
+      path.join(docsDir, 'bad-rel.md'),
+      '# bad\n[leak](../../drafts/docs/leaked.md)\n',
+      'utf8',
+    );
+    fs.writeFileSync(
+      path.join(docsDir, 'bad-abs.md'),
+      '# bad\n[leak](https://github.com/example/demo-repo/blob/main/drafts/docs/leaked.md)\n',
+      'utf8',
+    );
+    const r = checkDraftIsolation(td, null);
+    const relCaught = r.errors.some((e) => e.includes('bad-rel.md') && e.includes('relative link'));
+    const absCaught = r.errors.some((e) => e.includes('bad-abs.md') && e.includes('GitHub drafts/ URL'));
+    const cleanOk = !r.errors.some((e) => e.includes('clean.md'));
+    results.push({ ok: relCaught && absCaught && cleanOk && r.ok === false, error: r.errors });
+
+    fs.mkdirSync(path.join(siteDir, 'drafts'), { recursive: true });
+    const cleanOnly = path.join(td, 'docs-clean');
+    fs.mkdirSync(cleanOnly, { recursive: true });
+    const siteLeak = checkDraftIsolation(cleanOnly, siteDir);
+    results.push({ ok: !siteLeak.ok && siteLeak.errors.some((e) => e.includes('forbidden drafts/ directory')), error: siteLeak.errors });
+  } finally {
+    fs.rmSync(td, { recursive: true, force: true });
+  }
+  const ok = results.every((x) => x.ok);
+  console.log(ok
+    ? 'PASS  check-draft-isolation --self-test — relative link, GitHub blob/main/drafts URL & _site/drafts all blocked'
+    : `FAIL  check-draft-isolation --self-test: ${JSON.stringify(results)}`);
+  process.exit(ok ? 0 : 1);
+}
+
 function main() {
   const args = process.argv.slice(2);
   let root = DEFAULT_ROOT;
   let siteDir = null;
   let jsonOut = false;
+
+  if (args.includes('--self-test')) {
+    runSelfTest(root);
+    return;
+  }
 
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === '--root' && args[i + 1]) {

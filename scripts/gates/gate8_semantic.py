@@ -39,10 +39,9 @@ def _load_gov_module():
     return mod
 
 
-EXEMPT_DRAFT_BACKLINK_PATHS = frozenset({
-    "docs/integration/sage-repo-contribution-pointer-stable.md",
-})
+EXEMPT_DRAFT_BACKLINK_PATHS = frozenset()
 DRAFT_LINK_RE = re.compile(r"""(?:\]\(|(?:href|src)=["'])(?:\.\./)*drafts/[^\s"')<>]+""")
+DRAFT_GITHUB_URL_RE = re.compile(r"https?://github\.com/[^/\s\"'<>`]+/[^/\s\"'<>`]+/blob/(?:main|master|HEAD)/drafts/[^\s\"'<>`)\]]+")
 
 EXPECTED_CANONICAL_MATTER_STATES = (
     "draft",
@@ -205,6 +204,10 @@ def _subgate_8_6_draft_isolation(root: Path) -> list[str]:
         hits = DRAFT_LINK_RE.findall(scan)
         if hits:
             errors.append(f"[8.6] {rel}: forbidden relative drafts/ link(s): {hits[:3]}")
+        raw_no_fence = re.sub(r"```.*?```", "", raw, flags=re.S) if fp.suffix == ".md" else raw
+        abs_hits = DRAFT_GITHUB_URL_RE.findall(raw_no_fence)
+        if abs_hits:
+            errors.append(f"[8.6] {rel}: forbidden GitHub drafts/ URL(s): {abs_hits[:3]}")
     return errors
 
 

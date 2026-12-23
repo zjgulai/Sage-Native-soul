@@ -185,8 +185,8 @@ Sage 本节引用的8个文件与补核提交 `b8e9c0d5ecedcdb568aee84058fa3e3cf
 ## 8. 关联来源与维护边界
 
 - [验收矩阵](../governance/sage-acceptance-store-access-matrix-stable.md)：E79 已认可的场景与证据要求，不授予执行授权。
-- [契约规格第11章](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-spec-store-registration-and-access-contracts-draft-20261216.md#existing-contracts)：既有字段及来源映射；本清单更新观察点，不改写其历史源码快照。
-- [整体规划](https://github.com/zjgulai/Sage-Native-soul/blob/main/drafts/docs/sage-prd-store-ecosystem-draft-20261216.md)：六类生态、四层图谱及事项使用分工。
+- [跨端机器契约之家](../contracts/README.md)：既有字段及来源映射；本清单更新观察点，不改写其历史源码快照。
+- [双产品开发计划](sage-plan-dual-product-development-stable.md)：六类生态、四层图谱及事项使用分工（历史生态评审底稿仅作归档，无外链）。
 - Store 历史快照（本地临时取证，不随站点发布）：8 个筹备条目的唯一页面取证来源；本轮未刷新现站。
 
 本轮只维护候选来源与验收映射，不修改 Sage/AD-Growth 源码、运行产品、登录、安装、执行付费或商家操作，不提交、推送或发布。其他会话的未提交内容保持原样，不纳入本稿的实现或验收结论。
