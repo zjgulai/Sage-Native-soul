@@ -9,9 +9,10 @@
  *    - docs/contracts/registries/sage-compatibility-matrix-v1.json
  *    - docs/contracts/registries/sage-error-codes-v1.json
  *    - docs/contracts/sage-d04-05-seller-sanitization-v1.json
- * 2. Optional `--check-consumers`: verifies sibling `../Sage/contracts-pin.json` and
- *    `../Sage-2.0/contracts-pin.json` (or explicit `--consumer <path>`) match Soul's
- *    `pin_format`, `contract_epoch`, `soul_pin_sha256`, and exact pinned file set.
+ * 2. Optional `--check-consumers`: verifies sibling desktop (`SAGE_DESKTOP_REPO` / auto-detected
+ *    `../Sanbao` or `../Sage`) and store (`SAGE_STORE_REPO` / `../Sage-2.0`) `contracts-pin.json`
+ *    (or explicit `--consumer <path>`, highest priority) match Soul's `pin_format`, `contract_epoch`,
+ *    `soul_pin_sha256`, and exact pinned file set.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -132,6 +133,19 @@ export function checkReleaseTrain(root, consumerPaths = []) {
   };
 }
 
+function pickSiblingDir(envKeys, candidates) {
+  for (const key of envKeys) {
+    if (process.env[key]) return path.resolve(process.env[key]);
+  }
+  for (const cand of candidates) {
+    if (fs.existsSync(path.join(cand, 'contracts-pin.json'))) return path.resolve(cand);
+  }
+  for (const cand of candidates) {
+    if (fs.existsSync(cand)) return path.resolve(cand);
+  }
+  return path.resolve(candidates[0]);
+}
+
 function main() {
   const args = process.argv.slice(2);
   let root = DEFAULT_ROOT;
@@ -142,8 +156,15 @@ function main() {
     if (args[i] === '--root' && args[i + 1]) {
       root = args[++i];
     } else if (args[i] === '--check-consumers') {
-      consumers.push(path.resolve(root, '../Sage/contracts-pin.json'));
-      consumers.push(path.resolve(root, '../Sage-2.0/contracts-pin.json'));
+      const desktopRoot = pickSiblingDir(['SAGE_DESKTOP_REPO', 'SAGE_SANBAO_REPO'], [
+        path.resolve(root, '..', 'Sanbao'),
+        path.resolve(root, '..', 'Sage'),
+      ]);
+      const storeRoot = pickSiblingDir(['SAGE_STORE_REPO'], [
+        path.resolve(root, '..', 'Sage-2.0'),
+      ]);
+      consumers.push(path.join(desktopRoot, 'contracts-pin.json'));
+      consumers.push(path.join(storeRoot, 'contracts-pin.json'));
     } else if (args[i] === '--consumer' && args[i + 1]) {
       consumers.push(args[++i]);
     } else if (args[i] === '--json') {
@@ -166,6 +187,15 @@ function main() {
   process.exit(res.ok ? 0 : 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMainModule() {
+  try {
+    if (!process.argv[1]) return false;
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   main();
 }

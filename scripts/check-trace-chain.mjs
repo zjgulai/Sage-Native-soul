@@ -9,6 +9,8 @@
  *        node "$SOUL/scripts/check-trace-chain.mjs" --repo . --kind sage --soul "$SOUL"
  *        node scripts/check-trace-chain.mjs --manifest-only --json
  *        node scripts/check-trace-chain.mjs --self-test --json
+ *        (strict dual mode auto-detects ../Sanbao or ../Sage and ../Sage-2.0; env override
+ *         SAGE_DESKTOP_REPO / SAGE_STORE_REPO; CLI --sage / --store always wins)
  * Exit 0 = scoped checks pass, 1 = gate failed, 2 = invalid invocation.
  */
 import { spawnSync } from 'node:child_process'
@@ -56,7 +58,12 @@ export function options(argv) {
   o.mode = o['manifest-only'] ? 'manifest-only' : o.repo ? 'single-repo' : 'strict-dual'
   o.roots = {}
   if (o.mode === 'strict-dual') {
-    check(o.sage && o.store && !o.kind, 'strict mode requires --sage and --store')
+    const soulRoot = resolve(dirname(SELF), '..')
+    const desktopCandidates = [resolve(soulRoot, '..', 'Sanbao'), resolve(soulRoot, '..', 'Sage')]
+    const autoDesktop = desktopCandidates.find(c => existsSync(join(c, 'apps/sage-shell/src')) || existsSync(join(c, 'contracts-pin.json'))) || desktopCandidates[1]
+    o.sage = o.sage ?? process.env.SAGE_DESKTOP_REPO ?? process.env.SAGE_SANBAO_REPO ?? autoDesktop
+    o.store = o.store ?? process.env.SAGE_STORE_REPO ?? resolve(soulRoot, '..', 'Sage-2.0')
+    check(o.sage && o.store && !o.kind, 'strict mode requires --sage and --store (or SAGE_DESKTOP_REPO / SAGE_STORE_REPO)')
     o.threshold = Number(o['min-coverage'] ?? MIN)
     check(o.threshold >= MIN && o.threshold <= 1, '--min-coverage must be in [0.85,1]')
     o.roots = { sanbao: realpathSync(o.sage), store: realpathSync(o.store) }
@@ -652,7 +659,15 @@ export function run(o) {
   return report
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === SELF) {
+function isMainModule() {
+  try {
+    if (!process.argv[1]) return false;
+    return realpathSync(process.argv[1]) === realpathSync(SELF)
+  } catch {
+    return false
+  }
+}
+if (isMainModule()) {
   try {
     const argv = process.argv.slice(2)
     if (argv.length === 1 && argv[0] === '--help') {

@@ -16,12 +16,17 @@
  * Single-repo CI mode: `--check-deadlines-only` checks Soul's own ledger & transition deadlines
  * without requiring sibling product checkouts.
  *
+ * Sibling repo overrides: CLI `--sage-repo` / `--store-repo` > `SAGE_DESKTOP_REPO` / `SAGE_STORE_REPO`
+ * > auto-detected sibling (`../Sanbao` or `../Sage` for desktop, `../Sage-2.0` for store).
+ *
  * Usage:
  *   node scripts/check-evidence-sync.mjs [--sage-repo <path>] [--store-repo <path>] \
- *     [--today YYYY-MM-DD] [--check-deadlines-only] [--allow-overdue-report-only]
+ *     [--today YYYY-MM-DD] [--check-deadlines-only] [--allow-overdue-report-only] [--self-test]
  */
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -36,6 +41,34 @@ const TODAY = arg('--today') ?? new Date().toISOString().slice(0, 10)
 const DEADLINE = '2026-12-25'
 const allowOverdueReportOnly = args.includes('--allow-overdue-report-only')
 const deadlinesOnly = args.includes('--check-deadlines-only')
+const selfTest = args.includes('--self-test')
+
+const NEG_ORAL_RE = /\b(?:0|zero)\s*(?:条|份|个)?\s*oral-relayed\b|(?:无|零|没有|不存在|不含|零值)\s*(?:任何\s*)?oral-relayed\b|oral-relayed\s*[:=]\s*(?:0|false|none|n\/a)\b/gi
+const POS_ORAL_RE = /\b(?:[1-9]\d*\s*(?:条|份|个)?\s*)?oral-relayed\b|signoff_mode\s*[:=]\s*["']?oral-relayed\b/gi
+
+export function findPositiveOralRelayed(text) {
+  const cleaned = String(text)
+    .replace(NEG_ORAL_RE, '')
+    .replace(/曾记为[^\n]*oral-relayed[^\n]*(?:书面补签|补签闭环|已转|verified-written)[^\n]*/gi, '')
+    .replace(/`[^`\n]*oral-relayed[^`\n]*`\s*(?:临时授权)?[^\n]*(?:书面补签|补签闭环|已转|verified-written)[^\n]*/gi, '')
+  return cleaned.match(POS_ORAL_RE) ?? []
+}
+
+function pickRepoDir(cliArg, envKeys, candidates) {
+  if (cliArg) return resolve(cliArg)
+  for (const key of envKeys) {
+    if (process.env[key]) return resolve(process.env[key])
+  }
+  for (const cand of candidates) {
+    if (existsSync(join(cand, 'contracts-pin.json')) || existsSync(join(cand, 'docs/evidence/dev-00'))) {
+      return resolve(cand)
+    }
+  }
+  for (const cand of candidates) {
+    if (existsSync(cand)) return resolve(cand)
+  }
+  return resolve(candidates[0])
+}
 
 const soulPinPath = join(SOUL_ROOT, 'docs/contracts/contracts-pin.json')
 const soulPinRaw = readFileSync(soulPinPath)
@@ -63,15 +96,47 @@ function checkTransitionClocks() {
 }
 
 function checkSoulOralLedgerDeadline() {
-  const ledgerPath = join(SOUL_ROOT, 'docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md')
+  const ledgerPath = process.env.SAGE_SOUL_LEDGER_PATH || join(SOUL_ROOT, 'docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md')
   if (!existsSync(ledgerPath)) return 0
   const text = readFileSync(ledgerPath, 'utf8')
-  const oralMatches = text.match(/oral-relayed/g) ?? []
+  const oralMatches = findPositiveOralRelayed(text)
   if (oralMatches.length > 0 && TODAY > DEADLINE && !allowOverdueReportOnly) {
     console.error(`[OVERDUE-BLOCKED] Soul ledger still records oral-relayed signoffs past D-67 deadline ${DEADLINE} (today=${TODAY})`)
     failed += 1
   }
   return oralMatches.length
+}
+
+if (selfTest) {
+  const scriptPath = fileURLToPath(import.meta.url)
+  const baseEnv = { ...process.env }
+  delete baseEnv.SAGE_SOUL_LEDGER_PATH
+  const r0 = spawnSync(process.execPath, [scriptPath, '--check-deadlines-only', '--today', '2026-12-26'], { encoding: 'utf8', env: baseEnv })
+  if (r0.status !== 0) {
+    console.error(`FAIL self-test: real ledger at 2026-12-26 exited ${r0.status}: ${(r0.stderr || '').trim()}`)
+    process.exit(1)
+  }
+  const td = mkdtempSync(join(tmpdir(), 'sage-evidence-selftest-'))
+  try {
+    const negFile = join(td, 'ledger-neg.md')
+    writeFileSync(negFile, '| ② | DEV-00 / D-67 / D-78 四包 `0 oral-relayed` 硬标准 |\n', 'utf8')
+    const rNeg = spawnSync(process.execPath, [scriptPath, '--check-deadlines-only', '--today', '2026-12-26'], { encoding: 'utf8', env: { ...baseEnv, SAGE_SOUL_LEDGER_PATH: negFile } })
+    if (rNeg.status !== 0) {
+      console.error(`FAIL self-test: negative 0 oral-relayed exited ${rNeg.status}`)
+      process.exit(1)
+    }
+    const posFile = join(td, 'ledger-pos.md')
+    writeFileSync(posFile, '| WP-TEST | signoff | 1 oral-relayed |\n', 'utf8')
+    const rPos = spawnSync(process.execPath, [scriptPath, '--check-deadlines-only', '--today', '2026-12-26'], { encoding: 'utf8', env: { ...baseEnv, SAGE_SOUL_LEDGER_PATH: posFile } })
+    if (rPos.status !== 1) {
+      console.error(`FAIL self-test: positive 1 oral-relayed at 2026-12-26 exited ${rPos.status} (expected 1)`)
+      process.exit(1)
+    }
+  } finally {
+    rmSync(td, { recursive: true, force: true })
+  }
+  console.log('PASS evidence-sync self-test — --today 2026-12-26 rc=0 (negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1)')
+  process.exit(0)
 }
 
 function checkConsumerPin(label, repoRoot) {
@@ -111,7 +176,10 @@ if (deadlinesOnly) {
 }
 
 // 1. Check Sanbao (Sage) DEV-00 evidence index + pin
-const SAGE = resolve(arg('--sage-repo') ?? join(SOUL_ROOT, '..', 'Sage'))
+const SAGE = pickRepoDir(arg('--sage-repo'), ['SAGE_DESKTOP_REPO', 'SAGE_SANBAO_REPO'], [
+  join(SOUL_ROOT, '..', 'Sanbao'),
+  join(SOUL_ROOT, '..', 'Sage'),
+])
 const DIR = join(SAGE, 'docs/evidence/dev-00')
 const README = join(DIR, 'README.md')
 if (!existsSync(README)) {
@@ -138,7 +206,7 @@ for (const file of actual) {
     failed += 1
   }
 }
-const oral = rows.filter((r) => r.line.includes('oral-relayed'))
+const oral = rows.filter((r) => findPositiveOralRelayed(r.line).length > 0)
 for (const row of oral) {
   const overdue = TODAY > DEADLINE
   if (overdue && !allowOverdueReportOnly) {
@@ -151,7 +219,9 @@ for (const row of oral) {
 checkConsumerPin('Sanbao', SAGE)
 
 // 2. Check Sage-2.0 (Store) pin & gate evidence
-const STORE = resolve(arg('--store-repo') ?? join(SOUL_ROOT, '..', 'Sage-2.0'))
+const STORE = pickRepoDir(arg('--store-repo'), ['SAGE_STORE_REPO'], [
+  join(SOUL_ROOT, '..', 'Sage-2.0'),
+])
 let storeGateState = 'no-local-gate-report'
 if (!existsSync(STORE)) {
   console.error(`Store repo not found: ${STORE}`)
