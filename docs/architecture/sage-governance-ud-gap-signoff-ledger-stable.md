@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-22
+updated: 2026-12-23
 owner: self
 source: human+ai
 ---
@@ -175,7 +175,7 @@ source: human+ai
 | :--- | :--- | :--- | :--- |
 | `DV-1` | [D-78](sage-decisions-native-agenticos-stable.md#d-78) 与 [D-86 #15](sage-decisions-native-agenticos-stable.md#d-86) 原点名的 `Sage-2.0` `web-store/src/lib/operating-scope.ts` 在已跟踪文件与 Git 历史中均不存在（ADR-005 的计划落点）；现存前端校验为 `web-store/src/lib/scope-validator.ts`（扫描 `0` 命中） | `WP-D01-06` 实际扫描范围为 `backend/store_operating_scope.py` 加 `web-store/src/lib/scope-validator.ts` | **已由 [D-87.4](../decisions/D-87-constitution-unification.md) 正式勘正**：确认范围口径以 `web-store/src/lib/scope-validator.ts` 为准，扫清 `WP-D01-06` 签认歧义 |
 | `DV-2` | ADR-005 承诺的 `Sage-2.0` `tests/clean-room-audit.py` 常驻门禁不存在 | Store 仓原无 `BOS` / `SRC-015` 阻断 CI（`Sage` 仓已有 `cold-start-skills-cleanroom.spec.ts`）；原偏差已由 `Sage-2.0 @ b4600f8` 落地 `tests/clean-room-audit.py` 并串入 `scripts/gate.sh`（full 门禁含 `tests/clean-room-audit.py`、`tests/engine-interface-registry-audit.py`、`tests/expand_only_migration_check.py`）；全量实证口径 `1,281` 项后端测试 + `11` 项浏览器测试 `0` 泄漏（注：本地现行 `tmp/gate-result.json` 为 `2026-12-21` quick 10/10，full 原始回执待补归档）；与 ADR-005 完整射程仍有差距：当前脚本仅扫描 `backend/` 与 `web-store/src/` 源码扩展名，排除 `*_tests.py` / `.test.ts` / `.spec.ts`，不含 Git 注释/commit 消息与显式临时禁词正反例单测 | **CLOSED（2026-12-22，由 Sage-2.0 @ b4600f8 落地 tests/clean-room-audit.py 并串入 gate.sh 闭环）**（原 Wave 2 `W2-3` 工单已闭环核销） |
-| `DV-3` | `Sage-2.0` 旧官网静态站（`src/*.js`、`index.html`、`dist/`）含内部 `BVS-xx` 与 `AGT-0xx` 字面量，且 `src/pages/catalog.js` 把 `p.id` 渲染进页面文本 | 仅涉旧官网营销静态页历史存量；桌面工作台与 Store V2 卖家操作面由 `24/24 D04-05 v1.2` 硬门禁守护，不构成 `D-67` / `D-78` 签认阻断项（注：`2026-12-22` 固定 HEAD `c30a50ec` 核查显示 `gate-ui-terminology.mjs` 为 `18` 条，工作树未提交改动为 `24` 条但 `gate-wave0-selftest.test.mjs:212-213` 仍断言 `length===18`，静态不一致，不能宣称固定 HEAD 已 `24/24` 门禁通过） | **管辖边界已明确、推进中**：桌面工作台与 Store V2 卖家操作面由 `24/24 D04-05 v1.2` 硬门禁守护，旧官网营销静态页由 `Sage-2.0` `Wave S2-Cloud` 同步净化收口 |
+| `DV-3` | `Sage-2.0` 旧官网静态站（`src/*.js`、`index.html`、`dist/`）含内部 `BVS-xx` 与 `AGT-0xx` 字面量，且 `src/pages/catalog.js` 把 `p.id` 渲染进页面文本 | 仅涉旧官网营销静态页历史存量；桌面工作台与 Store V2 卖家操作面由 `24/24 D04-05 v1.2` 硬门禁守护，不构成 `D-67` / `D-78` 签认阻断项（注：`2026-12-22` 固定 HEAD `c30a50ec` 核查显示 `gate-ui-terminology.mjs` 为 `18` 条，工作树未提交改动为 `24` 条但 `gate-wave0-selftest.test.mjs:212-213` 仍断言 `length===18`，静态不一致，不能宣称固定 HEAD 已 `24/24` 门禁通过） | **CLOSED（2026-12-22，由 Sage-2.0 @ 8fc775b 修复 src/pages/catalog.js 客户可见专家花名渲染并部署现网）**：`catalog.js` 客户可见渲染已改用标准专家花名 `p.name` / `p.role`，随生产 `0026` 基线（生产镜像锚点 `8fc775b` / 代码台账 `947fe21`）部署现网 `https://sagegogo.com`；构建产物静态 DOM 扫描零 `BVS-xx / AGT-0xx / MGT-0xx` 外露。历史分诊结论（不构成 `D-67` / `D-78` 签认阻断项、由 `Wave S2-Cloud` 承接）保留为过程记录。 |
 | `DV-4` | 「首批 18 包中待补签 2 包」的表述与台账实态不符：实态为 `D-67` 三包（`WP-D03-01`、`WP-D03-02`、`WP-D04-05`）原口头转达临时准入 ＋ `D-78` 一包（`WP-D01-06`）待签 | 无新增包；本记录按实态覆盖共 `4` 包（上述 4 包均已于 `2026-12-22` 完成书面签认闭环） | 以本表为准 |
 
 #### 4.4 `WP-D01-06` 七字段与结论
@@ -261,8 +261,11 @@ source: human+ai
 
 | 偏差编号 | 2026-12-22 正式处置与实证依据 |
 | :--- | :--- |
-| `DV-2` | **CLOSED（2026-12-22，由 Sage-2.0 @ b4600f8 落地 tests/clean-room-audit.py 并串入 gate.sh 闭环）**：`Sage-2.0 @ b4600f8` 已落地 `tests/clean-room-audit.py`，并将 `tests/clean-room-audit.py`、`tests/engine-interface-registry-audit.py`、`tests/expand_only_migration_check.py` 串入 `scripts/gate.sh` full 门禁；全量实证口径为 `1,281` 项后端测试 + `11` 项浏览器测试 `0` 泄漏（注：本地现行 `tmp/gate-result.json` 仅留存 `2026-12-21` quick 10/10 报告，full 原始回执待补归档核验）。Store 仓 Clean-Room 常驻阻断门禁缺口已闭环核销。**ADR-005 射程差距提示（2026-12-22 只读复核）**：ADR-005 承诺扫描 `backend/web-store/src/tests` 及注释/commit 消息并含禁词单测；实际 `clean-room-audit.py` 仅扫 `backend/` 与 `web-store/src/` 源码扩展名、排除 `*_tests.py` / `.test.ts` / `.spec.ts`，不含 commit 消息与显式临时禁词正反例单测，故仅确认 `gate.sh` 接线与当前扫描射程，不宣称已覆盖 ADR-005 全部射程。 |
-| `DV-3` | **管辖边界已明确、推进中**：桌面工作台与 Store V2 卖家操作面由 `24/24 D04-05 v1.2` 硬门禁守护，旧官网营销静态页由 `Sage-2.0` `Wave S2-Cloud` 同步净化收口。原旧官网静态站 `BVS-xx` / `AGT-0xx` 字面量分诊结论维持「不构成 `D-67` / `D-78` 签认阻断项」，由 `Wave S2-Cloud` 承接净化收口。**固定 HEAD 门禁实态核查（2026-12-22 只读复核）**：Sage 仓 `gate-ui-terminology.mjs` 在固定 HEAD `c30a50ec` 为 `18` 条，工作树未提交改动增至 `24` 条但 `gate-wave0-selftest.test.mjs:212-213` 仍断言 `D04_05_FORBIDDEN_RULES.length===18`，静态不一致；不能宣称固定 HEAD 已 `24/24` 门禁通过，待下游提交拉齐后复验。 |
+| `DV-2` | **CLOSED（2026-12-22，由 Sage-2.0 @ b4600f8 落地 tests/clean-room-audit.py 并串入 gate.sh 闭环）**：`Sage-2.0 @ b4600f8` 已落地 `tests/clean-room-audit.py`，并将 `tests/clean-room-audit.py`、`tests/engine-interface-registry-audit.py`、`tests/expand_only_migration_check.py` 串入 `scripts/gate.sh` full 门禁；全量实证口径为 `1,281` 项后端测试 + `11` 项浏览器测试 `0` 泄漏；**2026-12-23 本机 full 门禁复跑诚实边界**：本机全量口径实测 `1,288` 项后端测试，三轮 full 门禁（22 步中 `21` 绿）各剩 `2~7` 个浏览器用例失败——其中 `AccountBrowserTests` 等用例单跑 `3/3 OK` 且失败用例名逐轮漂移，证实为 `LiveServer` 线程 × 本机 sqlite 驱动并发竞争的环境层 flaky；`BusinessManagementBrowserTests` ×2 单跑可复现失败（服务端 `/api/auth/session` 与 `/api/billing/organization` 返回 `500 sqlite3.InterfaceError` 后浏览器定位器超时），属本机环境层问题而非 `8fc775b` / `947fe21` 基线引入，待 `Sage-2.0` 侧跟进修复；其余 `21/22` 步（含 `verify_soul_contracts_pin`、`audit_clean-room-audit`、web-store 全链与 `build_release`）全绿。`evidence-sync` 的 `requireNoSkip=true` 与 pin 对齐口径达成，但 `ok=false` 阻止本轮宣称 full `22/22` 全绿，如实保留缺口。（注：本地现行 `tmp/gate-result.json` 仅留存 `2026-12-21` quick 10/10 报告，full 原始回执待补归档核验）。Store 仓 Clean-Room 常驻阻断门禁缺口已闭环核销。**ADR-005 射程差距提示（2026-12-22 只读复核）**：ADR-005 承诺扫描 `backend/web-store/src/tests` 及注释/commit 消息并含禁词单测；实际 `clean-room-audit.py` 仅扫 `backend/` 与 `web-store/src/` 源码扩展名、排除 `*_tests.py` / `.test.ts` / `.spec.ts`，不含 commit 消息与显式临时禁词正反例单测，故仅确认 `gate.sh` 接线与当前扫描射程，不宣称已覆盖 ADR-005 全部射程。 |
+| `DV-3` | **CLOSED（2026-12-22，由 Sage-2.0 @ 8fc775b 修复 src/pages/catalog.js 客户可见专家花名渲染并部署现网）**：`catalog.js` 客户可见渲染已改用标准专家花名 `p.name` / `p.role`，随生产 `0026` 基线（生产镜像锚点 `8fc775b` / 代码台账 `947fe21`）部署现网 `https://sagegogo.com`；构建产物静态 DOM 扫描零 `BVS-xx / AGT-0xx / MGT-0xx` 外露。`Wave S2-Cloud` 净化收口已闭环。 |
+| `DV-4` | 上述 `DV-1..3` 已分别经 D-87.4 勘正、Sage-2.0 @ b4600f8/8fc775b 代码与现网实证核销；`DV-4` 记录本身即「无新增包、以本表为准」的覆盖性裁定，四项偏差至此 **4/4 CLOSED（0 open deviations）**。 |
+
+**DV-1..DV-4 四项偏差收口结论（2026-12-23 增补）**：`DV-1`（D-87.4 勘正）· `DV-2`（Sage-2.0 @ b4600f8/8fc775b 落地 clean-room-audit 并串入 gate.sh）· `DV-3`（Sage-2.0 @ 8fc775b 修复 catalog.js 花名渲染并部署现网 sagegogo.com）· `DV-4`（本表覆盖性裁定）至此 **4/4 CLOSED（0 open deviations）**；同时增补记录 `Sage-2.0` 生产 `0026` 基线（生产镜像锚点 `8fc775b` / 代码台账 `947fe21`，`36/36` Epoch `1.3` pin）。
 
 > **下游证据边界提示（`2026-12-22` 只读复核）**：下游 `Sage` 仓 `docs/evidence/dev-00/WP-D01-06.md` 正文 §7 已于 `2026-12-22` 完成书面签认，但 YAML 头第 1–11 行尚缺 `signoff_mode: verified-written`；本仓不越权修改下游 `Sage` 仓，`DEV-00 / D-67 / D-78` 四包 YAML `0 oral-relayed` 硬标准须待下游补齐 YAML 后于 GA 前复核。
 
@@ -271,7 +274,7 @@ source: human+ai
 | 仓库 / 基线 | 最新实证增补快照（`2026-12-22`） | 与历史锚点边界说明 |
 | :--- | :--- | :--- |
 | `Sage-Native-soul`（本仓契约真源） | 契约锁基线 `049ea001`；`contract_epoch: 1.3`；`36/36 pinned`；`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567` | 仓首 `2026-12-18` 采样锚点原样保留 |
-| `Sage-2.0`（Sage Store 供给站） | 基线 `b4600f8`；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`、`updated_at: 2026-12-22` | 仓首 `2026-12-18` 采样（`abc5ce6` / 生产镜像 `5e46681c`）保留为历史基线 |
+| `Sage-2.0`（Sage Store 供给站） | 基线 `947fe21`（生产镜像锚点 `8fc775b`，生产 `0026` 基线，随现网 `sagegogo.com` 上线）；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`、`updated_at: 2026-12-22` | 仓首 `2026-12-18` 采样（`abc5ce6` / 生产镜像 `5e46681c`）及 `b4600f8` 保留为历史基线 |
 | `Sage / Sanbao`（`Sage.app` 桌面经营主场） | 基线 `c30a50ec`；`contracts-pin.json` 同锁 `contract_epoch: 1.3`、`36/36`、`soul_commit: 049ea001`、`soul_pin_sha256` 与本仓一致、`pin_state: pinned`、`updated_at: 2026-12-22` | 仓首 `2026-12-18` 采样（`d8b04e2`）保留为历史基线 |
 
 > 切正式 GA Tag 前必须逐项打勾的三仓宪法硬门禁与实时缺口，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。

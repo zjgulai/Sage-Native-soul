@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: native-agenticos-decisions
 status: stable
 created: 2026-12-14
-updated: 2026-12-22
+updated: 2026-12-23
 owner: self
 source: human+ai
 ---
@@ -2066,6 +2066,7 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 **待确认**：1）补签期限（日期）；2）门禁实现落点（Sage 仓 `scripts/gates`）与责任人；3）补签记录的存放位置（档案 YAML 头或独立签认条目）。「DEV-00 口头签认」Q67（已由 D-86 第 14 条收口）
 
 **执行记录（2026-12-21，原位补记）**：制作主责周健（Jian Zhou）对三份 PASS 出具制作方书面确认并锁定范围：Wave 1 首发转正候选仅 `WP-D03-01`、`WP-D04-05`；Wave 2 `WP-D03-02`（[D-66](#d-66) 越波追认）冻结排除，继续禁扩面。契约基线绑定 `Sage-Native-soul @ ce84a87` 的 18 份 `contracts-pin.json` 锁。依 [D-77](#d-77) 制作方不得自签独立验收，故该记录**不**把 `signoff_mode` 升为正式签认，`2026-12-25` 门禁仍待李梁跨会话独立复验；明细与预填 8 要素见[治理台账 §三之一](sage-governance-ud-gap-signoff-ledger-stable.md#d67-written-record)。
+> **执行记录（2026-12-23 增补 · Wave S2.5-Soul）**：`D-78` 相关偏差 `DV-1`（D-87.4 勘正）、`DV-2`（Sage-2.0 @ b4600f8 落地 `tests/clean-room-audit.py` 并串入 `gate.sh`）与 `DV-3`（Sage-2.0 @ 8fc775b 修复 `src/pages/catalog.js` 客户可见专家花名渲染并随生产 `0026` 基线部署现网 `sagegogo.com`，构建静态 DOM 零 `BVS-xx / AGT-0xx / MGT-0xx` 外露）均正式核销；治理台账 `DV-1..4` 达 **4/4 CLOSED（0 open deviations）**，详见 [治理台账 §七](sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)。
 
 [返回索引](#index)
 
