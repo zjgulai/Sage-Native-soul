@@ -40,20 +40,29 @@ jobs:
       - name: Install jsonschema for contract self-tests
         run: python3 -m pip install --quiet jsonschema
 
-      - name: Verify contracts pin & Epoch v1.2 self-test
+      - name: Verify contracts pin & Epoch v1.3 self-test
         run: node scripts/check-contracts.mjs --self-test
 
-      - name: Verify draft isolation & release train coherence
+      - name: Verify draft isolation, release train coherence & trace-chain self-test
         run: |
+          node scripts/check-draft-isolation.mjs --self-test
           node scripts/check-draft-isolation.mjs
           node scripts/check-release-train.mjs
+          node scripts/check-trace-chain.mjs --self-test
           python3 scripts/check-governance-ledger.py
+
+      - name: Assemble & verify Pages site (zero deadlinks, docs/knowledge included)
+        run: |
+          python3 scripts/build_pages_site.py --out _site
+          python3 scripts/build_pages_site.py --verify-site _site
 
       - name: Run full 8-Gate Constitution Verifier + 11 Fail-Closed Probes
         run: python3 scripts/gate_soul_constitution.py --self-test --json
 
       - name: Check D-67 oral-signoff deadline clock
-        run: node scripts/check-evidence-sync.mjs --check-deadlines-only
+        run: |
+          node scripts/check-evidence-sync.mjs --self-test
+          node scripts/check-evidence-sync.mjs --check-deadlines-only
 
   notify-consumers:
     name: Broadcast Soul Contracts Epoch Dispatch (main only)

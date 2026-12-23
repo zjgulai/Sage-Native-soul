@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """Deterministically sync docs/product/sage-prd-native-operating-system-blueprint-stable.html
 from Sage-Native-soul tracked upstream Markdown and JSON contracts.
 
@@ -37,6 +38,7 @@ MASTER_MD = ROOT / "docs/product/sage-prd-native-operating-system-master-stable.
 MODULES_MD = ROOT / "docs/product/sage-prd-modules-and-nodes-spec-stable.md"
 AUDIT_MD = ROOT / "docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md"
 CONTRACTS_PIN_JSON = ROOT / "docs/contracts/contracts-pin.json"
+MANIFEST_JSON = ROOT / "docs/constitution-manifest.json"
 SEAT_BINDINGS_JSON = ROOT / "docs/contracts/bindings/seat-bindings.v1.json"
 CALC_SCHEMA_JSON = ROOT / "docs/contracts/sage-deterministic-calculators-v1.schema.json"
 
@@ -98,11 +100,11 @@ CONTRACTS_SECTION_TEMPLATE = """      <!-- BEGIN AUTO-SYNC:CONTRACTS-GOVERNANCE 
 
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
-            <h3>桌面主场 4 区锁死侧栏 × AccessPlan 五桶挂载（Sanbao@d8b04e2）</h3>
-            <p>严格对齐 Stitch SageOS 2.7（133 画板 / 13 主入口）与 <code>stitch-surface-alignment</code> 门禁：<strong>① 顶栏品牌行</strong>（新任务）、<strong>② 主导航区</strong>（置顶搜索 ＋ 固定「工作」4 项 ＋ 固定「资源」4 项）、<strong>③ 分割线下区</strong>（工作区 / 全部任务）、<strong>④ 底栏账户区</strong>（账号与设置），<strong>零独立侧栏治理分组</strong>。<code>ADR-0687</code> 支持 <code>sage://store/access-plan</code> 唤起、<strong>5 类资源归口桶</strong>（工作流 / 专家 / 知识中心 / 扩展 / 自动化，自动化锁 <code>enabled:false</code>）、<code>GATE-RUN-7D</code> 实时七维布尔向量与 <code>0600</code> 回执重传队列（官网当前公开下载包仍为 <code>0.2.7</code>，待 Wave 2 发布 <code>&gt;=0.2.11</code> 公证版拉齐）。</p>
+            <h3>桌面主场 4 区锁死侧栏 × AccessPlan 五桶挂载（2026-12-18 历史壳层采样 Sanbao@d8b04e2；现行锚点 Sanbao v0.3.0）</h3>
+            <p>严格对齐 Stitch SageOS 2.7（133 画板 / 13 主入口）与 <code>stitch-surface-alignment</code> 门禁：<strong>① 顶栏品牌行</strong>（新任务）、<strong>② 主导航区</strong>（置顶搜索 ＋ 固定「工作」4 项 ＋ 固定「资源」4 项）、<strong>③ 分割线下区</strong>（工作区 / 全部任务）、<strong>④ 底栏账户区</strong>（账号与设置），<strong>零独立侧栏治理分组</strong>。<code>ADR-0687</code> 支持 <code>sage://store/access-plan</code> 唤起、<strong>5 类资源归口桶</strong>（工作流 / 专家 / 知识中心 / 扩展 / 自动化，自动化锁 <code>enabled:false</code>）、<code>GATE-RUN-7D</code> 实时七维布尔向量与 <code>0600</code> 回执重传队列（2026-12-18 历史壳层采样当时公开下载包为 <code>0.2.7</code>；现网已切 <code>v0.3.0</code> 公证版）。</p>
           </div>
           <div class="card">
-            <h3>云端供给站同源双树 × 诚实未解封边界（Sage-2.0@5e46681c / abc5ce6）</h3>
+            <h3>云端供给站同源双树 × 诚实未解封边界（2026-12-18 历史壳层采样 Sage-2.0@5e46681c / abc5ce6；现行锚点 Sage-2.0 v0.3.0）</h3>
             <p>采用 Next.js 15.2.4 同源双树静态导出（Stitch 92 画板）：<strong>公开 5 大导航支柱</strong>（发现目录 / 试用与远程 / 我的能力[5 子页] / 缺口反馈 / 控制台，中英共 <strong>52 个公开静态路由</strong>）＋ <strong>物理隔离内部官方评审台 <code>/internal/store-official/</code></strong>（Basic Auth ＋ OIDC <code>is_staff</code> ＋ 三权分离 DB <code>CheckConstraint</code> ＋ 五道准入硬门）＋ <code>store.sagegogo.com</code> 统一 <code>9444</code> 栈四工具端点。<strong>诚实运行边界</strong>：<code>UD-29 / VAL-01..04</code> 已冻结（<code>FROZEN (2026-12-19 · purchase-2026-12)</code>），SaaS 套餐与点数包进入真钱开售（前台自助退款开关维持 <code>False</code>）；但生产 8 条工作流仍维持 <code>preparing</code> 待 <code>store-official</code> 三权分离评审激活、外部平台 <code>L2-L4</code> 高危写穿透仍保持关闭、后 5 类含 <code>explicit_gap</code> 硬拦截。</p>
           </div>
         </div>
@@ -193,10 +195,21 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
     contracts_pin = parse_contracts_pin(CONTRACTS_PIN_JSON)
     c_count = contracts_pin["count"]
     c_epoch = contracts_pin.get("contract_epoch", "1.3")
+    manifest: dict[str, object] = {}
+    if MANIFEST_JSON.is_file():
+        manifest = json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
+    master_decisions = int(manifest.get("decisions_master_count", len(decisions)))
+    max_decision_id = int(manifest.get("decisions_max_id", master_decisions + 1))
+    glossary_count = int(manifest.get("glossary_count", len(glossary)))
+    manifest_version = str(manifest.get("manifest_version", "1.1"))
+    manifest_updated = str(manifest.get("updated_at", contracts_pin.get("baseline_date", "2026-12-21")))
 
     meta = dict(prd["meta"])  # type: ignore[arg-type]
-    meta["version"] = f"v1.1-stable (D-01～D-86 · 106术语 · {c_count}契约锁)"
-    meta["updated"] = str(contracts_pin.get("baseline_date", "2026-12-21"))
+    meta["version"] = (
+        f"v0.3.0 (D-01～D-86 · {master_decisions} 项历史主册 + 独立增量 D-{max_decision_id} 共 {max_decision_id} 项"
+        f" · {glossary_count} 术语 · {c_count} 契约锁 · Epoch v{c_epoch} · manifest v{manifest_version})"
+    )
+    meta["updated"] = manifest_updated
     counts = dict(meta["counts"])  # type: ignore[arg-type]
     counts["decisions"] = len(decisions)
     counts["glossary"] = len(glossary)
@@ -223,11 +236,11 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
     for repo in prd["repos"]:  # type: ignore[union-attr]
         if repo.get("repo") == "Sage":
             repo["assets"] = (
-                "桌面 Sanbao@d8b04e2（Stitch SageOS 2.7 13 一级页 / 4 区锁死侧栏 / 133 画板 / ADR-0687 五桶挂载与 GATE-RUN-7D）"
-                "＋ 云端 Sage-2.0 Store V2@5e46681c/abc5ce6（Next.js 同源双树 5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/ 三权五门）"
+                "2026-12-18 历史壳层采样：桌面 Sanbao@d8b04e2（Stitch SageOS 2.7 13 一级页 / 4 区锁死侧栏 / 133 画板 / ADR-0687 五桶挂载与 GATE-RUN-7D）"
+                "＋ 云端 Sage-2.0 Store V2@5e46681c/abc5ce6（Next.js 同源双树 5 支柱 52 公开路由 ＋ 物理隔离 /internal/store-official/ 三权五门）；现行锚点为 Sanbao v0.3.0 与 Sage-2.0 v0.3.0"
             )
             repo["boundary"] = (
-                f"双端壳层与 {c_count} 份契约消费门禁已就位；UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售；生产 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭、官网公开下载仍为 0.2.7"
+                f"双端壳层与 {c_count} 份契约消费门禁已就位；UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售；生产 8 条工作流仍维持 preparing 待 store-official 评审激活、外部平台 L2-L4 高危写穿透保持关闭、STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False（Wave-4 预设保护锁）；2026-12-18 历史壳层采样当时公开下载为 0.2.7，现网已切 v0.3.0 公证版"
             )
 
     prd["decisions"] = decisions
@@ -238,7 +251,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
     prd["deterministic_calculators"] = calculators
     prd["contracts_pin"] = contracts_pin
     prd["store_v2_topology"] = {
-        "updated": "2026-12-19",
+        "updated": manifest_updated,
         "desktop_sidebar_zones": [
             "区① 顶栏品牌行：新任务 (M01)",
             "区② 主导航置顶：搜索 (M02) ＋ 工作分组 4 项 (M03→M06) ＋ 资源分组 4 项 (M07→M10)",
@@ -250,7 +263,7 @@ def update_prd_data(prd: dict[str, object]) -> dict[str, object]:
         "store_stitch_screens": 92,
         "store_internal_isolated_route": "/internal/store-official/",
         "store_tool_endpoints": ["/mcp/v1", "/oauth/device", "/oauth/token", "/install/market.md"],
-        "honest_runtime_boundary": "UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售（前台自助退款开关维持 False）；生产 8 条工作流仍维持 preparing 待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透保持关闭；官网下载页仍为 0.2.7。",
+        "honest_runtime_boundary": "UD-29 / VAL-01..04 已冻结（FROZEN (2026-12-19 · purchase-2026-12)），SaaS 套餐与点数包进入真钱开售（前台自助退款开关维持 False）；生产 8 条工作流仍维持 preparing 待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透保持关闭、STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False（Wave-4 预设保护锁）；2026-12-18 历史壳层采样当时官网下载页为 0.2.7，现网已切 v0.3.0 公证版。",
     }
     return prd
 

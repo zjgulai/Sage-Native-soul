@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   constitutional-gate:
-    name: Constitutional 7-Gate & Site Verifier
+    name: Constitutional 8-Gate & Site Verifier
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Run 7-gate constitutional verifier with fault-injection self-test
+      - name: Run 8-gate constitutional verifier with fault-injection self-test
         run: python3 scripts/gate_soul_constitution.py --self-test
 
       - name: Assemble deterministic GitHub Pages site

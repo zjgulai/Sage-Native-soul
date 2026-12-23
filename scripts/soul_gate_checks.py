@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Core verification implementations for the 7 constitutional hard gates of Sage-Native-soul.
+"""Core verification implementations for the 8 constitutional hard gates of Sage-Native-soul.
 
 Imported by `scripts/gate_soul_constitution.py`. Kept strictly under 850 physical lines
 and zero external runtime dependencies beyond Python 3.12 stdlib + Node.js 22.
@@ -244,8 +244,8 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
             if counts.get(k) != exp:
                 errors.append(f"blueprint prd-data meta.counts.{k} == {counts.get(k)!r}, expected {exp!r}")
         for arr_key, exp_len in (
-            ("decisions", 86),
-            ("glossary", 106),
+            ("decisions", expected_master_decisions),
+            ("glossary", expected_glossary),
             ("entities", 25),
             ("capabilities", 108),
             ("experts", 53),
@@ -310,7 +310,30 @@ def gate_3_constitutional_denominators(root: Path) -> tuple[list[str], str]:
         if fictional_gov_sidebar in txt:
             errors.append(f"fictional sidebar group token found in {rel}")
 
-    return (errors, f"D-01..D-86 (86) · 106 terms · 25 entities · 108 caps (69/36/3) · 53 seats ([5,5,6]) · {expected_contracts} contracts · 0 stale counts")
+    # Current-state stale word interception (skips fenced code blocks & explicitly marked historical lines)
+    stale_current_patterns = (
+        ("130 全域错误码", re.compile(r"130\s*全域错误码")),
+        ("26 锁", re.compile(r"26\s*锁")),
+        ("14 → 18", re.compile(r"14\s*→\s*18")),
+        ("2026-03-31", re.compile(r"2026-03-31")),
+    )
+    historical_markers = ("历史快照", "历史迁移", "Wave 1 冻结", "Wave 1 历史", "历史归档", "历史沿革")
+    for p in core_scan_files:
+        if p.suffix not in (".md", ".html"):
+            continue
+        rel = p.relative_to(root).as_posix()
+        fence = False
+        for line_no, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if line.lstrip().startswith(("```", "~~~")):
+                fence = not fence
+                continue
+            if fence or any(marker in line for marker in historical_markers):
+                continue
+            for label, pat in stale_current_patterns:
+                if pat.search(line):
+                    errors.append(f"stale current-state term {label!r} found in {rel}:{line_no}")
+
+    return (errors, f"D-01..D-86 ({expected_master_decisions}) · 106 terms · 25 entities · 108 caps (69/36/3) · 53 seats ([5,5,6]) · {expected_contracts} contracts · 0 stale counts")
 
 
 def gate_4_offline_html_purity(scan_root: Path, html_paths: list[Path] | None = None) -> tuple[list[str], str]:
@@ -541,8 +564,8 @@ def gate_6_repo_and_pages_zero_deadlinks(root: Path, verify_site_dir: Path | Non
         if not (site_root / ".nojekyll").is_file():
             errors.append("[site] missing .nojekyll marker")
         required_dirs = (
-            "api", "architecture", "contracts", "decisions", "governance", "integration", "product", "specs", "workflows",
-            "docs/api", "docs/architecture", "docs/contracts", "docs/decisions", "docs/governance", "docs/product", "docs/specs", "docs/workflows",
+            "api", "architecture", "contracts", "decisions", "governance", "integration", "knowledge", "product", "specs", "workflows",
+            "docs/api", "docs/architecture", "docs/contracts", "docs/decisions", "docs/governance", "docs/integration", "docs/knowledge", "docs/product", "docs/specs", "docs/workflows",
         )
         for d in required_dirs:
             if not (site_root / d).is_dir():
@@ -639,4 +662,74 @@ def gate_7_kander_hygiene(root: Path) -> tuple[list[str], str]:
                 errors.append(f"{rel}:{idx}: unresolved merge conflict marker")
                 break
 
-    return (errors, f"{checked_caps} new/Stage2-5 files < 850 lines (max={max_observed}) · git diff --check clean · 0 conflict markers")
+    # GATE_7 GFM Markdown table column consistency (skip fenced code, respect escaped \|)
+    def split_md_table_row(line: str) -> list[str]:
+        s = line.strip()
+        s = re.sub(r"^>\s?", "", s)
+        if s.startswith("|"):
+            s = s[1:]
+        if s.endswith("|") and not s.endswith("\\|"):
+            s = s[:-1]
+        cells: list[str] = []
+        cur: list[str] = []
+        i = 0
+        while i < len(s):
+            ch = s[i]
+            if ch == "\\" and i + 1 < len(s):
+                cur.append(ch)
+                cur.append(s[i + 1])
+                i += 2
+                continue
+            if ch == "|":
+                cells.append("".join(cur))
+                cur = []
+            else:
+                cur.append(ch)
+            i += 1
+        cells.append("".join(cur))
+        return cells
+
+    table_rows = 0
+    sep_pat = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$")
+    for fp in iter_repo_files(root):
+        if fp.suffix != ".md":
+            continue
+        rel = fp.relative_to(root).as_posix()
+        try:
+            lines = fp.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            continue
+        fence = False
+        i = 0
+        while i < len(lines):
+            line = lines[i]
+            st = line.strip()
+            if st.startswith(("```", "~~~")):
+                fence = not fence
+                i += 1
+                continue
+            if fence or "|" not in line or i + 1 >= len(lines):
+                i += 1
+                continue
+            nxt = re.sub(r"^>\s?", "", lines[i + 1].strip())
+            if sep_pat.match(nxt) and "|" in nxt:
+                hdr = split_md_table_row(line)
+                sep = split_md_table_row(lines[i + 1])
+                if len(hdr) != len(sep):
+                    errors.append(f"{rel}:{i + 1}: markdown table header has {len(hdr)} cols but separator has {len(sep)}")
+                j = i + 2
+                while j < len(lines):
+                    rl = lines[j]
+                    rs = rl.strip()
+                    if not rs or "|" not in rs or rs.startswith(("```", "~~~")):
+                        break
+                    cells = split_md_table_row(rl)
+                    table_rows += 1
+                    if len(cells) != len(hdr):
+                        errors.append(f"{rel}:{j + 1}: markdown table row has {len(cells)} cols, expected {len(hdr)}")
+                    j += 1
+                i = j
+                continue
+            i += 1
+
+    return (errors, f"{checked_caps} new/Stage2-5 files < 850 lines (max={max_observed}) · {table_rows} md table rows consistent · git diff --check clean · 0 conflict markers")

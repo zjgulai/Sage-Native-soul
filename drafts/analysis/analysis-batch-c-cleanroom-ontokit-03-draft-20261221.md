@@ -28,7 +28,7 @@ source: human+ai
 | `D04-05` | candidate | 卖家可见 DTO 服务端物理剥离：场景码、价值流码、知识层级、席位 ID、职责槽 ID、禁源标识、真实商品编码等 18 条规则 | `BVS-01`/`BVS-04`/`BVS-09` |
 | `D08-10` | candidate | `StoreGate4Proof` 必填 review_surface / three_power_separation / gate_name / zero_shared_kernel_verified / mutation_capture_ratio / bundle_sha256 | `CVS-01`/`CVS-03` |
 | `D07-08` | supporting | 卖家卡三类轨：红线拦停、审批签认、知识草稿隔离提示；内部字段不进入卖家视图 | `CVS-02` |
-| `D05-06` | supporting | 席位 ID 正则 `^(MGT-00[1-3]|AGT-0(0[1-9]|[1-4][0-9]|50))$`；三件套 SHA-256 pin 片段 | `CVS-01` |
+| `D05-06` | supporting | 席位 ID 正则 `^(MGT-00[1-3]\|AGT-0(0[1-9]\|[1-4][0-9]\|50))$`；三件套 SHA-256 pin 片段 | `CVS-01` |
 
 ## 3. 净室重写规格（M1）
 

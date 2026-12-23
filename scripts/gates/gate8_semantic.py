@@ -7,7 +7,7 @@ Kander `< 850` lines hard cap (`GATE_7`).
 Six semantic sub-gates:
   8.1 State machine (9+1 matter, 8 STG-01..08 case stages, 4 exceptions) & 29-event 0-diff
   8.2 RG-01..07 & RT-01..05 gate registry + fixture mapping alignment
-  8.3 Global 130+ closed error code registry completeness (strict superset of contract refusals)
+  8.3 Global 131 closed error code registry completeness (strict superset of contract refusals)
   8.4 RACI separation (owners ∩ verifiers == ∅, 3 distinct is_staff) & DEV-10 acyclic DAG
   8.5 90-day transition deadline clock (zero expired active_transition entries)
   8.6 Physical drafts isolation (`docs/ ↛ drafts/` zero backlinks) & frontmatter freshness

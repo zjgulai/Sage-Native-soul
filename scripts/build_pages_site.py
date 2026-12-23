@@ -17,6 +17,7 @@ import argparse
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,7 @@ DOCS_SUBDIRS: tuple[str, ...] = (
     "decisions",
     "governance",
     "integration",
+    "knowledge",
     "product",
     "specs",
     "workflows",
@@ -230,13 +232,39 @@ def build_site(root: Path, out_dir: Path) -> dict[str, object]:
     }
 
 
+def verify_assembled_site(root: Path, site_dir: Path) -> int:
+    import importlib.util
+    script = root / "scripts" / "soul_gate_checks.py"
+    spec = importlib.util.spec_from_file_location("soul_gate_checks_pages_verify", script)
+    if spec is None or spec.loader is None:
+        print(f"FAIL cannot load {script}", file=sys.stderr)
+        return 1
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    errors, summary = mod.gate_6_repo_and_pages_zero_deadlinks(root, site_dir)
+    if errors:
+        print(f"FAIL build_pages_site --verify-site ({len(errors)} error(s)):", file=sys.stderr)
+        for err in errors[:20]:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    print(f"PASS build_pages_site --verify-site — {summary}")
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Assemble Sage-Native-soul GitHub Pages artifact directory.")
-    parser.add_argument("--out", required=True, help="Target output directory (e.g. _site)")
+    parser = argparse.ArgumentParser(description="Assemble or verify Sage-Native-soul GitHub Pages artifact directory.")
+    parser.add_argument("--out", default=None, help="Target output directory (e.g. _site)")
+    parser.add_argument("--verify-site", default=None, help="Verify an assembled Pages site directory for zero deadlinks & isolation")
     parser.add_argument("--root", default=str(DEFAULT_ROOT), help="Repository root directory")
     args = parser.parse_args()
 
-    summary = build_site(Path(args.root), Path(args.out))
+    root = Path(args.root).resolve()
+    if args.verify_site:
+        return verify_assembled_site(root, Path(args.verify_site))
+    if not args.out:
+        parser.error("--out is required unless --verify-site is given")
+
+    summary = build_site(root, Path(args.out))
     print(json.dumps(summary, ensure_ascii=False))
     return 0
 
