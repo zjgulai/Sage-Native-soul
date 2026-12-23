@@ -12,7 +12,7 @@ source: human+ai
 
 # 六类能力面向 Sage 的接入与验收标准
 
-> **权威定稿与宪法对齐**：本标准由 [D-12 E86～E99](../architecture/sage-decisions-native-agenticos-stable.md#e99-source) 确认定稿，并已对齐全仓 **86 项正式决策（`D-01～D-86`）**、[106 项标准经营术语](../../CONTEXT.md) 及 [跨产品机器契约真源（`docs/contracts/`）](../contracts/README.md)。`stable` 表示通用工程规范与准入契约已冻结，不代表任何具体能力已自动通过接入验收、上线计费或获得企业真实经营授权。
+> **权威定稿与宪法对齐**：本标准由 [D-12 E86～E99](../architecture/sage-decisions-native-agenticos-stable.md#e99-source) 确认定稿，并已对齐全仓 **86 项历史主册（`D-01～D-86`）＋独立增量 `D-87`（共 87 项，`D-01～D-87`）**、[106 项标准经营术语](../../CONTEXT.md) 及 [跨产品机器契约真源（`docs/contracts/`）](../contracts/README.md)。`stable` 表示通用工程规范与准入契约已冻结，不代表任何具体能力已自动通过接入验收、上线计费或获得企业真实经营授权。
 > **分类、形态与组合层严格分立**：工作流（`workflow`）、专业工作台（`workbench`）、技能包（`skill`）、正式知识库（`knowledge_base`）、扩展包（`extension_package`）、连接与工具服务（`tool_service`）是**六类基础能力资产**；本地包、远程服务、受控工作台深跳转、知识引用是**接入交付形态**（不另增第七类基础资产）；专家模板（`expert_template`）与行业能力整包（`industry_bundle`）属于**组合层方案**（通过 `SchemeRelease` 与绑定清单组装六类基础资产，严守 `CON-01` 禁止与底层原子资产跨层混算分母或同表横向对比）。
 
 ## 阅读入口
@@ -28,7 +28,7 @@ source: human+ai
 <a id="developer-standard"></a>
 ## 1. 六类开发交付与接入验收共用标准
 
-> **决策依据**：[D-12 E86～E88](../architecture/sage-decisions-native-agenticos-stable.md#e86-e88-source)、[D-60](../architecture/sage-decisions-native-agenticos-stable.md#d-60)、[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68)、[D-73](../architecture/sage-decisions-native-agenticos-stable.md#d-73)、[D-74](../architecture/sage-decisions-native-agenticos-stable.md#d-74) 及 [D-86](../architecture/sage-decisions-native-agenticos-stable.md#d-86) 第 10、11、22、24 条。原 52 场景、80 合成例、86 项决策、106 项标准术语、108 项原子能力与 25 个核心领域实体基数保持闭合一致。
+> **决策依据**：[D-12 E86～E88](../architecture/sage-decisions-native-agenticos-stable.md#e86-e88-source)、[D-60](../architecture/sage-decisions-native-agenticos-stable.md#d-60)、[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68)、[D-73](../architecture/sage-decisions-native-agenticos-stable.md#d-73)、[D-74](../architecture/sage-decisions-native-agenticos-stable.md#d-74) 及 [D-86](../architecture/sage-decisions-native-agenticos-stable.md#d-86) 第 10、11、22、24 条。原 52 场景、80 合成例、86 项历史主册决策（D-01～D-86）＋独立增量 D-87（共 87 项）、106 项标准术语、108 项原子能力与 25 个核心领域实体基数保持闭合一致。
 
 ### 1.1 适用范围、双七维门禁与双层台账边界
 

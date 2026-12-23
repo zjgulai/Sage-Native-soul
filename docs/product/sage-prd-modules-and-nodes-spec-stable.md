@@ -16,7 +16,7 @@ source: human+ai
 
 本方案是 [PRD 总纲](sage-prd-native-operating-system-master-stable.md) 的完整模块级与节点级施工蓝图，完整详述：**Stitch SageOS 2.7 全部 13 个桌面页面模块**、**企业权威控制面 8 大核心后台服务**、**3 条经营主链 × 13 条 MECE 价值流 × 20 核心场景 × 52 卖家细分与八阶段门禁协议**、**全量 3+50（53 席）行业标准专家与专业责任节点规格**，以及**客户冷启动三大首发行业包**。
 
-[PRD 总纲](sage-prd-native-operating-system-master-stable.md) · [六仓 MECE 审计报告](../architecture/sage-audit-six-repo-mece-capabilities-stable.md) · [决策总册（D-01～D-86）](../architecture/sage-decisions-native-agenticos-stable.md) · [UD/GAP 与签认治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md) · [跨产品契约真源](../contracts/README.md) · [业务术语（106 项）](../../CONTEXT.md)
+[PRD 总纲](sage-prd-native-operating-system-master-stable.md) · [六仓 MECE 审计报告](../architecture/sage-audit-six-repo-mece-capabilities-stable.md) · [决策总册（D-01～D-86 历史主册）](../architecture/sage-decisions-native-agenticos-stable.md)＋[D-87 独立增量裁决](../decisions/D-87-constitution-unification.md)（共 87 项） · [UD/GAP 与签认治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md) · [跨产品契约真源](../contracts/README.md) · [业务术语（106 项）](../../CONTEXT.md)
 
 **六类能力共用交付标准（D-12 E86～E88，2026-12-18）**：新能力强制遵循、存量按发布/变更/新增接入补齐；实际冻结 Sage 测试构建中的接入证据与六组开发交付材料是对应声明前提。原有 M03/M07/M08/M09 等分类落位不变；E89～E94 六类最低专项已确认，见[第15章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，组合覆盖、专业判据、责任及参数规则E95～E98已确认，见[第16～17章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，六类标准已由E99确认定稿；不要求新建运行引擎。[接入规格第14章](../api/sage-standard-six-type-access-and-acceptance-stable.md) · [验收矩阵第10章](../governance/sage-acceptance-store-access-matrix-stable.md#developer-signoff)
 

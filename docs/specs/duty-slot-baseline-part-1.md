@@ -55,7 +55,7 @@ source: human+ai
 
 本次只读复核结果（2026-12-15）：
 
-- 历史 D-59 节点复核记录（2026-12-15）：`validate-d59-sync.py` 0 error / 0 warning（当时为 D-59 批次，含 16 个职责槽、9 个 MGT P0 缺口、15 行 D-59 能力映射；现行正式口径已演进至 `docs/constitution-manifest.json` 定义的 86 项决定与 106 项标准术语）。
+- 历史 D-59 节点复核记录（2026-12-15）：`validate-d59-sync.py` 0 error / 0 warning（当时为 D-59 批次，含 16 个职责槽、9 个 MGT P0 缺口、15 行 D-59 能力映射；现行正式口径已演进至 `docs/constitution-manifest.json` 定义的 86 项历史主册（D-01～D-86）＋独立增量 D-87（共 87 项）与 106 项标准术语）。
 - `python3 tmp/validate-expert-capability-matrix.py` 通过：errors 0；53 席、167 槽、250 卡；仅有 1 条预期 warning（矩阵 JSON 为 D-59 前日期快照，当前 HTML hash 已随 D-59 落盘后移）。
 - 本轮未重跑浏览器验收（未改 HTML 或正式四件套）；浏览器基线沿用上一轮记录 `tmp/atlas-d59-targeted-acceptance.js` 与 `tmp/atlas-acceptance.js` 的 issues 0 / 外部请求 0，本轮未复验。
 

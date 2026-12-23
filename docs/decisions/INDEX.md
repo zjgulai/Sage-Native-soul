@@ -12,7 +12,7 @@ source: human+ai
 
 # Sage Native AgenticOS｜决策总索引（`D-01` ～ `D-87`）
 
-本索引提供面向人与 AI Agent 的轻量决策导航（`< 100` 行）；历史 `D-01`～`D-86` 完整正文冻结保存于只读归档总册 [sage-decisions-native-agenticos-stable.md](../architecture/sage-decisions-native-agenticos-stable.md)，自 `D-87` 起采用「一裁决一文件」模式落盘于 `docs/decisions/` 并由 [constitution-manifest.json](../constitution-manifest.json) 统一登记。
+本索引提供面向人与 AI Agent 的轻量决策导航（`< 100` 行）。全仓决策分母统一为 **87 项（`D-01～D-87`）= 86 项历史主册（`D-01～D-86`）+ 独立增量 `D-87`**；历史 `D-01`～`D-86` 完整正文冻结保存于只读归档总册 [sage-decisions-native-agenticos-stable.md](../architecture/sage-decisions-native-agenticos-stable.md)，自 `D-87` 起采用「一裁决一文件」模式落盘于 `docs/decisions/` 并由 [constitution-manifest.json](../constitution-manifest.json) 统一登记（`decisions_master_count: 86`、`decisions_max_id: 87`）。
 
 | 决策区间 | 主题阶段 | 核心裁决摘要 | 权威正文入口 |
 | :--- | :--- | :--- | :--- |
