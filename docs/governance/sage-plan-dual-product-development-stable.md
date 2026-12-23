@@ -12,7 +12,7 @@ source: human+ai
 
 # Sage × Store 下一步开发动作
 
-> **2026-12-18 宪法基线对齐**：本规划与 [D-01～D-86 决策总册](../architecture/sage-decisions-native-agenticos-stable.md)、[106 项标准经营术语](../../CONTEXT.md)、[18 份受锁机器契约](../contracts/README.md)、[UD/GAP 与补签治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md)及[Wave 1→4 发版列车路线图](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)保持同步；既有文件名与锚点保持不变。
+> **2026-12-18 宪法基线对齐（历史快照；现行基线已演进至独立增量 D-87 与 36 份 Epoch v1.3 契约）**：本规划与 [D-01～D-86 历史主册＋D-87 独立增量（共 87 项）](../architecture/sage-decisions-native-agenticos-stable.md)、[106 项标准经营术语](../../CONTEXT.md)、[36 份受锁机器契约（Epoch v1.3）](../contracts/README.md)、[UD/GAP 与补签治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md)及[Wave 1→4 发版列车路线图](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)保持同步；既有文件名与锚点保持不变。
 > **本轮只做规划，不写产品代码。** 以下动作尚未执行，也不授予抽取源码、安装接入、真实数据处理、扣费、提交或发布权限。
 > **依据**：《设计总章》《离线图册》《机器追溯底稿》（2026-12-16 历史设计底稿归档，无外链）。包含25页、67项关键动作、108项原能力及8个Store专项，共116个规划工作包。
 > **定位**：从设计图纸进入可安排的工程任务。先核对已有产品差异，再选择保留、适配、独立接入、受控组合或补建；不是按图册把全部功能从零重写。

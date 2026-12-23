@@ -30,7 +30,7 @@ repo_dris:
     role: "store_platform_interface_owner"
     dri_id: "person:store-backend-lead"
     display_name: "Store 平台接口主责（待实名登记，严禁与独立验收人同人）"
-    note: "按 D-87.4 强制与独立验收人李梁拆离，不再由独立验收人兼任 Store 接口 owner。"
+    note: "按 D-87.4 强制与独立验收人李梁拆离，不再由独立验收人兼任 Store 接口 owner。blocked_on_human_input：待创始人实名确认（S-Q4），严禁编造姓名。"
 
 release_train_roles:
   active_train: "train/2026.12-r0"
@@ -59,12 +59,24 @@ store_official_review_is_staff_policy:
     submitted_by:
       role: "capability_producer_staff"
       assigned_person_id: "person:zhou-jian"
-      prod_staff_account_status: "pending_wave2_provisioning"
+      prod_staff_account_status: "blocked_on_human_input"
+      blocked_on_human_input: true
     verified_by:
       role: "independent_verifier_staff"
       assigned_person_id: "person:li-liang"
-      prod_staff_account_status: "pending_wave2_provisioning"
+      prod_staff_account_status: "blocked_on_human_input"
+      blocked_on_human_input: true
     decided_by:
       role: "release_authority_staff"
       assigned_person_id: "person:founder-soul-maintainer"
-      prod_staff_account_status: "pending_wave2_provisioning"
+      prod_staff_account_status: "blocked_on_human_input"
+      blocked_on_human_input: true
+
+human_input_blockers:
+  blocked_on_human_input: true
+  source_question: "S-Q4"
+  note: "待创始人提供真实姓名与生产 /internal/store-official/ 三权五门 3 名互异自然人 is_staff 槽位；当前保持诚实占位，严禁编造人名或账号。"
+  blocking_items:
+    - "sage_store.repo_dris (person:store-backend-lead) 待实名登记"
+    - "store_official_review_is_staff_policy.slots (submitted_by / verified_by / decided_by) 3 个生产 is_staff 槽位待人工实名开通"
+    - "P-15 中 Store 侧主责（person:store-backend-lead）待实名确认"

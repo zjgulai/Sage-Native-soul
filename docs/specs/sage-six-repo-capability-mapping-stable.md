@@ -1,18 +1,18 @@
 ---
-title: 六仓 MECE 能力供给映射草案（拟议 D-61）
+title: 六仓 MECE 能力供给映射（D-61 正式基线）
 doc_type: analysis
 module: sage-native-soul
 topic: six-repo-capability-mapping
 status: stable
 created: 2026-12-15
-updated: 2026-12-18
+updated: 2026-12-24
 owner: self
 source: human+ai
 ---
 
-# 六仓 MECE 能力供给映射草案（拟议 D-61）
+# 六仓 MECE 能力供给映射（D-61 正式基线）
 
-> **状态**：草案，供用户确认/归档；不是正式决策。建议将 `paper_to_skills` 作为 Sage 第六个关联来源仓（来源缩写 `P`）。
+> **状态**：随 D-61 正式落盘并冻结（源日期 2026-12-15；不再为草案）；已将 `paper_to_skills` 作为 Sage 第六个关联来源仓（来源缩写 `P`）纳入六仓基线。
 > **严格边界**：`P` 仅表示 paper_to_skills 的候选/支撑/场景供给，不改变 108 项原子能力、证据态、优先级、D-59/D-60 职责槽基线，不新增第 109 项原子能力，不证明 Sage 已实现或生产可用。
 
 ## 1. paper_to_skills 当前快照（2026-12-15 只读核验）
@@ -156,11 +156,11 @@ source: human+ai
 | `D10-08` | 三级产品化交付（行业预设包＋企业受控配置＋企业专属扩展） | context | domain:00-项目管理; workflow:wf-i-智能体工程 | 项目管理/智能体工程仅作三级产品化交付背景。 |
 | `D10-09` | 单主线冷启动引导与 3 套标准首发行业包（增长/新品/新市场） | supporting | domain:06-增长模型; domain:04-供应链; workflow:wf-d-选品扫描; workflow:wf-m-新品上市全链路; workflow:wf-x-tiktok-shop冷启动 | 选品、新品上市与新市场冷启动工作流可支撑行业包/冷启动路径参考。 |
 
-## 5. 拟议 D-61 待确认要点
+## 5. D-61 已确认要点（原待确认收口）
 
-1. 将 `paper_to_skills` 作为第六仓关联来源与候选供给层，来源缩写 `P`；不改变 108 项原子能力、10 域、36 子模块、证据态与 P0/P1/P2。
-2. 离线 HTML「六仓 MECE 能力规划全量抽取矩阵」、来源筛选、仓库基线卡片与审计报告/模块详案/AGENTS/决策总册同步更新；D-61 落盘。
-3. 映射台账按本草案 108 行保存；`none` 行不强行补 P，`candidate/supporting/context` 仅作候选供给线索。
+1. 已将 `paper_to_skills` 作为第六仓关联来源与候选供给层，来源缩写 `P`；不改变 108 项原子能力、10 域、36 子模块、证据态与 P0/P1/P2。
+2. 离线 HTML「六仓 MECE 能力规划全量抽取矩阵」、来源筛选、仓库基线卡片与审计报告/模块详案/AGENTS/决策总册已同步更新，D-61 已正式落盘。
+3. 映射台账已按本表 108 行保存；`none` 行不强行补 P，`candidate/supporting/context` 仅作候选供给线索。
 
 ## 6. 未验证事项
 

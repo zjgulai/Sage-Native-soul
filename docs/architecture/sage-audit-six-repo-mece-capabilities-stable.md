@@ -14,7 +14,7 @@ source: human+ai
 > **正式标准入口（2026-12-18）**：[六类能力面向 Sage 的接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)已按 D-12 E86～E99 定稿；具体能力参数、实际适配及运行验收仍由对应责任方完成，未据此提升证据态。
 # Sage Native 经营系统｜六仓 MECE 能力规划抽取与一致性/完整性审计报告
 
-本报告以 [决策、案例与方案总册（D-01～D-86）](sage-decisions-native-agenticos-stable.md) 与 [标准经营术语表（106 项）](../../CONTEXT.md) 为最高裁决基准，对 `Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills` 六个来源仓库中与 Sage 经营系统直接相关的全部能力规划进行 **MECE（相互独立、完全穷尽）抽取**，并完成跨仓一致性冲突裁决、三维完整性校验、`paper_to_skills` `M0→M4` 净室晋级阶梯定锚与 P0/P1/P2 工程路线分级。
+本报告以 [决策、案例与方案总册（D-01～D-86 历史主册）](sage-decisions-native-agenticos-stable.md)＋[D-87 独立增量裁决](../decisions/D-87-constitution-unification.md)（共 87 项：`D-01～D-86` 历史主册＋独立增量 `D-87`）与 [标准经营术语表（106 项）](../../CONTEXT.md) 为最高裁决基准，对 `Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills` 六个来源仓库中与 Sage 经营系统直接相关的全部能力规划进行 **MECE（相互独立、完全穷尽）抽取**，并完成跨仓一致性冲突裁决、三维完整性校验、`paper_to_skills` `M0→M4` 净室晋级阶梯定锚与 P0/P1/P2 工程路线分级。
 
 > **证据声明**：本报告严格区分「源码已实现」「设计契约」「规划蓝图」与「待建缺口」。任何静态目录、设计合同、本地演示或未接通门禁的骨架均不构成生产就绪证据。逐项未决与缺口追踪见 [《UD/GAP 与签认治理追踪台账》](sage-governance-ud-gap-signoff-ledger-stable.md)。本报告不授予代码修改、发布或真实经营动作权限。
 > **2026-12-18 标准补充**：D-12 E86～E88 确认六类新旧能力过渡、实际 Sage 接入验收及六组交付材料；[执行规范](../api/sage-standard-six-type-access-and-acceptance-stable.md)与[声明规则](../governance/sage-acceptance-store-access-matrix-stable.md#developer-signoff)已成文。E89～E94 六类最低专项已确认，见[第15章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，E95～E98 已确认组合、判据、责任和参数规则，见[第16～17章](../api/sage-standard-six-type-access-and-acceptance-stable.md)，六类标准已由E99确认定稿，尚无新增实跑证据。该补充不改变108项能力、优先级或证据状态，不把标准认可视为实现通过。
@@ -36,6 +36,14 @@ source: human+ai
 | `DESIGN` | 跨仓已冻结设计契约/清单/蓝图（如 `DESIGN_ONLY`） | 否（未导入运行态） |
 | `METHOD` | 方法论蒸馏、读书笔记或公开合成演示参考 | 否（仅方法输入） |
 | `GAP` | D-01～D-86 已确认需求但六仓均缺可执行企业控制面闭环实现 | 否（待建） |
+
+> **三套证据态口径维度消歧（SOUL-24）**：上述 6 级定义中 `METHOD` 仅在定义行出现 1 次（108 行实计数为 `0`），108 项原子能力实际落入五态。全仓并行存在三套互不等价的统计维度，**严禁跨表相减或混比**：
+
+| 统计维度 | 来源真源 | 分布读数 | 使用边界 |
+| :--- | :--- | :--- | :--- |
+| ① 六仓供给盘点态 | 本报告 §1.1 / §三 / §5.3 | `IMPL-GATE` 8 / `IMPL-PART` 27 / `SPEC-ONLY` 6 / `DESIGN` 39 / `GAP` 28 = 108（`METHOD` = 0）；优先级 `P0 69 / P1 36 / P2 3` | 规划盘点口径；不因契约/标准冻结自动上调 |
+| ② CTM `trace_status` | `docs/contracts/bindings/capability-trace-manifest.v1.json`（受锁） | `gap` 97 / `partial` 8 / `planned_wave4` 3 = 108 | 五段机器追溯链覆盖状态 |
+| ③ CTM `evidence_status` | 同上（`scripts/check-trace-chain.mjs` 机械映射） | `SPEC-ONLY` 99 / `IMPL-PART` 8 / `GAP` 1 = 108 | 由 `trace_status` 派生（`wired→IMPL-FULL`、`partial→IMPL-PART`、`gap→SPEC-ONLY/GAP`、`planned_wave4→SPEC-ONLY`），禁止与①混比或跨表相减 |
 
 ### 1.2 六仓真实资产盘点（2026-12-15 实测快照）
 
@@ -79,7 +87,7 @@ source: human+ai
 
 > 列说明：`能力 ID`｜`原子能力`｜`六仓来源（缩写：C=Career, V=VOA, N=Native-ai-organ, O=AI组织变革, S=Sage, P=paper_to_skills）`｜`决策依据`｜`证据态`｜`优先级`。
 >
-> **D-61 六仓来源口径**：`P(候选:...)` / `P(支撑:...)` / `P(场景:...)` 仅表示 paper_to_skills 的候选/支撑/场景供给线索，不改变证据态、优先级、108 项原子能力或 D-59/D-60 职责槽基线；逐项映射台账见 [六仓能力映射草稿](../specs/sage-six-repo-capability-mapping-stable.md)。映射统计：`candidate` 13 / `supporting` 57 / `context` 20 / `none` 18；有 P 引用 90 行，`none` 行不强行补 P。
+> **D-61 六仓来源口径**：`P(候选:...)` / `P(支撑:...)` / `P(场景:...)` 仅表示 paper_to_skills 的候选/支撑/场景供给线索，不改变证据态、优先级、108 项原子能力或 D-59/D-60 职责槽基线；逐项映射台账见 [六仓能力映射台账（D-61 正式基线）](../specs/sage-six-repo-capability-mapping-stable.md)。映射统计：`candidate` 13 / `supporting` 57 / `context` 20 / `none` 18；有 P 引用 90 行，`none` 行不强行补 P。
 
 ### D01｜企业租户、主体、多维配置与目标组合（11 项）
 
@@ -290,7 +298,7 @@ source: human+ai
 
 ## 五、三维完整性验证记分卡
 
-### 5.1 维度一：D-01～D-86 全量决策覆盖检验
+### 5.1 维度一：D-01～D-86 历史主册（86 项）＋独立增量 D-87（共 87 项）决策覆盖检验
 
 | 决策区间 | 主题 | 映射能力域 | 覆盖状态 |
 |---|---|---|---|
@@ -309,7 +317,7 @@ source: human+ai
 | D-75～D-80 | `UD-29` 功能判据先行、被测物冻结、四项验收责任、`SRC-015` 净室、Store CI 与公开可复现 | `D01` `D04` `D07` `D08` `D09` `D10` | **6/6 (100%)** |
 | D-81～D-86 | `DEV-10` 平台底座（`P-01～P-15`）、跨租户落点、迁移与零遥测、三仓拓扑、专家模板与首链 7 包 24 项收口 | `D01`～`D10` ＋ `DEV-10` 横切底座 | **6/6 (100%)** |
 
-**总计：86 / 86 项已确认决策全部落入 MECE 能力域与平台治理底座，零遗漏。**
+**总计：86 / 86 项历史主册（D-01～D-86）＋独立增量 D-87（共 87 项，`D-01～D-87`）全部落入 MECE 能力域与平台治理底座，零遗漏。**
 
 D-59 不新增第 109 项原子能力；它在 15 个现有能力项上确认专家职责槽基线、候选证据边界与 9 个 MGT P0 治理补证槽。证据状态与 P0/P1/P2 数量不因该决策自动改善。`DUTY-AGT-004-01` 组织能力供需研判与 `DUTY-AGT-049-02` 接管恢复目前没有独立的 108 项原子能力直接承接，保留为后续能力谱系裁定点；不得用相邻能力行或职责名称伪装覆盖。MGT P0 槽是专家候选胜任证据缺口，不因映射到管理能力平面而关闭。
 
@@ -335,6 +343,8 @@ D-61 将 `paper_to_skills` 纳入为第六仓关联能力来源与候选供给�
 
 ### 5.3 维度三：证据状态分布与诚实未决清单
 
+> **三套口径再次锚定（SOUL-24）**：本小节 8 / 27 / 6 / 39 / 28 为「六仓供给盘点态」；CTM `trace_status`（97 / 8 / 3）与 CTM `evidence_status`（99 / 8 / 1，机械派生）见 §1.1 消歧表与 [契约 README](../contracts/README.md#108-项能力三套证据态口径维度消歧soul-24)。
+
 - **108 项原子能力当前真实分布**（逐行精确核对）：
   - `IMPL-GATE`（源码已实现且门禁覆盖）：**8 项（7.4%）**
   - `IMPL-PART`（本地/局部已实现，缺企业控制面闭环）：**27 项（25.0%）**
@@ -344,6 +354,8 @@ D-61 将 `paper_to_skills` 纳入为第六仓关联能力来源与候选供给�
   - D-61 六仓来源映射仅增加 paper_to_skills 候选供给线索，不改变以上 108 项证据态分布与 P0/P1/P2 数量。
 - **12 项须由客户/实施阶段补充的业务参数（严禁研发硬编码臆造）**：
   1. 企业具体法人/租户/店铺/资金主体映射表；2. 场景风险分级（低/中/高）具体阈值清单；3. 真人风险承接放行的层级敞口上限与强制补证时限；4. 高频特批触发治理审计的阈值；5. 规则例外（D-33）允许豁免与严禁豁免目录；6. 首批确定性保护电路（FLOW-07）规则白名单与 TTL；7. 各渠道平台（Amazon/Shopify/TikTok/ERP）幂等键与对账周期；8. 经营记忆范围标签最小颗粒度与退任档案法定留存期；9. 收件四轨决策包默认 SLA 升级阶梯；10. 首批 3 套冷启动行业包的达标晋级样本量门槛；11. 存量单机 `BusinessMatter` 事件向双层状态机的兼容迁移规则；12. 端云离线草稿合并冲突策略与私有化部署最小硬件规格。
+- **知识库 `6×4` 跨仓映射（AUDIT-015 / `D-87.5`）**：横向 6 层归属域 × 纵向 `D-54` 四层治理成熟度对照表见 [NFR/SLO 规范 §三](../specs/nfr-slo-compliance-v1.md#knowledge-6x4)（不增删 `CONTEXT.md` 106 项术语计数）。
+- **夹具计数消歧（AUDIT-026）**：`Sanbao` `docs/eval/pilot-seat-tasks.v1.json`（2026-12-02 四席 × 5 题 = **20 题**行为评测集）与 `D-86 #1` 首链 **9 槽 × 4 例 = 36 例** fixture 分属两套独立夹具，不得混比或互替；`W2-2a` 笔记 `6 正 + 7 反` → `7 正 + 7 反` 差异待下游修正。
 
 ---
 

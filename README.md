@@ -18,7 +18,7 @@ Sage 跨境品牌 **Native AgenticOS** 的官方 PRD、决策总册、六仓 MEC
 
 Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信号与立项 → 事项与工单 → 3+50 专业责任节点 → 语义与四层知识 → 独立复核与风险承接 → 受控执行与对象真态核验 → 经营结果复核与经验沉淀”的端到端闭环，沉淀可追溯、可审计、可版本化的经营系统标准。
 
-本仓库以正式 Markdown 架构/标准文档群、机器可读跨端契约锁与自包含离线 HTML 蓝图承载这套工程宪法：覆盖 **87 项已确认决策（D-01～D-87）**、**106 项标准经营术语**、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与 `M0→M4` 净室晋级规范。
+本仓库以正式 Markdown 架构/标准文档群、机器可读跨端契约锁与自包含离线 HTML 蓝图承载这套工程宪法：覆盖 **86 项历史主册（D-01～D-86）+ 独立增量 D-87（共 87 项，D-01～D-87）**、**106 项标准经营术语**、25 个核心领域实体、3 条经营主链、13 条 MECE 价值流、20 个核心场景、10 类/52 卖家细分/117 项工作、53 席行业标准专家（3 名管理决策席＋50 名专业节点）、D-59/D-60 确认的 16 个新增职责槽与 9 个 MGT P0 证据缺口，以及六仓（`Career`、`VOA`、`Native-ai-organ`、`AI组织变革`、`Sage`、`paper_to_skills`）10 大域、36 子模块、108 项原子能力的 MECE 审计与 `M0→M4` 净室晋级规范。
 
 - **服务对象**：产品经理、经营负责人、架构师、研发与测试团队、治理/合规角色，以及参与 Sage 生态协作的外部伙伴。
 - **使用方式**：先打开 GitHub Pages 上的离线蓝图建立全局认识，再按需查阅决策总册、模块详案、六仓审计报告与对应章节。
@@ -49,7 +49,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 ## 决策与术语
 
-- [决策、案例与方案总册（D-01～D-87）](docs/architecture/sage-decisions-native-agenticos-stable.md)：全部 **87 项**已确认决策与原位勘误的唯一权威正文。
+- [决策、案例与方案总册（D-01～D-86 主册）](docs/architecture/sage-decisions-native-agenticos-stable.md)＋[D-87 独立增量裁决](docs/decisions/D-87-constitution-unification.md)：全部 **86 项**历史主册（`D-01～D-86`）+ 独立增量 `D-87`（共 **87 项**，`D-01～D-87`）已确认决策与原位勘误的唯一权威正文。
 - [标准经营术语表（106 项）](CONTEXT.md)：统一产品、设计、研发与经营语言（含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧定义）。
 - [UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)：仓内权威追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签死线（`2026-12-25`）与 `D-78 / D-63` Clean-Room 净室隔离核验；4 包（`WP-D03-01 / WP-D03-02 / WP-D04-05 / WP-D01-06`）已于 `2026-12-22` 由李梁完成书面独立复验闭环（`0 oral-relayed`，`WP-D03-02` 维持 D-66 冻结排除）；原 `operating-scope.ts` 处注明已由 `D-87.4` 勘正为 `web-store/src/lib/scope-validator.ts`。
 - [双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)：Wave 1（`2026-12-18` 已封版基线）至 Wave 4（商业计费与写穿透解封五铁律）演进门禁、三仓锁步发版列车规程与跨产品版本/接口兼容矩阵。
@@ -72,7 +72,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
   - **D-75**：UD-29 验收判据与商业冻结——首批 18 包只用功能性判据与确定性状态机判据，不设经营收益数值门禁；商业定价、单位经济锚点与 `purchase-2026-12` 退款条款已于 `2026-12-19` 正式冻结为 `FROZEN (2026-12-19 · purchase-2026-12)`，单店真实采用转化基线仍由企业方与数据治理方签署。
   - **D-76**：被测物与环境冻结——授权纯合成 B/C 测试（费用上限 0）；被测物 = Sage 0.2.11 测试构建 + Store 当前提交；2 合成租户、TEST-01～03、4 角色账号；填 DR-01～17；先跑 8 个高价值场景（C01/C10/C12/W01/W03/H02/H10/L02）。
   - **D-77**：四项验收责任——制作维护=制作方（AI 起草须具名）、Sage 接入=Sage 研发、独立验收=D-64 具名独立验收人（不得自签、不同会话）、发布=用户以企业方名义签认；允许制作兼接入；签认按 D-67 字段并接入 `acceptance-ledger.v1` 复验人字段。
-  - **D-78**：SRC-015 clean-room 替代路径——认定 Store 已写的 `store_operating_scope.py` / `operating-scope.ts` 为独立非侵权设计；立即补齐替代来源/独立设计记录（许可、内容边界、数据范围、SRC-015 隔离核对、审查人签认）写入 D-63 待确认 1；记录入仓前不扩展该包。
+  - **D-78**：SRC-015 clean-room 替代路径——认定 Store 已写的 `store_operating_scope.py` / `web-store/src/lib/scope-validator.ts`（D-87.4 原位勘正原计划名 `operating-scope.ts`）为独立非侵权设计；立即补齐替代来源/独立设计记录（许可、内容边界、数据范围、SRC-015 隔离核对、审查人签认）写入 D-63 待确认 1；记录入仓前不扩展该包。
   - **D-79**：Store CI 路线——启用 GitHub Actions（PR quick / main full，与 Sage 同模板）；先建枚举式 `scripts/gate.sh` 覆盖 42 个测试模块 + `tests/` 审计 + `build.py --release` + web-store，输出与 Sage gate-result 同构；`requirements-dev` 加 pytest/ruff/mypy，ruff 仅改动文件阻塞；命名迁移后做。
   - **D-80**：Store 公开策略与根依赖可复现——Store 仓与 Sage 一致公开并写公开边界；根 `pnpm-lock.yaml` 入库，恢复 `deps-reproducible` 门禁并纳入注册表，锁住 `@poyoapi/cli`。
   - **D-81**：DEV-10 平台运营与合规底座——新增第 10 条横切工作流与 15 个平台包 P-01～P-15（合规保留、数据安全、AI 安全拦停、企业身份生命周期、多市场多语言、开发者生态、平台财税、FinOps、运营后台、数据迁移、可观测、灾备、灰度、SLA、RACI），不新增原子能力或核心实体。
@@ -86,22 +86,23 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 
 | 项目 | 基线 |
 |---|---|
-| 正式决策 | 86 项（D-01～D-86） |
+| 正式决策 | 86 项历史主册（D-01～D-86）＋独立增量 D-87（共 87 项） |
 | 经营术语 | 106 项 |
 | 核心领域实体 | 25 个（含企业控制面职责胜任域第 23～25 实体，与云端供给门禁台账物理分域） |
 | 能力来源仓 | 6 个：`Career` / `VOA` / `Native-ai-organ` / `AI组织变革` / `Sage` / `paper_to_skills` |
 | MECE 能力矩阵 | 10 大域 / 36 子模块 / 108 项原子能力 |
 | 专家岗位节点 | 3 MGT ＋ 50 AGT（53 席） |
 | 六仓候选供给映射 | 108 项中 candidate 13 / supporting 57 / context 20 / none 18；`P` 引用 90 行 |
-| 证据态分布 | `IMPL-GATE` 8 / `IMPL-PART` 27 / `SPEC-ONLY` 6 / `DESIGN` 39 / `GAP` 28 |
+| 证据态分布 | 六仓供给盘点 5 态：`IMPL-GATE` 8 / `IMPL-PART` 27 / `SPEC-ONLY` 6 / `DESIGN` 39 / `GAP` 28（6 级定义中 `METHOD` 实为 `0`） |
+| 证据态三口径消歧 | ① 六仓供给盘点态（上表 8/27/6/39/28）；② CTM `trace_status`：`gap` 97 / `partial` 8 / `planned_wave4` 3；③ CTM `evidence_status`（机械派生）：`SPEC-ONLY` 99 / `IMPL-PART` 8 / `GAP` 1；三套维度禁止跨表相减或混比 |
 | 实施优先级 | P0 69 / P1 36 / P2 3 |
-| GA 宪法签发核验表 | **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**（见 [路线图 §四](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist) 与 [治理台账 §七](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)） |
+| GA 宪法签发核验表 | **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**；其中第 ⑥ 项按 XREPO-02 诚实拆分为 `artifact_valid: true`（双公证 stapled + `81/81 gate:strict`）与 `root_matrix_criteria: 6/22 verified, 16/22 partial`（`mock-keychain`，`release_verified: false`，待真机钥匙串演练升 `release_verified`）（见 [路线图 §四](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist) 与 [治理台账 §七](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)） |
 | 三仓 v0.3.0 同源锚点 | `Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`（构建 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`）；`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4`；`Sage-Native-soul v0.3.0` GA Tag（本封典提交签发） |
 | 跨端契约锁 | `Contract Epoch 1.3`、`36/36 pinned`、`docs/contracts/contracts-pin.json` SHA-256 `71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567`（零改动）；三仓 `verify-pin 36/36 PASS` |
-| 下游双栈门禁 | `Sage-2.0` 已双栈满分闭环：默认文件型 WAL SQLite `22/22, ok=true`（`1288 tests`, skipped=78）与隔离 PG16 `22/22, ok=true`（`1288 tests + 11/11 Playwright`），核销此前 SQLite `21/22` 注记；`Sanbao v0.3.0` `81/81 gate:strict`（`1489/1489`）、`root-ownership-matrix passed=true` |
+| 下游双栈门禁 | `Sage-2.0` 已双栈满分闭环：默认文件型 WAL SQLite `22/22, ok=true`（`1288 tests`, skipped=78）与隔离 PG16 `22/22, ok=true`（`1288 tests + 11/11 Playwright`），核销此前 SQLite `21/22` 注记；`Sanbao v0.3.0` `81/81 gate:strict`（`1489/1489`）；`root-ownership-matrix` 按 XREPO-02 拆分：`artifact_valid: true`（双公证 stapled）与 `root_matrix_criteria: 6/22 verified, 16/22 partial`（`mock-keychain`，`release_verified: false`，待真机钥匙串演练升 `release_verified`） |
 | macOS 公证制品与公网源 | `Sage/assets/sage/manifest.json` `rights/trademark/visual=approved`、`releaseGate.status=unblocked`、`manifestCanonicalSha256=90ad757330efd75436447dd8d768cfe060029c6e659dac3a754e46e532118695`；`Sage-0.3.0-arm64.dmg` `445,186,776 B` SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`（Apple DMG Submission `8600009c-cb3c-4a49-b938-37301538155b` `Accepted` + stapler）；`Sage-0.3.0-mac.zip` `324,631,914 B` SHA-256 `db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`（Apple App Submission `ef7143d8-aae9-494c-aabd-e7f73055bfab` `Accepted` + stapler）；`https://sagegogo.com/releases/latest-mac.json` `currentRelease=0.3.0`、`/releases/` 实测 `HTTP 206`、`/pages/download.html` `HTTP 200`（含 `0.3.0` 与 `f00df929...`） |
 
-> **证据边界**：下游双产品仓（`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4` 与 `Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`；历史壳层锚点 `Sage-2.0@5e46681c/abc5ce6` 与 `Sanbao@d8b04e2`）已落地双端壳层契约、Store V2 52 公开路由＋`/internal/store-official/` 五道准入硬门、`ADR-0687` 五类资源挂载框架及 `contracts-pin.json` 消费测试，`Wave 1 Desktop + Store V2` 三仓宪法核验表达成 **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**；但 `UD-29 / VAL-01..04` 商业定价、单位经济锚点与 `purchase-2026-12` 退款条款保持正式冻结口径 `FROZEN (2026-12-19 · purchase-2026-12)`（SaaS 套餐与弹性点数包进入真钱开售、首批前台自助退款开关保持 `False`），且生产 8 条工作流仍维持 `preparing` 待 `store-official` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入。仓库内静态标准、契约与候选卡不折算为生产内容已上线、专家已胜任或经营执行已授权。
+> **证据边界**：下游双产品仓（`Sage-2.0 v0.3.0 @ cc834664217a1213f321b779b1667f783db3b1b4` 与 `Sanbao v0.3.0 @ d634ccfde7cdfa5a132ea54b35274d8a20d7a91a`；历史壳层锚点 `Sage-2.0@5e46681c/abc5ce6` 与 `Sanbao@d8b04e2`）已落地双端壳层契约、Store V2 52 公开路由＋`/internal/store-official/` 五道准入硬门、`ADR-0687` 五类资源挂载框架及 `contracts-pin.json` 消费测试，`Wave 1 Desktop + Store V2` 三仓宪法核验表达成 **`8 / 8 VERIFIED-GA`（2026-12-23 封典）**；但 `UD-29 / VAL-01..04` 商业定价、单位经济锚点与 `purchase-2026-12` 退款条款保持正式冻结口径 `FROZEN (2026-12-19 · purchase-2026-12)`（SaaS 套餐与弹性点数包进入真钱开售、首批前台自助退款开关保持 `False`），且生产 8 条工作流仍维持 `preparing` 待 `store-official` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` 为 Wave-4 预设保护锁（非缺陷，不擅解）。同时诚实保留下游未闭环项：`WP-D01-06` / `WP-D08-10` YAML `status: proposed` 与 `signoff_mode` 待下游补齐，`web-store`（`AccessPlanView`）静态 mock 待接线，桌面 22 条 O 准则仍有 16 条 `partial`（`mock-keychain`，`release_verified: false`）。仓库内静态标准、契约与候选卡不折算为生产内容已上线、专家已胜任或经营执行已授权。
 
 ## 目录结构
 
@@ -113,10 +114,14 @@ Sage-Native-soul/
 ├─ LICENSE                    MIT License
 ├─ docs/
 │  ├─ api/                    六类能力面向 Sage 的接入与验收标准（正式定稿）
-│  ├─ architecture/           决策总册（D-01～D-86）、六仓 MECE 审计、UD/GAP 治理台账、分波路线图与发版列车宪法
+│  ├─ architecture/           决策总册（D-01～D-86 历史主册＋D-87）、六仓 MECE 审计、UD/GAP 治理台账、分波路线图与发版列车宪法
 │  ├─ contracts/              跨产品 JSON Schema 契约真源、绑定清单与 contracts-pin.json
+│  ├─ decisions/              独立增量裁决（D-87）与决策总索引
+│  ├─ governance/             RACI 名册、被测冻结清单与双产品验收规划
 │  ├─ integration/            产品源码仓贡献与联动指针
+│  ├─ knowledge/              六仓次级规划 v2 等稳定知识库文档
 │  ├─ product/                全景总纲、全模块与节点详案、离线蓝图 HTML
+│  ├─ specs/                  NFR/SLO/DSR、职责槽基线与六仓能力映射台账
 │  └─ workflows/              跨仓联调、数据迁移回填标准与 DEV-10 平台底座台账
 ├─ scripts/                   契约锁、证据同步与三仓联调校验脚本
 ├─ drafts/

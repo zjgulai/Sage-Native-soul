@@ -12,7 +12,7 @@ source: human+ai
 
 # D-87｜三仓宪法口径统一、开关解耦、RACI 隔离与分波推进总裁决
 
-- **决议编号**：`D-87`（独立增量宪法文件；与 `docs/constitution-manifest.json` 联动，历史 `D-01～D-86` 正文见 [决策总册](../architecture/sage-decisions-native-agenticos-stable.md)）
+- **决议编号**：`D-87`（独立增量宪法文件；与 `docs/constitution-manifest.json` 联动，历史主册 `D-01～D-86` 共 86 项正文见 [决策总册](../architecture/sage-decisions-native-agenticos-stable.md)，合计 `D-01～D-87` 共 87 项）
 - **生效波次**：`R-Wave-0`（即刻覆盖历史跨文与跨仓冲突口径，指导 `R-Wave-0` 至 `R-Wave-4` 全波次推进）
 - **关联台账**：[UD/GAP 与净室治理台账](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md) · [DEV-10 平台底座台账](../workflows/sage-dev-10-platform-ledger-stable.md) · [跨仓 RACI 名册](../governance/raci-roster.yaml)
 
@@ -33,8 +33,22 @@ source: human+ai
 
 ---
 
+**D-87.3 开关权威映射表（商业目录 5 键 ↔ `Sage-2.0` 运行时开关与 secrets；契约 JSON 键名冻结不改）**
+
+| 商业目录 `decoupled_switches` 键（`docs/contracts/registries/sage-commercial-catalog-purchase-2026-12.v1.json`） | D-87.3 宪法命名 ↔ `Sage-2.0` 运行时开关 / secrets | 当前默认与边界 |
+| :--- | :--- | :--- |
+| `SAAS_SUBSCRIPTION_BILLING_ENABLED: true` | `BILLING_SALES_ENABLED` + `BILLING_CREDITS_PURCHASE_ENABLED` ↔ 生产 secrets `/run/secrets/billing_sales.json` 的 `sales_enabled` / `credits_purchase_enabled`（`Sage-2.0` `settings.py` + `billing_sales_config.py` 运行时读取，不硬编码 `False`） | SaaS 套餐与点数包按 `UD-29 purchase-2026-12` 进入真钱开售；实际生效以生产 secrets 为准 |
+| `STORE_SUPPLY_ACTIVATION_ENABLED: false` | env `SAGE_STORE_SUPPLY_ACTIVATION_ENABLED=1` | 供给激活独立闸门，与 SaaS 开售物理解耦；未激活工作流维持 `preparing` / `409 WORKFLOW_NOT_READY` |
+| `STORE_WORKFLOW_LIVE_CHARGE_ENABLED: false` | `Sage-2.0` `settings.py` 同名字段 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED` | 保持 `False` 至 `R-Wave-4`（**Wave-4 预设保护锁，非缺陷，不擅解**） |
+| `EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED: false` | 外部商业平台写穿透 `WR-L2..L4` 总闸 | 保持 `False` 至 `R-Wave-4` 五项前置铁律全满足 |
+| `SELF_SERVICE_REFUND_ENABLED: false` | 首批前台自助退款开关 | 保持 `False`（走客服核验 + 商户后台原路退 + 账本核减） |
+
+> 说明：商业目录 JSON 受 `contracts-pin.json` 锁定（`Epoch v1.3`），严禁为对齐命名而修改其键名；本表为权威语义映射，`Sage-2.0` 侧开关默认值与生产 secrets 加载口径同步登记于本表及[治理台账 §七](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)（对齐 `XREPO-06` / `XREPO-18` 说明：`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` 为 Wave-4 预设保护锁，不作缺陷擅解）。
+
+---
+
 ## 二、硬门禁衔接与诚实边界
 
 1. **零静默跳过铁律**：双仓 CI 必须按 `contracts-pin.json#soul_commit` 只读检出 `Sage-Native-soul` 并运行 `scripts/dev/verify-pin.mjs`（校验 `soul_pin_sha256`、精确文件集合相等与 40 位 hex `soul_commit`），同时设置 `SAGE_REQUIRE_CONTRACTS=1`；任何契约测试跳过即判红。
 2. **`D-67` 逾期自动阻断**：`scripts/check-evidence-sync.mjs` 对超过 `2026-12-25` 仍处于 `oral-relayed` 的工作包直接返回非零退出码（`rc=1`），不得仅打印 warning 放行。
-3. **证据边界不越界**：落盘 `D-87` 仅确立治理与接口宪法裁决，不代表 `D-67` 4 包已完成独立书面签认、不代表工作流已开启真钱按次扣费、亦不授予放开外部商业写穿透的权限。
+3. **证据边界不越界**：落盘 `D-87` 仅确立治理与接口宪法裁决；`D-67` / `D-78` 四包已于 `2026-12-22` 完成独立书面签认并登记于[治理台账 §三、§四、§七.3](../architecture/sage-governance-ud-gap-signoff-ledger-stable.md#wave-s2-soul-addendum)（下游 YAML 边界诚实保留），不代表工作流已开启真钱按次扣费、亦不授予放开外部商业写穿透的权限；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` 为 Wave-4 预设保护锁。

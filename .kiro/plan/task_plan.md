@@ -3,9 +3,9 @@ title: Sage 经营架构研究与 PRD 标准参照计划
 doc_type: workflow
 module: sage-native-soul
 topic: decision-consolidation
-status: stable
+status: archived
 created: 2026-12-14
-updated: 2026-12-15
+updated: 2026-12-24
 owner: self
 source: human+ai
 ---

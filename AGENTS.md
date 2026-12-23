@@ -18,7 +18,7 @@ source: human+ai
 
 1. **[《Sage Native 经营系统全景架构与 PRD 总纲》（MD）](docs/product/sage-prd-native-operating-system-master-stable.md)**：十二条架构不变量、六层与端云控制面、25 个核心领域实体 Schema、双层闭环状态机（9 态事项＋8 阶段工单）、权限/四维独立复核/三类拦停风险承接规则与七大重放验收门禁。
 2. **[《Sage 全模块与专业节点详细设计方案》（MD）](docs/product/sage-prd-modules-and-nodes-spec-stable.md)**：Stitch SageOS 2.7 全部 13 个壳层页面模块（M01～M13）、企业控制面 8 大核心后台服务（SVC-01～SVC-08）、3 条主链 × 13 条 MECE 价值流 × 20 场景 / 52 卖家细分与八阶段门禁、全量 3+50（53 席）行业标准专家节点、D-59 已确认 16 个职责槽 / 9 个 MGT P0 补证槽、D-60 已裁定 legacy 槽基线 / 16 槽 68 个 fixture 任务 / 3 个独立核心实体、D-61 六仓能力来源基线、D-62～D-64 首批 18 包分波 / 来源三查 / 治理验收安排、D-65 跨租户协作授权、D-66 跨仓基线有条件追认、D-67 DEV-00 口头签认限期补签、D-68 跨产品契约真源、D-69 桌面首登静默建档、D-70 企业账户与治理租户、D-71 桌面 scope 拆分、D-72 鉴权通路收敛、D-73 目录真源与连接键、D-74 AccessPlan 桌面实现时机、D-75 UD-29 验收判据、D-76 被测物与环境冻结、D-77 四项验收责任、D-78 SRC-015 clean-room 替代路径、D-79 Store CI 路线、D-80 Store 公开策略与根依赖可复现、D-81 DEV-10 平台运营与合规底座、D-82 D-65 跨租户授权落点、D-83 数据迁移与零遥测边界、D-84 三仓拓扑、D-85 专家 Bundle 定义与首链落地、D-86 首链工作包与待确认收口、3 套冷启动行业包、117 项 `W-*` 工作的六仓方法基线与 paper2skills 深挖补充索引。
-3. **[《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（MD）](docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md)**：`Career / VOA / Native-ai-organ / AI组织变革 / Sage / paper_to_skills` 六仓 10 大域、36 子模块、108 项原子能力全量 MECE 抽取、8 项跨仓冲突裁决、D-01～D-86 三维完整性核验、`paper_to_skills` `M0→M4` 净室晋级阶梯与 P0/P1/P2 实施路线。
+3. **[《六仓 MECE 能力规划抽取与一致性/完整性审计报告》（MD）](docs/architecture/sage-audit-six-repo-mece-capabilities-stable.md)**：`Career / VOA / Native-ai-organ / AI组织变革 / Sage / paper_to_skills` 六仓 10 大域、36 子模块、108 项原子能力全量 MECE 抽取、8 项跨仓冲突裁决、D-01～D-86 历史主册（86 项）＋独立增量 D-87（共 87 项）三维完整性核验、`paper_to_skills` `M0→M4` 净室晋级阶梯与 P0/P1/P2 实施路线。
 4. **[《Sage Native 经营系统完整 PRD 参照蓝图》（自包含离线 HTML）](docs/product/sage-prd-native-operating-system-blueprint-stable.html)**：首页是[经营地图](docs/product/sage-prd-native-operating-system-blueprint-stable.html#sec-atlas)。保留完整详案、架构图、状态机图与全局检索。双击文件即可离线查阅。
 
 ## 管理层阅读路径
@@ -32,7 +32,7 @@ source: human+ai
 
 ## 决策总册、术语与治理契约真源
 
-- **[决策、案例与方案总册（D-01～D-86）](docs/architecture/sage-decisions-native-agenticos-stable.md)**：全部 **86 项**已确认经营与产品决策（含原位勘误、案例、算例、备选取舍与来源索引）的唯一权威正文。
+- **[决策、案例与方案总册（D-01～D-86 主册）](docs/architecture/sage-decisions-native-agenticos-stable.md)＋[D-87 独立增量裁决](docs/decisions/D-87-constitution-unification.md)**：历史主册 **86 项**（D-01～D-86）＋独立增量 `D-87`（共 **87 项**，`D-01～D-87`）已确认经营与产品决策（含原位勘误、案例、算例、备选取舍与来源索引）的唯一权威正文。
 - **[标准经营术语表（106 项）](CONTEXT.md)**：统一产品、设计、研发与经营语言（**106 项**已澄清术语，含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧边界）。
 - **[UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)**：内化追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签门禁（截止 `2026-12-25`）与 `D-78 / D-63` Clean-Room 净室扫描状态。
 - **[双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)**：定义 Wave 1～Wave 4 硬准入/准出门禁（含商业计费与受控写解封五项前置铁律）、三仓锁步发版列车 SOP 与分级回滚矩阵，以及 `Soul Contract Epoch × Store API × Sage.app × 资产引擎语义版本` 跨端兼容判定准则。
