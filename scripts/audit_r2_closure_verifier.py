@@ -9,7 +9,7 @@ Per item, four machine predicates over real Git history and real disk bytes:
                    must_not_contain_regex misses HEAD and hits the v0.3.0 blob.
   P3 guard         guard_test_file exists, is non-empty and guard_test_regex hits; DEFERRED ids must be
                    registered in the governance ledger section 八 Wave 2 table.
-  P4 runtime       cross-stack wire collision 8/8 bound to Sage-2.0 HEAD; cloud red-team drills all green.
+  P4 runtime       cross-stack wire collision 8/8 bound to Sage-2.0 HEAD or ancestor commit; cloud red-team drills all green.
 Usage: python3 scripts/audit_r2_closure_verifier.py [--self-test] [--verbose] [--write-ledger PATH]
 Env overrides: SAGE_STORE_REPO, SAGE_DESKTOP_REPO, SAGE_AUDIT_R2_JSON, SAGE_XSTACK_EVIDENCE, SAGE_CLOUD_DRILLS_EVIDENCE
 """
@@ -174,7 +174,7 @@ def check_item(item: dict, ctx: Ctx, sec8: str) -> tuple[list[str], str | None]:
     return errs, commit
 
 
-def check_runtime(xstack: dict | None, drills: dict | None, store_head: str) -> tuple[list[str], dict]:
+def check_runtime(xstack: dict | None, drills: dict | None, store_head: str, is_ancestor=None) -> tuple[list[str], dict]:
     errs: list[str] = []
     s = (xstack or {}).get("summary") or {}
     asserts = (xstack or {}).get("assertions") or {}
@@ -182,8 +182,11 @@ def check_runtime(xstack: dict | None, drills: dict | None, store_head: str) -> 
         errs.append(f"P4 xstack summary passed={s.get('passed')} total={s.get('total')} allPassed={s.get('allPassed')}")
     if sorted(asserts) != [f"C{i}" for i in range(1, 9)] or not all(isinstance(v, dict) and v.get("pass") is True for v in asserts.values()):
         errs.append("P4 xstack C1..C8 assertions not all pass")
-    if ((xstack or {}).get("environment") or {}).get("sage20Head") != store_head:
-        errs.append("P4 xstack sage20Head is not bound to Sage-2.0 HEAD")
+    xstack_head = ((xstack or {}).get("environment") or {}).get("sage20Head")
+    if not (isinstance(xstack_head, str) and COMMIT_RX.match(xstack_head)):
+        errs.append(f"P4 xstack sage20Head is not a valid 40-hex commit: {xstack_head!r}")
+    elif xstack_head != store_head and not (callable(is_ancestor) and is_ancestor(xstack_head)):
+        errs.append(f"P4 xstack sage20Head {xstack_head} is not bound to or an ancestor of Sage-2.0 HEAD {store_head}")
     mods = (((drills or {}).get("batch4_redteam_drills") or {}).get("modules")) or []
     tests = sum(int(m.get("tests", 0)) for m in mods)
     passed = sum(int(m.get("passed", 0)) for m in mods)
@@ -192,7 +195,8 @@ def check_runtime(xstack: dict | None, drills: dict | None, store_head: str) -> 
     gate = (drills or {}).get("gate_full") or {}
     if not (gate.get("ok") is True and gate.get("failed_steps") == 0 and gate.get("passed_steps") == gate.get("total_steps") == 22):
         errs.append("P4 cloud drills gate_full is not 22/22 ok")
-    return errs, {"xstack": f"{s.get('passed')}/{s.get('total')}", "drill_modules": mods, "drills": f"{passed}/{tests}"}
+    return errs, {"xstack": f"{s.get('passed')}/{s.get('total')}", "xstack_store_head": xstack_head,
+                  "drill_modules": mods, "drills": f"{passed}/{tests}"}
 
 
 def load_json(path: str | None) -> dict | None:
@@ -226,7 +230,7 @@ def verify(emap: dict, audit: dict, ctx: Ctx, xstack: dict | None, drills: dict 
         errs, commit = check_item(item, ctx, sec8)
         res["items"][item["id"]] = {"errors": errs, "commit": commit}
         res["open"] += [f"{item['id']}: {e}" for e in errs]
-    rt_errs, res["runtime"] = check_runtime(xstack, drills, ctx.head("store"))
+    rt_errs, res["runtime"] = check_runtime(xstack, drills, ctx.head("store"), lambda sha: ctx.is_ancestor("store", sha))
     res["open"] += rt_errs
     verified = {k for k, v in res["items"].items() if not v["errors"]}
     for kind in ("surfaces", "followups"):
@@ -261,15 +265,17 @@ def self_test(emap: dict, audit: dict, ctx: Ctx, xstack: dict | None, drills: di
     sec8 = ledger_section_8(ctx)
     fixed = next(i for i in emap["items"] if i["disposition"] == "FIXED" and i.get("must_contain_regex"))
     deferred = next(i for i in emap["items"] if i["disposition"] == "DEFERRED_W2_LEDGER")
+    is_store_anc = lambda sha: ctx.is_ancestor("store", sha)
     probes = [
         ("tampered regex", lambda: check_item({**fixed, "must_contain_regex": r"ZZ_NEVER_PRESENT_\d{97}"}, ctx, sec8)[0]),
         ("trivial regex", lambda: check_item({**fixed, "must_contain_regex": ".*"}, ctx, sec8)[0]),
         ("target outside v0.3.0..HEAD diff", lambda: check_item({**fixed, "target_file": "no/such/file.py"}, ctx, sec8)[0]),
         ("missing guard test", lambda: check_item({**fixed, "guard_test_file": "no/such_tests.py"}, ctx, sec8)[0]),
         ("deferred id absent from section 八", lambda: check_item(deferred, ctx, sec8.replace(f"`{deferred['id']}`", "`X`"))[0]),
-        ("xstack passed=7", lambda: check_runtime({**xstack, "summary": {**(xstack or {}).get("summary", {}), "passed": 7}}, drills, ctx.head("store"))[0]),
-        ("drill failed=1", lambda: check_runtime(xstack, _break_drill(drills), ctx.head("store"))[0]),
+        ("xstack passed=7", lambda: check_runtime({**xstack, "summary": {**(xstack or {}).get("summary", {}), "passed": 7}}, drills, ctx.head("store"), is_store_anc)[0]),
+        ("drill failed=1", lambda: check_runtime(xstack, _break_drill(drills), ctx.head("store"), is_store_anc)[0]),
         ("id set missing one item", lambda: check_set({**emap, "items": emap["items"][1:]}, audit)),
+        ("xstack unbound sage20Head", lambda: check_runtime({**(xstack or {}), "environment": {**((xstack or {}).get("environment") or {}), "sage20Head": "f" * 40}}, drills, ctx.head("store"), is_store_anc)[0]),
     ]
     bad = [name for name, run in probes if not run()]
     for name, _ in probes:

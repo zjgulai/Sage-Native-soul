@@ -1,39 +1,40 @@
 ---
-title: Sage Audit-R2 136 项 + 5 补项真实铁证封账台账（Wave H4.5-Soul）
+title: Sage Audit-R2 136 项 + 5 补项真实铁证封账台账（Wave H5-B2 · v0.3.1 GA）
 doc_type: analysis
 module: sage-native-soul
 topic: audit-r2-closure-ledger
 status: stable
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 owner: self
 source: human+ai
 ---
 
-# Sage Audit-R2 136 项 + 5 补项真实铁证封账台账（Wave H4.5-Soul）
+# Sage Audit-R2 136 项 + 5 补项真实铁证封账台账（Wave H5-B2 · v0.3.1 GA）
 
 > 本台账由 `python3 scripts/audit_r2_closure_verifier.py --write-ledger <本文件>` 在 **0 OPEN** 时程序生成，数据唯一来源为 `scripts/audit_r2_evidence_map.json` 与三仓 Git 历史；禁止手工改表。
-> 每行均通过四重硬谓词：P1 目标文件位于 `git diff --name-only v0.3.0..HEAD`；P2 专属源码特征 HEAD 命中且 `v0.3.0` 不命中（删除型修复反之）；P3 守护测试/台账在位并命中断言；P4 跨栈 8/8 与服务端红队演练全绿。提交列为 `git log` 解析并经 `git cat-file -t` 确认的 40 位 SHA。
+> 每行均通过四重硬谓词：P1 目标文件位于 `git diff --name-only v0.3.0..HEAD`；P2 专属源码特征 HEAD 命中且 `v0.3.0` 不命中（删除型修复反之）；P3 守护测试/台账在位并命中断言；P4 跨栈 8/8（绑定 Sage-2.0 HEAD 或 Git 祖先提交）与服务端红队演练全绿。提交列为 `git log` 解析并经 `git cat-file -t` 确认的 40 位 SHA。
 
 ## 一、核销总览
 
 | 维度 | 读数 |
 | --- | --- |
 | 审计基线 | 三仓 tag `v0.3.0`（审计源：`lillian-maker/sage-audit` · `audit-r2-20261223/05-segmented-findings-and-actions.json`） |
-| 封账 HEAD | Sage-Native-soul `9bee1ec718c7dea9b072b6c6fafc824a31a538c5` · Sage-2.0 `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28` · Sage (Sanbao) `8c7a84e4dee085ef3198af3ab754dd3252517073` |
+| 封账锚点（v0.3.1 GA） | Sage-Native-soul tag `v0.3.1`（契约锁提交 `c2233e45eb30f9ef6b41bb80fa38682ffac521c7`） · Sage-2.0 v0.3.1 @ `b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d` · Sage (Sanbao) v0.3.1 @ `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674`（构建源 `f6b4cb9c9d41ce4d83d21bf6a42cc54ba8996c7e`） |
 | 136 项 | **136/136 VERIFIED**：130 已修复 · 2 证据驳回 · 4 Wave 2 入账缓办 |
 | 补项 | **5/5 VERIFIED**：`RT-028` / `RT-029` / `RT-048` / `SANBAO-47` / `Security-001` |
 | 降级表面 | 19 行逐条落点核验 |
 | 追问 | 16 道逐条定案核验 |
-| 跨栈实弹 | Epoch 1.4 线协议对撞 **8/8 PASS**（绑定 Sage-2.0 HEAD） |
-| 服务端红队 | 3 个演练模块 **13/13 PASS**，Store 全量门禁 22/22 |
-| 契约锁 | `docs/contracts/contracts-pin.json` 44/44，本波零字节改动 |
+| 跨栈实弹 | Epoch 1.4 线协议对撞 **8/8 PASS**（绑定 Sage-2.0 祖先提交 `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28`） |
+| 服务端红队 | 3 个演练模块 **13/13 PASS**，Store 全量门禁 22/22（绑定 `Sage-2.0 b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d`） |
+| 契约锁 | `docs/contracts/contracts-pin.json` 44/44（Epoch 1.4，SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`），零字节改动 |
+| 人工阻塞 | `S-Q4`：`blocked_on_human_input=true`（RACI 实名与三权账号待创始人人工登记） |
 
 ## 二、136 项一对一核销表
 
 | ID | 仓库 | 级别 | 处置 | 审计标题 | 核销说明（含残余披露） | 目标文件 | 守护测试 | 提交 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `SOUL-01` | Sage-Native-soul | P0 | 已修复 | `check-evidence-sync.mjs` `2026-12-26` 定时误报炸弹 | 499b1b7：D-67 时钟改为仅计正向 oral-relayed（剔除“0 oral-relayed”等否定表述），--self-test 覆盖负例忽略/正例 2026-12-26 rc=1 | `scripts/check-evidence-sync.mjs` | `scripts/check-evidence-sync.mjs` | `fabb51cada2163d1e143b1e4bea33cb1e4048a8c` |
+| `SOUL-01` | Sage-Native-soul | P0 | 已修复 | `check-evidence-sync.mjs` `2026-12-26` 定时误报炸弹 | 499b1b7：D-67 时钟改为仅计正向 oral-relayed（剔除“0 oral-relayed”等否定表述），--self-test 覆盖负例忽略/正例 2026-12-26 rc=1 | `scripts/check-evidence-sync.mjs` | `scripts/check-evidence-sync.mjs` | `eba82968be9ad285298201f9ac47a1897db0f728` |
 | `SOUL-02` | Sage-Native-soul | P0 | 已修复 | 3 个 `.mjs` 脚本漏 `fs.realpathSync` 致 `/tmp` 软链静默 `rc=0` | 499b1b7：release-train/draft-isolation/trace-chain 入口改 realpathSync 比较；未补 /tmp 软链专项自测，守护为同批门禁脚本入口 | `scripts/check-release-train.mjs` | `scripts/check-draft-isolation.mjs` | `499b1b72b046dc864f16369ba00b1efbfad015a7` |
 | `SOUL-03` | Sage-Native-soul | P1 | 已修复 | Pages 构建与 `GATE_6` 共同遗漏 `docs/knowledge/` | 378136d：DOCS_SUBDIRS 与 GATE_6 required_dirs 补入 knowledge，并新增 --verify-site 零死链校验 | `scripts/build_pages_site.py` | `scripts/soul_gate_checks.py` | `378136de13f5dd2617771a7e6097b87bf12fbb8d` |
 | `SOUL-04` | Sage-Native-soul | P1 | 已修复 | `sync_prd_blueprint_html.py` Python 3.9 `SyntaxError` 与旧锚点硬编码 | 378136d：加 utf-8 声明，版本计数改读 constitution-manifest.json，旧锚点标历史采样并重生成蓝图；GATE_2 --check 幂等守护 | `scripts/sync_prd_blueprint_html.py` | `scripts/soul_gate_checks.py` | `378136de13f5dd2617771a7e6097b87bf12fbb8d` |
@@ -69,7 +70,7 @@ source: human+ai
 | `STORE-04` | Sage-2.0 | P0 | 已修复 | 修正交付物下载 URL 匹配真实路由（消除必 404） | 交付物链接只接受后端签名路由 /api/store/downloads/<number>/<name>；runtime-console-data.ts 删除 deliverables/dlv-0x 假链接 | `web-store/src/lib/store-http.ts` | `web-store/tests/store-api-truth.test.mts` | `b1cef0fd96c15cecdf25c0b6325aec468c8acca4` |
 | `STORE-05` | Sage-2.0 | P0 | 证据驳回（锁死测试在位） | 修复 `settings.py` 三处硬编码 `False` 吞掉开关并协调下游联动锁 | settings.py 硬编码 False 为 Wave-4 硬锁（L245 注释明示），测试锁定 9 个收费开关恒 False 且 store_v2_access 动态读设置 | `backend/store_v2_wave2_admission_tests.py` | `backend/store_v2_wave2_admission_tests.py` | `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28` |
 | `STORE-06` | Sage-2.0 | P0 | 已修复 | 修复微信回调重放 `paid_at` 微差抛 `RECEIPT_CONFLICT` 致 HTTP 500 | 微信幂等重放与支付宝同策略沿用首笔 paid_at，不再因微差抛 RECEIPT_CONFLICT 致 500 | `backend/commerce/billing.py` | `backend/batch4_redteam_psp_tests.py` | `b1cef0fd96c15cecdf25c0b6325aec468c8acca4` |
-| `STORE-07` | Sage-2.0 | P0 | 已修复 | 修复 `compose.store*.yaml` 明文密钥环境变量与 `.sagepack` 签名私钥缺口 | 移除 compose 明文密钥 env，sagepack 私钥走 0400 secret 文件挂载；docker-entrypoint.py 启动期校验（store_deploy_guard_tests 覆盖） | `drafts/restricted-deploy/compose.store.yaml` | `tests/deployment-artifact-audit.py` | `b1cef0fd96c15cecdf25c0b6325aec468c8acca4` |
+| `STORE-07` | Sage-2.0 | P0 | 已修复 | 修复 `compose.store*.yaml` 明文密钥环境变量与 `.sagepack` 签名私钥缺口 | 移除 compose 明文密钥 env，sagepack 私钥走 0400 secret 文件挂载；docker-entrypoint.py 启动期校验（store_deploy_guard_tests 覆盖） | `drafts/restricted-deploy/compose.store.yaml` | `tests/deployment-artifact-audit.py` | `b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d` |
 | `STORE-08` | Sage-2.0 | P0 | 已修复 | 修复 `localize_en.py` 全文盲替换破坏 `index-en.html` 可执行 JS 与内联 JSON | 英文本地化跳过 script/style/中文回退元素，目录 JSON 精确匹配翻译；审计校验 index-en 内联目录零汉字 | `src/localize_en.py` | `tests/bilingual-content-audit.cjs` | `f3607f95d86856ea596ee0d1797146be05fee369` |
 | `STORE-09` | Sage-2.0 | P1 | 已修复 | 修正下载页与 `desktop-release.json` `Ed25519` 失实描述及校验和静默隐藏 | 缺校验值/大小显式“待同步”而非隐藏；desktop-release.json 改为 AccessPlan HMAC-SHA256 与 .sagepack Ed25519；删“仍要打开”文案 | `src/pages/download.html` | `tests/content-pages-audit.cjs` | `b1cef0fd96c15cecdf25c0b6325aec468c8acca4` |
 | `STORE-10` | Sage-2.0 | P1 | 已修复 | 对齐 `scope-validator.ts` 与后端 `store_operating_scope.py` 的 4 类校验与错误码 | 前端范围校验补 ISO-3166 alpha-2 集合、真实公历、732 天上限并与后端对齐 | `web-store/src/lib/scope-validator.ts` | `web-store/tests/h2-validation.test.mts` | `4ee0801c4229bc829af0ca6f475dcf6182856cea` |
@@ -216,7 +217,7 @@ source: human+ai
 | `S-Q4` | 0.2.11 公证/206 与 RACI 实名/三权账号 | RACI 实名与三权账号仍待创始人人工登记，严禁编造姓名 | SETTLED_PENDING_HUMAN | `docs/governance/raci-roster.yaml` | `SOUL-13` | `5bd85e27ebc3b1d70fcb3d8e8983720e5001e685` |
 | `S-Q5` | Epoch 1.4 发版开关（Stage A→B） | Stage A 与 Epoch 1.4（44 份 SHA-256 锁）均已受控签发并对齐三仓 | SETTLED | `docs/contracts/contracts-pin.json` | `XREPO-01` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
 | `S-Q6` | 重复分支与 Git 推送模式 | 重复远端分支已清理，当前仅保留 main 与 fix/stage2-audit-20261223 | SETTLED | `docs/decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md` | — | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
-| `RT-01` | SOUL-01 否定式 oral-relayed 误报 | 排除 0/无/零 oral-relayed 否定表述，仅阻断正向未闭环标记 | SETTLED | `scripts/check-evidence-sync.mjs` | `SOUL-01` | `fabb51cada2163d1e143b1e4bea33cb1e4048a8c` |
+| `RT-01` | SOUL-01 否定式 oral-relayed 误报 | 排除 0/无/零 oral-relayed 否定表述，仅阻断正向未闭环标记 | SETTLED | `scripts/check-evidence-sync.mjs` | `SOUL-01` | `eba82968be9ad285298201f9ac47a1897db0f728` |
 | `RT-02` | SOUL-06 决策分母 86+1=87 统一 | GATE_3 动态读取 manifest decisions_master_count 替代硬编码 86 | SETTLED | `scripts/soul_gate_checks.py` | `SOUL-06` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
 | `RT-03` | SOUL-16/27 规划目录契约锁边界 | 保留 docs/contracts 全目录锁，SOUL-27 入账 Wave 2 台账 §八 | SETTLED | `docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md` | `SOUL-27` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
 | `RT-04` | SOUL-17/20 Schema 严格化顺序 | D04-05 #1-#23 hard_block / #24 ui_warning 顺序落地并过 44/44 校验 | SETTLED | `docs/contracts/sage-d04-05-seller-sanitization-v1.json` | `SOUL-17` `SOUL-20` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
@@ -227,15 +228,27 @@ source: human+ai
 | `RT-09` | XREPO-06/14/18 五门复合拆解 | XREPO-06 缓办入 §八，XREPO-14 证据驳回（106 锁定），开关锁恒 false | SETTLED | `docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md` | `XREPO-06` `XREPO-14` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
 | `RT-10` | 全局 Epoch 1.4 锁步与脚本拆分 | 先拆 check-contracts.mjs 至 scripts/contracts/*，再原子签发 44 份 pin | SETTLED | `scripts/contracts/epoch14-checks.mjs` | `SOUL-15` `XREPO-01` | `c2233e45eb30f9ef6b41bb80fa38682ffac521c7` |
 
-## 六、跨栈 8/8 与服务端 13/13 演练实证摘要
+## 六、跨栈 8/8、服务端 13/13、桌面公证与公网实证摘要
 
 | 实证 | 读数 | 绑定提交 |
 | --- | --- | --- |
-| 跨栈 Epoch 1.4 线协议对撞 C1～C8 | 8/8 PASS · allPassed=true · 清理通过 | Sage (Sanbao) `8c7a84e4dee085ef3198af3ab754dd3252517073` · Sage-2.0 `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28` |
+| 跨栈 Epoch 1.4 线协议对撞 C1～C8 | 8/8 PASS · allPassed=true · 清理通过 | Sanbao `8c7a84e4dee085ef3198af3ab754dd3252517073` · Sage-2.0 `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28`（祖先提交） |
 | 服务端红队 `backend.batch4_redteam_psp_tests` | 5/5 PASS · 0 失败 | Sage-2.0 `3638b3c4cb01b93c3bc95b4ea5cb7797ada51934` |
 | 服务端红队 `backend.batch4_redteam_tombstone_tests` | 3/3 PASS · 0 失败 | Sage-2.0 `3638b3c4cb01b93c3bc95b4ea5cb7797ada51934` |
 | 服务端红队 `backend.batch4_redteam_mcp_tests` | 5/5 PASS · 0 失败 | Sage-2.0 `3638b3c4cb01b93c3bc95b4ea5cb7797ada51934` |
-| Store 全量门禁（PG16，requireNoSkip） | 22/22 PASS · headCommit 绑定 | Sage-2.0 `5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28` |
+| Store 全量门禁（PG16，requireNoSkip） | 22/22 PASS · ok=true · backendModuleCount=55 · worktreeClean=true · finishedAt=2026-12-24T19:27:20Z | Sage-2.0 `b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d` |
+| 桌面 v0.3.1 `Sage.app` 公证（ADR-0712） | Developer ID `KUCMBTLGS8` · Submission ID `bd225891-d071-493f-94da-d712917c801a`（Accepted + stapler） · appTreeSha256 `4da6f7046fea0a81aee52d3d401b20e114ce8d4e10ba940b1721b1b3b62a3c4b` | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674`（构建源 `f6b4cb9c9d41ce4d83d21bf6a42cc54ba8996c7e`） |
+| 桌面 `Sage-0.3.1-arm64.dmg` | 466,494,045 B · SHA-256 `8e8312d2292e4aaa385e8a475ce9678849ba4c6c53bc9a2092c8fd64c85a0b30` · DMG Submission ID `22739dfb-fe2d-44f2-8b3e-396e41bf68dc`（Accepted + stapler） | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 `Sage-0.3.1-mac.zip` | 324,693,792 B · SHA-256 `581d3eae7062138ca8f5a7cac8d0da6a8d87268e80cc93f1cc2ce54c74ed829b` | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 `sanbao-v2-crowdtest-0.3.1.tar.gz` | 3,857,573 B · SHA-256 `651b03bfca6b587896f102f83a28811d57c70e9c7a0396b1484a392f0f640859` | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 Batch 4 基础与 Drill-1A | `accept-dmg` passed=true · `desktop-live-check baseline` passed=true · Drill-1A 真系统 Keychain（mockKeychain=false · 0600 密文仓 · ownerSealRoundTrip=passed） | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 Batch 4 Drill-1B（`XREPO-02`） | `root-ownership-matrix` 诚实拆分：keychainMode=system · mockKeychain=false · artifact_valid=true · 6/22 verified, 16/22 partial, 0 gap · release_verified=false · passed=false | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 Batch 4 Drill-5 | OS `sage://` 冷/温启动顺序通知（`AP-20261224-COLD01` -> `COLD02`）与非法 `sage://workflows/*` 拒止；早期队列 FIFO `unobservable` | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 桌面 Batch 4 Drill-6B / Drill-6A | Drill-6B loopback 302 + SHA-256 组件级演练通过（`archive-integrity-verified`）；Drill-6A `not-run` | Sanbao `5b0dd8b076a2eeec73a0ed3aedac631ce57e1674` |
+| 公网实测 `latest-mac.json` | `currentRelease=0.3.1` · Draft 2020-12 + RFC 3339 FormatChecker `0 errors`（100% PASS） · sha256/dmg_sha256 双匹配 · `dmg_size_mb=444.8833894729614` · `pub_date=2026-12-24T16:05:33.428Z` | 公网 `https://sagegogo.com/releases/latest-mac.json`（2026-12-24T19:47:20Z） |
+| 公网实测 `Sage-0.3.1-arm64.dmg` | `Range: bytes=0-99` 源站 `HTTP 206 Partial Content` · `Content-Range: bytes 0-99/466494045` · `Content-Length: 100` · `ETag: "6b2d426b-1bce225d"` · `Server: nginx/1.26.3`（响应头不含 Cache-Control/Accept-Ranges） | 公网 `https://sagegogo.com/releases/Sage-0.3.1-arm64.dmg` |
+| 公网实测 Store RFC 9728 | 源站 `HTTP/2 200`（非 301） · `content-type: application/json` · `content-length: 178` · `resource=https://store.sagegogo.com/mcp/v1` · `authorization_servers=["https://auth.sagegogo.com/oidc"]` · `bearer_methods_supported=["header"]` | 公网 `https://store.sagegogo.com/.well-known/oauth-protected-resource/mcp/v1` |
+| 人工阻塞项 `S-Q4` | `blocked_on_human_input=true` · RACI 实名与三权账号待创始人人工登记，严禁编造姓名 | `docs/governance/raci-roster.yaml` |
 
 ## 七、复核命令
 
