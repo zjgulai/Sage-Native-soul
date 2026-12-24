@@ -9,6 +9,7 @@
  *        node "$SOUL/scripts/check-trace-chain.mjs" --repo . --kind sage --soul "$SOUL"
  *        node scripts/check-trace-chain.mjs --manifest-only --json
  *        node scripts/check-trace-chain.mjs --self-test --json
+ *        node scripts/check-trace-chain.mjs --verify-live-anchors   (Wave-1 anchor truth, not a coverage certificate)
  *        (strict dual mode auto-detects ../Sanbao or ../Sage and ../Sage-2.0; env override
  *         SAGE_DESKTOP_REPO / SAGE_STORE_REPO; CLI --sage / --store always wins)
  * Exit 0 = scoped checks pass, 1 = gate failed, 2 = invalid invocation.
@@ -19,6 +20,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync } from '
 import { createRequire } from 'node:module'
 import { dirname, join, posix, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { verifyLiveAnchors } from './trace-live-anchors.mjs'
 
 const SELF = fileURLToPath(import.meta.url)
 const PIN = 'docs/contracts/contracts-pin.json'
@@ -40,10 +42,10 @@ export function options(argv) {
   const o = {}
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
-    check(/^--(?:json|self-test|manifest-only|soul|repo|kind|sage|store|min-coverage)$/.test(arg), `unknown option ${arg}`)
+    check(/^--(?:json|self-test|manifest-only|verify-live-anchors|soul|repo|kind|sage|store|min-coverage)$/.test(arg), `unknown option ${arg}`)
     const key = arg.slice(2)
     check(!Object.hasOwn(o, key), `duplicate ${arg}`)
-    if (['json','manifest-only','self-test'].includes(key)) o[key] = true
+    if (['json','manifest-only','self-test','verify-live-anchors'].includes(key)) o[key] = true
     else {
       const value = argv[++i]
       check(value && !value.startsWith('--'), `missing value for ${arg}`)
@@ -55,17 +57,21 @@ export function options(argv) {
     check(Object.keys(o).every(k => ['soul','json','self-test'].includes(k)), '--self-test only accepts --soul and --json')
     return { ...o, mode: 'self-test' }
   }
-  o.mode = o['manifest-only'] ? 'manifest-only' : o.repo ? 'single-repo' : 'strict-dual'
+  const live = Boolean(o['verify-live-anchors'])
+  check(!live || (!o['manifest-only'] && !o.repo && !o.kind && !o['min-coverage']), '--verify-live-anchors only accepts --soul, --sage, --store and --json')
+  o.mode = live ? 'live-anchors' : o['manifest-only'] ? 'manifest-only' : o.repo ? 'single-repo' : 'strict-dual'
   o.roots = {}
-  if (o.mode === 'strict-dual') {
+  if (o.mode === 'strict-dual' || live) {
     const soulRoot = resolve(dirname(SELF), '..')
     const desktopCandidates = [resolve(soulRoot, '..', 'Sanbao'), resolve(soulRoot, '..', 'Sage')]
     const autoDesktop = desktopCandidates.find(c => existsSync(join(c, 'apps/sage-shell/src')) || existsSync(join(c, 'contracts-pin.json'))) || desktopCandidates[1]
     o.sage = o.sage ?? process.env.SAGE_DESKTOP_REPO ?? process.env.SAGE_SANBAO_REPO ?? autoDesktop
     o.store = o.store ?? process.env.SAGE_STORE_REPO ?? resolve(soulRoot, '..', 'Sage-2.0')
     check(o.sage && o.store && !o.kind, 'strict mode requires --sage and --store (or SAGE_DESKTOP_REPO / SAGE_STORE_REPO)')
-    o.threshold = Number(o['min-coverage'] ?? MIN)
-    check(o.threshold >= MIN && o.threshold <= 1, '--min-coverage must be in [0.85,1]')
+    if (!live) {
+      o.threshold = Number(o['min-coverage'] ?? MIN)
+      check(o.threshold >= MIN && o.threshold <= 1, '--min-coverage must be in [0.85,1]')
+    }
     o.roots = { sanbao: realpathSync(o.sage), store: realpathSync(o.store) }
   } else {
     check(!o.sage && !o.store && !o['min-coverage'], 'single-repo/manifest-only cannot set dual options')
@@ -113,6 +119,18 @@ function git(root, ...args) {
 }
 function head(root) {
   return git(root, 'rev-parse', 'HEAD')?.toString().trim() ?? null
+}
+// A consumer pin is reproducible when its soul_commit is an ancestor of Soul HEAD whose committed
+// canonical pin hashes to the consumer's soul_pin_sha256 (the pin may outlive later doc-only commits).
+export function consumerPinReproducible(soul, consumer) {
+  const commit = String(consumer?.soul_commit ?? '')
+  if (!isCommit(commit)) return `soul_commit ${commit || '<absent>'} is not a 40-hex commit`
+  if (spawnSync('git', ['-C', soul, 'merge-base', '--is-ancestor', commit, 'HEAD']).status !== 0) {
+    return `soul_commit ${commit} is not an ancestor of Soul HEAD`
+  }
+  const blob = git(soul, 'show', `${commit}:${PIN}`)
+  if (!blob || sha(blob) !== consumer.soul_pin_sha256) return `soul_commit ${commit} does not reproduce soul_pin_sha256`
+  return null
 }
 export function inspectPin(root) {
   const raw = read(root, PIN), pin = JSON.parse(raw)
@@ -545,7 +563,7 @@ export function inspectRules(soul, manifest, contexts) {
   if (contexts.sanbao) {
     const a = info.desktop_static_gate
     const gate = read(contexts.sanbao.root, a.file).toString('utf8')
-    const rules = [...gate.matchAll(/\{ id: '(RULE-[A-Z0-9-]+)', pattern: \/(.+?)\/([iu]+) \}/g)].map(m => [m[1], new RegExp(m[2], m[3])])
+    const rules = parseGateRules(gate)
     const sampleText = sample => typeof sample.sample_text === 'string' ? sample.sample_text
       : Array.isArray(sample.sample_segments) && sample.sample_segments.every(part => typeof part === 'string') ? sample.sample_segments.join('')
         : (() => { throw new Error('D04-05 sample must contain sample_text or string sample_segments') })()
@@ -566,6 +584,11 @@ export function inspectRules(soul, manifest, contexts) {
   return observed
 }
 
+export function parseGateRules(gate) {
+  return [...gate.matchAll(/\{ id: '(RULE-[A-Z0-9-]+)',(?: severity: '(?:hard_block|ui_warning)',)? pattern: \/(.+?)\/([iu]+) \}/g)]
+    .map(m => [m[1], new RegExp(m[2], m[3])])
+}
+
 export function selfTest(root) {
   const probes = []
   function rejects(name, expected, exercise) {
@@ -584,6 +607,17 @@ export function selfTest(root) {
   rejects('no-worktree', /unknown option --worktree/, () => options(['--worktree']))
   rejects('no-threshold-downgrade', /must be in/, () => options(['--sage',root,'--store',root,'--min-coverage','0.84']))
   rejects('no-mixed-mode', /only accepts/, () => options(['--self-test','--manifest-only']))
+  rejects('no-live-anchor-downgrade', /only accepts/, () => options(['--verify-live-anchors','--min-coverage','0.9']))
+  // Positive parser probe expressed as a rejection: only a correct 2-rule parse raises the sentinel.
+  rejects('severity-gate-rules', /parsed 2\/2 gate rules/, () => {
+    const r = parseGateRules("{ id: 'RULE-A', severity: 'hard_block', pattern: /\\bX\\b/u },\n{ id: 'RULE-B', pattern: /y/iu }")
+    check(r.length !== 2, 'parsed 2/2 gate rules')
+    throw new Error(`gate parser drift: parsed ${r.length}/2 rules`)
+  })
+  rejects('consumer-pin-unreproducible', /not a 40-hex commit|not an ancestor/, () => {
+    const why = consumerPinReproducible(root, { soul_commit: 'f'.repeat(40), soul_pin_sha256: 'x' })
+    check(!why, why)
+  })
   rejects('wrong-denominator', /schema mismatch: manifest.total_capabilities/, invalidManifest(d => { d.total_capabilities = 107 }))
   rejects('duplicate-id', /108 distinct/, invalidManifest(d => { d.entries[1].capability_id = d.entries[0].capability_id }))
   rejects('empty-mapping', /empty mapping/, invalidManifest(d => {
@@ -605,6 +639,9 @@ export function selfTest(root) {
 
 export function run(o) {
   if (o.mode === 'self-test') return selfTest(o.soul)
+  if (o.mode === 'live-anchors') {
+    return verifyLiveAnchors(o, { inspectPin, read, git, parser, validateManifest, inspectRules, consumerPinReproducible, PIN, MANIFEST, SCHEMA })
+  }
   const failures = [], fail = message => failures.push(message)
   const strict = o.mode === 'strict-dual'
   const report = { mode: o.mode, ok: false, pin: null, manifest: null, repos: {}, failures,
@@ -635,7 +672,7 @@ export function run(o) {
         soul_commit: consumer.soul_commit, soul_pin_sha256: consumer.soul_pin_sha256,
         contract_epoch: consumer.contract_epoch, contracts: consumer.contracts?.length,
         committed: Boolean(git(root, 'show', 'HEAD:contracts-pin.json')?.equals(consumerBytes)) }
-      if (!report.repos[repo].consumer_pin.committed || consumer.pin_state !== 'pinned' || consumer.soul_commit !== pin.head || consumer.soul_pin_sha256 !== pin.sha256
+      if (!report.repos[repo].consumer_pin.committed || consumer.pin_state !== 'pinned' || consumerPinReproducible(o.soul, consumer) || consumer.soul_pin_sha256 !== pin.sha256
         || consumer.contract_epoch !== pin.epoch || consumer.pin_format !== pin.format || !Array.isArray(consumer.contracts)
         || !sameSet(consumer.contracts.map(c => c.file), [...good])
         || !consumer.contracts.every(row => sha(read(o.soul, row.file)) === row.sha256)) fail(`${repo}: consumer pin does not match Soul HEAD`)
@@ -672,12 +709,12 @@ if (isMainModule()) {
   try {
     const argv = process.argv.slice(2)
     if (argv.length === 1 && argv[0] === '--help') {
-      console.log('check-trace-chain.mjs [--soul DIR] [--json] (--self-test | --manifest-only | --repo DIR [--kind sage|store] | --sage DIR --store DIR [--min-coverage 0.85])')
+      console.log('check-trace-chain.mjs [--soul DIR] [--json] (--self-test | --manifest-only | --verify-live-anchors [--sage DIR --store DIR] | --repo DIR [--kind sage|store] | --sage DIR --store DIR [--min-coverage 0.85])')
     } else {
       const o = options(argv), result = run(o)
       if (o.json) console.log(JSON.stringify(result, null, 2))
       else console.log([`${result.ok ? 'PASS' : 'FAIL'} ${o.mode}`, JSON.stringify(result.coverage),
-        ...(result.probes ?? []).map(p => `${p.ok ? 'PASS' : 'FAIL'} ${p.name}: ${p.actual}`), ...result.failures].join('\n'))
+        ...(result.probes ?? []).map(p => `${p.ok ? 'PASS' : 'FAIL'} ${p.name}: ${p.actual}`), ...(result.lines ?? []), ...result.failures].join('\n'))
       if (!result.ok) process.exitCode = 1
     }
   } catch (e) {

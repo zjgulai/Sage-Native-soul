@@ -5,12 +5,15 @@
  * Verifies:
  *   1) Soul D-67 oral-relayed signoff deadline clock (2026-12-25) & compatibility matrix transition clocks;
  *   2) Sanbao (`--sage-repo`, default `../Sage`):
- *      - DEV-00 README index <-> `WP-*.md` exact bidirectional match;
- *      - `oral-relayed` D-67 deadline fail-closed enforcement;
+ *      - DEV-00 README index <-> `WP-*.md` exact bidirectional match (14/14 cards, fail-closed);
+ *      - zero `oral-relayed` rows (fail-closed) and `WP-D01-06.md` / `WP-D08-10.md` YAML front matter
+ *        `status: stable` + `signoff_mode: verified-written`;
  *      - `contracts-pin.json` Epoch & `soul_pin_sha256` alignment with Soul;
  *   3) Sage-2.0 (`--store-repo`, default `../Sage-2.0`):
  *      - `contracts-pin.json` Epoch & `soul_pin_sha256` alignment with Soul;
- *      - `tmp/gate-result.json` (when present) passed with `requireNoSkip === true`;
+ *      - `tmp/gate-result.json` MUST exist, parse, and report ok/requireNoSkip/worktreeClean === true,
+ *        summary.failed === 0, >= 22 all-pass steps, and headCommit === `git -C <store> rev-parse HEAD`
+ *        (missing, malformed or commit-mismatched reports exit 1);
  *      - `docs/evidence/` index parity (when present).
  *
  * Single-repo CI mode: `--check-deadlines-only` checks Soul's own ledger & transition deadlines
@@ -64,6 +67,65 @@ const DEADLINE = '2026-12-25'
 const allowOverdueReportOnly = args.includes('--allow-overdue-report-only')
 const deadlinesOnly = args.includes('--check-deadlines-only')
 const selfTest = args.includes('--self-test')
+
+export const EXPECTED_CARD_COUNT = 14
+export const REQUIRED_SIGNED_CARDS = ['WP-D01-06.md', 'WP-D08-10.md']
+export const MIN_GATE_STEPS = 22
+
+export function parseFrontMatter(text) {
+  const m = String(text).match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)
+  if (!m) return null
+  const out = {}
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = line.match(/^([A-Za-z0-9_]+):\s*(.*)$/)
+    if (kv) out[kv[1]] = kv[2].trim().replace(/^["']|["']$/g, '')
+  }
+  return out
+}
+
+export function evaluateSignedCard(name, text) {
+  if (text === null || text === undefined) return [`${name}: card file missing`]
+  const fm = parseFrontMatter(text)
+  if (!fm) return [`${name}: YAML front matter missing or malformed`]
+  const errs = []
+  if (fm.status !== 'stable') errs.push(`${name}: status=${fm.status ?? '<absent>'} (expected stable)`)
+  if (fm.signoff_mode !== 'verified-written') {
+    errs.push(`${name}: signoff_mode=${fm.signoff_mode ?? '<absent>'} (expected verified-written)`)
+  }
+  return errs
+}
+
+export function evaluateStoreGateReport(raw, headCommit) {
+  if (raw === null || raw === undefined) return ['tmp/gate-result.json missing']
+  let report
+  try {
+    report = JSON.parse(raw)
+  } catch (err) {
+    return [`tmp/gate-result.json is not valid JSON: ${err.message}`]
+  }
+  if (!report || typeof report !== 'object' || Array.isArray(report)) return ['tmp/gate-result.json is not a JSON object']
+  const errs = []
+  if (report.ok !== true) errs.push(`ok=${String(report.ok)} (expected true)`)
+  if (report.requireNoSkip !== true) errs.push(`requireNoSkip=${String(report.requireNoSkip)} (expected true)`)
+  if (report.worktreeClean !== true) errs.push(`worktreeClean=${String(report.worktreeClean)} (expected true)`)
+  const summary = report.summary && typeof report.summary === 'object' ? report.summary : {}
+  if (summary.failed !== 0) errs.push(`summary.failed=${String(summary.failed)} (expected 0)`)
+  const results = Array.isArray(report.results) ? report.results : []
+  if (results.length < MIN_GATE_STEPS) errs.push(`steps=${results.length} (expected >= ${MIN_GATE_STEPS})`)
+  if (summary.total !== results.length || summary.passed !== results.length) {
+    errs.push(`summary passed/total=${String(summary.passed)}/${String(summary.total)} != steps ${results.length}`)
+  }
+  const notPassed = results.filter((r) => !r || r.status !== 'pass')
+  if (notPassed.length > 0) errs.push(`${notPassed.length} step(s) not status=pass`)
+  if (!/^[0-9a-f]{40}$/.test(String(headCommit ?? ''))) errs.push(`store HEAD unresolved (${String(headCommit)})`)
+  else if (report.headCommit !== headCommit) errs.push(`headCommit=${String(report.headCommit)} != store HEAD ${headCommit}`)
+  return errs
+}
+
+function gitHead(repo) {
+  const res = spawnSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' })
+  return res.status === 0 ? res.stdout.trim() : null
+}
 
 const NEG_ORAL_RE = /\b(?:0|zero)\s*(?:条|份|个)?\s*oral-relayed\b|(?:无|零|没有|不存在|不含|零值)\s*(?:任何\s*)?oral-relayed\b|oral-relayed\s*[:=]\s*(?:0|false|none|n\/a)\b/gi
 const POS_ORAL_RE = /\b(?:[1-9]\d*\s*(?:条|份|个)?\s*)?oral-relayed\b|signoff_mode\s*[:=]\s*["']?oral-relayed\b/gi
@@ -177,6 +239,48 @@ if (selfTest) {
   assertPass('equals 2026-12-27 after D-67 closed', ['--today=2026-12-27'], '2026-12-27')
   assertPass('space 2027-01-15 all transition clocks active', ['--today', '2027-01-15'], '2027-01-15')
   assertPass('equals 2027-01-15 all transition clocks active', ['--today=2027-01-15'], '2027-01-15')
+  const head = 'a'.repeat(40)
+  const goodResults = Array.from({ length: MIN_GATE_STEPS }, (_, i) => ({ name: `step-${i}`, status: 'pass' }))
+  const good = { ok: true, requireNoSkip: true, worktreeClean: true, headCommit: head, summary: { total: MIN_GATE_STEPS, passed: MIN_GATE_STEPS, failed: 0 }, results: goodResults }
+  const mutate = (patch) => JSON.stringify({ ...good, ...patch })
+  const gateProbes = [
+    ['missing report', null, head],
+    ['corrupt JSON', '{"ok": tru', head],
+    ['ok=false', mutate({ ok: false }), head],
+    ['requireNoSkip=false', mutate({ requireNoSkip: false }), head],
+    ['failed=1', mutate({ summary: { total: MIN_GATE_STEPS, passed: MIN_GATE_STEPS - 1, failed: 1 } }), head],
+    ['21 steps', mutate({ results: goodResults.slice(1), summary: { total: 21, passed: 21, failed: 0 } }), head],
+    ['skipped step', mutate({ results: [...goodResults.slice(1), { name: 'x', status: 'skip' }] }), head],
+    ['headCommit mismatch', JSON.stringify(good), 'b'.repeat(40)],
+    ['store HEAD unresolved', JSON.stringify(good), null],
+  ]
+  for (const [label, raw, h] of gateProbes) {
+    if (evaluateStoreGateReport(raw, h).length === 0) {
+      console.error(`FAIL self-test: gate probe '${label}' was not rejected`)
+      process.exit(1)
+    }
+  }
+  if (evaluateStoreGateReport(JSON.stringify(good), head).length !== 0) {
+    console.error(`FAIL self-test: valid gate report rejected: ${evaluateStoreGateReport(JSON.stringify(good), head)}`)
+    process.exit(1)
+  }
+  const okCard = '---\ntitle: t\nstatus: stable\nsignoff_mode: verified-written\n---\n# x\n'
+  const cardProbes = [
+    ['missing card', null],
+    ['no front matter', '# x\nstatus: stable\nsignoff_mode: verified-written\n'],
+    ['status draft', okCard.replace('status: stable', 'status: draft')],
+    ['oral-relayed', okCard.replace('verified-written', 'oral-relayed')],
+  ]
+  for (const [label, text] of cardProbes) {
+    if (evaluateSignedCard('WP-TEST.md', text).length === 0) {
+      console.error(`FAIL self-test: card probe '${label}' was not rejected`)
+      process.exit(1)
+    }
+  }
+  if (evaluateSignedCard('WP-TEST.md', okCard).length !== 0) {
+    console.error('FAIL self-test: valid signed card rejected')
+    process.exit(1)
+  }
   const td = mkdtempSync(join(tmpdir(), 'sage-evidence-selftest-'))
   try {
     const negFile = join(td, 'ledger-neg.md')
@@ -196,7 +300,7 @@ if (selfTest) {
   } finally {
     rmSync(td, { recursive: true, force: true })
   }
-  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1`)
+  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1; ${gateProbes.length}/${gateProbes.length} gate-report negative probes rejected; ${cardProbes.length}/${cardProbes.length} signed-card negative probes rejected`)
   process.exit(0)
 }
 
@@ -270,14 +374,20 @@ for (const file of actual) {
     failed += 1
   }
 }
+if (rows.length !== EXPECTED_CARD_COUNT || actual.length !== EXPECTED_CARD_COUNT) {
+  console.error(`[Sanbao] DEV-00 cards: ${rows.length} indexed / ${actual.length} files (expected ${EXPECTED_CARD_COUNT}/${EXPECTED_CARD_COUNT})`)
+  failed += 1
+}
 const oral = rows.filter((r) => findPositiveOralRelayed(r.line).length > 0)
 for (const row of oral) {
-  const overdue = TODAY > DEADLINE
-  if (overdue && !allowOverdueReportOnly) {
-    console.error(`[OVERDUE-BLOCKED] oral-relayed ${row.wp}: 逾期未补签（D-67 截止 ${DEADLINE}，today=${TODAY}），硬门禁阻断`)
+  console.error(`[Sanbao] oral-relayed ${row.wp}: 0 oral-relayed required (D-67 deadline ${DEADLINE}, today=${TODAY})`)
+  failed += 1
+}
+for (const card of REQUIRED_SIGNED_CARDS) {
+  const cardPath = join(DIR, card)
+  for (const err of evaluateSignedCard(card, existsSync(cardPath) ? readFileSync(cardPath, 'utf8') : null)) {
+    console.error(`[Sanbao] ${err}`)
     failed += 1
-  } else {
-    console.warn(`oral-relayed ${row.wp}: 需在 ${DEADLINE} 前补签（D-67）；today=${TODAY}${overdue ? ' [OVERDUE]' : ''}`)
   }
 }
 checkConsumerPin('Sanbao', SAGE)
@@ -286,24 +396,23 @@ checkConsumerPin('Sanbao', SAGE)
 const STORE = pickRepoDir(arg('--store-repo'), ['SAGE_STORE_REPO'], [
   join(SOUL_ROOT, '..', 'Sage-2.0'),
 ])
-let storeGateState = 'no-local-gate-report'
+let storeGateState = 'gate-unverified'
 if (!existsSync(STORE)) {
   console.error(`Store repo not found: ${STORE}`)
   failed += 1
 } else {
   checkConsumerPin('Sage-2.0', STORE)
   const gateReportPath = join(STORE, 'tmp/gate-result.json')
-  if (existsSync(gateReportPath)) {
-    const report = JSON.parse(readFileSync(gateReportPath, 'utf8'))
-    if (report.ok !== true) {
-      console.error(`[Sage-2.0] tmp/gate-result.json reports ok=${String(report.ok)}`)
-      failed += 1
-    } else if (report.requireNoSkip !== true) {
-      console.error('[Sage-2.0] tmp/gate-result.json was executed with requireNoSkip=false')
-      failed += 1
-    } else {
-      storeGateState = `gate-ok(${report.summary?.passed ?? '?'}/${report.summary?.total ?? '?'},requireNoSkip=true)`
-    }
+  const storeHead = gitHead(STORE)
+  const rawReport = existsSync(gateReportPath) ? readFileSync(gateReportPath, 'utf8') : null
+  const gateErrs = evaluateStoreGateReport(rawReport, storeHead)
+  for (const err of gateErrs) {
+    console.error(`[Sage-2.0] ${err}`)
+    failed += 1
+  }
+  if (gateErrs.length === 0) {
+    const r = JSON.parse(rawReport)
+    storeGateState = `gate-ok(${r.summary.passed}/${r.summary.total},requireNoSkip=true,headCommit=${storeHead})`
   }
 }
 
