@@ -21,7 +21,7 @@
  *
  * Usage:
  *   node scripts/check-evidence-sync.mjs [--sage-repo <path>] [--store-repo <path>] \
- *     [--today YYYY-MM-DD] [--check-deadlines-only] [--allow-overdue-report-only] [--self-test]
+ *     [--today YYYY-MM-DD | --today=YYYY-MM-DD] [--check-deadlines-only] [--allow-overdue-report-only] [--self-test]
  */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -33,11 +33,33 @@ import { fileURLToPath } from 'node:url'
 const SOUL_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 function arg(name) {
-  const i = args.indexOf(name)
-  return i >= 0 ? args[i + 1] : undefined
+  const prefix = `${name}=`
+  for (let i = 0; i < args.length; i += 1) {
+    const token = args[i]
+    if (token === name) {
+      const next = args[i + 1]
+      return next !== undefined && !next.startsWith('--') ? next : undefined
+    }
+    if (token.startsWith(prefix)) {
+      const value = token.slice(prefix.length)
+      if (value.length > 0) return value
+    }
+  }
+  return undefined
 }
 
-const TODAY = arg('--today') ?? new Date().toISOString().slice(0, 10)
+function isValidIsoDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
+const rawToday = arg('--today')
+if (rawToday !== undefined && !isValidIsoDate(rawToday)) {
+  console.error(`[INVALID-ARG] --today must be a valid YYYY-MM-DD date, got: ${rawToday}`)
+  process.exit(1)
+}
+const TODAY = rawToday ?? new Date().toISOString().slice(0, 10)
 const DEADLINE = '2026-12-25'
 const allowOverdueReportOnly = args.includes('--allow-overdue-report-only')
 const deadlinesOnly = args.includes('--check-deadlines-only')
@@ -86,13 +108,17 @@ function checkTransitionClocks() {
   }
   const matrix = JSON.parse(readFileSync(matrixPath, 'utf8'))
   const deadlines = Array.isArray(matrix.transition_deadlines) ? matrix.transition_deadlines : []
+  let activeCount = 0
   for (const item of deadlines) {
-    if (item.status === 'active_transition' && TODAY > String(item.sunset_date)) {
-      console.error(`[OVERDUE-BLOCKED] transition ${item.policy_id}: sunset_date=${item.sunset_date} < today=${TODAY}`)
-      failed += 1
+    if (item.status === 'active_transition') {
+      activeCount += 1
+      if (TODAY > String(item.sunset_date)) {
+        console.error(`[OVERDUE-BLOCKED] transition ${item.policy_id}: sunset_date=${item.sunset_date} < today=${TODAY}`)
+        failed += 1
+      }
     }
   }
-  return deadlines.length
+  return activeCount
 }
 
 function checkSoulOralLedgerDeadline() {
@@ -109,13 +135,48 @@ function checkSoulOralLedgerDeadline() {
 
 if (selfTest) {
   const scriptPath = fileURLToPath(import.meta.url)
+  const matrixPath = join(SOUL_ROOT, 'docs/contracts/registries/sage-compatibility-matrix-v1.json')
+  const matrix = JSON.parse(readFileSync(matrixPath, 'utf8'))
+  const expectedClocks = (matrix.transition_deadlines || []).filter((d) => d.status === 'active_transition').length
   const baseEnv = { ...process.env }
   delete baseEnv.SAGE_SOUL_LEDGER_PATH
-  const r0 = spawnSync(process.execPath, [scriptPath, '--check-deadlines-only', '--today', '2026-12-26'], { encoding: 'utf8', env: baseEnv })
-  if (r0.status !== 0) {
-    console.error(`FAIL self-test: real ledger at 2026-12-26 exited ${r0.status}: ${(r0.stderr || '').trim()}`)
-    process.exit(1)
+  const runDeadlines = (extraArgs) => spawnSync(
+    process.execPath,
+    [scriptPath, '--check-deadlines-only', ...extraArgs],
+    { encoding: 'utf8', env: baseEnv },
+  )
+  const assertPass = (label, extraArgs, expectedToday, expectWithinDeadline = false) => {
+    const res = runDeadlines(extraArgs)
+    const out = (res.stdout || '').trim()
+    const err = (res.stderr || '').trim()
+    if (res.status !== 0) {
+      console.error(`FAIL self-test (${label}): exited ${res.status} (expected 0): ${err || out}`)
+      process.exit(1)
+    }
+    if (!out.includes(`today=${expectedToday}`)) {
+      console.error(`FAIL self-test (${label}): stdout missing 'today=${expectedToday}': ${out}`)
+      process.exit(1)
+    }
+    if (!out.includes(`${expectedClocks} transition clocks active`)) {
+      console.error(`FAIL self-test (${label}): stdout missing '${expectedClocks} transition clocks active': ${out}`)
+      process.exit(1)
+    }
+    if (expectWithinDeadline) {
+      if (!out.includes(`today=${expectedToday} <= D-67(${DEADLINE})`)) {
+        console.error(`FAIL self-test (${label}): expected within-deadline D-67 phrasing: ${out}`)
+        process.exit(1)
+      }
+    } else if (out.includes(`today=${expectedToday} <= D-67(${DEADLINE})`)) {
+      console.error(`FAIL self-test (${label}): falsely claimed today=${expectedToday} <= D-67(${DEADLINE}): ${out}`)
+      process.exit(1)
+    }
   }
+  assertPass('space 2026-12-25 within window', ['--today', '2026-12-25'], '2026-12-25', true)
+  assertPass('space 2026-12-26 after D-67 closed', ['--today', '2026-12-26'], '2026-12-26')
+  assertPass('space 2026-12-27 after D-67 closed', ['--today', '2026-12-27'], '2026-12-27')
+  assertPass('equals 2026-12-27 after D-67 closed', ['--today=2026-12-27'], '2026-12-27')
+  assertPass('space 2027-01-15 all transition clocks active', ['--today', '2027-01-15'], '2027-01-15')
+  assertPass('equals 2027-01-15 all transition clocks active', ['--today=2027-01-15'], '2027-01-15')
   const td = mkdtempSync(join(tmpdir(), 'sage-evidence-selftest-'))
   try {
     const negFile = join(td, 'ledger-neg.md')
@@ -135,7 +196,7 @@ if (selfTest) {
   } finally {
     rmSync(td, { recursive: true, force: true })
   }
-  console.log('PASS evidence-sync self-test — --today 2026-12-26 rc=0 (negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1)')
+  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1`)
   process.exit(0)
 }
 
@@ -169,8 +230,11 @@ if (deadlinesOnly) {
     console.error(`evidence deadline clock: FAIL (${failed})`)
     process.exit(1)
   }
+  const d67ClockSummary = TODAY <= DEADLINE
+    ? `today=${TODAY} <= D-67(${DEADLINE})`
+    : `today=${TODAY} > D-67(${DEADLINE}) (D-67 oral-relayed closed)`
   console.log(
-    `evidence deadline clock: PASS — today=${TODAY} <= D-67(${DEADLINE}) · ${transitionCount} transition clocks active · ${soulOralCount} oral-relayed refs tracked`,
+    `evidence deadline clock: PASS — ${d67ClockSummary} · ${transitionCount} transition clocks active · ${soulOralCount} oral-relayed refs tracked`,
   )
   process.exit(0)
 }
