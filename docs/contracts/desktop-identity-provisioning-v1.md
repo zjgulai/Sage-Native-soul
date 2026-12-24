@@ -5,14 +5,14 @@ module: integration
 topic: desktop-identity-provisioning
 status: stable
 created: 2026-12-18
-updated: 2026-12-19
+updated: 2026-12-26
 owner: self
 source: ai
 ---
 
 # 桌面首登静默建档契约 v1
 
-依据 [D-69](../architecture/sage-decisions-native-agenticos-stable.md#d-69)、[D-70](../architecture/sage-decisions-native-agenticos-stable.md#d-70) 与 [D-86](../architecture/sage-decisions-native-agenticos-stable.md#d-86) 第 6、7 条。本文件合并并取代 `Sage/docs/specs/2026-11-25-account-identity-contract.md` 中的身份与首次登录条款，以及 `Sage-2.0/drafts/restricted-deploy/desktop-bearer-contract.md` §8；两份原文件保留作背景，冲突时以本文件为准。
+依据 [D-69](../architecture/sage-decisions-native-agenticos-stable.md#d-69)、[D-70](../architecture/sage-decisions-native-agenticos-stable.md#d-70)、[D-86](../architecture/sage-decisions-native-agenticos-stable.md#d-86) 第 6、7 条与 [D-88.3](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)（`Contract Epoch 1.4`）。本文件合并并取代 `Sage/docs/specs/2026-11-25-account-identity-contract.md` 中的身份与首次登录条款，以及 `Sage-2.0/drafts/restricted-deploy/desktop-bearer-contract.md` §8；两份原文件保留作背景，冲突时以本文件为准。
 
 **边界**：本契约只定义「已验证 IdP 主体如何映射到 Django 用户、个人账户与个人租户」，不授予经营权限；授权、scope 与治理角色分别见桌面 Bearer 契约、D-70 与 D-71。建档 ≠ 授权。
 
@@ -32,11 +32,11 @@ source: ai
 2. **命中**：加载对应 Django user 与个人/激活账户，继续原有请求。
 3. **未命中**：
    a. 先过防滥用闸门：同一 IP 3 次/时、10 次/日；同一设备指纹 2 次/日。超限返回 `429 PROVISIONING_RATE_LIMITED`，不建号。
-   b. 要求 IdP 证明 `email_verified=true`；无已验证 email 时回退 browser-first 引导（`403 desktop-account-not-linked`），不建号。
-   c. 以已验证 email 或手机匹配存量 Django 用户：
+   b. **严格仅限 `email_verified=true` 静默自动建号**；无已验证 email 时回退 browser-first 引导（`403 desktop-account-not-linked`），不建号。OIDC 统一读取标准声明 `phone_number_verified`，并在写边界对 `phone_number` 执行 `+` 前缀 E.164 归一化（`^\+[0-9]{7,20}$`）；手机单轨（仅 `phone_number_verified=true` 而 `email_verified` 非真）一律返回 `403 desktop-account-not-linked`，不得静默建号（`D-88.3 / XREPO-03`）。
+   c. 以已验证 email 匹配存量 Django 用户；唯一已验证 email 命中后，归一化 `phone_number`（`phone_number_verified=true` 时）可作辅助绑定键参与唯一匹配：
       - 唯一匹配：创建 `ExternalIdentity` 并绑定；
       - 零匹配：同事务创建 Django user、个人 `Tenant`、个人 `BillingAccount` 与 `ExternalIdentity`；
-      - 多重匹配、账号已删除或 disabled：fail closed，转人工，不自动合并。
+      - 多重匹配、账号已删除或 disabled：fail closed，转人工，不自动合并（存在 `account_deleted` 永久墓碑时严禁按邮箱复活旧账号）。
    d. 写入审计事件（见 §5）。同事务失败则整体回滚；并发首登以 `(issuer, subject)` 唯一约束与事务锁保证幂等，冲突后重读已有映射。
 4. **不得**用显示名、tenant domain、group claim、头像或设备 ID 绑定；**不得**凭相同邮箱自动合并账户。重复账号的合并只允许人工执行并留审计。
 5. 建档成功后本次请求按正常鉴权继续，但仍需满足目标端点自身 scope、账户上下文与角色校验。
@@ -53,8 +53,10 @@ source: ai
 | App 登出 | 撤销 refresh token；清空 main vault；清空运行时授权与投影读账本 |
 | 官网登出 | 清 Django session；登出 Logto；清除相关 cookie |
 | 改密/撤销 | 撤销 refresh token；使旧 session 与旧 authority snapshot 失效 |
-| 账号删除 | 删除 Logto user；撤销会话与 token；删除 `ExternalIdentity`；按法务规则处理 Django 计费数据；本地数据不回收 |
+| 账号删除 | 在删除 `ExternalIdentity` 之前写入永久 `account_deleted` 墓碑并调用 `revoke_all_user_desktop_tokens(user, reason="account_deleted")`；再删 `LoginIdentity`/`ExternalIdentity`、停用成员与用户、删除 Logto user/session；按法务规则处理 Django 计费数据；本地数据不回收 |
 | Logto 用户删除 | 下次请求无映射 → fail closed；不得按邮箱复活旧账号 |
+
+**账号注销永久墓碑（`D-88.3 / XREPO-15`）**：账号注销强制顺序为 `write_permanent_account_deleted_tombstone` → `revoke_all_user_desktop_tokens(reason="account_deleted") BEFORE deleting ExternalIdentity` → 删除身份/停用成员与用户 → 删除 Logto 用户与会话 → Sanbao 清理本地 vault、Credits 缓存、pending queue 与会话残留（并封堵 `refreshToken===null` 的 24h 离线主权旁路）。墓碑记录 `reason="account_deleted"`、`permanent=true`、`ignores_iat=true`、`auth_error_http=401`、`auth_error_code="desktop-token-revoked"`、`auth_error_reason="account_deleted"`；鉴权一旦命中墓碑，**无视 JWT `iat` 与 `revoked_before` 截止比较**一律拒绝为 `401 desktop-token-revoked` 并携带机器可读 `reason: "account_deleted"`，且严禁进入 D-69 静默建档分支（彻底封堵幽灵复活）。机器 Schema 见 [sage-identity-provisioning-v1.schema.json](schemas/sage-identity-provisioning-v1.schema.json) `$defs.AccountDeletionTombstone`。
 
 删除传播覆盖：Django session、`ExternalIdentity`、Logto session/token、官网缓存、审计索引。App 本地 `$SAGE_ROOT` 不在云端删除射程，须在产品文案说明。
 
@@ -95,7 +97,8 @@ source: ai
 |---|---|
 | Logto discovery / JWKS 不可达 | 登录与受保护 API fail closed；不得用缓存 assertion 执行写入 |
 | ID token 校验失败 | 登录失败；具名错误码；不建 session、不建映射 |
-| `(issuer, subject)` 无映射且无已验证 email | `403 desktop-account-not-linked`，返回 browser-first 引导 |
+| `(issuer, subject)` 无映射且无已验证 email | `403 desktop-account-not-linked`，返回 browser-first 引导（即使 `phone_number_verified=true` 亦不得手机单轨建号） |
+| 命中 `account_deleted` 永久墓碑 | `401 desktop-token-revoked`，返回机器可读 `reason: "account_deleted"`；无视 `iat` 永拒幽灵复活 |
 | 同一 `(issuer, subject)` 多重映射 | `403 desktop-account-ambiguous`；转人工；不自动选一个 |
 | 账号 disabled / 删除中 | `403 desktop-account-disabled`；清理本地会话 |
 | 防滥用阈值超限 | `429 PROVISIONING_RATE_LIMITED`；不建号 |
@@ -119,7 +122,8 @@ source: ai
 3. 防滥用：IP 3/时、10/日与设备 2/日触发 `429 PROVISIONING_RATE_LIMITED`。
 4. 唯一邮箱匹配存量用户：绑定而不新建；多重匹配/disabled/删除中 fail closed，不自动合并。
 5. 审计字段闭表与哈希脱敏；不出现原始 subject/email/token。
-6. 删除传播覆盖 `ExternalIdentity`、session、token 与缓存。
-7. 客户端读取共享契约的 consumer test 在 `SAGE_CONTRACTS_DIR` 存在时通过，单仓检出可见 skip。
+6. 删除传播覆盖 `ExternalIdentity`、session、token 与缓存；注销先写 `account_deleted` 永久墓碑并在删 `ExternalIdentity` 前吊销全部桌面令牌；注销后旧 JWT 与刷新换出的新 `iat` JWT 均 `401 desktop-token-revoked` + `reason="account_deleted"` 且不复活新号。
+7. 手机单轨 `phone_number_verified=true` 且 `email_verified=false` 首次登录必须 `403 desktop-account-not-linked`；旧非标准 `phone_verified` 声明被 Schema 拒绝；`+`/无 `+` 手机归一化后仍仅作已验证邮箱下的辅助键。
+8. 客户端读取共享契约的 consumer test 在 `SAGE_CONTRACTS_DIR` 存在时通过，单仓检出可见 skip。
 
 **当前实现状态（2026-12-18）**：Store `desktop_auth.py` 仍只在映射存在时放行，缺失即 `desktop-account-not-linked`；`PROVISIONING_RATE_LIMITED` 尚未实现。本契约为目标态，不代表已上线。

@@ -8,10 +8,10 @@
   "metadata": {
     "status": "stable",
     "created": "2026-12-18",
-    "updated": "2026-12-21",
+    "updated": "2026-12-26",
     "owner": "Sage 接口 owner 周健 / Store 平台接口主责 共签（D-68 / D-86 #19 / D-87.4；严禁独立验收人兼任）",
-    "decisions": ["D-68", "D-69", "D-70", "D-71", "D-74", "D-85", "D-86", "D-87"],
-    "source_of_truth": "本文件；散文契约 drafts/restricted-deploy/desktop-bearer-contract.md 与 docs/specs/2026-11-25-account-identity-contract.md 仅作背景，冲突以本文件为准。",
+    "decisions": ["D-68", "D-69", "D-70", "D-71", "D-74", "D-85", "D-86", "D-87", "D-88"],
+    "source_of_truth": "本文件；仓外历史散文（Sage-2.0/drafts/restricted-deploy/desktop-bearer-contract.md 与 Sage/docs/specs/2026-11-25-account-identity-contract.md）仅作背景，冲突以本文件为准。",
     "evidence_boundary": "静态契约。不含运行证据；当前实现落差见各端点 scope_status 与 implementation。"
   },
   "transport": {
@@ -635,7 +635,7 @@
     {"code": "HOST_VERSION_UNSUPPORTED", "http": 426, "envelopes": ["error", "refused"], "when": "X-Sage-Desktop-Version 低于兼容矩阵最低允许版本，须升级桌面宿主。"},
     {"code": "TERMS_VERSION_MISMATCH", "http": 409, "envelopes": ["error", "refused"], "when": "下单或购点提交的购买条款版本键与当前冻结条款（purchase-2026-12）不一致。"},
     {"code": "SEPARATION_OF_DUTIES_VIOLATION", "http": 409, "envelopes": ["error"], "when": "三权分离评审中提交人、独立验证人与发布决断人存在同人兼任。"},
-    {"code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED", "http": 409, "envelopes": ["error"], "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门。"},
+    {"code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED", "http": 409, "envelopes": ["error"], "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门。", "code_class": "governance_gate", "semantic_class": "governance_gate_block"},
     {"code": "operation-step-not-retryable", "http": 409, "envelopes": ["refused"], "when": "操作步骤非 failed 或 retryable_single_step=false，禁止重试。"},
     {"code": "operation-reconcile-not-required", "http": 409, "envelopes": ["refused"], "when": "操作无 unknown_timeout 步骤，无需执行对账。"},
     {"code": "operation-reconcile-inconclusive", "http": 409, "envelopes": ["refused"], "when": "对账后外部连接器仍处 unavailable/unknown_timeout，禁止冒进重试。"}
@@ -662,43 +662,32 @@
     "ErrorEnvelope": {
       "type": "object",
       "required": ["error"],
+      "additionalProperties": false,
       "properties": {
         "error": {
           "type": "object",
           "required": ["code"],
+          "additionalProperties": false,
           "properties": {
-            "code": {
-              "type": "string"
-            },
-            "message": {
-              "type": "string"
-            }
+            "code": {"type": "string"},
+            "message": {"type": "string"},
+            "field": {"type": "string"},
+            "reason_code": {"type": "string"},
+            "reason": {"type": "string"}
           }
         },
-        "request_id": {
-          "type": "string"
-        }
+        "request_id": {"type": "string"}
       }
     },
     "Scope": {
       "type": "object",
       "required": ["name", "purpose", "status"],
+      "additionalProperties": false,
       "properties": {
-        "name": {
-          "type": "string"
-        },
-        "purpose": {
-          "type": "string"
-        },
-        "status": {
-          "enum": ["issued", "decided-not-issued"]
-        },
-        "target_decisions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
+        "name": {"type": "string"},
+        "purpose": {"type": "string"},
+        "status": {"enum": ["issued", "decided-not-issued"]},
+        "target_decisions": {"type": "array", "items": {"type": "string"}}
       }
     },
     "Endpoint": {
@@ -749,7 +738,14 @@
           "type": "string"
         },
         "implementation": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "current": {"type": "string"},
+            "decision": {"type": "string"},
+            "required_until_implemented": {"type": "array", "items": {"type": "string"}},
+            "required_until_issued": {"type": "array", "items": {"type": "string"}}
+          },
+          "additionalProperties": false
         },
         "refusal_codes": {
           "type": "array",
@@ -757,27 +753,22 @@
             "type": "string"
           }
         }
-      }
+      },
+      "additionalProperties": false
     },
     "RefusalCode": {
       "type": "object",
       "required": ["code", "envelopes", "when"],
+      "additionalProperties": false,
       "properties": {
-        "code": {
-          "type": "string"
-        },
-        "http": {
-          "type": "integer"
-        },
-        "envelopes": {
-          "type": "array",
-          "items": {
-            "enum": ["refused", "error"]
-          }
-        },
-        "when": {
-          "type": "string"
-        }
+        "code": {"type": "string"},
+        "http": {"type": "integer"},
+        "envelopes": {"type": "array", "items": {"enum": ["refused", "error"]}},
+        "when": {"type": "string"},
+        "code_class": {"type": "string"},
+        "semantic_class": {"type": "string"},
+        "seller_title": {"type": "string"},
+        "seller_guidance": {"type": "string"}
       }
     }
   }

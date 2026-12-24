@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:deeplink-uri:v1",
+  "title": "Sage Deeplink URI Contract v1 (XREPO-11)",
+  "description": "精简锁定唯一合法的 Sage 自定义协议 `sage://store/access-plan?code=<plan_code>`：单 code 参数、RFC3986 百分号编码、URI 总长 ≤256 字符；显式拒绝 `sage://workflows/*` 等一切遗留/未知路由；解析失败无任何副作用（不落盘、不挂载、不发起网络请求）。",
+  "contract_version": "1.4",
+  "metadata": {
+    "updated": "2026-12-26",
+    "decisions": ["D-68", "D-74", "D-88", "XREPO-11"],
+    "source_of_truth": "docs/contracts/schemas/sage-deeplink-uri-v1.schema.json",
+    "max_uri_length": 256,
+    "allowed_route_pattern": "^sage://store/access-plan\\?code=AP-\\d{8}-[A-Z0-9]{4,8}$",
+    "forbidden_route_prefixes": ["sage://workflows/", "sage://store/workflows/", "sage://workflow/"],
+    "percent_encoding": "RFC3986",
+    "allowed_query_parameters": ["code"],
+    "failure_mode": "reject_without_side_effects"
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/StoreAccessPlanDeeplink"},
+    {"$ref": "#/$defs/DeeplinkIntakeResult"},
+    {"$ref": "#/$defs/DeeplinkRejection"}
+  ],
+  "$defs": {
+    "PlanCode": {
+      "type": "string",
+      "pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$"
+    },
+    "StoreAccessPlanDeeplink": {
+      "type": "object",
+      "required": ["raw_uri", "scheme", "host", "path", "query"],
+      "properties": {
+        "raw_uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^sage://store/access-plan\\?code=AP-\\d{8}-[A-Z0-9]{4,8}$"
+        },
+        "scheme": {"const": "sage"},
+        "host": {"const": "store"},
+        "path": {"const": "/access-plan"},
+        "query": {
+          "type": "object",
+          "required": ["code"],
+          "properties": {
+            "code": {"$ref": "#/$defs/PlanCode"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "DeeplinkIntakeResult": {
+      "type": "object",
+      "required": ["accepted", "raw_uri", "plan_code", "length"],
+      "properties": {
+        "accepted": {"const": true},
+        "raw_uri": {"type": "string", "maxLength": 256},
+        "plan_code": {"$ref": "#/$defs/PlanCode"},
+        "length": {"type": "integer", "minimum": 1, "maximum": 256},
+        "side_effects": {"const": "intake_ticket_only"}
+      },
+      "additionalProperties": false
+    },
+    "DeeplinkRejection": {
+      "type": "object",
+      "required": ["accepted", "reason_code", "side_effects"],
+      "properties": {
+        "accepted": {"const": false},
+        "raw_uri": {"type": "string", "maxLength": 2048},
+        "reason_code": {
+          "enum": [
+            "unsupported_scheme",
+            "unsupported_host",
+            "unsupported_route",
+            "forbidden_legacy_workflows_route",
+            "plan_code_invalid",
+            "uri_too_long",
+            "query_parameter_forbidden",
+            "malformed_uri"
+          ]
+        },
+        "side_effects": {"const": "none"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -19,10 +19,10 @@
       "const": "sage-capability-trace-manifest-v1"
     },
     "contract_version": {
-      "const": "1.3"
+      "const": "1.4"
     },
     "contract_epoch": {
-      "const": "1.3"
+      "const": "1.4"
     },
     "updated_at": {
       "type": "string",
@@ -32,7 +32,146 @@
       "const": 108
     },
     "d04_05_rule_coverage": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleset_contract",
+        "ruleset_contract_version",
+        "contract_rule_count",
+        "cloud_serializer",
+        "desktop_static_gate",
+        "desktop_runtime_full_24_coverage",
+        "build_residue_excluded"
+      ],
+      "properties": {
+        "ruleset_contract": {
+          "type": "string"
+        },
+        "ruleset_contract_version": {
+          "type": "string"
+        },
+        "contract_rule_count": {
+          "type": "integer"
+        },
+        "cloud_serializer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repo",
+            "file",
+            "symbol",
+            "rule_count",
+            "hard_strip_rule_count",
+            "ui_warning_rule_ids",
+            "blocked_expected_matches",
+            "clean_matches"
+          ],
+          "properties": {
+            "repo": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "rule_count": {
+              "type": "integer"
+            },
+            "hard_strip_rule_count": {
+              "type": "integer"
+            },
+            "ui_warning_rule_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_expected_matches": {
+              "type": "string"
+            },
+            "clean_matches": {
+              "type": "string"
+            }
+          }
+        },
+        "desktop_static_gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repo",
+            "file",
+            "symbol",
+            "rule_count",
+            "regex_flags",
+            "missing_rule_ids",
+            "blocked_expected_matches",
+            "blocked_any_matches",
+            "clean_matches",
+            "snapshot_date",
+            "snapshot_source_commit"
+          ],
+          "properties": {
+            "repo": {
+              "type": "string"
+            },
+            "file": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "rule_count": {
+              "type": "integer"
+            },
+            "regex_flags": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "u": {
+                  "type": "integer"
+                },
+                "iu": {
+                  "type": "integer"
+                }
+              }
+            },
+            "missing_rule_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_expected_matches": {
+              "type": "string"
+            },
+            "blocked_any_matches": {
+              "type": "string"
+            },
+            "clean_matches": {
+              "type": "string"
+            },
+            "snapshot_date": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "snapshot_source_commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "overlap_note": {
+              "type": "string"
+            }
+          }
+        },
+        "desktop_runtime_full_24_coverage": {
+          "type": "boolean"
+        },
+        "build_residue_excluded": {
+          "type": "string"
+        }
+      }
     },
     "entries": {
       "type": "array",
@@ -283,5 +422,6 @@
         }
       }
     }
-  }
+  },
+  "contract_version": "1.4"
 }

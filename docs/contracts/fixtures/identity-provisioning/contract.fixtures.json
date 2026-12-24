@@ -1,7 +1,7 @@
 {
   "contract": "sage-identity-provisioning-v1",
-  "contract_version": "1.2",
-  "notice": "D-69 桌面首登静默建档与防滥用限流合成黄金夹具（含 F5 已绑定稳态读豁免与 429 Retry-After 强校验）。",
+  "contract_version": "1.4",
+  "notice": "D-69 / D-88 桌面首登静默建档（email-only）、标准 phone_number_verified + E.164 辅助绑定、防滥用限流与账号注销永久 account_deleted 墓碑黄金夹具。",
   "valid_cases": [
     {
       "id": "prov-linked-steady-read-exempt-f5",
@@ -14,7 +14,7 @@
           "email": "member@example.test",
           "email_verified": true,
           "phone_number": null,
-          "phone_verified": false
+          "phone_number_verified": false
         },
         "context": {
           "already_linked": true,
@@ -45,7 +45,7 @@
           "email": "new.seller@example.test",
           "email_verified": true,
           "phone_number": null,
-          "phone_verified": false
+          "phone_number_verified": false
         },
         "context": {
           "already_linked": false,
@@ -76,7 +76,7 @@
           "email": "unverified@example.test",
           "email_verified": false,
           "phone_number": null,
-          "phone_verified": false
+          "phone_number_verified": false
         },
         "context": {
           "already_linked": false,
@@ -107,7 +107,7 @@
           "email": "burst@example.test",
           "email_verified": true,
           "phone_number": null,
-          "phone_verified": false
+          "phone_number_verified": false
         },
         "context": {
           "already_linked": false,
@@ -126,19 +126,305 @@
           "created_personal_account": false
         }
       }
+    },
+    {
+      "id": "prov-email-verified-phone-e164-auxiliary-link",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-email-verified-phone-e164-auxiliary-link",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-xiliary-link",
+          "email": "aux@example.test",
+          "email_verified": true,
+          "phone_number": "+8613800138000",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": true,
+          "client_ip_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "device_fingerprint_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "ip_hour_count": 1,
+          "ip_day_count": 1,
+          "device_day_count": 1
+        },
+        "outcome": {
+          "decision": "allow_existing",
+          "http_status": 200,
+          "error_code": null,
+          "retry_after_seconds": null,
+          "consumes_quota": false,
+          "created_personal_account": false
+        }
+      }
+    },
+    {
+      "id": "prov-phone-only-verified-browser-first-403",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-phone-only-verified-browser-first-403",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-er-first-403",
+          "email": null,
+          "email_verified": false,
+          "phone_number": "+8613800138001",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "device_fingerprint_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "ip_hour_count": 1,
+          "ip_day_count": 1,
+          "device_day_count": 1
+        },
+        "outcome": {
+          "decision": "fallback_browser_first",
+          "http_status": 403,
+          "error_code": "desktop-account-not-linked",
+          "retry_after_seconds": null,
+          "consumes_quota": true,
+          "created_personal_account": false
+        }
+      }
+    },
+    {
+      "id": "prov-email-verified-unverified-phone-provision-personal",
+      "record": {
+        "schema_version": "1.0",
+        "case_id": "prov-email-verified-unverified-phone-provision-personal",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-ion-personal",
+          "email": "seller2@example.test",
+          "email_verified": true,
+          "phone_number": null,
+          "phone_number_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "device_fingerprint_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "ip_hour_count": 1,
+          "ip_day_count": 1,
+          "device_day_count": 1
+        },
+        "outcome": {
+          "decision": "provision_personal",
+          "http_status": 200,
+          "error_code": null,
+          "retry_after_seconds": null,
+          "consumes_quota": true,
+          "created_personal_account": true
+        }
+      }
+    },
+    {
+      "id": "prov-account-deleted-permanent-tombstone",
+      "record": {
+        "schema_version": "1.0",
+        "record_type": "account_deleted_tombstone",
+        "user_id": "user-erased-001",
+        "reason": "account_deleted",
+        "permanent": true,
+        "revoke_before_identity_delete": true,
+        "ignores_iat": true,
+        "auth_error_http": 401,
+        "auth_error_code": "desktop-token-revoked",
+        "auth_error_reason": "account_deleted",
+        "duplicate_provisioning_forbidden": true,
+        "revoked_tokens_count": 3,
+        "created_at": "2026-12-26T00:00:00Z"
+      }
     }
   ],
   "invalid_cases": [
     {
       "id": "invalid-linked-read-consuming-quota",
       "base": "prov-linked-steady-read-exempt-f5",
-      "mutations": [{"op": "set", "path": ["outcome", "consumes_quota"], "value": true}],
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "consumes_quota"
+          ],
+          "value": true
+        }
+      ],
       "expect": "fail"
     },
     {
       "id": "invalid-429-missing-retry-after",
       "base": "prov-ip-hourly-limit-429-retry-after",
-      "mutations": [{"op": "set", "path": ["outcome", "retry_after_seconds"], "value": null}],
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "retry_after_seconds"
+          ],
+          "value": null
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-legacy-phone-verified-claim",
+      "base": "prov-linked-steady-read-exempt-f5",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": [
+            "claims",
+            "phone_number_verified"
+          ]
+        },
+        {
+          "op": "set",
+          "path": [
+            "claims",
+            "phone_verified"
+          ],
+          "value": false
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-phone-only-silent-provision-forbidden",
+      "base": "prov-phone-only-verified-browser-first-403",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "decision"
+          ],
+          "value": "provision_personal"
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "http_status"
+          ],
+          "value": 200
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "error_code"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "created_personal_account"
+          ],
+          "value": true
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-unverified-email-silent-provision-forbidden",
+      "base": "prov-unverified-contact-browser-first-fallback",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "decision"
+          ],
+          "value": "provision_personal"
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "http_status"
+          ],
+          "value": 200
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "error_code"
+          ],
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": [
+            "outcome",
+            "created_personal_account"
+          ],
+          "value": true
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-tombstone-not-permanent",
+      "base": "prov-account-deleted-permanent-tombstone",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "permanent"
+          ],
+          "value": false
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-tombstone-revoke-after-delete",
+      "base": "prov-account-deleted-permanent-tombstone",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "revoke_before_identity_delete"
+          ],
+          "value": false
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-tombstone-wrong-auth-error-reason",
+      "base": "prov-account-deleted-permanent-tombstone",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "auth_error_code"
+          ],
+          "value": "desktop-account-not-linked"
+        }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-phone-number-missing-plus-e164",
+      "base": "prov-email-verified-phone-e164-auxiliary-link",
+      "mutations": [
+        {
+          "op": "set",
+          "path": [
+            "claims",
+            "phone_number"
+          ],
+          "value": "8613800138000"
+        }
+      ],
       "expect": "fail"
     }
   ]

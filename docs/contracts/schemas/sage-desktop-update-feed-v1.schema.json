@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:desktop-update-feed:v1",
+  "title": "Sage Desktop Update Feed (`latest-mac.json`) Dual-Artifact Contract v1 (XREPO-07)",
+  "description": "锁定桌面自动更新源 latest-mac.json 的双制品（zip + dmg）完整性字段、64 位小写 SHA-256、大小字段、缓存语义与最多 3 跳安全重定向约定；缺失或截断校验和必须 fail-closed 拒绝，页面不得隐藏缺失校验和。",
+  "contract_version": "1.4",
+  "metadata": {
+    "updated": "2026-12-26",
+    "decisions": ["D-68", "D-88", "XREPO-07"],
+    "source_of_truth": "docs/contracts/schemas/sage-desktop-update-feed-v1.schema.json",
+    "dual_artifacts": ["zip", "dmg"],
+    "checksum_format": "^[0-9a-f]{64}$",
+    "missing_checksum_behavior": "fail_closed_reject_never_hide_checksum",
+    "signature_alg_correction": "latest-mac.json checksum is SHA-256 over artifacts; AccessPlan signature is HMAC-SHA256 (not Ed25519); .sagepack uses Ed25519"
+  },
+  "cache_policy": {
+    "latest_mac_json_cache_control": "no-cache, no-store, must-revalidate",
+    "releases_302_cache_control": "no-cache",
+    "artifacts_cache_control": "public, max-age=31536000, immutable",
+    "nginx_location_add_header_warning": "location-level add_header overrides inherited server-level security headers; extend map instead"
+  },
+  "redirect_policy": {
+    "max_hops": 3,
+    "https_only": true,
+    "revalidate_url_each_hop": true,
+    "ssrf_validation_each_hop": true,
+    "reject_https_to_http_downgrade": true,
+    "forbid_embedded_credentials": true,
+    "failure_behavior": "fail_closed_no_install_from_unvalidated_redirect"
+  },
+  "type": "object",
+  "required": [
+    "currentRelease",
+    "releases",
+    "url",
+    "name",
+    "version",
+    "notes",
+    "pub_date",
+    "sha256",
+    "dmg_url",
+    "dmg_sha256",
+    "dmg_size_mb"
+  ],
+  "properties": {
+    "currentRelease": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 128},
+    "notes": {"type": "string", "maxLength": 4000},
+    "pub_date": {"type": "string", "format": "date-time"},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dmg_url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "dmg_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dmg_size_mb": {"type": "number", "exclusiveMinimum": 0},
+    "releases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/UpdateReleaseEntry"}
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "UpdateArtifact": {
+      "type": "object",
+      "required": ["version", "pub_date", "notes", "name", "url", "sha256"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "pub_date": {"type": "string", "format": "date-time"},
+        "notes": {"type": "string", "maxLength": 4000},
+        "name": {"type": "string", "minLength": 1, "maxLength": 128},
+        "url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "dmg_url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+        "dmg_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "dmg_size_mb": {"type": "number", "exclusiveMinimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "UpdateReleaseEntry": {
+      "type": "object",
+      "required": ["version", "updateTo"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "updateTo": {"$ref": "#/$defs/UpdateArtifact"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

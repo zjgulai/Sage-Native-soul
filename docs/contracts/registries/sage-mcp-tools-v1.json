@@ -1,0 +1,253 @@
+{
+  "contract": "sage-mcp-tools-v1",
+  "contract_version": "1.4",
+  "updated_at": "2026-12-26",
+  "decision_refs": ["D-88", "XREPO-17"],
+  "total_tools": 11,
+  "enabled_tools": 10,
+  "stub_tools": ["sage_provide_input"],
+  "transport": {
+    "protocol": "jsonrpc-2.0",
+    "endpoint": "/mcp/v1",
+    "auth": "store-mcp-api-key",
+    "tools_list_hides_stubs_by_default": true
+  },
+  "tools": [
+    {
+      "name": "sage_search",
+      "title": "sage_search",
+      "description": "找当前 Key 可用的工作流；include_market 为 true 时列出全市场工作流。返回编号、名称、结果单位、单价、状态和是否可用。",
+      "read_only": true,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": [],
+        "properties": {
+          "query": {"type": "string", "description": "关键词，可选"},
+          "scene": {"type": "string", "description": "场景，可选"},
+          "include_market": {"type": "boolean", "description": "是否列出全市场，默认 false"},
+          "lang": {"type": "string", "description": "返回语言，zh 或 en"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": true,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": true
+    },
+    {
+      "name": "sage_describe",
+      "title": "sage_describe",
+      "description": "读一个工作流的输入要求、交付物、结果单位、不收费情形和申诉规则。",
+      "read_only": true,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["workflow"],
+        "properties": {
+          "workflow": {"type": "string", "description": "工作流编号，例如 content-review"},
+          "lang": {"type": "string", "description": "返回语言，zh 或 en"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": true,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": true
+    },
+    {
+      "name": "sage_upload",
+      "title": "sage_upload",
+      "description": "上传一张图片（png、jpg、webp；输入图单张小于 20 MB，申诉附图单张不超过 5 MB），返回文件编号。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["filename", "content_base64"],
+        "properties": {
+          "filename": {"type": "string", "description": "文件名"},
+          "content_base64": {"type": "string", "description": "图片 base64 内容"},
+          "purpose": {"type": "string", "description": "input 或 appeal"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": false
+    },
+    {
+      "name": "sage_quote",
+      "title": "sage_quote",
+      "description": "运行前报价：返回报价编号、预计消耗、上限和有效期；超出单次上限时返回网页确认链接。必须把费用告诉用户并得到同意。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["workflow", "inputs"],
+        "properties": {
+          "workflow": {"type": "string", "description": "工作流编号"},
+          "inputs": {"type": "object", "description": "按 sage_describe 的输入要求填写"},
+          "file_ids": {"type": "array", "description": "sage_upload 返回的文件编号，1–20 个"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": true
+    },
+    {
+      "name": "sage_run",
+      "title": "sage_run",
+      "description": "按报价发起运行。同一幂等键 24 小时内重复调用返回同一运行。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["quote_id", "idempotency_key"],
+        "properties": {
+          "quote_id": {"type": "string", "description": "报价编号"},
+          "idempotency_key": {"type": "string", "description": "幂等键（24 小时窗口）"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": true,
+      "idempotent": true,
+      "idempotency_window_hours": 24,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": true
+    },
+    {
+      "name": "sage_provide_input",
+      "title": "sage_provide_input",
+      "description": "运行需要补充输入时（NEED_INPUT），提交用户的回答后继续运行。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["run_id", "answers"],
+        "properties": {
+          "run_id": {"type": "string", "description": "运行编号"},
+          "answers": {"type": "object", "description": "用户补充回答"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": true,
+      "stub_note": "Store 当前恒抛 ToolError('INPUT_NOT_NEEDED') 空桩；保留登记用于 11 工具目录对齐，默认从 tools/list 隐藏，禁止在界面宣传可用。",
+      "hidden_from_default_tools_list": true,
+      "enabled_in_sanbao": false
+    },
+    {
+      "name": "sage_get_run",
+      "title": "sage_get_run",
+      "description": "查运行状态，取交付物、实际扣的 credits 和申诉截止时间。",
+      "read_only": true,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["run_id"],
+        "properties": {
+          "run_id": {"type": "string", "description": "运行编号"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": true,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": true
+    },
+    {
+      "name": "sage_accept",
+      "title": "sage_accept",
+      "description": "用户确认验收，提前结束申诉期。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["run_id"],
+        "properties": {
+          "run_id": {"type": "string", "description": "运行编号"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": false
+    },
+    {
+      "name": "sage_appeal",
+      "title": "sage_appeal",
+      "description": "对交付结果提交申诉。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": ["run_id", "reason"],
+        "properties": {
+          "run_id": {"type": "string", "description": "运行编号"},
+          "units": {"type": "array", "description": "申诉的单位范围"},
+          "item": {"type": "string", "description": "结果定义条目"},
+          "reason": {"type": "string", "description": "申诉理由"},
+          "file_ids": {"type": "array", "description": "申诉附图，最多 5 张"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": false
+    },
+    {
+      "name": "sage_balance",
+      "title": "sage_balance",
+      "description": "查账户可用 credits、账户本月总预算、这把 Key 的本月预算和单次上限。",
+      "read_only": true,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": [],
+        "properties": {}
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": true,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": false
+    },
+    {
+      "name": "sage_ad_diagnosis",
+      "title": "sage_ad_diagnosis",
+      "description": "广告诊断工作流：支持报价并通过 sage_run 运行，产出问题清单与只读调整建议（不直接改出价或预算）。",
+      "read_only": false,
+      "required_scope": "store.mcp",
+      "auth": "store-mcp-api-key",
+      "input_schema_summary": {
+        "required": [],
+        "properties": {
+          "account_ref": {"type": "string", "description": "广告账户或店铺标识，可选"},
+          "objective": {"type": "string", "description": "诊断目标，可选；最多 500 字"},
+          "lang": {"type": "string", "description": "返回语言，zh 或 en"}
+        }
+      },
+      "error_envelope": {"protocol": "jsonrpc-2.0", "error_fields": ["code", "message", "data"], "tool_error_passthrough": true},
+      "long_running": false,
+      "idempotent": false,
+      "stub": false,
+      "hidden_from_default_tools_list": false,
+      "enabled_in_sanbao": false
+    }
+  ]
+}

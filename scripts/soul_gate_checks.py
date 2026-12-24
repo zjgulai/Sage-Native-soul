@@ -128,9 +128,9 @@ def gate_1_contracts_pin(root: Path) -> tuple[list[str], str]:
         errors.append(f"check-contracts.mjs --self-test failed (rc={proc.returncode}): {combined.strip()[-600:]}")
     if f"{expected_contracts} pinned files verified" not in combined:
         errors.append(f"check-contracts.mjs did not confirm '{expected_contracts} pinned files verified'")
-    if "8/8 tamper probes intercepted" not in combined:
-        errors.append("check-contracts.mjs did not confirm '8/8 tamper probes intercepted'")
-    return (errors, f"{expected_contracts}/{expected_contracts} pinned SHA-256 contracts + {expected_schemas} schemas + 8/8 tamper probes PASS")
+    if "9/9 tamper probes intercepted" not in combined:
+        errors.append("check-contracts.mjs did not confirm '9/9 tamper probes intercepted'")
+    return (errors, f"{expected_contracts}/{expected_contracts} pinned SHA-256 contracts + {expected_schemas} schemas + 9/9 tamper probes PASS")
 
 
 def gate_2_hermetic_idempotency(root: Path) -> tuple[list[str], str]:

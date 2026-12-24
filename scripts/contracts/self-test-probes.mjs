@@ -1,5 +1,5 @@
 /**
- * 8 in-memory tamper probe self-tests (SOUL-15 split from check-contracts.mjs).
+ * 9 in-memory tamper probe self-tests (SOUL-15 split from check-contracts.mjs).
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,6 +20,7 @@ export function runSelfTestProbes(ctx) {
 
   // Probe 1: contracts-pin.json SHA-256 tamper
   const pin = readJson(CONTRACTS_PIN)
+  assert(pin.contract_epoch === '1.4' && pin.contracts.length === 44, 'probe 1: pin must lock Epoch 1.4 with 44 contracts')
   const tamperedHash = (pin.contracts[0].sha256[0] === 'a' ? 'b' : 'a') + pin.contracts[0].sha256.slice(1)
   const realHash = sha256Hex(readFileSync(join(ctx.root, pin.contracts[0].file)))
   assert(tamperedHash !== realHash, 'probe 1 failed to detect pin tamper')
@@ -69,6 +70,45 @@ print(json.dumps({'p3': p3_caught, 'p4': p4_caught, 'p5': p5_caught}))
   assert(pyRes.p5 === true, 'probe 5 failed to reject fabricated output on INDETERMINATE_MISSING_INPUT')
   caught += 3
 
+  // Probe 3b: Epoch 1.4 cross-boundary schemas reject tampered trust/route/digest fields
+  const pyEpoch14 = String.raw`
+import copy, json, sys
+from jsonschema import Draft202012Validator
+artifact_s, feed_s, deeplink_s, ingress_s, idp_s, os_s = [json.load(open(p, encoding='utf-8')) for p in sys.argv[1:7]]
+hex64, sig = 'a' * 64, 'b' * 128
+bad = 0
+manifest = {"format":"sage.sagepack.v1","bundle_id":"kb.sample-pack","bundle_version":"1.0.0","artifact_kind":"knowledge_base","bundle_sha256":hex64,"files":[{"path":"docs/readme.md","sha256":hex64,"size_bytes":1}],"signature":{"signature_alg":"ed25519","key_id":"sage-official-2026","signature_hex":sig},"created_at":"2026-12-26T00:00:00Z"}
+m = copy.deepcopy(manifest); m['pinnedPublicKeyPem'] = 'x'
+bad += int(bool(list(Draft202012Validator(artifact_s).iter_errors(m))))
+feed = {"currentRelease":"0.3.1","releases":[],"url":"https://e/x.zip","name":"x","version":"0.3.1","notes":"","pub_date":"2026-12-26T00:00:00Z","sha256":hex64,"dmg_url":"https://e/x.dmg","dmg_sha256":hex64,"dmg_size_mb":1}
+feed['releases'] = [{"version":"0.3.1","updateTo":{"version":"0.3.1","pub_date":"2026-12-26T00:00:00Z","notes":"","name":"x","url":"https://e/x.zip","sha256":hex64,"dmg_url":"https://e/x.dmg","dmg_sha256":hex64,"dmg_size_mb":1}}]
+m = copy.deepcopy(feed); m['dmg_sha256'] = 'a' * 63
+bad += int(bool(list(Draft202012Validator(feed_s).iter_errors(m))))
+dl = {"raw_uri":"sage://store/access-plan?code=AP-20261226-AB12","scheme":"sage","host":"store","path":"/access-plan","query":{"code":"AP-20261226-AB12"}}
+m = copy.deepcopy(dl); m['raw_uri'] = 'sage://workflows/watch-tower'; m['path'] = '/watch-tower'
+bad += int(bool(list(Draft202012Validator(deeplink_s).iter_errors(m))))
+ingress = {"contract":"sage-ingress-routing-contract-v1","contract_version":"1.4","updated_at":"2026-12-26","deployment_agnostic":True,"host_classes":[{"id":i,"purpose":"x"} for i in ["well_known","oauth","mcp","desktop_api","store_api","install","releases","store"]],"required_routes":[{"route_id":f"r{i}","path_pattern":"/x","methods":["GET"],"host_class":"store"} for i in range(8)],"authorization_boundary":{"default_action":"strip","restore_paths":["/api/desktop/","/mcp/v1"],"strip_for_static_and_releases":True,"cookies_not_accepted_for_desktop_bearer":True,"internal_official_isolation":"basic_auth_plus_oidc_staff_only"},"log_redaction":{"access_log_format":"sage_no_query","strip_query_string":True,"strip_authorization_header":True,"redact_query_keys":["code"]},"cache_policy":{"latest_mac_json_no_cache":True,"releases_302_no_cache":True,"releases_artifacts_immutable":True,"well_known_no_cache":True,"forbid_location_level_add_header_override":True},"cors_policy":{"options_preflight_paths":["/mcp/v1","/mcp/v1/"],"allowed_methods":["GET"],"allowed_headers":["X"],"max_age_seconds":1},"egress_policy":{"arbitrary_https_oauth_discovery_forbidden":True,"ssrf_protection":True}}
+m = copy.deepcopy(ingress); m['log_redaction']['access_log_format'] = 'combined'
+bad += int(bool(list(Draft202012Validator(ingress_s).iter_errors(m))))
+tomb = {"schema_version":"1.0","record_type":"account_deleted_tombstone","user_id":"u1","reason":"account_deleted","permanent":True,"revoke_before_identity_delete":True,"ignores_iat":True,"auth_error_http":401,"auth_error_code":"desktop-token-revoked","auth_error_reason":"account_deleted","duplicate_provisioning_forbidden":True,"created_at":"2026-12-26T00:00:00Z"}
+m = copy.deepcopy(tomb); m['permanent'] = False
+bad += int(bool(list(Draft202012Validator(idp_s).iter_errors(m))))
+scope = {"schema_version":"1.0","brand":["acme"],"market":["US"],"channel":["amazon"],"product":["sku-1"],"period":{"mode":"unbounded"},"campaign":"*"}
+m = copy.deepcopy(scope); m['account_label'] = 'ghost'
+bad += int(bool(list(Draft202012Validator(os_s).iter_errors(m))))
+print(json.dumps({'caught': bad}))
+`
+  const e14 = runPythonJson(pyEpoch14, [
+    join(dir, 'schemas/sage-artifact-bundle-v1.schema.json'),
+    join(dir, 'schemas/sage-desktop-update-feed-v1.schema.json'),
+    join(dir, 'schemas/sage-deeplink-uri-v1.schema.json'),
+    join(dir, 'schemas/sage-ingress-routing-contract-v1.schema.json'),
+    join(dir, 'schemas/sage-identity-provisioning-v1.schema.json'),
+    join(dir, 'schemas/sage-operating-scope-v1.schema.json'),
+  ])
+  assert(e14.caught === 6, `probe 3b failed: expected 6 Epoch 1.4 tamper rejections, got ${e14.caught}`)
+  caught += 1
+
   // Probe 6: missing X-Billing-Account on required_fail_closed endpoint
   const bearerSchema = readJson(BEARER_SCHEMA)
   const missingCtx = evaluateAccountContextCase(bearerSchema, {
@@ -95,7 +135,14 @@ print(json.dumps({'p3': p3_caught, 'p4': p4_caught, 'p5': p5_caught}))
   for (const expected of ['RULE-SPECIALIST-SEAT-ID', 'RULE-CLEANROOM-RED-SOURCE', 'RULE-REAL-ASIN-LITERAL']) {
     assert(hits.includes(expected), `probe 8 missed ${expected}`)
   }
+  // Probe 8b: seller-safe error copy must stay D04-05 clean, while injected internal jargon is caught
+  const errReg = readJson('registries/sage-error-codes-v1.json')
+  for (const c of errReg.codes) {
+    assert(scanSellerText(ruleset.rules, `${c.seller_title}\n${c.seller_guidance}`).length === 0, `probe 8b: ${c.code} seller copy not seller-safe`)
+  }
+  const leakedCopy = `${errReg.codes[0].seller_title} 请调用 AGT-006 并回传 SRC-015`
+  assert(scanSellerText(ruleset.rules, leakedCopy).includes('RULE-SPECIALIST-SEAT-ID'), 'probe 8b failed to catch leaked internal ID in error copy')
   caught += 1
 
-  return `${caught}/8 tamper probes intercepted`
+  return `${caught}/9 tamper probes intercepted`
 }

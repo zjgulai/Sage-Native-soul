@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:artifact-bundle:v1",
+  "title": "Sage .sagepack Artifact Bundle & Ed25519 Official Key-Ring Pinning Contract v1 (XREPO-04)",
+  "description": "锁定 .sagepack 知识包/扩展包/技能包等制品的 Ed25519 官方公钥环 kid 钉扎、canonical digest、轮换与吊销及 fail-closed 校验顺序。官方公钥环必须编译内置于宿主；严禁接受响应体或包内自带的 pinnedPublicKeyPem / publicKeyPem 作为信任根或退化为自签。本契约独立于 AccessPlan 的 HMAC-SHA256 签名。",
+  "contract_version": "1.4",
+  "metadata": {
+    "updated": "2026-12-26",
+    "decisions": ["D-68", "D-88", "XREPO-04"],
+    "source_of_truth": "docs/contracts/schemas/sage-artifact-bundle-v1.schema.json",
+    "signature_algorithm": "ed25519",
+    "trust_anchor": "host_compiled_official_public_key_ring",
+    "response_supplied_pinnedPublicKeyPem_forbidden": true,
+    "self_signed_bundle_forbidden": true,
+    "forbidden_response_trust_fields": ["pinnedPublicKeyPem", "publicKeyPem", "trustSelfSigned"],
+    "distinct_from": "AccessPlan envelope uses HMAC-SHA256 symmetric key on server/desktop pull; Ed25519 public-key ring applies to .sagepack artifacts only."
+  },
+  "policy": {
+    "verification_order": [
+      "parse_manifest_canonical_json",
+      "resolve_kid_from_host_compiled_official_public_key_ring",
+      "reject_any_response_or_bundle_supplied_pinnedPublicKeyPem_or_publicKeyPem",
+      "reject_missing_rotated_revoked_or_not_yet_valid_kid",
+      "verify_ed25519_signature_with_pinned_official_key",
+      "verify_canonical_digest_and_every_file_sha256",
+      "fail_closed_on_any_mismatch"
+    ],
+    "key_rotation": "new_key_id_introduced_with_overlap_then_old_key_status_rotated",
+    "revocation": "status_revoked_rejected_immediately_fail_closed",
+    "private_key_policy": "server_side_env_or_mounted_file_only_never_in_repo_or_response"
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/SagepackManifest"},
+    {"$ref": "#/$defs/BundleVerificationResult"}
+  ],
+  "$defs": {
+    "KeyId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "OfficialKeyRingEntry": {
+      "type": "object",
+      "required": ["key_id", "signature_alg", "public_key_pem", "status", "introduced_epoch"],
+      "properties": {
+        "key_id": {"$ref": "#/$defs/KeyId"},
+        "signature_alg": {"const": "ed25519"},
+        "public_key_pem": {"type": "string", "minLength": 32, "maxLength": 2048},
+        "status": {"enum": ["active", "rotated", "revoked"]},
+        "introduced_epoch": {"type": "string", "pattern": "^\\d+\\.\\d+$"},
+        "not_before": {"$ref": "#/$defs/IsoDateTime"},
+        "not_after": {"$ref": "#/$defs/IsoDateTime"}
+      },
+      "additionalProperties": false
+    },
+    "OfficialPublicKeyRing": {
+      "type": "object",
+      "description": "编译内置于宿主（Store 验证端 / 桌面客户端）的官方 Ed25519 公钥环；禁止由响应体或包体动态提供。",
+      "required": ["ring_version", "keys"],
+      "properties": {
+        "ring_version": {"type": "string", "minLength": 1, "maxLength": 32},
+        "keys": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/OfficialKeyRingEntry"}
+        }
+      },
+      "additionalProperties": false
+    },
+    "SagepackFile": {
+      "type": "object",
+      "required": ["path", "sha256", "size_bytes"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,240}$"},
+        "sha256": {"$ref": "#/$defs/Sha256Hex"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "SagepackSignature": {
+      "type": "object",
+      "required": ["signature_alg", "key_id", "signature_hex"],
+      "properties": {
+        "signature_alg": {"const": "ed25519"},
+        "key_id": {"$ref": "#/$defs/KeyId"},
+        "signature_hex": {"type": "string", "pattern": "^[0-9a-f]{128}$"}
+      },
+      "additionalProperties": false
+    },
+    "SagepackManifest": {
+      "type": "object",
+      "required": [
+        "format",
+        "bundle_id",
+        "bundle_version",
+        "artifact_kind",
+        "bundle_sha256",
+        "files",
+        "signature",
+        "created_at"
+      ],
+      "properties": {
+        "format": {"const": "sage.sagepack.v1"},
+        "bundle_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$"},
+        "bundle_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"},
+        "artifact_kind": {
+          "enum": ["knowledge_base", "extension_package", "skill", "workbench", "workflow", "tool_service"]
+        },
+        "bundle_sha256": {"$ref": "#/$defs/Sha256Hex"},
+        "canonical_json_sha256": {"$ref": "#/$defs/Sha256Hex"},
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/SagepackFile"}
+        },
+        "signature": {"$ref": "#/$defs/SagepackSignature"},
+        "created_at": {"$ref": "#/$defs/IsoDateTime"},
+        "issued_by": {"type": "string", "minLength": 1, "maxLength": 128},
+        "payload_encoding": {"enum": ["base64", "binary_sagepack"]}
+      },
+      "additionalProperties": false
+    },
+    "BundleVerificationResult": {
+      "type": "object",
+      "required": ["bundle_id", "verified", "key_id", "key_ring_source"],
+      "properties": {
+        "bundle_id": {"type": "string", "minLength": 1},
+        "verified": {"const": true},
+        "key_id": {"$ref": "#/$defs/KeyId"},
+        "key_ring_source": {"const": "host_compiled_official_public_key_ring"},
+        "failure_reason": {
+          "enum": [
+            "unknown_kid",
+            "revoked_kid",
+            "rotated_kid_rejected",
+            "response_supplied_pinnedPublicKeyPem_rejected",
+            "self_signed_bundle_rejected",
+            "signature_mismatch",
+            "canonical_digest_mismatch",
+            "file_sha256_mismatch"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

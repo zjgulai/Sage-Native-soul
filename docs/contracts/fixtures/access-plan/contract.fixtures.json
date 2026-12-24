@@ -1,6 +1,6 @@
 {
   "contract": "sage-access-plan-v1",
-  "contract_version": "1.0",
+  "contract_version": "1.4",
   "notice": "合成契约样例，不含真实账户、签名密钥或运行证据。",
   "valid_pulls": [
     {
@@ -24,9 +24,23 @@
             "expires_at": "2026-12-19T08:00:00Z",
             "max_permission_tier": "read_only",
             "operating_scope": {
-              "scope_id": "scope-001",
-              "label": "Shopify 独立站",
-              "market": "US"
+              "schema_version": "1.0",
+              "brand": [
+                "acme"
+              ],
+              "market": [
+                "US"
+              ],
+              "channel": [
+                "shopify"
+              ],
+              "product": [
+                "sku-core-001"
+              ],
+              "period": {
+                "mode": "unbounded"
+              },
+              "campaign": "*"
             },
             "operating_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sanbao_resource_mapping": {
@@ -67,15 +81,17 @@
               }
             ]
           },
-          "payload_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
           "signing_key_id": "sage-store-ap-k1",
           "signature_alg": "hmac-sha256",
-          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "wire_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c"
         },
         "verification_hint": {
           "expected_account_id": "22222222-2222-4222-8222-222222222222",
-          "expected_payload_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
-          "max_permission_tier": "read_only"
+          "expected_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
+          "max_permission_tier": "read_only",
+          "expected_wire_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c"
         }
       }
     },
@@ -100,9 +116,23 @@
             "expires_at": "2026-12-19T08:00:00Z",
             "max_permission_tier": "read_only",
             "operating_scope": {
-              "scope_id": "scope-001",
-              "label": "Shopify 独立站",
-              "market": "US"
+              "schema_version": "1.0",
+              "brand": [
+                "acme"
+              ],
+              "market": [
+                "US"
+              ],
+              "channel": [
+                "shopify"
+              ],
+              "product": [
+                "sku-core-001"
+              ],
+              "period": {
+                "mode": "unbounded"
+              },
+              "campaign": "*"
             },
             "operating_scope_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "sanbao_resource_mapping": {
@@ -143,15 +173,17 @@
               }
             ]
           },
-          "payload_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
           "signing_key_id": "sage-store-ap-k1",
           "signature_alg": "hmac-sha256",
-          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "wire_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c"
         },
         "verification_hint": {
           "expected_account_id": "22222222-2222-4222-8222-222222222222",
-          "expected_payload_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
-          "max_permission_tier": "read_only"
+          "expected_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
+          "max_permission_tier": "read_only",
+          "expected_wire_payload_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c"
         }
       }
     },
@@ -176,9 +208,24 @@
             "expires_at": "2026-12-19T08:10:00Z",
             "max_permission_tier": "read_only",
             "operating_scope": {
-              "scope_id": "scope-002",
-              "label": "Shopify 独立站新品改版",
-              "market": "US"
+              "schema_version": "1.0",
+              "brand": [
+                "acme"
+              ],
+              "market": [
+                "US"
+              ],
+              "channel": [
+                "shopify"
+              ],
+              "product": [
+                "sku-revamp-2026"
+              ],
+              "period": {
+                "mode": "rolling_days",
+                "days": 30
+              },
+              "campaign": "none"
             },
             "operating_scope_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
             "sanbao_resource_mapping": {
@@ -279,15 +326,17 @@
               }
             ]
           },
-          "payload_sha256": "44b8aba1753cb921a049831eb1cc11ee0b12905426643de33546d5e4e2aab27d",
+          "payload_sha256": "fcacb88cb92172e38a812130829dcf1ae1a7319315fe6f59d03948866ec2e33e",
           "signing_key_id": "sage-store-ap-k1",
           "signature_alg": "hmac-sha256",
-          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          "signature": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "wire_payload_sha256": "fcacb88cb92172e38a812130829dcf1ae1a7319315fe6f59d03948866ec2e33e"
         },
         "verification_hint": {
           "expected_account_id": "22222222-2222-4222-8222-222222222222",
-          "expected_payload_sha256": "44b8aba1753cb921a049831eb1cc11ee0b12905426643de33546d5e4e2aab27d",
-          "max_permission_tier": "read_only"
+          "expected_payload_sha256": "fcacb88cb92172e38a812130829dcf1ae1a7319315fe6f59d03948866ec2e33e",
+          "max_permission_tier": "read_only",
+          "expected_wire_payload_sha256": "fcacb88cb92172e38a812130829dcf1ae1a7319315fe6f59d03948866ec2e33e"
         }
       }
     }

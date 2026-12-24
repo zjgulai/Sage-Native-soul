@@ -3,7 +3,7 @@
   "$id": "urn:sage:contracts:commercial-catalog:v1",
   "title": "Sage Commercial Catalog, Unit Economics & Refund Lock Schema v1 (UD-29 / purchase-2026-12)",
   "description": "机器可读锁定 UD-29 / VAL-01..04 商业定价目录（5 档套餐 + 4 档点数包）、汇率与成本红线、purchase-2026-12 退款条款及三开关物理拆耦位。",
-  "contract_version": "1.2",
+  "contract_version": "1.4",
   "type": "object",
   "required": [
     "contract",
@@ -17,35 +17,89 @@
     "plans",
     "credit_packs",
     "refund_policy",
-    "sales_runtime_template"
+    "sales_runtime_template",
+    "sellable_sku_count",
+    "custom_offline_plan_count",
+    "sku_expansion_formula"
   ],
   "properties": {
-    "contract": {"const": "sage-commercial-catalog-purchase-2026-12"},
-    "contract_version": {"const": "1.2"},
-    "terms_version": {"const": "purchase-2026-12"},
-    "status": {"const": "FROZEN"},
-    "frozen_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
-    "decision_refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-    "currency": {"const": "CNY"},
+    "contract": {
+      "const": "sage-commercial-catalog-purchase-2026-12"
+    },
+    "contract_version": {
+      "const": "1.4"
+    },
+    "terms_version": {
+      "const": "purchase-2026-12"
+    },
+    "status": {
+      "const": "FROZEN"
+    },
+    "frozen_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "decision_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "currency": {
+      "const": "CNY"
+    },
     "unit_economics": {
       "type": "object",
-      "required": ["fx_usd_cny", "max_variable_cost_per_credit_cny", "zero_credit_scopes"],
+      "required": [
+        "fx_usd_cny",
+        "max_variable_cost_per_credit_cny",
+        "zero_credit_scopes"
+      ],
       "properties": {
-        "fx_usd_cny": {"type": "string", "pattern": "^[0-9]+\\.[0-9]{2}$"},
-        "max_variable_cost_per_credit_cny": {"type": "string", "pattern": "^0\\.[0-9]{3}$"},
-        "rounding_rule": {"const": "ceil_to_integer_credit"},
-        "zero_credit_scopes": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        "fx_usd_cny": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "max_variable_cost_per_credit_cny": {
+          "type": "string",
+          "pattern": "^0\\.[0-9]{3}$"
+        },
+        "rounding_rule": {
+          "const": "ceil_to_integer_credit"
+        },
+        "zero_credit_scopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
       },
       "additionalProperties": false
     },
     "trade_rules": {
       "type": "object",
-      "required": ["renewal", "expiry_policy", "credit_pack_validity", "consumption_order"],
+      "required": [
+        "renewal",
+        "expiry_policy",
+        "credit_pack_validity",
+        "consumption_order"
+      ],
       "properties": {
-        "renewal": {"const": "none"},
-        "expiry_policy": {"const": "next-midnight-v1"},
-        "credit_pack_validity": {"type": "string", "minLength": 1},
-        "consumption_order": {"const": "earliest_expiring_first"}
+        "renewal": {
+          "const": "none"
+        },
+        "expiry_policy": {
+          "const": "next-midnight-v1"
+        },
+        "credit_pack_validity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consumption_order": {
+          "const": "earliest_expiring_first"
+        }
       },
       "additionalProperties": false
     },
@@ -59,11 +113,21 @@
         "SELF_SERVICE_REFUND_ENABLED"
       ],
       "properties": {
-        "SAAS_SUBSCRIPTION_BILLING_ENABLED": {"type": "boolean"},
-        "STORE_SUPPLY_ACTIVATION_ENABLED": {"type": "boolean"},
-        "STORE_WORKFLOW_LIVE_CHARGE_ENABLED": {"const": false},
-        "EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED": {"const": false},
-        "SELF_SERVICE_REFUND_ENABLED": {"const": false}
+        "SAAS_SUBSCRIPTION_BILLING_ENABLED": {
+          "type": "boolean"
+        },
+        "STORE_SUPPLY_ACTIVATION_ENABLED": {
+          "type": "boolean"
+        },
+        "STORE_WORKFLOW_LIVE_CHARGE_ENABLED": {
+          "const": false
+        },
+        "EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED": {
+          "const": false
+        },
+        "SELF_SERVICE_REFUND_ENABLED": {
+          "const": false
+        }
       },
       "additionalProperties": false
     },
@@ -72,15 +136,61 @@
       "minItems": 5,
       "items": {
         "type": "object",
-        "required": ["code", "account_kind", "monthly_price_minor", "annual_price_minor", "monthly_credits_per_seat", "min_seats"],
+        "required": [
+          "code",
+          "account_kind",
+          "monthly_price_minor",
+          "annual_price_minor",
+          "monthly_credits_per_seat",
+          "min_seats"
+        ],
         "properties": {
-          "code": {"enum": ["pro", "pro_plus", "ultra", "teams", "enterprise"]},
-          "account_kind": {"enum": ["personal", "business"]},
-          "monthly_price_minor": {"type": ["integer", "null"], "minimum": 0},
-          "annual_price_minor": {"type": ["integer", "null"], "minimum": 0},
-          "monthly_credits_per_seat": {"type": ["integer", "null"], "minimum": 0},
-          "min_seats": {"type": "integer", "minimum": 1},
-          "pricing_mode": {"enum": ["fixed_term", "custom_offline"]}
+          "code": {
+            "enum": [
+              "pro",
+              "pro_plus",
+              "ultra",
+              "teams",
+              "enterprise"
+            ]
+          },
+          "account_kind": {
+            "enum": [
+              "personal",
+              "business"
+            ]
+          },
+          "monthly_price_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "annual_price_minor": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "monthly_credits_per_seat": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "min_seats": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pricing_mode": {
+            "enum": [
+              "fixed_term",
+              "custom_offline"
+            ]
+          }
         },
         "additionalProperties": false
       }
@@ -90,43 +200,270 @@
       "minItems": 4,
       "items": {
         "type": "object",
-        "required": ["code", "account_kind", "price_minor", "credits", "requires_active_business_plan"],
+        "required": [
+          "code",
+          "account_kind",
+          "price_minor",
+          "credits",
+          "requires_active_business_plan"
+        ],
         "properties": {
-          "code": {"enum": ["credits_pack_1k", "credits_pack_5k", "credits_pack_10k_biz", "credits_pack_50k_biz"]},
-          "account_kind": {"enum": ["personal", "business"]},
-          "price_minor": {"type": "integer", "minimum": 1},
-          "credits": {"type": "integer", "minimum": 1},
-          "requires_active_business_plan": {"type": "boolean"}
+          "code": {
+            "enum": [
+              "credits_pack_1k",
+              "credits_pack_5k",
+              "credits_pack_10k_biz",
+              "credits_pack_50k_biz"
+            ]
+          },
+          "account_kind": {
+            "enum": [
+              "personal",
+              "business"
+            ]
+          },
+          "price_minor": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "credits": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requires_active_business_plan": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": false
       }
     },
     "refund_policy": {
       "type": "object",
-      "required": ["terms_version", "full_refund_window_hours", "self_service_enabled", "annual_prorated_future_months_only", "execution_channel"],
+      "required": [
+        "terms_version",
+        "full_refund_window_hours",
+        "self_service_enabled",
+        "annual_prorated_future_months_only",
+        "execution_channel"
+      ],
       "properties": {
-        "terms_version": {"const": "purchase-2026-12"},
-        "full_refund_window_hours": {"const": 24},
-        "self_service_enabled": {"const": false},
-        "annual_prorated_future_months_only": {"const": true},
-        "execution_channel": {"type": "string", "minLength": 1}
+        "terms_version": {
+          "const": "purchase-2026-12"
+        },
+        "full_refund_window_hours": {
+          "const": 24
+        },
+        "self_service_enabled": {
+          "const": false
+        },
+        "annual_prorated_future_months_only": {
+          "const": true
+        },
+        "execution_channel": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     },
     "sales_runtime_template": {
       "type": "object",
-      "required": ["sales_enabled", "alipay_live_enabled", "wechat_live_enabled", "credits_purchase_enabled", "approved_channels", "terms_documents"],
+      "required": [
+        "sales_enabled",
+        "alipay_live_enabled",
+        "wechat_live_enabled",
+        "credits_purchase_enabled",
+        "approved_channels",
+        "terms_documents"
+      ],
       "properties": {
-        "sales_enabled": {"type": "boolean"},
-        "alipay_live_enabled": {"type": "boolean"},
-        "alipay_egress_proxy": {"type": "boolean"},
-        "wechat_live_enabled": {"type": "boolean"},
-        "wechat_egress_proxy": {"type": "boolean"},
-        "credits_purchase_enabled": {"type": "boolean"},
-        "approved_channels": {"type": "object"},
-        "terms_documents": {"type": "object"}
+        "sales_enabled": {
+          "type": "boolean"
+        },
+        "alipay_live_enabled": {
+          "type": "boolean"
+        },
+        "alipay_egress_proxy": {
+          "type": "boolean"
+        },
+        "wechat_live_enabled": {
+          "type": "boolean"
+        },
+        "wechat_egress_proxy": {
+          "type": "boolean"
+        },
+        "credits_purchase_enabled": {
+          "type": "boolean"
+        },
+        "approved_channels": {
+          "type": "object",
+          "required": [
+            "alipay",
+            "wechat"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "alipay": {
+              "type": "object",
+              "required": [
+                "enabled",
+                "currency",
+                "merchant_entity",
+                "regions",
+                "capabilities"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "merchant_entity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "regions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  }
+                },
+                "capabilities": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "wechat": {
+              "type": "object",
+              "required": [
+                "enabled",
+                "currency",
+                "merchant_entity",
+                "regions",
+                "capabilities"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "merchant_entity": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "regions": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                  }
+                },
+                "capabilities": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "terms_documents": {
+          "type": "object",
+          "required": [
+            "purchase-2026-12"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "purchase-2026-12": {
+              "type": "object",
+              "required": [
+                "approved",
+                "zh",
+                "en"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "approved": {
+                  "type": "boolean"
+                },
+                "zh": {
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "paragraphs"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "paragraphs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                },
+                "en": {
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "paragraphs"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "title": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "paragraphs": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "additionalProperties": false
+    },
+    "sellable_sku_count": {
+      "const": 12
+    },
+    "custom_offline_plan_count": {
+      "const": 1
+    },
+    "sku_expansion_formula": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "additionalProperties": false

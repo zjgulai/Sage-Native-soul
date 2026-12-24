@@ -117,12 +117,12 @@ function head(root) {
 export function inspectPin(root) {
   const raw = read(root, PIN), pin = JSON.parse(raw)
   const { contracts: rows } = pin
-  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.3', 'wrong pin format or epoch')
+  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.4', 'wrong pin format or epoch')
   const files = [...walk(root, 'docs/contracts', /[.]json$/)].filter(f => f !== PIN)
   files.push('docs/contracts/desktop-identity-provisioning-v1.md')
-  check(rows.length === 36 && sameSet(rows.map(x => x.file), files), 'pin must match actual 35 JSON + provisioning MD')
+  check(rows.length === 44 && sameSet(rows.map(x => x.file), files), 'pin must match actual 43 JSON + provisioning MD')
   check(rows.find(x => x.file.endsWith('/sage-desktop-bearer-v1.schema.json'))?.contract_version === '1.2', 'wrong bearer version')
-  for (const file of [MANIFEST, SCHEMA]) check(rows.find(x => x.file === file)?.contract_version === '1.3', `not pinned: ${file}`)
+  for (const file of [MANIFEST, SCHEMA]) check(rows.find(x => x.file === file)?.contract_version === '1.4', `not pinned: ${file}`)
   const disk = [], committed = [], good = new Set(), commit = head(root)
   const blob = git(root, 'show', `HEAD:${PIN}`)
   for (const row of rows) {
@@ -469,7 +469,7 @@ export function verifyEvidence(bundle, anchor, pin, commit) {
   check(body.schema_version === 'sage-evidence-bundle-v1' && slug(body.wave) && body.bundle_id === anchor.bundle_id
     && body.bundle_id === `EVD-${date}-${repo}-${slug(body.wave)}`, 'wrong EVD identity')
   check(isCommit(commit) && isCommit(pin.head) && body.repo_commit === commit && body.soul_commit === pin.head, 'EVD commit mismatch')
-  check(body.contract_epoch === pin.epoch && body.soul_pin_sha256 === pin.sha256 && body.pinned_contracts_count === 36, 'EVD pin mismatch')
+  check(body.contract_epoch === pin.epoch && body.soul_pin_sha256 === pin.sha256 && body.pinned_contracts_count === pin.contracts_count, 'EVD pin mismatch')
   check(body.skipped_contract_tests === 0 && body.gate_summary?.ok === true && body.gate_summary.require_no_skip === true, 'EVD failed or skipped tests')
 }
 
@@ -534,7 +534,7 @@ export function inspectRules(soul, manifest, contexts) {
   const e = manifest.entries.find(e => e.capability_id === 'D04-05')
   check(info.ruleset_contract === RULES && e.contracts.includes(RULES) && e.contracts.includes(RULES.replace('.json','.schema.json'))
     && info.ruleset_contract_version === spec.contract_version && info.contract_rule_count === ids.length
-    && ids.length === 24 && spec.blocked_samples.length === 24 && spec.clean_samples.length === 5, 'invalid D04-05 rule metadata')
+    && ids.length === 24 && spec.blocked_samples.length === 24 && spec.clean_samples.length === 15, 'invalid D04-05 rule metadata')
   const observed = { contract_count: ids.length }
   if (contexts.store) {
     const a = info.cloud_serializer
@@ -557,10 +557,11 @@ export function inspectRules(soul, manifest, contexts) {
     const flags = {}
     for (const [,rx] of rules) flags[rx.flags] = (flags[rx.flags] ?? 0) + 1
     check(rules.length === a.rule_count && sameSet(missing, a.missing_rule_ids) && `${expected}/24` === a.blocked_expected_matches
-      && `${any}/24` === a.blocked_any_matches && `${clean}/5` === a.clean_matches
+      && `${any}/24` === a.blocked_any_matches && `${clean}/15` === a.clean_matches
       && JSON.stringify(canonical(flags)) === JSON.stringify(canonical(a.regex_flags)), 'D04-05 desktop gate drift; update static baseline independently of runtime proof')
-    check(info.desktop_runtime_full_24_coverage === false && info.build_residue_excluded.includes('seller-sanitization-pipeline.js'), 'unsupported desktop runtime claim')
-    Object.assign(observed, { desktop_static_rule_ids: rules.length, expected, any, clean, flags, missing, desktop_runtime_full_24_coverage: false })
+    check(info.desktop_runtime_full_24_coverage === true && info.build_residue_excluded.includes('seller-sanitization-pipeline.ts') && info.build_residue_excluded.includes('seller-sanitization-pipeline.js'), 'invalid desktop runtime coverage claim')
+    check(/^\d{4}-\d{2}-\d{2}$/.test(a.snapshot_date) && isCommit(a.snapshot_source_commit), 'invalid D04-05 desktop gate snapshot anchor')
+    Object.assign(observed, { desktop_static_rule_ids: rules.length, expected, any, clean, flags, missing, desktop_runtime_full_24_coverage: true })
   }
   return observed
 }
@@ -612,7 +613,7 @@ export function run(o) {
     const { result: pin, good } = inspectPin(o.soul)
     report.pin = pin
     if (!pin.worktree_sha_matched) fail('canonical worktree pin hash mismatch')
-    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 36 blobs')
+    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 44 blobs')
     const raw = read(o.soul, MANIFEST), manifest = JSON.parse(raw)
     report.baselines = {
       canonical_worktree: { pin_sha256: pin.sha256, verified: pin.verified, matched: pin.worktree_sha_matched },

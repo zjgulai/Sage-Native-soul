@@ -25,6 +25,7 @@ import {
 } from './contracts/contract-helpers.mjs'
 import { runSchemaBaselineChecks, runRegistryAndPinChecks } from './contracts/registry-schema-checks.mjs'
 import { runRuntimeProtocolChecks } from './contracts/runtime-protocol-checks.mjs'
+import { runEpoch14ContractChecks } from './contracts/epoch14-checks.mjs'
 import { runSelfTestProbes } from './contracts/self-test-probes.mjs'
 
 export {
@@ -74,10 +75,11 @@ const ctx = {
 
 runSchemaBaselineChecks(ctx)
 runRuntimeProtocolChecks(ctx)
+runEpoch14ContractChecks(ctx)
 runRegistryAndPinChecks(ctx)
 
 if (SELF_TEST) {
-  check('--self-test negative tamper probes (8 in-memory mutations must all be caught)', () => runSelfTestProbes(ctx))
+  check('--self-test negative tamper probes (9 in-memory mutations must all be caught)', () => runSelfTestProbes(ctx))
 }
 
 console.log(failures.length === 0 ? `\ncontracts check${SELF_TEST ? ' (+ self-test)' : ''}: PASS` : `\ncontracts check: FAIL (${failures.length})`)

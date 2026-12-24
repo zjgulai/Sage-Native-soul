@@ -2,13 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:sage:contracts:identity-provisioning:v1",
   "title": "Sage Desktop Silent Identity Provisioning & Rate-Limit Contract v1 (D-69 / D-70 / D-86 #7)",
-  "description": "将 D-69 桌面首登静默建档与防滥用限流散文契约机器化：明确 email_verified / phone_verified 校验规则、IP（3/h·10/d）与设备指纹（2/d）限流、Retry-After 响应头及已绑定用户常态读豁免（F5）。",
-  "contract_version": "1.2",
+  "description": "将 D-69/D-88 桌面首登静默建档、防滥用限流、标准 OIDC phone_number_verified 辅助绑定与账号注销永久 account_deleted 墓碑机器化。",
+  "contract_version": "1.4",
   "metadata": {
     "status": "stable",
     "created": "2026-12-21",
-    "updated": "2026-12-21",
-    "decisions": ["D-69", "D-70", "D-86", "D-87"],
+    "updated": "2026-12-26",
+    "decisions": [
+      "D-69",
+      "D-70",
+      "D-86",
+      "D-87",
+      "D-88"
+    ],
     "source_of_truth": "docs/contracts/schemas/sage-identity-provisioning-v1.schema.json"
   },
   "rate_limit_policy": {
@@ -23,62 +29,240 @@
   "$defs": {
     "IdpClaims": {
       "type": "object",
-      "required": ["iss", "sub", "email_verified", "phone_verified"],
+      "required": [
+        "iss",
+        "sub",
+        "email_verified",
+        "phone_number_verified"
+      ],
       "properties": {
-        "iss": {"type": "string", "format": "uri", "minLength": 8},
-        "sub": {"type": "string", "minLength": 1, "maxLength": 128},
-        "email": {"type": ["string", "null"]},
-        "email_verified": {"type": "boolean"},
-        "phone_number": {"type": ["string", "null"]},
-        "phone_verified": {"type": "boolean"}
+        "iss": {
+          "type": "string",
+          "format": "uri",
+          "minLength": 8
+        },
+        "sub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "email"
+        },
+        "email_verified": {
+          "type": "boolean"
+        },
+        "phone_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\+[0-9]{7,20}$",
+          "description": "标准 OIDC phone_number；写边界归一化为 + 前缀 E.164（^\\+[0-9]{7,20}$），仅作已验证邮箱下的辅助匹配键。"
+        },
+        "phone_number_verified": {
+          "type": "boolean",
+          "description": "标准 OIDC 声明 phone_number_verified（替代非标准 phone_verified）；手机单轨即使为 true 也不得触发静默建档。"
+        }
       },
       "additionalProperties": false
     },
     "ProvisioningContext": {
       "type": "object",
-      "required": ["already_linked", "client_ip_hash", "device_fingerprint_hash", "ip_hour_count", "ip_day_count", "device_day_count"],
+      "required": [
+        "already_linked",
+        "client_ip_hash",
+        "device_fingerprint_hash",
+        "ip_hour_count",
+        "ip_day_count",
+        "device_day_count"
+      ],
       "properties": {
-        "already_linked": {"type": "boolean"},
-        "client_ip_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "device_fingerprint_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "ip_hour_count": {"type": "integer", "minimum": 0},
-        "ip_day_count": {"type": "integer", "minimum": 0},
-        "device_day_count": {"type": "integer", "minimum": 0}
+        "already_linked": {
+          "type": "boolean"
+        },
+        "client_ip_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "device_fingerprint_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ip_hour_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ip_day_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "device_day_count": {
+          "type": "integer",
+          "minimum": 0
+        }
       },
       "additionalProperties": false
     },
     "ProvisioningOutcome": {
       "type": "object",
-      "required": ["decision", "http_status", "consumes_quota", "created_personal_account"],
+      "required": [
+        "decision",
+        "http_status",
+        "consumes_quota",
+        "created_personal_account"
+      ],
       "properties": {
-        "decision": {"enum": ["allow_existing", "provision_personal", "fallback_browser_first", "rate_limited"]},
-        "http_status": {"enum": [200, 403, 429]},
-        "error_code": {"enum": [null, "desktop-account-not-linked", "PROVISIONING_RATE_LIMITED"]},
-        "retry_after_seconds": {"type": ["integer", "null"], "minimum": 1},
-        "consumes_quota": {"type": "boolean"},
-        "created_personal_account": {"type": "boolean"}
+        "decision": {
+          "enum": [
+            "allow_existing",
+            "provision_personal",
+            "fallback_browser_first",
+            "rate_limited"
+          ]
+        },
+        "http_status": {
+          "enum": [
+            200,
+            403,
+            429
+          ]
+        },
+        "error_code": {
+          "enum": [
+            null,
+            "desktop-account-not-linked",
+            "PROVISIONING_RATE_LIMITED"
+          ]
+        },
+        "retry_after_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "consumes_quota": {
+          "type": "boolean"
+        },
+        "created_personal_account": {
+          "type": "boolean"
+        }
       },
       "additionalProperties": false,
       "allOf": [
         {
-          "if": {"properties": {"decision": {"const": "rate_limited"}}},
-          "then": {
-            "required": ["error_code", "retry_after_seconds"],
+          "if": {
             "properties": {
-              "http_status": {"const": 429},
-              "error_code": {"const": "PROVISIONING_RATE_LIMITED"},
-              "retry_after_seconds": {"type": "integer", "minimum": 1},
-              "created_personal_account": {"const": false}
+              "decision": {
+                "const": "rate_limited"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error_code",
+              "retry_after_seconds"
+            ],
+            "properties": {
+              "http_status": {
+                "const": 429
+              },
+              "error_code": {
+                "const": "PROVISIONING_RATE_LIMITED"
+              },
+              "retry_after_seconds": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "created_personal_account": {
+                "const": false
+              },
+              "consumes_quota": {
+                "const": false
+              }
             }
           }
         },
         {
-          "if": {"properties": {"decision": {"const": "allow_existing"}}},
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "allow_existing"
+              }
+            }
+          },
           "then": {
             "properties": {
-              "http_status": {"const": 200},
-              "consumes_quota": {"const": false},
-              "created_personal_account": {"const": false}
+              "http_status": {
+                "const": 200
+              },
+              "consumes_quota": {
+                "const": false
+              },
+              "created_personal_account": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "provision_personal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "http_status": {
+                "const": 200
+              },
+              "error_code": {
+                "const": null
+              },
+              "retry_after_seconds": {
+                "const": null
+              },
+              "consumes_quota": {
+                "const": true
+              },
+              "created_personal_account": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "fallback_browser_first"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "http_status": {
+                "const": 403
+              },
+              "error_code": {
+                "const": "desktop-account-not-linked"
+              },
+              "retry_after_seconds": {
+                "const": null
+              },
+              "created_personal_account": {
+                "const": false
+              },
+              "consumes_quota": {
+                "const": true
+              }
             }
           }
         }
@@ -86,16 +270,162 @@
     },
     "ProvisioningDecisionRecord": {
       "type": "object",
-      "required": ["schema_version", "case_id", "claims", "context", "outcome"],
+      "required": [
+        "schema_version",
+        "case_id",
+        "claims",
+        "context",
+        "outcome"
+      ],
       "properties": {
-        "schema_version": {"const": "1.0"},
-        "case_id": {"type": "string", "minLength": 1},
-        "claims": {"$ref": "#/$defs/IdpClaims"},
-        "context": {"$ref": "#/$defs/ProvisioningContext"},
-        "outcome": {"$ref": "#/$defs/ProvisioningOutcome"}
+        "schema_version": {
+          "const": "1.0"
+        },
+        "case_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claims": {
+          "$ref": "#/$defs/IdpClaims"
+        },
+        "context": {
+          "$ref": "#/$defs/ProvisioningContext"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ProvisioningOutcome"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "context": {
+                "properties": {
+                  "already_linked": {
+                    "const": false
+                  }
+                }
+              },
+              "outcome": {
+                "properties": {
+                  "created_personal_account": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "claims": {
+                "properties": {
+                  "email_verified": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AccountDeletionTombstone": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "record_type",
+        "user_id",
+        "reason",
+        "permanent",
+        "revoke_before_identity_delete",
+        "ignores_iat",
+        "auth_error_http",
+        "auth_error_code",
+        "auth_error_reason",
+        "duplicate_provisioning_forbidden",
+        "created_at"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "record_type": {
+          "const": "account_deleted_tombstone"
+        },
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reason": {
+          "const": "account_deleted"
+        },
+        "permanent": {
+          "const": true
+        },
+        "revoke_before_identity_delete": {
+          "const": true
+        },
+        "ignores_iat": {
+          "const": true
+        },
+        "auth_error_http": {
+          "const": 401
+        },
+        "auth_error_code": {
+          "const": "desktop-token-revoked"
+        },
+        "auth_error_reason": {
+          "const": "account_deleted"
+        },
+        "duplicate_provisioning_forbidden": {
+          "const": true
+        },
+        "revoked_tokens_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
       },
       "additionalProperties": false
     }
   },
-  "$ref": "#/$defs/ProvisioningDecisionRecord"
+  "account_erasure_policy": {
+    "decision_ref": "D-88.3 / XREPO-15",
+    "order": [
+      "write_permanent_account_deleted_tombstone",
+      "revoke_all_user_desktop_tokens(reason='account_deleted') BEFORE deleting ExternalIdentity",
+      "delete_login_identity",
+      "delete_external_identity",
+      "disable_membership_and_user",
+      "delete_logto_user_and_sessions",
+      "clear_sanbao_local_residue_and_offline_sovereignty_bypass"
+    ],
+    "tombstone_reason": "account_deleted",
+    "tombstone_ignores_iat": true,
+    "auth_error_http": 401,
+    "auth_error_code": "desktop-token-revoked",
+    "auth_error_reason": "account_deleted",
+    "revoke_before_external_identity_delete": true,
+    "duplicate_silent_provisioning_forbidden": true,
+    "local_cleanup": [
+      "vault",
+      "credits_cache",
+      "pending_queue",
+      "session_residue"
+    ]
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ProvisioningDecisionRecord"
+    },
+    {
+      "$ref": "#/$defs/AccountDeletionTombstone"
+    }
+  ]
 }

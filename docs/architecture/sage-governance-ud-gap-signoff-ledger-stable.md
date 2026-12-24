@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-23
+updated: 2026-12-26
 owner: self
 source: human+ai
 ---
@@ -14,7 +14,7 @@ source: human+ai
 
 本台账将原维护于仓外电子表格中的 **`UD-01～UD-30` 统一决策清单**、**`GAP-01～GAP-20` 架构实现缺口清单**、**`D-67` 口头签认限期补签门禁**及 **`D-78 / D-63` Clean-Room 净室隔离扫描记录**正式内化为本仓唯一受 Git 版本追踪的治理台账，彻底遵循「一条事实只有一个家」。
 
-- **上游裁决权威**：[决策、案例与方案总册（D-01～D-86 历史主册）](sage-decisions-native-agenticos-stable.md)＋[D-87 独立增量裁决](../decisions/D-87-constitution-unification.md)（共 87 项） · [标准经营术语表（106 项）](../../CONTEXT.md)
+- **上游裁决权威**：[决策、案例与方案总册（D-01～D-86 历史主册）](sage-decisions-native-agenticos-stable.md)＋[D-87 / D-88 独立增量裁决](../decisions/D-87-constitution-unification.md)（共 88 项） · [标准经营术语表（106 项）](../../CONTEXT.md)
 - **关联工程标准**：[PRD 总纲](../product/sage-prd-native-operating-system-master-stable.md) · [全模块与专业节点详案](../product/sage-prd-modules-and-nodes-spec-stable.md) · [六仓 MECE 审计报告](sage-audit-six-repo-mece-capabilities-stable.md) · [六类接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) · [跨产品契约真源](../contracts/README.md)
 - **下游双产品仓只读对账锚点（2026-12-18 采样）**：
   - `Sage-2.0`（Sage Store 供给站）：代码台账基线 `main @ abc5ce6`（生产同源切流镜像锚点 `5e46681c`）
@@ -292,7 +292,7 @@ source: human+ai
 | ⑤ manifest 三项创始人解封 | **VERIFIED-GA（2026-12-23 封典）**：`Sage/assets/sage/manifest.json` 创始人三项批准解封，`rights/trademark/visual = approved`、`approvedBy` Jian Zhou、`approvedAt = 2026-12-23T10:01:16.772Z`、`releaseGate.status = unblocked`、`manifestCanonicalSha256 = 90ad757330efd75436447dd8d768cfe060029c6e659dac3a754e46e532118695` |
 | ⑥ KUCMBTLGS8 签名、双公证与装订 | **VERIFIED-GA（2026-12-23 封典）**：`Sage-0.3.0-arm64.dmg` `445,186,776 B`、SHA-256 `f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98`；Developer ID `KUCMBTLGS8`（`Developer ID Application: Shenzhen Zhongmiao Zhimen Technology Co., Ltd. (KUCMBTLGS8)`）签名 + Apple 双公证 `Accepted`（DMG notarytool Submission ID `8600009c-cb3c-4a49-b938-37301538155b`，`stapledAt 2026-12-23T11:38:01.015Z`；`Sage.app` notarytool Submission ID `ef7143d8-aae9-494c-aabd-e7f73055bfab`，`stapledAt 2026-12-23T11:23:07.661Z`；采用提交版 Sage `v0.3.0` 发布记录 `d634ccfde` 中权威 36 位 UUID，不采信 `ga-handoff-manifest.json` 中截断为 `...55ab` 之笔误）；`staplerValidated = true`；按 XREPO-02 诚实拆分：`artifact_valid: true`（双公证 stapled + `81/81 gate:strict` / `1489/1489`）与 `root_matrix_criteria: 6/22 verified, 16/22 partial`（`gap: 0`，`mock-keychain`，`release_verified: false`，待真机钥匙串演练升 `release_verified`）；不再无条件引用 `passed = true`；构建源提交 `90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0`，晋级/发版标签提交 `d634ccfde7cdfa5a132ea54b35274d8a20d7a91a` |
 | ⑦ /releases/ HTTP 206 与 64 位 SHA-256 更新源 | **VERIFIED-GA（2026-12-23 封典）**：`https://sagegogo.com/releases/latest-mac.json` `currentRelease = 0.3.0`、`version = 0.3.0`，内嵌完整 64 位 `sha256 = db4a25a011045ccda9ebf254fd150e6b481b96f172968f582f9e8e4683f29a5f`，与 `Sage-0.3.0-mac.zip`（`324,631,914 B`）实测一致；`https://sagegogo.com/releases/Sage-0.3.0-arm64.dmg` 与 `https://sagegogo.com/releases/Sage-0.3.0-mac.zip` 均实测 `HTTP 206 Partial Content`；`https://sagegogo.com/pages/download.html` 实测 `HTTP 200` 且含 `0.3.0` 与 `f00df929...` |
-| ⑧ 12 档 purchase-2026-12 与 409 门控 | **VERIFIED-GA（2026-12-23 封典）**：现网商业目录 12 档 `purchase-2026-12` 条款锁、未激活工作流 `409 WORKFLOW_NOT_READY` 结构化拒绝与零扣费合成试跑诚实门控就绪；Store 8 条工作流仍维持 `preparing`，外部平台 `L2-L4` 高危写穿透仍保持关闭 |
+| ⑧ 12 档 purchase-2026-12 与 409 门控 | **VERIFIED-GA（2026-12-23 封典；Epoch 1.4 回填 `sellable_sku_count: 12` / `custom_offline_plan_count: 1` / `sku_expansion_formula`）**：现网商业目录 12 标准 CNY SKU（4 fixed_term 套餐 × 2 周期 + 4 点数包 = 12，另 1 个 custom_offline enterprise）`purchase-2026-12` 条款锁、未激活工作流 `409 WORKFLOW_NOT_READY` 结构化拒绝与零扣费合成试跑诚实门控就绪；Store 8 条工作流仍维持 `preparing`，外部平台 `L2-L4` 高危写穿透仍保持关闭 |
 
 > **诚实边界注记（2026-12-23 核销更新）**：此前记录的 `Sage-2.0` 默认 SQLite `21/22` 门禁历史注记正式**核销**——`Sage-2.0` Wave S3-Cloud（`36b4644` / `1766fbd`）已完成双栈全量闭环：① 默认文件型 WAL SQLite（`tmp/sage-local-test.sqlite3`、`timeout=30`、`transaction_mode=IMMEDIATE`、`PRAGMA journal_mode=WAL; synchronous=NORMAL`）：`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`backendModuleCount=50`、`1288 tests`、`OK (skipped=78)` PG-only skips、`verify-pin 36/36`、`web_store 20/20`）；② 隔离 PG16（`127.0.0.1:5433`、`sage_cloud_s3`）：`scripts/gate.sh full` `22/22 passed, failed=0, ok=true, requireNoSkip=true`（`1288 tests`、`# skipped 0`、`11/11 Playwright` real Chrome）。双栈均为 `22/22 ok=true`；同时诚实保留生产边界：Store 8 条工作流仍维持 `preparing` 待 `/internal/store-official/` 三权分离评审激活、外部平台 `L2-L4` 高危写穿透仍保持关闭、首批前台自助退款开关保持 `False`。
 
@@ -316,3 +316,18 @@ source: human+ai
 - **XREPO-02（桌面公证与 GA 诚实拆分）**：第 ⑥ 项拆分为 `artifact_valid: true`（双公证 stapled + `81/81 gate:strict`）与 `root_matrix_criteria: 6/22 verified, 16/22 partial`（`mock-keychain`，`release_verified: false`，待真机钥匙串演练升 `release_verified`）；停止无条件引用 `passed = true`。另保留下游 `WP-D01-06` / `WP-D08-10` YAML `status: proposed` 与 `web-store`（`AccessPlanView`）静态 mock 缺口；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` 为 Wave-4 预设保护锁（非缺陷，不擅解）。
 
 > GA 封典后的三仓宪法硬门禁与实时缺口对账，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。
+
+<a id="wave2-deferred-ledger"></a>
+
+## 八、Audit-R2 战略缓办入账 Wave 2 追踪表
+
+依据 [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) 与 `H0-A` 审计闭环裁决，以下四项 `Audit-R2` 战略缓办事项正式登记入 `Wave 2` 治理台账，不擅自解锁 Wave-4 真实扣费写路径或开展破坏性目录/文档重构。原 `SOUL-16..22, 28..30` 等 10 项 Track-2 缺口已在 `Contract Epoch 1.4` 清零，本表只登记经审计确认暂缓入账的四项。
+
+| 事项ID | 审计来源与缓办范围 | 缓办原因与当前处理 | 目标窗口与解锁前置 | 责任仓与决策锚点 |
+| :--- | :--- | :--- | :--- | :--- |
+| `SOUL-26` | 1,057 行模块详案分卷与大文档拆分评估 | 当前文档在 Kander 行数护栏内且为跨仓唯一真源，拆分易造成锚点漂移与未同步引用；本轮保持单文件不动并记录拆分边界 | `Wave 4` 后；须先完成锚点映射表、链接迁移校验与三仓引用同步 | `Sage-Native-soul` · [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) |
+| `SOUL-27` | 规划目录 Schema 解耦（`work-packages-138` / `seller-taxonomy-117` / `duty-slots` 迁出契约锁或独立治理目录） | 下游 `contracts-pin` 与 `epoch12-checks` 仍按 `docs/contracts/` 全目录锁步；本轮先完成 `SOUL-16/28/29` 口径校准并保留受锁路径，避免破坏双端 pin 完整性 | `Wave 3/4` 与三仓 pin 机制升级同批；须同步更新 `EPOCH_ALL_PINNED_FILES`、README 与双仓 consumer test | `Sage-Native-soul` · [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) |
+| `STORE-16` | `credits-min-30` 重基线合入评估（Store Credits 最低阈值与重基线定价口径） | 商业目录 `UD-29 / purchase-2026-12` 已 `FROZEN`，且 `billing_launch_202612_tests.py` 锁定 5 套餐 / 4 点数包；本轮只补 `sellable_sku_count: 12` 与公式桥梁，不改价格/最低阈值 | 商业条款新版本评审窗口；须先由财务与法务出具新基线评估并同步 `UD-29` 修订，严禁擅改冻结目录 | `Sage-2.0` 主导 · [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) |
+| `XREPO-06` | `Wave-4` 实扣与 `VOC→StorefrontDraft` 写路径开闸 | `STORE_WORKFLOW_LIVE_CHARGE_ENABLED` / `EXTERNAL_PLATFORM_WRITE_L2_L4_ENABLED` / `SELF_SERVICE_REFUND_ENABLED` 物理保持 `false`；真实工作流扣费与草稿写回前置评审/执行器/三权五门未完成，严禁以 Epoch 1.4 契约发布冒充生产开闸 | `Wave 4`；须先完成三权五门 `store-official` 激活、真实计费开关前置五铁律、独立验收与书面签认 | `Sage-2.0` × `Sanbao` · [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) |
+
+> **Wave 2 收口边界**：上述四项均为正式入账缓办，不计作已实现证据；`Contract Epoch 1.4` 不授权提前打开任何 Wave-4 收费或外部写开关，自动热更新兼容窗口与治理写 scope 日落严格按 [D-88.5](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) 执行。历史 `Wave 2` 之外的 `STORE-16` / `XREPO-06` 生产验证仍按诚实边界另行签认。

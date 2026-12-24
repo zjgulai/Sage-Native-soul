@@ -3,15 +3,26 @@
   "$id": "urn:sage:contracts:access-receipt:v1",
   "title": "Sage Desktop AccessReceipt v1 (Unified Wire & Logical Receipt)",
   "description": "Sage 桌面端向 Store 上报 AccessPlan 分项四态（succeeded | failed | pending | unknown）回执及服务端聚合态（issued | claimed_pending | succeeded | partial_blocked | failed | superseded + expired）响应的唯一权威契约。按 idempotency_key 幂等，plan_sha256 必须匹配签名计划快照；任一必选（all）未绿强制锁 partial_blocked；扩展包需重启生效时诚实报 pending。",
-  "contract_version": "1.0",
+  "contract_version": "1.4",
   "metadata": {
-    "updated": "2026-12-19",
-    "decisions": ["D-68", "D-74", "D-86"],
+    "updated": "2026-12-26",
+    "decisions": [
+      "D-68",
+      "D-74",
+      "D-86",
+      "D-88"
+    ],
     "logical_contract_bridge": "urn:sage:contracts:store-registration-access:v1#/$defs/AccessReceipt",
-    "producers": ["Sage-2.0/backend/store_v2_access.py", "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts"],
-    "consumers": ["Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts", "Sage-2.0/backend/store_v2_access.py"],
+    "producers": [
+      "Sage-2.0/backend/store_v2_access.py",
+      "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts"
+    ],
+    "consumers": [
+      "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan.ts",
+      "Sage-2.0/backend/store_v2_access.py"
+    ],
     "source_of_truth": "docs/contracts/sage-access-receipt-v1.schema.json",
-    "notes": "服务端按 required 组件是否全部 succeeded 推导 overall_state；必选未全部 succeeded 时即使 retain_safe_components=true 也锁定 partial_blocked。"
+    "notes": "服务端按 required 组件是否全部 succeeded 推导 overall_state；必选未全部 succeeded 时即使 retain_safe_components=true 也锁定 partial_blocked。 Epoch 1.4（D-88.4 / XREPO-13/16）：固化 overallState 5 态转移表、automation_slot 归属与 host_key_id / host_signature 验证态；plan_sha256 必须等于含 seat_id 的唯一锁定 wire_payload_sha256，禁止剥离 seat_id 重签双哈希。"
   },
   "endpoints": [
     {
@@ -49,7 +60,8 @@
         "PLAN_ALREADY_FINALIZED",
         "INVALID_RECEIPT_ITEM",
         "INCOMPLETE_RECEIPT_ITEMS",
-        "access-plan-partial-blocked"
+        "access-plan-partial-blocked",
+        "OFFICIAL_REVIEW_PUBLISH_REQUIRED"
       ]
     }
   ],
@@ -76,7 +88,8 @@
     {"code": "PLAN_ALREADY_FINALIZED", "http": 409, "envelopes": ["error"], "when": "接入计划已完成全量挂载终态锁定，禁止回退覆盖。"},
     {"code": "INVALID_RECEIPT_ITEM", "http": 422, "envelopes": ["error"], "when": "分项回执组件不属于当前计划或状态枚举非法（如谎报 staged）。"},
     {"code": "INCOMPLETE_RECEIPT_ITEMS", "http": 422, "envelopes": ["error"], "when": "分项回执未覆盖接入计划中的全部必选组件。"},
-    {"code": "access-plan-partial-blocked", "http": 409, "envelopes": ["refused", "error"], "when": "必选组件未全部 succeeded，整单锁定 partial_blocked 并硬拦截自动化与关联方案运行。"}
+    {"code": "access-plan-partial-blocked", "http": 409, "envelopes": ["refused", "error"], "when": "必选组件未全部 succeeded，整单锁定 partial_blocked 并硬拦截自动化与关联方案运行。"},
+    {"code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED", "http": 409, "envelopes": ["error"], "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门；官方评审口径统一 409。"}
   ],
   "$defs": {
     "Uuid": {
@@ -84,63 +97,173 @@
       "format": "uuid",
       "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
     },
-    "Hex64": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "Hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
     "IsoDateTime": {
       "type": "string",
       "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
     },
-    "PlanCode": {"type": "string", "pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$"},
+    "PlanCode": {
+      "type": "string",
+      "pattern": "^AP-\\d{8}-[A-Z0-9]{4,8}$"
+    },
     "PlanState": {
-      "enum": ["issued", "claimed_pending", "partial_blocked", "succeeded", "failed", "superseded", "expired"]
+      "enum": [
+        "issued",
+        "claimed_pending",
+        "partial_blocked",
+        "succeeded",
+        "failed",
+        "superseded",
+        "expired"
+      ]
     },
     "ReceiptOverallState": {
-      "enum": ["succeeded", "failed", "pending", "unknown", "partial_blocked"]
+      "enum": [
+        "succeeded",
+        "failed",
+        "pending",
+        "unknown",
+        "partial_blocked"
+      ]
     },
     "ItemState": {
-      "enum": ["succeeded", "failed", "pending", "unknown"],
+      "enum": [
+        "succeeded",
+        "failed",
+        "pending",
+        "unknown"
+      ],
       "description": "分项回执唯一合法四态；需宿主重启才生效的扩展包必须诚实报 pending，严禁报 staged 或 succeeded。"
     },
     "ReceiptReportItem": {
       "type": "object",
       "properties": {
-        "slug": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "asset_kind": {"type": "string", "minLength": 1, "maxLength": 64},
-        "required": {"type": "boolean"},
-        "state": {"$ref": "#/$defs/ItemState"},
-        "retained_safe": {"type": "boolean"},
-        "reason_code": {"type": "string", "maxLength": 80},
-        "message": {"type": "string", "maxLength": 300}
+        "slug": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "asset_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        },
+        "retained_safe": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
       },
-      "required": ["slug", "state"],
+      "required": [
+        "slug",
+        "state"
+      ],
       "additionalProperties": false
     },
     "ReceiptItem": {
       "type": "object",
       "properties": {
-        "slug": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
-        "asset_kind": {"type": "string", "minLength": 1, "maxLength": 64},
-        "required": {"type": "boolean"},
-        "state": {"$ref": "#/$defs/ItemState"},
-        "retained_safe": {"type": "boolean"},
-        "reason_code": {"type": "string", "maxLength": 80},
-        "message": {"type": "string", "maxLength": 300}
+        "slug": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "asset_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        },
+        "retained_safe": {
+          "type": "boolean"
+        },
+        "reason_code": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
       },
-      "required": ["slug", "asset_kind", "required", "state", "retained_safe", "reason_code", "message"],
+      "required": [
+        "slug",
+        "asset_kind",
+        "required",
+        "state",
+        "retained_safe",
+        "reason_code",
+        "message"
+      ],
       "additionalProperties": false
     },
     "Receipt": {
       "type": "object",
       "properties": {
-        "receipt_id": {"$ref": "#/$defs/Uuid"},
-        "overall_state": {"$ref": "#/$defs/ReceiptOverallState"},
-        "retained_safe_components": {"type": "boolean"},
-        "host_instance_id": {"type": "string", "minLength": 1, "maxLength": 120},
-        "host_version": {"type": "string", "minLength": 1, "maxLength": 32},
-        "plan_sha256": {"$ref": "#/$defs/Hex64"},
-        "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ReceiptItem"}},
-        "reported_at": {"$ref": "#/$defs/IsoDateTime"},
-        "created_at": {"$ref": "#/$defs/IsoDateTime"}
+        "receipt_id": {
+          "$ref": "#/$defs/Uuid"
+        },
+        "overall_state": {
+          "$ref": "#/$defs/ReceiptOverallState"
+        },
+        "retained_safe_components": {
+          "type": "boolean"
+        },
+        "host_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "host_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/Hex64",
+          "description": "必须等于唯一锁定 wire_payload_sha256（含 seat_id）；禁止提交剥离 seat_id 后重签的展示投影哈希。"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ReceiptItem"
+          }
+        },
+        "reported_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "created_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "host_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "宿主公钥标识（host_key_id），用于验签 host_signature。"
+        },
+        "host_signature_verification_state": {
+          "$ref": "#/$defs/HostSignatureVerificationState"
+        }
       },
       "required": [
         "receipt_id",
@@ -158,33 +281,152 @@
     "ReceiptReportRequest": {
       "type": "object",
       "properties": {
-        "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
-        "host_instance_id": {"type": "string", "minLength": 1, "maxLength": 120},
-        "host_version": {"type": "string", "minLength": 1, "maxLength": 32},
-        "plan_sha256": {"$ref": "#/$defs/Hex64"},
-        "retained_safe_components": {"type": "boolean"},
-        "retain_safe_components": {"type": "boolean"},
-        "reported_at": {"$ref": "#/$defs/IsoDateTime"},
-        "host_signature": {"type": "string", "maxLength": 256},
-        "items": {"type": "array", "minItems": 1, "maxItems": 64, "items": {"$ref": "#/$defs/ReceiptReportItem"}}
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "host_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "host_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "plan_sha256": {
+          "$ref": "#/$defs/Hex64"
+        },
+        "retained_safe_components": {
+          "type": "boolean"
+        },
+        "retain_safe_components": {
+          "type": "boolean"
+        },
+        "reported_at": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "host_signature": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/ReceiptReportItem"
+          }
+        },
+        "host_key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "宿主公钥标识（host_key_id）；与 host_signature 一起由服务端验签。"
+        }
       },
-      "required": ["idempotency_key", "host_instance_id", "host_version", "plan_sha256", "items"],
+      "required": [
+        "idempotency_key",
+        "host_instance_id",
+        "host_version",
+        "plan_sha256",
+        "items"
+      ],
       "additionalProperties": false
     },
     "ReceiptReportResponse": {
       "type": "object",
       "properties": {
-        "plan_code": {"$ref": "#/$defs/PlanCode"},
-        "plan_state": {"$ref": "#/$defs/PlanState"},
-        "receipt": {"$ref": "#/$defs/Receipt"},
-        "idempotent_replay": {"type": "boolean"}
+        "plan_code": {
+          "$ref": "#/$defs/PlanCode"
+        },
+        "plan_state": {
+          "$ref": "#/$defs/PlanState"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Receipt"
+        },
+        "idempotent_replay": {
+          "type": "boolean"
+        }
       },
-      "required": ["plan_code", "plan_state", "receipt", "idempotent_replay"],
+      "required": [
+        "plan_code",
+        "plan_state",
+        "receipt",
+        "idempotent_replay"
+      ],
       "additionalProperties": false
+    },
+    "HostSignatureVerificationState": {
+      "enum": [
+        "verified",
+        "unverified",
+        "invalid",
+        "missing"
+      ],
+      "description": "host_signature 验证态；未做密码学验签时只能标记 unverified，禁止当作 verified。"
     }
   },
   "oneOf": [
-    {"$ref": "#/$defs/ReceiptReportRequest"},
-    {"$ref": "#/$defs/ReceiptReportResponse"}
-  ]
+    {
+      "$ref": "#/$defs/ReceiptReportRequest"
+    },
+    {
+      "$ref": "#/$defs/ReceiptReportResponse"
+    }
+  ],
+  "overall_state_transition_table": [
+    {
+      "from": "pending",
+      "allowed_to": [
+        "pending",
+        "succeeded",
+        "partial_blocked",
+        "failed",
+        "unknown"
+      ]
+    },
+    {
+      "from": "unknown",
+      "allowed_to": [
+        "pending",
+        "succeeded",
+        "partial_blocked",
+        "failed"
+      ]
+    },
+    {
+      "from": "partial_blocked",
+      "allowed_to": [
+        "pending",
+        "succeeded",
+        "failed"
+      ]
+    },
+    {
+      "from": "succeeded",
+      "allowed_to": []
+    },
+    {
+      "from": "failed",
+      "allowed_to": []
+    }
+  ],
+  "host_signature_policy": {
+    "host_key_id_required_for_verified": true,
+    "host_signature_verification_states": [
+      "verified",
+      "unverified",
+      "invalid",
+      "missing"
+    ],
+    "default_when_absent": "unverified",
+    "store_must_not_treat_unverified_as_verified": true,
+    "host_signature_authenticity_check": true,
+    "plan_sha256_must_equal_wire_payload_sha256_including_seat_id": true,
+    "forbid_stripped_seat_id_re_resign_double_hash": true
+  }
 }

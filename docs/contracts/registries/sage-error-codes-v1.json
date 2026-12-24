@@ -1,140 +1,1959 @@
 {
   "contract": "sage-error-codes-v1",
-  "contract_version": "1.3",
-  "updated_at": "2026-12-21",
-  "decision_refs": ["D-68", "D-70", "D-71", "D-72", "D-74", "D-86", "D-87"],
+  "contract_version": "1.4",
+  "updated_at": "2026-12-26",
+  "decision_refs": [
+    "D-68",
+    "D-70",
+    "D-71",
+    "D-72",
+    "D-74",
+    "D-86",
+    "D-87",
+    "D-88"
+  ],
   "total_codes": 131,
   "codes": [
-    {"code": "ABSTAIN_INVARIANT_VIOLATION", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED", "http": 410, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "访问计划已过期或被替换。"},
-    {"code": "ACCESS_PLAN_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "访问计划不存在。"},
-    {"code": "ACCOUNT_CONTEXT_REQUIRED", "http": 400, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "D-70/D-86 #24 目标拒绝码：绑定计费/治理主体的请求缺失或未确认 X-Billing-Account，禁止静默回退个人 BillingAccount。"},
-    {"code": "ACCOUNT_FORBIDDEN", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "governance：账户不是当前用户的 active Membership。"},
-    {"code": "ACCOUNT_MISMATCH", "http": 403, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "访问计划或请求资源与 X-Billing-Account 所选账户主体不匹配。"},
-    {"code": "ACCOUNT_REQUIRED", "http": 400, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "过渡期兼容码：X-Billing-Account 缺失或不是合法 UUID。"},
-    {"code": "ACCOUNT_UNAVAILABLE", "http": 403, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store：账户不是当前用户的 active Membership。"},
-    {"code": "APPEAL_DECIDED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "申诉已结论，不能再补材料。"},
-    {"code": "APPEAL_EXISTS", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "该运行已有申诉。"},
-    {"code": "APPEAL_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "补充材料时没有对应申诉。"},
-    {"code": "APPEAL_OPEN", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "申诉进行中，不能验收。"},
-    {"code": "APPEAL_WINDOW_CLOSED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "申诉窗口已关闭。"},
-    {"code": "CLAIM_TICKET_EXPIRED", "http": 410, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1"], "when": "领取 ticket 已过期。"},
-    {"code": "DATABASE_UNAVAILABLE", "http": 503, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 数据库不可用。"},
-    {"code": "ESTIMATE_UNAVAILABLE", "http": 503, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "情绪估算暂不可用。"},
-    {"code": "EXPLICIT_GAP_NOT_MOUNTABLE", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1"], "when": "显式缺口不可挂载。"},
-    {"code": "FLOAT_PRECISION_FORBIDDEN", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "FORBIDDEN", "http": 403, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 报价可见性或资源权限不足。"},
-    {"code": "HOST_VERSION_UNSUPPORTED", "http": 426, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1"], "when": "X-Sage-Desktop-Version 低于兼容矩阵最低允许版本，须升级桌面宿主。"},
-    {"code": "IDEMPOTENCY_CONFLICT", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-receipt-v1"], "when": "回执幂等键已用于不同内容。"},
-    {"code": "INCOMPLETE_RECEIPT_ITEMS", "http": 400, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-receipt-v1"], "when": "回执条目不完整。"},
-    {"code": "INDEPENDENT_RECIPIENT_REQUIRED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "运行发起人或事项绑定发起人不得自行确认接收验收。"},
-    {"code": "INFEASIBLE_NEGATIVE_MARGIN", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INPUT_INVALID", "http": 400, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 申诉或动作输入非法。"},
-    {"code": "INSUFFICIENT_CREDITS", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 启动运行时 Credits 不足。"},
-    {"code": "INVALID_CALCULATOR_KIND", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_CLAIM_TICKET", "http": 403, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1"], "when": "领取 ticket 无效。"},
-    {"code": "INVALID_FORMULA_VERSION", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_INPUT_SNAPSHOT_DIGEST", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_INPUT_VALUE", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_INVOCATION_ID", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_MATTER_REF", "http": 422, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "matter_ref 不是脱敏事项短码，须匹配 ^#?([A-Z]{1,4}-\\d{1,6})$。"},
-    {"code": "INVALID_OPERATING_SCOPE", "http": 400, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "经营范围非法。"},
-    {"code": "INVALID_RECEIPT_ITEM", "http": 400, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-receipt-v1"], "when": "回执条目非法。"},
-    {"code": "INVALID_REQUEST", "http": 422, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "Store 请求参数或 JSON body 非法；部分路径返回 400。"},
-    {"code": "INVALID_SCHEMA_VERSION", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "INVALID_UNIT_DECLARATIONS", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "LLM_FREEHAND_ARITHMETIC_FORBIDDEN", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "MATTER_ALREADY_BOUND", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "该运行已绑定其他事项引用，不可覆写。"},
-    {"code": "MATTER_BINDING_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "该运行尚未绑定任何事项引用。"},
-    {"code": "MEMBER_SHARED_CAP_REACHED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 成员共享额度已用尽。"},
-    {"code": "METHOD_NOT_ALLOWED", "http": 405, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "Store 或访问计划端点方法不允许。"},
-    {"code": "MISSING_OR_INVALID_CURRENCY", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 子路径或草稿不存在。"},
-    {"code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门。"},
-    {"code": "OUTPUT_MISMATCH", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "OUTPUT_REQUIRED_FOR_DECIDED_VERDICT", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY", "http": 403, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1"], "when": "权限层级超出 Store 边界。"},
-    {"code": "PLAN_ALREADY_FINALIZED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-receipt-v1"], "when": "访问计划已终结。"},
-    {"code": "PLAN_DIGEST_MISMATCH", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1", "sage-access-receipt-v1"], "when": "访问计划摘要不匹配。"},
-    {"code": "PLAN_SNAPSHOT_MISMATCH", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "桌面端本地确认前复验发现计划编码或 frozenPlanDigest 与预览快照不一致（防 TOCTOU）。"},
-    {"code": "PROVISIONING_RATE_LIMITED", "http": 429, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "D-69/D-86 #7 桌面首登静默建档触发 IP（3/h、10/d）或设备指纹（2/d）防滥用阈值。"},
-    {"code": "QUOTE_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 报价不存在或不可见。"},
-    {"code": "RATE_LIMITED", "http": 429, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 动作触发限流。"},
-    {"code": "REVIEW_REQUIRED", "http": 403, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "草稿尚未通过复核，不能导出。"},
-    {"code": "ROLE_FORBIDDEN", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "治理写要求 owner/billing_admin，当前角色不满足。"},
-    {"code": "RUN_FINISHED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 运行已结束，不能取消。"},
-    {"code": "RUN_NOT_DELIVERED", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "仅已交付且尚在留存期内的运行允许绑定事项。"},
-    {"code": "RUN_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 运行不存在或不属于当前账户。"},
-    {"code": "RUN_NOT_RETRYABLE", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 运行不满足重试条件。"},
-    {"code": "SAMPLE_INSUFFICIENT", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "SEPARATION_OF_DUTIES_VIOLATION", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "三权分离评审中提交人、独立验证人与发布决断人存在同人兼任。"},
-    {"code": "SOUL_CONTRACTS_REQUIRED_IN_CI", "http": 500, "envelopes": ["error"], "sources": ["sage-governance-runtime"], "when": "CI zero-skip guard triggered when Soul contracts are absent"},
-    {"code": "STORE_SUPPLY_ACTIVATION_DISABLED", "http": 409, "envelopes": ["error"], "sources": ["sage-governance-runtime"], "when": "Store supply activation switch is disabled"},
-    {"code": "TERMS_VERSION_MISMATCH", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1"], "when": "下单或购点提交的购买条款版本键与当前冻结条款（purchase-2026-12）不一致。"},
-    {"code": "UNEXPECTED_PROPERTY", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "UNVERIFIED_COST_BASIS", "http": 422, "envelopes": ["error"], "sources": ["sage-deterministic-calculators-v1"], "when": "Deterministic calculator refusal or reason code"},
-    {"code": "UPGRADE_REQUIRED", "http": 426, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1"], "when": "桌面契约纪元低于服务端最低支持纪元，须升级客户端。"},
-    {"code": "WORKFLOW_NOT_FOUND", "http": 404, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 工作流不存在。"},
-    {"code": "WORKFLOW_NOT_PREPARING", "http": 409, "envelopes": ["error"], "sources": ["sage-desktop-bearer-v1"], "when": "Store 工作流不在可报名状态。"},
-    {"code": "access-plan-partial-blocked", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "必选（all）组件未全部 succeeded，整单锁定 partial_blocked 并阻断自动化与方案派发。"},
-    {"code": "connector-not-found", "http": 404, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "连接器不存在或不属于当前账户。"},
-    {"code": "desktop-account-ambiguous", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "同一 (iss, sub) 对应多条 ExternalIdentity。"},
-    {"code": "desktop-account-disabled", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "映射用户 is_active=False。"},
-    {"code": "desktop-account-not-linked", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "(iss, sub) 没有 ExternalIdentity；当前不自动建档（D-69 待实现）。"},
-    {"code": "desktop-account-not-provisioned", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "缺少 kind=personal、personal_owner=user 的 BillingAccount。"},
-    {"code": "desktop-auth-unconfigured", "http": 503, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "服务端缺少 SAGE_DESKTOP_OIDC_ISSUER 或 SAGE_DESKTOP_OIDC_JWKS_URI。"},
-    {"code": "desktop-bearer-required", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "无 Authorization 头、不是 Bearer，或仅带 cookie/query token。"},
-    {"code": "desktop-content-type-required", "http": 415, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "governance JSON POST 的 Content-Type 不是 application/json。"},
-    {"code": "desktop-jwks-unavailable", "http": 503, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "JWKS 获取失败、格式非法或没有可用签名密钥。"},
-    {"code": "desktop-method-not-allowed", "http": 405, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1"], "when": "端点不支持该 HTTP 方法。"},
-    {"code": "desktop-order-not-found", "http": 404, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1"], "when": "订单不存在或不属于当前 personal BillingAccount。"},
-    {"code": "desktop-request-invalid", "http": 400, "envelopes": ["error", "refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "查询参数、JSON body、Content-Length 或其他请求形状非法。"},
-    {"code": "desktop-request-too-large", "http": 413, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "governance POST body 超过 64KiB。"},
-    {"code": "desktop-token-audience-mismatch", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "aud 不包含配置 audience。"},
-    {"code": "desktop-token-client-mismatch", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "client_id 与配置 client id 不一致。"},
-    {"code": "desktop-token-expired", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "exp 超过 60 秒时钟偏移后已过期。"},
-    {"code": "desktop-token-revoked", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "D-72：令牌 jti 或用户 subject 已被 DesktopTokenRevocation 即时吊销（1 秒内生效）。"},
-    {"code": "desktop-token-issuer-mismatch", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "iss 与配置 issuer 不一致。"},
-    {"code": "desktop-token-malformed", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "token 为空/含空白/超 16KB、JWT 段数不为 3、base64url 或 JSON 解析失败、sub/exp/nbf 非法。"},
-    {"code": "desktop-token-not-yet-valid", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "nbf 超过 60 秒时钟偏移后仍未生效。"},
-    {"code": "desktop-token-scope-denied", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1", "sage-access-plan-v1", "sage-access-receipt-v1"], "when": "token scope 不包含该端点声明的 scope。"},
-    {"code": "desktop-token-signature-invalid", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "JWT 验签失败。"},
-    {"code": "desktop-token-unknown-key", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "kid 在 JWKS 及强制刷新后仍不存在，或密钥类型与 alg 不匹配。"},
-    {"code": "desktop-token-unsupported-algorithm", "http": 401, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "alg 不在允许列表或 kid 缺失。"},
-    {"code": "duplicate-event-id", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "gate-run-7d-unmet-dispatch", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "invalid-envelope", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "invalid-payload", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "knowledge-base-not-found", "http": 404, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "知识库不存在或不属于当前账户。"},
-    {"code": "knowledge-query-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "查询预览 query 非字符串、空白或超过 400 字符。"},
-    {"code": "knowledge-range-connection-mismatch", "http": 409, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "知识库绑定连接器与请求 connectionId 不一致。"},
-    {"code": "knowledge-range-containers-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "containerRefs 列表、数量或元素非法。"},
-    {"code": "knowledge-range-containers-required", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "rangeMode=scoped_containers 但 containerRefs 为空。"},
-    {"code": "knowledge-range-mode-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "rangeMode 不是 entire_connection/scoped_containers。"},
-    {"code": "knowledge-sage-pack-read-only", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "sage_pack 知识库只读。"},
-    {"code": "knowledge-scope-denied", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "按六层治理 scope 判断当前成员不可访问。"},
-    {"code": "knowledge-usage-protocol-not-a-filter", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "查询预览 body 含 usageProtocol 或 usage_protocol。"},
-    {"code": "knowledge-write-not-granted", "http": 403, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "知识库 access_tiers 不含 write。"},
-    {"code": "matter-identity-mismatch", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "missing-compensation-or-rollback-trail", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "non-canonical-payload", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "operation-reconcile-inconclusive", "http": 409, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "对账后外部连接器仍处 unavailable/unknown_timeout，禁止冒进重试。"},
-    {"code": "operation-reconcile-not-required", "http": 409, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "操作无 unknown_timeout 步骤，无需执行对账。"},
-    {"code": "operation-reconcile-required", "http": 409, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "step 状态为 unknown_time，必须先对账再重试。"},
-    {"code": "operation-step-not-found", "http": 404, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "操作或指定 step 不存在。"},
-    {"code": "operation-step-not-retryable", "http": 409, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "操作步骤非 failed 或 retryable_single_step=false，禁止重试。"},
-    {"code": "post-revocation-execution-forbidden", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "self-review-forbidden", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "semantic-replay-failed", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "stop-and-quota-release-conflated", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "stream-version-gap", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "unreconciled-unknown-timeout-retry", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "unsupported-event-type", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "unsupported-schema", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "work-order-conflated-as-matter-outcome", "http": 409, "envelopes": ["error", "refused"], "sources": ["sage-matter-event-replay-v1"], "when": "Matter/Case replay gate blocking error code"},
-    {"code": "workflow-ref-cost-cap-forbidden", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "自动化 body 任意层级包含费用/预算上限类键。"},
-    {"code": "workflow-ref-inputs-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "自动化 inputs 形状或取值非法。"},
-    {"code": "workflow-ref-slug-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "workflow_slug 不匹配 ^[a-z0-9][a-z0-9-]{0,63}$。"},
-    {"code": "workflow-ref-threshold-invalid", "http": 400, "envelopes": ["refused"], "sources": ["sage-desktop-bearer-v1"], "when": "threshold 不是 {metric:'negative_ratio_pct', atLeast} 且 atLeast 不在 (0,100]。"}
+    {
+      "code": "ABSTAIN_INVARIANT_VIOLATION",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算条件不足已中止",
+      "seller_guidance": "请补充必要经营数据或成本依据后重试，系统不会猜测数值。"
+    },
+    {
+      "code": "ACCESS_PLAN_EXPIRED_OR_SUPERSEDED",
+      "http": 410,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "访问计划已过期或被替换。",
+      "code_class": "http_refusal",
+      "seller_title": "访问计划已过期或被替换",
+      "seller_guidance": "访问计划已过期或被替换。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "ACCESS_PLAN_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "访问计划不存在。",
+      "code_class": "http_refusal",
+      "seller_title": "访问计划不存在",
+      "seller_guidance": "访问计划不存在。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "ACCOUNT_CONTEXT_REQUIRED",
+      "http": 400,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "D-70/D-86 #24 目标拒绝码：绑定计费/治理主体的请求缺失或未确认 X-Billing-Account，禁止静默回退个人 BillingAccount。",
+      "code_class": "http_refusal",
+      "seller_title": "请先选择账户",
+      "seller_guidance": "此操作需要明确选择企业或个人账户，请确认账户后重试。"
+    },
+    {
+      "code": "ACCOUNT_FORBIDDEN",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "governance：账户不是当前用户的 active Membership。",
+      "code_class": "http_refusal",
+      "seller_title": "无权使用该账户",
+      "seller_guidance": "当前账号不是该账户的有效成员，请联系管理员确认权限。"
+    },
+    {
+      "code": "ACCOUNT_MISMATCH",
+      "http": 403,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "访问计划或请求资源与 X-Billing-Account 所选账户主体不匹配。",
+      "code_class": "http_refusal",
+      "seller_title": "所选账户与资源不匹配",
+      "seller_guidance": "当前选择的账户与本次操作对象不一致，请切换到正确账户后重试。"
+    },
+    {
+      "code": "ACCOUNT_REQUIRED",
+      "http": 400,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "过渡期兼容码：X-Billing-Account 缺失或不是合法 UUID。",
+      "code_class": "http_refusal",
+      "seller_title": "请提供有效账户",
+      "seller_guidance": "请选择有效的个人或企业账户后重试。"
+    },
+    {
+      "code": "ACCOUNT_UNAVAILABLE",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store：账户不是当前用户的 active Membership。",
+      "code_class": "http_refusal",
+      "seller_title": "账户不可用",
+      "seller_guidance": "当前账号无法使用该账户，请确认成员关系与账户状态。"
+    },
+    {
+      "code": "APPEAL_DECIDED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "申诉已结论，不能再补材料。",
+      "code_class": "http_refusal",
+      "seller_title": "申诉已结论",
+      "seller_guidance": "申诉已结论，不能再补材料。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "APPEAL_EXISTS",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "该运行已有申诉。",
+      "code_class": "http_refusal",
+      "seller_title": "该运行已有申诉",
+      "seller_guidance": "该运行已有申诉。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "APPEAL_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "补充材料时没有对应申诉。",
+      "code_class": "http_refusal",
+      "seller_title": "补充材料时没有对应申诉",
+      "seller_guidance": "补充材料时没有对应申诉。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "APPEAL_OPEN",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "申诉进行中，不能验收。",
+      "code_class": "http_refusal",
+      "seller_title": "申诉进行中",
+      "seller_guidance": "申诉进行中，不能验收。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "APPEAL_WINDOW_CLOSED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "申诉窗口已关闭。",
+      "code_class": "http_refusal",
+      "seller_title": "申诉窗口已关闭",
+      "seller_guidance": "申诉窗口已关闭。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "CLAIM_TICKET_EXPIRED",
+      "http": 410,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1"
+      ],
+      "when": "领取 ticket 已过期。",
+      "code_class": "http_refusal",
+      "seller_title": "领取 一次性票据 已过期",
+      "seller_guidance": "领取 一次性票据 已过期。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "DATABASE_UNAVAILABLE",
+      "http": 503,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 数据库不可用。",
+      "code_class": "http_refusal",
+      "seller_title": "服务数据暂不可用",
+      "seller_guidance": "请稍后重试。"
+    },
+    {
+      "code": "ESTIMATE_UNAVAILABLE",
+      "http": 503,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "情绪估算暂不可用。",
+      "code_class": "http_refusal",
+      "seller_title": "估算服务暂不可用",
+      "seller_guidance": "请稍后重试。"
+    },
+    {
+      "code": "EXPLICIT_GAP_NOT_MOUNTABLE",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1"
+      ],
+      "when": "显式缺口不可挂载。",
+      "code_class": "http_refusal",
+      "seller_title": "该能力尚在准备中，暂不可接入",
+      "seller_guidance": "所选资产属于尚未发布的缺口项，暂不能签发接入计划。"
+    },
+    {
+      "code": "FLOAT_PRECISION_FORBIDDEN",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "金额精度格式不受支持",
+      "seller_guidance": "请按规范提交十进制字符串或最小货币单位整数，避免浮点小数。"
+    },
+    {
+      "code": "FORBIDDEN",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 报价可见性或资源权限不足。",
+      "code_class": "http_refusal",
+      "seller_title": "无权查看或操作该资源",
+      "seller_guidance": "请确认账号权限与所选资源归属。"
+    },
+    {
+      "code": "HOST_VERSION_UNSUPPORTED",
+      "http": 426,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "X-Sage-Desktop-Version 低于兼容矩阵最低允许版本，须升级桌面宿主。",
+      "code_class": "http_refusal",
+      "seller_title": "客户端版本过低",
+      "seller_guidance": "请升级桌面应用到最新版本后继续使用。"
+    },
+    {
+      "code": "IDEMPOTENCY_CONFLICT",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "回执幂等键已用于不同内容。",
+      "code_class": "http_refusal",
+      "seller_title": "回执幂等键已用于不同内容",
+      "seller_guidance": "回执幂等键已用于不同内容。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INCOMPLETE_RECEIPT_ITEMS",
+      "http": 400,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "回执条目不完整。",
+      "code_class": "http_refusal",
+      "seller_title": "回执条目不完整",
+      "seller_guidance": "回执条目不完整。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INDEPENDENT_RECIPIENT_REQUIRED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "运行发起人或事项绑定发起人不得自行确认接收验收。",
+      "code_class": "http_refusal",
+      "seller_title": "需由独立接收人确认验收",
+      "seller_guidance": "发起人不能自行确认接收验收，请转交独立接收人操作。"
+    },
+    {
+      "code": "INFEASIBLE_NEGATIVE_MARGIN",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "当前价格无法覆盖成本",
+      "seller_guidance": "请核对售价、采购、佣金、履约与退货成本；毛利为负时建议暂停广告投入。"
+    },
+    {
+      "code": "INPUT_INVALID",
+      "http": 400,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 申诉或动作输入非法。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 申诉或动作输入非法",
+      "seller_guidance": "Store 申诉或动作输入非法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INSUFFICIENT_CREDITS",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 启动运行时 Credits 不足。",
+      "code_class": "http_refusal",
+      "seller_title": "点数余额不足",
+      "seller_guidance": "请先充值点数包或等待额度恢复后再启动运行。"
+    },
+    {
+      "code": "INVALID_CALCULATOR_KIND",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算类型不受支持",
+      "seller_guidance": "请选择利润、头程运费、包装合规或采购报价四类核算之一。"
+    },
+    {
+      "code": "INVALID_CLAIM_TICKET",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1"
+      ],
+      "when": "领取 ticket 无效。",
+      "code_class": "http_refusal",
+      "seller_title": "领取 一次性票据 无效",
+      "seller_guidance": "领取 一次性票据 无效。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INVALID_FORMULA_VERSION",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算公式版本不匹配",
+      "seller_guidance": "请刷新页面并使用当前版本核算器重新计算。"
+    },
+    {
+      "code": "INVALID_INPUT_SNAPSHOT_DIGEST",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "输入快照校验不一致",
+      "seller_guidance": "请重新载入核算数据后再提交。"
+    },
+    {
+      "code": "INVALID_INPUT_VALUE",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算输入数值不合法",
+      "seller_guidance": "请检查数量、单价或重量是否为非负且格式正确。"
+    },
+    {
+      "code": "INVALID_INVOCATION_ID",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算请求编号不合法",
+      "seller_guidance": "请重新发起本次计算。"
+    },
+    {
+      "code": "INVALID_MATTER_REF",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "matter_ref 不是脱敏事项短码，须匹配 ^#?([A-Z]{1,4}-\\d{1,6})$。",
+      "code_class": "http_refusal",
+      "seller_title": "事项编号格式有误",
+      "seller_guidance": "请使用脱敏事项短码（如 ABC-123）后重试。"
+    },
+    {
+      "code": "INVALID_OPERATING_SCOPE",
+      "http": 400,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "经营范围非法。",
+      "code_class": "http_refusal",
+      "seller_title": "经营范围填写有误",
+      "seller_guidance": "请检查品牌、市场、渠道、产品、期间与活动范围后重新提交。"
+    },
+    {
+      "code": "INVALID_RECEIPT_ITEM",
+      "http": 400,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "回执条目非法。",
+      "code_class": "http_refusal",
+      "seller_title": "回执条目非法",
+      "seller_guidance": "回执条目非法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INVALID_REQUEST",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "Store 请求参数或 JSON body 非法；部分路径返回 400。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 请求参数或 JSON 请求内容 非法",
+      "seller_guidance": "Store 请求参数或 JSON 请求内容 非法；部分路径返回 400。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "INVALID_SCHEMA_VERSION",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算数据结构版本不受支持",
+      "seller_guidance": "请升级客户端或刷新页面后重试。"
+    },
+    {
+      "code": "INVALID_UNIT_DECLARATIONS",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "币种或计量单位声明缺失",
+      "seller_guidance": "请明确币种、重量与尺寸单位后再核算。"
+    },
+    {
+      "code": "LLM_FREEHAND_ARITHMETIC_FORBIDDEN",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "不允许使用对话心算金额",
+      "seller_guidance": "请使用内置确定性核算器输出可复核结果。"
+    },
+    {
+      "code": "MATTER_ALREADY_BOUND",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "该运行已绑定其他事项引用，不可覆写。",
+      "code_class": "http_refusal",
+      "seller_title": "运行已绑定其他事项",
+      "seller_guidance": "该运行已绑定其他事项编号，不能覆写。"
+    },
+    {
+      "code": "MATTER_BINDING_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "该运行尚未绑定任何事项引用。",
+      "code_class": "http_refusal",
+      "seller_title": "尚未绑定事项",
+      "seller_guidance": "该运行尚未绑定事项，请先完成绑定。"
+    },
+    {
+      "code": "MEMBER_SHARED_CAP_REACHED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 成员共享额度已用尽。",
+      "code_class": "http_refusal",
+      "seller_title": "成员共享额度已用尽",
+      "seller_guidance": "请联系管理员调整共享额度或充值点数包。"
+    },
+    {
+      "code": "METHOD_NOT_ALLOWED",
+      "http": 405,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "Store 或访问计划端点方法不允许。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 或访问计划端点方法不允许",
+      "seller_guidance": "Store 或访问计划端点方法不允许。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "MISSING_OR_INVALID_CURRENCY",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "币种缺失或不支持",
+      "seller_guidance": "请选择受支持的标准币种代码后重试。"
+    },
+    {
+      "code": "NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 子路径或草稿不存在。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 子路径或草稿不存在",
+      "seller_guidance": "Store 子路径或草稿不存在。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "OFFICIAL_REVIEW_PUBLISH_REQUIRED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "工作流或供给资产缺少完整三权五门 publish 官方评审单，或命中实扣硬闸门。",
+      "code_class": "governance_gate",
+      "semantic_class": "governance_gate_block",
+      "seller_title": "官方评审未完成，暂不可发布",
+      "seller_guidance": "该工作流或供给资产缺少完整三权五门官方评审单，或触发了实扣保护闸门；请等待官方评审通过后再使用。"
+    },
+    {
+      "code": "OUTPUT_MISMATCH",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算结果与输入不匹配",
+      "seller_guidance": "请勿改写核算结果，重新执行确定性核算。"
+    },
+    {
+      "code": "OUTPUT_REQUIRED_FOR_DECIDED_VERDICT",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "缺少完整核算结果明细",
+      "seller_guidance": "已给出结论时必须附上由核算器生成的完整结果。"
+    },
+    {
+      "code": "PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1"
+      ],
+      "when": "权限层级超出 Store 边界。",
+      "code_class": "http_refusal",
+      "seller_title": "请求权限超出只读边界",
+      "seller_guidance": "接入计划仅授予只读权限，请调整请求后重试。"
+    },
+    {
+      "code": "PLAN_ALREADY_FINALIZED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "访问计划已终结。",
+      "code_class": "http_refusal",
+      "seller_title": "接入计划已完成",
+      "seller_guidance": "该接入计划已进入终态，不能再次修改。"
+    },
+    {
+      "code": "PLAN_DIGEST_MISMATCH",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "访问计划摘要不匹配。",
+      "code_class": "http_refusal",
+      "seller_title": "接入计划校验不一致",
+      "seller_guidance": "上报的计划摘要与服务端快照不一致，请重新拉取计划后重试。"
+    },
+    {
+      "code": "PLAN_SNAPSHOT_MISMATCH",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "桌面端本地确认前复验发现计划编码或 frozenPlanDigest 与预览快照不一致（防 TOCTOU）。",
+      "code_class": "http_refusal",
+      "seller_title": "接入计划快照已变化",
+      "seller_guidance": "预览确认后计划内容发生变化，请重新预览并确认。"
+    },
+    {
+      "code": "PROVISIONING_RATE_LIMITED",
+      "http": 429,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "D-69/D-86 #7 桌面首登静默建档触发 IP（3/h、10/d）或设备指纹（2/d）防滥用阈值。",
+      "code_class": "http_refusal",
+      "seller_title": "操作过于频繁",
+      "seller_guidance": "为保护账号安全，首次登录创建账户已触发限流，请按提示稍后重试。"
+    },
+    {
+      "code": "QUOTE_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 报价不存在或不可见。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 报价不存在或不可见",
+      "seller_guidance": "Store 报价不存在或不可见。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "RATE_LIMITED",
+      "http": 429,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 动作触发限流。",
+      "code_class": "http_refusal",
+      "seller_title": "操作过于频繁",
+      "seller_guidance": "请稍候再试。"
+    },
+    {
+      "code": "REVIEW_REQUIRED",
+      "http": 403,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "草稿尚未通过复核，不能导出。",
+      "code_class": "http_refusal",
+      "seller_title": "内容尚未通过复核",
+      "seller_guidance": "请等待复核通过后再导出。"
+    },
+    {
+      "code": "ROLE_FORBIDDEN",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "治理写要求 owner/billing_admin，当前角色不满足。",
+      "code_class": "http_refusal",
+      "seller_title": "当前角色无权执行此操作",
+      "seller_guidance": "需要管理员或计费管理员角色才能继续。"
+    },
+    {
+      "code": "RUN_FINISHED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 运行已结束，不能取消。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 运行已结束",
+      "seller_guidance": "Store 运行已结束，不能取消。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "RUN_NOT_DELIVERED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "仅已交付且尚在留存期内的运行允许绑定事项。",
+      "code_class": "http_refusal",
+      "seller_title": "运行尚未交付",
+      "seller_guidance": "仅已交付且在留存期内的运行可以绑定事项。"
+    },
+    {
+      "code": "RUN_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 运行不存在或不属于当前账户。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 运行不存在或不属于当前账户",
+      "seller_guidance": "Store 运行不存在或不属于当前账户。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "RUN_NOT_RETRYABLE",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 运行不满足重试条件。",
+      "code_class": "http_refusal",
+      "seller_title": "Store 运行不满足重试条件",
+      "seller_guidance": "Store 运行不满足重试条件。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "SAMPLE_INSUFFICIENT",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "样本量不足",
+      "seller_guidance": "请扩大评论或数据观察窗口后再提交分析。"
+    },
+    {
+      "code": "SEPARATION_OF_DUTIES_VIOLATION",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "三权分离评审中提交人、独立验证人与发布决断人存在同人兼任。",
+      "code_class": "http_refusal",
+      "seller_title": "三权分离评审不通过",
+      "seller_guidance": "提交人、独立验证人与发布决断人不得由同一人兼任。"
+    },
+    {
+      "code": "SOUL_CONTRACTS_REQUIRED_IN_CI",
+      "http": 500,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-governance-runtime"
+      ],
+      "when": "CI zero-skip guard triggered when Soul contracts are absent",
+      "code_class": "http_refusal",
+      "seller_title": "缺少共享契约文件",
+      "seller_guidance": "持续集成环境未找到共享契约锁，请检查流水线检出配置。"
+    },
+    {
+      "code": "STORE_SUPPLY_ACTIVATION_DISABLED",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-governance-runtime"
+      ],
+      "when": "Store supply activation switch is disabled",
+      "code_class": "http_refusal",
+      "seller_title": "供给激活开关未开启",
+      "seller_guidance": "当前环境尚未开启供给激活，请联系管理员确认发布状态。"
+    },
+    {
+      "code": "TERMS_VERSION_MISMATCH",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "下单或购点提交的购买条款版本键与当前冻结条款（purchase-2026-12）不一致。",
+      "code_class": "http_refusal",
+      "seller_title": "购买条款版本不一致",
+      "seller_guidance": "请刷新页面确认最新购买条款后重新提交。"
+    },
+    {
+      "code": "UNEXPECTED_PROPERTY",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "核算请求含多余字段",
+      "seller_guidance": "请移除无关字段后重试。"
+    },
+    {
+      "code": "UNVERIFIED_COST_BASIS",
+      "http": 422,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-deterministic-calculators-v1"
+      ],
+      "when": "Deterministic calculator refusal or reason code",
+      "code_class": "calculator_refusal",
+      "seller_title": "成本依据尚未验证",
+      "seller_guidance": "请先补充可验证的采购或运费依据，再查看核算结论。"
+    },
+    {
+      "code": "UPGRADE_REQUIRED",
+      "http": 426,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "桌面契约纪元低于服务端最低支持纪元，须升级客户端。",
+      "code_class": "http_refusal",
+      "seller_title": "需要升级客户端",
+      "seller_guidance": "当前桌面版本低于服务端最低支持范围，请升级后重试。"
+    },
+    {
+      "code": "WORKFLOW_NOT_FOUND",
+      "http": 404,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 工作流不存在。",
+      "code_class": "http_refusal",
+      "seller_title": "工作流不存在",
+      "seller_guidance": "请确认工作流编号或从发现目录重新进入。"
+    },
+    {
+      "code": "WORKFLOW_NOT_PREPARING",
+      "http": 409,
+      "envelopes": [
+        "error"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "Store 工作流不在可报名状态。",
+      "code_class": "http_refusal",
+      "seller_title": "工作流暂不可用",
+      "seller_guidance": "该工作流当前不在可报名状态。"
+    },
+    {
+      "code": "access-plan-partial-blocked",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "必选（all）组件未全部 succeeded，整单锁定 partial_blocked 并阻断自动化与方案派发。",
+      "code_class": "http_refusal",
+      "seller_title": "部分必选组件尚未就绪",
+      "seller_guidance": "接入计划中的必选组件未全部成功，已锁定为部分受限状态；请先处理失败项并重新上报回执。"
+    },
+    {
+      "code": "connector-not-found",
+      "http": 404,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "连接器不存在或不属于当前账户。",
+      "code_class": "http_refusal",
+      "seller_title": "连接器不存在或不属于当前账户",
+      "seller_guidance": "连接器不存在或不属于当前账户。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-account-ambiguous",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "同一 (iss, sub) 对应多条 ExternalIdentity。",
+      "code_class": "http_refusal",
+      "seller_title": "账号绑定存在多条记录",
+      "seller_guidance": "同一登录身份对应多个账号，请联系支持人工核对，系统不会自动合并。"
+    },
+    {
+      "code": "desktop-account-disabled",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "映射用户 is_active=False。",
+      "code_class": "http_refusal",
+      "seller_title": "账号已停用",
+      "seller_guidance": "当前账号处于停用或注销状态，请退出登录或联系支持。"
+    },
+    {
+      "code": "desktop-account-not-linked",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "(iss, sub) 没有 ExternalIdentity；当前不自动建档（D-69 待实现）。",
+      "code_class": "http_refusal",
+      "seller_title": "尚未绑定桌面账号",
+      "seller_guidance": "当前登录身份尚未关联账户；仅邮箱已验证时可自动创建个人账户，仅手机验证请先在网页端完成登录与绑定。"
+    },
+    {
+      "code": "desktop-account-not-provisioned",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "缺少 kind=personal、personal_owner=user 的 BillingAccount。",
+      "code_class": "http_refusal",
+      "seller_title": "尚未完成个人账户初始化",
+      "seller_guidance": "请先完成账号初始化或登录网页端后再试。"
+    },
+    {
+      "code": "desktop-auth-unconfigured",
+      "http": 503,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "服务端缺少 SAGE_DESKTOP_OIDC_ISSUER 或 SAGE_DESKTOP_OIDC_JWKS_URI。",
+      "code_class": "http_refusal",
+      "seller_title": "登录服务暂未配置",
+      "seller_guidance": "服务端尚未完成登录配置，请联系管理员。"
+    },
+    {
+      "code": "desktop-bearer-required",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "无 Authorization 头、不是 Bearer，或仅带 cookie/query token。",
+      "code_class": "http_refusal",
+      "seller_title": "请先登录",
+      "seller_guidance": "当前请求缺少有效登录凭证，请重新登录后重试。"
+    },
+    {
+      "code": "desktop-content-type-required",
+      "http": 415,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "governance JSON POST 的 Content-Type 不是 application/json。",
+      "code_class": "http_refusal",
+      "seller_title": "governance JSON POST 的 Content-Type 不是 app",
+      "seller_guidance": "governance JSON POST 的 Content-Type 不是 application/json。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-jwks-unavailable",
+      "http": 503,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "JWKS 获取失败、格式非法或没有可用签名密钥。",
+      "code_class": "http_refusal",
+      "seller_title": "登录密钥服务暂不可用",
+      "seller_guidance": "请稍后重试；若持续失败请联系支持。"
+    },
+    {
+      "code": "desktop-method-not-allowed",
+      "http": 405,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "端点不支持该 HTTP 方法。",
+      "code_class": "http_refusal",
+      "seller_title": "端点不支持该 HTTP 方法",
+      "seller_guidance": "端点不支持该 HTTP 方法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-order-not-found",
+      "http": 404,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "订单不存在或不属于当前 personal BillingAccount。",
+      "code_class": "http_refusal",
+      "seller_title": "订单不存在或不属于当前 personal 计费账户",
+      "seller_guidance": "订单不存在或不属于当前 personal 计费账户。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-request-invalid",
+      "http": 400,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "查询参数、JSON body、Content-Length 或其他请求形状非法。",
+      "code_class": "http_refusal",
+      "seller_title": "查询参数、JSON 请求内容、Content-Length 或其他请求形状非法",
+      "seller_guidance": "查询参数、JSON 请求内容、Content-Length 或其他请求形状非法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-request-too-large",
+      "http": 413,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "governance POST body 超过 64KiB。",
+      "code_class": "http_refusal",
+      "seller_title": "governance POST 请求内容 超过 64KiB",
+      "seller_guidance": "governance POST 请求内容 超过 64KiB。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "desktop-token-audience-mismatch",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "aud 不包含配置 audience。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证目标服务不匹配",
+      "seller_guidance": "请重新登录后重试。"
+    },
+    {
+      "code": "desktop-token-client-mismatch",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "client_id 与配置 client id 不一致。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证来源客户端不匹配",
+      "seller_guidance": "请从官方客户端重新登录。"
+    },
+    {
+      "code": "desktop-token-expired",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "exp 超过 60 秒时钟偏移后已过期。",
+      "code_class": "http_refusal",
+      "seller_title": "登录已过期",
+      "seller_guidance": "请重新登录后继续操作。"
+    },
+    {
+      "code": "desktop-token-revoked",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "D-72：令牌 jti 或用户 subject 已被 DesktopTokenRevocation 即时吊销（1 秒内生效）。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证已失效",
+      "seller_guidance": "当前登录凭证已被撤销或账号已注销，请重新登录；旧凭证与刷新凭证均不可恢复。"
+    },
+    {
+      "code": "desktop-token-issuer-mismatch",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "iss 与配置 issuer 不一致。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证签发方不匹配",
+      "seller_guidance": "请确认使用正确入口登录。"
+    },
+    {
+      "code": "desktop-token-malformed",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "token 为空/含空白/超 16KB、JWT 段数不为 3、base64url 或 JSON 解析失败、sub/exp/nbf 非法。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证格式有误",
+      "seller_guidance": "请退出后重新登录。"
+    },
+    {
+      "code": "desktop-token-not-yet-valid",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "nbf 超过 60 秒时钟偏移后仍未生效。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证尚未生效",
+      "seller_guidance": "请检查系统时间并稍后重试。"
+    },
+    {
+      "code": "desktop-token-scope-denied",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1",
+        "sage-access-plan-v1",
+        "sage-access-receipt-v1"
+      ],
+      "when": "token scope 不包含该端点声明的 scope。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证权限范围不足",
+      "seller_guidance": "请重新授权并确认开通所需权限。"
+    },
+    {
+      "code": "desktop-token-signature-invalid",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "JWT 验签失败。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证签名校验失败",
+      "seller_guidance": "请退出后重新登录。"
+    },
+    {
+      "code": "desktop-token-unknown-key",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "kid 在 JWKS 及强制刷新后仍不存在，或密钥类型与 alg 不匹配。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证密钥无法识别",
+      "seller_guidance": "请刷新登录状态或稍后重试。"
+    },
+    {
+      "code": "desktop-token-unsupported-algorithm",
+      "http": 401,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "alg 不在允许列表或 kid 缺失。",
+      "code_class": "http_refusal",
+      "seller_title": "登录凭证加密方式不受支持",
+      "seller_guidance": "请更新客户端后重新登录。"
+    },
+    {
+      "code": "duplicate-event-id",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事件编号重复",
+      "seller_guidance": "事件流中出现重复编号，已阻断重放，请联系支持核查。"
+    },
+    {
+      "code": "gate-run-7d-unmet-dispatch",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "运行就绪条件未满足",
+      "seller_guidance": "七维运行就绪门禁未全部通过，已阻断派发。"
+    },
+    {
+      "code": "invalid-envelope",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事件信封格式非法",
+      "seller_guidance": "事件外层结构不符合契约，已阻断重放。"
+    },
+    {
+      "code": "invalid-payload",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事件载荷非法",
+      "seller_guidance": "事件内容不符合契约，已阻断重放。"
+    },
+    {
+      "code": "knowledge-base-not-found",
+      "http": 404,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "知识库不存在或不属于当前账户。",
+      "code_class": "http_refusal",
+      "seller_title": "知识库不存在或不属于当前账户",
+      "seller_guidance": "知识库不存在或不属于当前账户。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-query-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "查询预览 query 非字符串、空白或超过 400 字符。",
+      "code_class": "http_refusal",
+      "seller_title": "查询预览 查询参数 非字符串、空白或超过 400 字符",
+      "seller_guidance": "查询预览 查询参数 非字符串、空白或超过 400 字符。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-range-connection-mismatch",
+      "http": 409,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "知识库绑定连接器与请求 connectionId 不一致。",
+      "code_class": "http_refusal",
+      "seller_title": "知识库绑定连接器与请求 connectionId 不一致",
+      "seller_guidance": "知识库绑定连接器与请求 connectionId 不一致。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-range-containers-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "containerRefs 列表、数量或元素非法。",
+      "code_class": "http_refusal",
+      "seller_title": "容器列表 列表、数量或元素非法",
+      "seller_guidance": "容器列表 列表、数量或元素非法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-range-containers-required",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "rangeMode=scoped_containers 但 containerRefs 为空。",
+      "code_class": "http_refusal",
+      "seller_title": "范围模式=权限范围dcontainers 但 容器列表 为空",
+      "seller_guidance": "范围模式=权限范围dcontainers 但 容器列表 为空。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-range-mode-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "rangeMode 不是 entire_connection/scoped_containers。",
+      "code_class": "http_refusal",
+      "seller_title": "范围模式 不是 entireconnection/权限范围dcontainers",
+      "seller_guidance": "范围模式 不是 entireconnection/权限范围dcontainers。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-sage-pack-read-only",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "sage_pack 知识库只读。",
+      "code_class": "http_refusal",
+      "seller_title": "知识库 知识库只读",
+      "seller_guidance": "知识库 知识库只读。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-scope-denied",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "按六层治理 scope 判断当前成员不可访问。",
+      "code_class": "http_refusal",
+      "seller_title": "按六层治理 权限范围 判断当前成员不可访问",
+      "seller_guidance": "按六层治理 权限范围 判断当前成员不可访问。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-usage-protocol-not-a-filter",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "查询预览 body 含 usageProtocol 或 usage_protocol。",
+      "code_class": "http_refusal",
+      "seller_title": "查询预览 请求内容 含 使用协议字段 或 使用协议字段",
+      "seller_guidance": "查询预览 请求内容 含 使用协议字段 或 使用协议字段。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "knowledge-write-not-granted",
+      "http": 403,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "知识库 access_tiers 不含 write。",
+      "code_class": "http_refusal",
+      "seller_title": "知识库 访问权限 不含 write",
+      "seller_guidance": "知识库 访问权限 不含 write。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "matter-identity-mismatch",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事项身份不匹配",
+      "seller_guidance": "事件与事项身份不一致，已阻断重放。"
+    },
+    {
+      "code": "missing-compensation-or-rollback-trail",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "缺少补偿或回退记录",
+      "seller_guidance": "发生变更后缺少对应补偿或回退留痕，已阻断重放。"
+    },
+    {
+      "code": "non-canonical-payload",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事件载荷非规范格式",
+      "seller_guidance": "载荷未采用规范序列化，已阻断重放。"
+    },
+    {
+      "code": "operation-reconcile-inconclusive",
+      "http": 409,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "对账后外部连接器仍处 unavailable/unknown_timeout，禁止冒进重试。",
+      "code_class": "http_refusal",
+      "seller_title": "对账后外部连接器仍处 unavailable/未知超时",
+      "seller_guidance": "对账后外部连接器仍处 unavailable/未知超时，禁止冒进重试。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "operation-reconcile-not-required",
+      "http": 409,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "操作无 unknown_timeout 步骤，无需执行对账。",
+      "code_class": "http_refusal",
+      "seller_title": "操作无 未知超时 步骤",
+      "seller_guidance": "操作无 未知超时 步骤，无需执行对账。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "operation-reconcile-required",
+      "http": 409,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "step 状态为 unknown_time，必须先对账再重试。",
+      "code_class": "http_refusal",
+      "seller_title": "操作步骤 状态为 状态未知",
+      "seller_guidance": "操作步骤 状态为 状态未知，必须先对账再重试。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "operation-step-not-found",
+      "http": 404,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "操作或指定 step 不存在。",
+      "code_class": "http_refusal",
+      "seller_title": "操作或指定 操作步骤 不存在",
+      "seller_guidance": "操作或指定 操作步骤 不存在。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "operation-step-not-retryable",
+      "http": 409,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "操作步骤非 failed 或 retryable_single_step=false，禁止重试。",
+      "code_class": "http_refusal",
+      "seller_title": "操作步骤非 失败 或 不可单步重试",
+      "seller_guidance": "操作步骤非 失败 或 不可单步重试，禁止重试。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "post-revocation-execution-forbidden",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "撤权后禁止执行",
+      "seller_guidance": "权限已撤销，之后的派发动作一律阻断。"
+    },
+    {
+      "code": "self-review-forbidden",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "禁止自审",
+      "seller_guidance": "提交人与复核人为同一主体，独立复核无效。"
+    },
+    {
+      "code": "semantic-replay-failed",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "语义重放校验失败",
+      "seller_guidance": "事件流重放未通过语义一致性校验。"
+    },
+    {
+      "code": "stop-and-quota-release-conflated",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "停止与额度释放被混淆",
+      "seller_guidance": "两项状态必须分开记录，已阻断重放。"
+    },
+    {
+      "code": "stream-version-gap",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "事件流版本不连续",
+      "seller_guidance": "事件版本出现跳号或乱序，已阻断重放。"
+    },
+    {
+      "code": "unreconciled-unknown-timeout-retry",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "未知超时未对账即重试",
+      "seller_guidance": "必须先完成对账，才能重新派发。"
+    },
+    {
+      "code": "unsupported-event-type",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "不支持的事件类型",
+      "seller_guidance": "当前版本无法识别该事件类型，请升级客户端。"
+    },
+    {
+      "code": "unsupported-schema",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "不支持的事件结构版本",
+      "seller_guidance": "当前版本无法识别该事件结构，请升级客户端。"
+    },
+    {
+      "code": "work-order-conflated-as-matter-outcome",
+      "http": 409,
+      "envelopes": [
+        "error",
+        "refused"
+      ],
+      "sources": [
+        "sage-matter-event-replay-v1"
+      ],
+      "when": "Matter/Case replay gate blocking error code",
+      "code_class": "http_refusal",
+      "seller_title": "工单交付被误当作事项达标",
+      "seller_guidance": "工单交付不等于经营结果达标，必须经过结果复核。"
+    },
+    {
+      "code": "workflow-ref-cost-cap-forbidden",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "自动化 body 任意层级包含费用/预算上限类键。",
+      "code_class": "http_refusal",
+      "seller_title": "自动化 请求内容 任意层级包含费用/预算上限类键",
+      "seller_guidance": "自动化 请求内容 任意层级包含费用/预算上限类键。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "workflow-ref-inputs-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "自动化 inputs 形状或取值非法。",
+      "code_class": "http_refusal",
+      "seller_title": "自动化 自动化输入 形状或取值非法",
+      "seller_guidance": "自动化 自动化输入 形状或取值非法。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "workflow-ref-slug-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "workflow_slug 不匹配 ^[a-z0-9][a-z0-9-]{0,63}$。",
+      "code_class": "http_refusal",
+      "seller_title": "工作流标识 不匹配 ^[a-z0-9][a-z0-9-]{0,63}$",
+      "seller_guidance": "工作流标识 不匹配 ^[a-z0-9][a-z0-9-]{0,63}$。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    },
+    {
+      "code": "workflow-ref-threshold-invalid",
+      "http": 400,
+      "envelopes": [
+        "refused"
+      ],
+      "sources": [
+        "sage-desktop-bearer-v1"
+      ],
+      "when": "threshold 不是 {metric:'negative_ratio_pct', atLeast} 且 atLeast 不在 (0,100]。",
+      "code_class": "http_refusal",
+      "seller_title": "触发阈值 不是 {指标:'negativeratiopct', 阈值} 且 阈值 不",
+      "seller_guidance": "触发阈值 不是 {指标:'negativeratiopct', 阈值} 且 阈值 不在 （0,100]。 请核对当前账户与操作内容后重试；如问题持续，请联系支持并附上本次操作时间。"
+    }
+  ],
+  "total_calculator_outcome_codes": 4,
+  "calculator_outcome_codes": [
+    {
+      "code": "OK",
+      "code_class": "calculator_outcome",
+      "semantic_class": "non_http_result",
+      "http": null,
+      "description": "确定性核算正常完成，结果可用于业务判断。"
+    },
+    {
+      "code": "NEED_INPUT",
+      "code_class": "calculator_outcome",
+      "semantic_class": "non_http_result",
+      "http": null,
+      "description": "缺少必要输入，核算器保持弃权并等待补充字段。"
+    },
+    {
+      "code": "MOQ_NOT_MET",
+      "code_class": "calculator_outcome",
+      "semantic_class": "non_http_result",
+      "http": null,
+      "description": "采购数量未达到最小起订量，不生成确定报价。"
+    },
+    {
+      "code": "COMPLIANCE_RULE_BREACHED",
+      "code_class": "calculator_outcome",
+      "semantic_class": "non_http_result",
+      "http": null,
+      "description": "尺寸或标签规则触碰合规阈值，需要卖家调整后重算。"
+    }
   ]
 }

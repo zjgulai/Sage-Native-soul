@@ -21,6 +21,13 @@ export const EPOCH_ALL_SCHEMAS = [
   'schemas/sage-operating-scope-v1.schema.json',
   'schemas/sage-acceptance-ledger-v1.schema.json',
   'schemas/sage-governance-signoff-v1.schema.json',
+  'registries/sage-error-codes-v1.schema.json',
+  'schemas/sage-artifact-bundle-v1.schema.json',
+  'schemas/sage-capability-binding-v2.schema.json',
+  'schemas/sage-deeplink-uri-v1.schema.json',
+  'schemas/sage-desktop-update-feed-v1.schema.json',
+  'schemas/sage-ingress-routing-contract-v1.schema.json',
+  'schemas/sage-mcp-tools-v1.schema.json',
 ]
 
 export const EPOCH_ALL_PINNED_FILES = [
@@ -60,6 +67,14 @@ export const EPOCH_ALL_PINNED_FILES = [
   'catalogs/duty-slots.v1.json',
   'catalogs/seller-taxonomy-117.v1.json',
   'catalogs/work-packages-138.v1.json',
+  'registries/sage-error-codes-v1.schema.json',
+  'registries/sage-mcp-tools-v1.json',
+  'schemas/sage-artifact-bundle-v1.schema.json',
+  'schemas/sage-capability-binding-v2.schema.json',
+  'schemas/sage-deeplink-uri-v1.schema.json',
+  'schemas/sage-desktop-update-feed-v1.schema.json',
+  'schemas/sage-ingress-routing-contract-v1.schema.json',
+  'schemas/sage-mcp-tools-v1.schema.json',
 ]
 
 /**

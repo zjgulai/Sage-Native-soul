@@ -422,7 +422,7 @@ HTML“逐仓贡献”列举全部114张原卡，包括未选入337矩阵的52�
 <a id="store-rebuild"></a>
 ## 11. 双产品实态核验、原待裁项 A～G 收口与分波发版列车（2026-12-19 同步）
 
-> **权威真源**：[决策总册（D-01～D-86，共 86 项）](../../docs/architecture/sage-decisions-native-agenticos-stable.md) · [标准经营术语表（106 项）](../../CONTEXT.md) · [分波演进路线图、发版列车与兼容矩阵](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md) · [跨端机器契约锁（36 份）](../../docs/contracts/README.md)。
+> **权威真源**：[决策总册（D-01～D-86，共 86 项）](../../docs/architecture/sage-decisions-native-agenticos-stable.md) · [标准经营术语表（106 项）](../../CONTEXT.md) · [分波演进路线图、发版列车与兼容矩阵](../../docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md) · [跨端机器契约锁（44 份）](../../docs/contracts/README.md)。
 > **诚实运行边界**：已合入 D-01～D-86 正式标准与双仓门禁基线；UD-29 / VAL-01..04 与法务退款条款锁已正式冻结为 FROZEN (2026-12-19 · purchase-2026-12)，SaaS 套餐与弹性点数包进入真钱开售（renewal: none、next-midnight-v1、首批前台自助退款开关维持 False）；同时明确区分：生产 8 条工作流仍维持 preparing（runnable=false、price_placeholder=True）待 store-official 三权分离评审激活、外部平台 L2-L4 高危写穿透仍保持关闭、后 5 类含 explicit_gap 显式阻断，52 个端到端实跑验收场景仍待按波次销项。 官网公开下载页仍为 `0.2.7`。
 
 - **云端供给站（`Sage-2.0@5e46681c` / 台账 `abc5ce6`）**：后端保留 Django 5.2 + PostgreSQL 16 + Gunicorn（`store.sagegogo.com` 统一收口 `9444` 主站栈）；前端升级为 `web-store/` Next.js 15.2.4 同源双树静态导出（Stitch `SageWeb_Store` **92 张画板**），导出 **5 大公开导航支柱、52 个公开静态路由** ＋ 物理隔离内部评审台 **`/internal/store-official/`**（Basic Auth ＋ OIDC `is_staff` ＋ 三权分离 DB `CheckConstraint` ＋ 五道准入硬门）。

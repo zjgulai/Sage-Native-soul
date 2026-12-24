@@ -1,6 +1,6 @@
 {
   "contract": "sage-access-receipt-v1",
-  "contract_version": "1.0",
+  "contract_version": "1.4",
   "notice": "合成契约样例，不含真实账户、签名密钥或运行证据。",
   "valid_requests": [
     {
@@ -9,7 +9,7 @@
         "idempotency_key": "receipt-0001",
         "host_instance_id": "host-1",
         "host_version": "0.2.11",
-        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "plan_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
         "retain_safe_components": true,
         "retained_safe_components": true,
         "reported_at": "2026-12-18T09:00:00Z",
@@ -32,7 +32,8 @@
             "reason_code": "",
             "message": ""
           }
-        ]
+        ],
+        "host_key_id": "host-key-001"
       }
     },
     {
@@ -41,7 +42,7 @@
         "idempotency_key": "receipt-0002",
         "host_instance_id": "host-2",
         "host_version": "0.2.11",
-        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "plan_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
         "retain_safe_components": false,
         "retained_safe_components": false,
         "reported_at": "2026-12-18T09:05:00Z",
@@ -73,7 +74,7 @@
         "idempotency_key": "receipt-0003",
         "host_instance_id": "host-3",
         "host_version": "0.2.11",
-        "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+        "plan_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
         "retain_safe_components": true,
         "retained_safe_components": true,
         "reported_at": "2026-12-18T09:12:00Z",
@@ -121,7 +122,7 @@
           "retained_safe_components": true,
           "host_instance_id": "host-1",
           "host_version": "0.2.11",
-          "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "plan_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
           "items": [
             {
               "slug": "user-sentiment-analysis",
@@ -143,7 +144,9 @@
             }
           ],
           "reported_at": "2026-12-18T09:00:00Z",
-          "created_at": "2026-12-18T09:00:01Z"
+          "created_at": "2026-12-18T09:00:01Z",
+          "host_key_id": "host-key-001",
+          "host_signature_verification_state": "unverified"
         },
         "idempotent_replay": false
       }
@@ -159,7 +162,7 @@
           "retained_safe_components": true,
           "host_instance_id": "host-2",
           "host_version": "0.2.11",
-          "plan_sha256": "a2043b0e5d53744ec6a89fed668e10b30e28fc41c99d08e44ca362722e1703d8",
+          "plan_sha256": "188ac3e4556017107743e47ec935221df74e0eebac2d6ccaeb22c245a2844c7c",
           "items": [
             {
               "slug": "user-sentiment-analysis",

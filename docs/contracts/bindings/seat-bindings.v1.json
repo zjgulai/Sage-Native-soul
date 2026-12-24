@@ -6,7 +6,8 @@
   "seat_id_pattern": "^(MGT-00[1-3]|AGT-0(0[1-9]|[1-4][0-9]|50))$",
   "primary_join_key": "seat_id",
   "store_seat_ref_policy": "deprecated_internal_bridge_only",
-  "notes": "D-73 / D-86 #10 & #21：跨仓契约唯一权威席位连接键为不可变标准 seat_id（MGT-001..003、AGT-001..050）；store_seat_ref（specialist-seat-NN）仅作 Store 静态 sage-catalog.js 迁库前的内部兼容桥接字段，严禁作为新契约主键或向卖家公开展示。同时锁定三套首发冷启动行业能力包 [5, 5, 6] 核心必选席位（all）与阶段二可选扩展席位（optional）。",
+  "deprecated_sunset_date": "2027-03-21",
+  "notes": "D-73 / D-86 #10 & #21：跨仓契约唯一权威席位连接键为不可变标准 seat_id（MGT-001..003、AGT-001..050）；store_seat_ref（specialist-seat-NN）仅作 Store 静态 sage-catalog.js 迁库前的内部兼容桥接字段，严禁作为新契约主键或向卖家公开展示。同时锁定三套首发冷启动行业能力包 [5, 5, 6] 核心必选席位（all）与阶段二可选扩展席位（optional）。 SOUL-21：保留 store_seat_ref 兼容桥接键并新增 deprecated_sunset_date=2027-03-21（D-88.5）。",
   "seats": [
     {
       "seat_id": "AGT-006",
@@ -20,10 +21,22 @@
         "SKILL-AGT-006-03"
       ],
       "capability_refs": [
-        {"capability_id": "D02-01", "version_range": ">=1.0.0 <2.0.0"},
-        {"capability_id": "D04-06", "version_range": ">=1.0.0 <2.0.0"},
-        {"capability_id": "D06-11", "version_range": ">=1.0.0 <2.0.0"},
-        {"capability_id": "D08-11", "version_range": ">=1.0.0 <2.0.0"}
+        {
+          "capability_id": "D02-01",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D04-06",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D06-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D08-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
       ],
       "status": "first_chain",
       "internal_only": true
@@ -40,9 +53,18 @@
         "SKILL-AGT-023-03"
       ],
       "capability_refs": [
-        {"capability_id": "D04-06", "version_range": ">=1.0.0 <2.0.0"},
-        {"capability_id": "D04-12", "version_range": ">=1.0.0 <2.0.0"},
-        {"capability_id": "D08-11", "version_range": ">=1.0.0 <2.0.0"}
+        {
+          "capability_id": "D04-06",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D04-12",
+          "version_range": ">=1.0.0 <2.0.0"
+        },
+        {
+          "capability_id": "D08-11",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
       ],
       "status": "first_chain",
       "internal_only": true
@@ -59,7 +81,10 @@
         "SKILL-AGT-030-03"
       ],
       "capability_refs": [
-        {"capability_id": "D04-09", "version_range": ">=1.0.0 <2.0.0"}
+        {
+          "capability_id": "D04-09",
+          "version_range": ">=1.0.0 <2.0.0"
+        }
       ],
       "status": "first_chain",
       "internal_only": true
@@ -70,28 +95,71 @@
       "bundle_id": "BUNDLE-COLD-01",
       "slug": "existing-gmv-growth-pack",
       "display_name": "存量 GMV 增长包（投×价×库联动）",
-      "value_streams": ["BVS-01", "BVS-03"],
-      "required_seat_ids": ["AGT-021", "AGT-023", "AGT-026", "AGT-016", "AGT-005"],
-      "optional_seat_ids": ["AGT-032", "AGT-041", "AGT-045"],
-      "readonly_oversight_seat_ids": ["MGT-001", "MGT-002"]
+      "value_streams": [
+        "BVS-01",
+        "BVS-03"
+      ],
+      "required_seat_ids": [
+        "AGT-021",
+        "AGT-023",
+        "AGT-026",
+        "AGT-016",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-032",
+        "AGT-041",
+        "AGT-045"
+      ],
+      "readonly_oversight_seat_ids": [
+        "MGT-001",
+        "MGT-002"
+      ]
     },
     {
       "bundle_id": "BUNDLE-COLD-02",
       "slug": "new-product-commercial-validation-pack",
       "display_name": "新品上市商业验证包",
-      "value_streams": ["BVS-02"],
-      "required_seat_ids": ["AGT-006", "AGT-007", "AGT-008", "AGT-009", "AGT-005"],
-      "optional_seat_ids": ["AGT-041", "AGT-044"],
+      "value_streams": [
+        "BVS-02"
+      ],
+      "required_seat_ids": [
+        "AGT-006",
+        "AGT-007",
+        "AGT-008",
+        "AGT-009",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-041",
+        "AGT-044"
+      ],
       "readonly_oversight_seat_ids": []
     },
     {
       "bundle_id": "BUNDLE-COLD-03",
       "slug": "new-market-compliant-entry-pack",
       "display_name": "新市场合规进入包",
-      "value_streams": ["BVS-04"],
-      "required_seat_ids": ["AGT-024", "AGT-028", "AGT-019", "AGT-027", "AGT-044", "AGT-005"],
-      "optional_seat_ids": ["AGT-007", "AGT-042", "AGT-043", "AGT-040"],
-      "readonly_oversight_seat_ids": ["MGT-003"]
+      "value_streams": [
+        "BVS-04"
+      ],
+      "required_seat_ids": [
+        "AGT-024",
+        "AGT-028",
+        "AGT-019",
+        "AGT-027",
+        "AGT-044",
+        "AGT-005"
+      ],
+      "optional_seat_ids": [
+        "AGT-007",
+        "AGT-042",
+        "AGT-043",
+        "AGT-040"
+      ],
+      "readonly_oversight_seat_ids": [
+        "MGT-003"
+      ]
     }
   ]
 }

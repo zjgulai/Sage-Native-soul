@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:ingress-routing-contract:v1",
+  "title": "Sage Store Ingress Routing Contract v1 (XREPO-09)",
+  "description": "部署无关的主机路由、HTTP 方法、CORS 与 OPTIONS、Authorization 恢复边界、访问日志去 query 与缓存策略契约。锁定 `/.well-known/oauth-protected-resource*` 放行、`/mcp/v1` 含尾斜杠与 OPTIONS、`/oauth/*`、`/api/*`、`/install/*`、`/releases*`、`/store/*`；不锁定容器端口、TLS 路径或 nginx 内部实现，也不得在 location 级裸加 add_header 覆盖 server 级安全头。",
+  "contract_version": "1.4",
+  "metadata": {
+    "updated": "2026-12-26",
+    "decisions": ["D-68", "D-88", "XREPO-09"],
+    "source_of_truth": "docs/contracts/schemas/sage-ingress-routing-contract-v1.schema.json",
+    "deployment_agnostic": true,
+    "not_locked": ["container_ports", "tls_termination_paths", "nginx_internal_locations"]
+  },
+  "type": "object",
+  "required": [
+    "contract",
+    "contract_version",
+    "updated_at",
+    "deployment_agnostic",
+    "host_classes",
+    "required_routes",
+    "authorization_boundary",
+    "log_redaction",
+    "cache_policy",
+    "cors_policy",
+    "egress_policy"
+  ],
+  "properties": {
+    "contract": {"const": "sage-ingress-routing-contract-v1"},
+    "contract_version": {"const": "1.4"},
+    "updated_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "deployment_agnostic": {"const": true},
+    "host_classes": {
+      "type": "array",
+      "minItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["id", "purpose"],
+        "properties": {
+          "id": {"enum": ["well_known", "oauth", "mcp", "desktop_api", "store_api", "install", "releases", "store"]},
+          "purpose": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "required_routes": {
+      "type": "array",
+      "minItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["route_id", "path_pattern", "methods", "host_class"],
+        "properties": {
+          "route_id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+          "path_pattern": {"type": "string", "minLength": 1},
+          "equivalent_paths": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "methods": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]}},
+          "host_class": {"type": "string", "minLength": 1},
+          "public": {"type": "boolean"},
+          "must_not_404_or_redirect_for_probe": {"type": "boolean"},
+          "trailing_slash_no_redirect": {"type": "boolean"},
+          "cors_preflight_supported": {"type": "boolean"},
+          "authorization_forwarding": {"enum": ["none", "restore_to_upstream", "basic_auth_gate_only"]},
+          "cache_behavior": {"enum": ["no_cache", "immutable_artifact", "302_no_cache", "standard"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "authorization_boundary": {
+      "type": "object",
+      "required": ["default_action", "restore_paths", "strip_for_static_and_releases", "cookies_not_accepted_for_desktop_bearer", "internal_official_isolation"],
+      "properties": {
+        "default_action": {"const": "strip"},
+        "restore_paths": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"enum": ["/api/desktop/", "/mcp/v1", "/mcp/v1/"]}},
+        "strip_for_static_and_releases": {"const": true},
+        "cookies_not_accepted_for_desktop_bearer": {"const": true},
+        "internal_official_isolation": {"const": "basic_auth_plus_oidc_staff_only"}
+      },
+      "additionalProperties": false
+    },
+    "log_redaction": {
+      "type": "object",
+      "required": ["access_log_format", "strip_query_string", "strip_authorization_header", "redact_query_keys"],
+      "properties": {
+        "access_log_format": {"const": "sage_no_query"},
+        "strip_query_string": {"const": true},
+        "strip_authorization_header": {"const": true},
+        "redact_query_keys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["code", "state", "token", "return", "ticket", "access_token", "refresh_token", "id_token"]}
+        },
+        "forbidden_log_payloads": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "cache_policy": {
+      "type": "object",
+      "required": ["latest_mac_json_no_cache", "releases_302_no_cache", "releases_artifacts_immutable", "well_known_no_cache"],
+      "properties": {
+        "latest_mac_json_no_cache": {"const": true},
+        "releases_302_no_cache": {"const": true},
+        "releases_artifacts_immutable": {"const": true},
+        "well_known_no_cache": {"const": true},
+        "forbid_location_level_add_header_override": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "cors_policy": {
+      "type": "object",
+      "required": ["options_preflight_paths", "allowed_methods", "allowed_headers", "max_age_seconds"],
+      "properties": {
+        "options_preflight_paths": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "allowed_methods": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "allowed_headers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+        "max_age_seconds": {"type": "integer", "minimum": 0, "maximum": 86400}
+      },
+      "additionalProperties": false
+    },
+    "egress_policy": {
+      "type": "object",
+      "required": ["arbitrary_https_oauth_discovery_forbidden", "ssrf_protection"],
+      "properties": {
+        "arbitrary_https_oauth_discovery_forbidden": {"const": true},
+        "allowed_oauth_discovery_hosts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "ssrf_protection": {"const": true},
+        "dns_allowlist_scope": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

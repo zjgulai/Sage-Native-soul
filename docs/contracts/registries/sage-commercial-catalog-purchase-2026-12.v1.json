@@ -1,11 +1,21 @@
 {
   "contract": "sage-commercial-catalog-purchase-2026-12",
-  "contract_version": "1.2",
+  "contract_version": "1.4",
   "terms_version": "purchase-2026-12",
   "status": "FROZEN",
   "frozen_at": "2026-12-19",
-  "decision_refs": ["UD-29", "D-75", "D-85", "D-86", "D-87.3"],
+  "decision_refs": [
+    "UD-29",
+    "D-75",
+    "D-85",
+    "D-86",
+    "D-87.3",
+    "D-88"
+  ],
   "currency": "CNY",
+  "sellable_sku_count": 12,
+  "custom_offline_plan_count": 1,
+  "sku_expansion_formula": "4 fixed_term plans × 2 cycles + 4 credit packs = 12 standard CNY SKUs; +1 custom_offline enterprise",
   "unit_economics": {
     "fx_usd_cny": "7.30",
     "max_variable_cost_per_credit_cny": "0.025",
@@ -30,17 +40,81 @@
     "SELF_SERVICE_REFUND_ENABLED": false
   },
   "plans": [
-    {"code": "pro", "account_kind": "personal", "monthly_price_minor": 19900, "annual_price_minor": 199000, "monthly_credits_per_seat": 2000, "min_seats": 1, "pricing_mode": "fixed_term"},
-    {"code": "pro_plus", "account_kind": "personal", "monthly_price_minor": 49900, "annual_price_minor": 499000, "monthly_credits_per_seat": 6000, "min_seats": 1, "pricing_mode": "fixed_term"},
-    {"code": "ultra", "account_kind": "personal", "monthly_price_minor": 199000, "annual_price_minor": 1990000, "monthly_credits_per_seat": 26000, "min_seats": 1, "pricing_mode": "fixed_term"},
-    {"code": "teams", "account_kind": "business", "monthly_price_minor": 69900, "annual_price_minor": 699000, "monthly_credits_per_seat": 8000, "min_seats": 1, "pricing_mode": "fixed_term"},
-    {"code": "enterprise", "account_kind": "business", "monthly_price_minor": null, "annual_price_minor": null, "monthly_credits_per_seat": null, "min_seats": 10, "pricing_mode": "custom_offline"}
+    {
+      "code": "pro",
+      "account_kind": "personal",
+      "monthly_price_minor": 19900,
+      "annual_price_minor": 199000,
+      "monthly_credits_per_seat": 2000,
+      "min_seats": 1,
+      "pricing_mode": "fixed_term"
+    },
+    {
+      "code": "pro_plus",
+      "account_kind": "personal",
+      "monthly_price_minor": 49900,
+      "annual_price_minor": 499000,
+      "monthly_credits_per_seat": 6000,
+      "min_seats": 1,
+      "pricing_mode": "fixed_term"
+    },
+    {
+      "code": "ultra",
+      "account_kind": "personal",
+      "monthly_price_minor": 199000,
+      "annual_price_minor": 1990000,
+      "monthly_credits_per_seat": 26000,
+      "min_seats": 1,
+      "pricing_mode": "fixed_term"
+    },
+    {
+      "code": "teams",
+      "account_kind": "business",
+      "monthly_price_minor": 69900,
+      "annual_price_minor": 699000,
+      "monthly_credits_per_seat": 8000,
+      "min_seats": 1,
+      "pricing_mode": "fixed_term"
+    },
+    {
+      "code": "enterprise",
+      "account_kind": "business",
+      "monthly_price_minor": null,
+      "annual_price_minor": null,
+      "monthly_credits_per_seat": null,
+      "min_seats": 10,
+      "pricing_mode": "custom_offline"
+    }
   ],
   "credit_packs": [
-    {"code": "credits_pack_1k", "account_kind": "personal", "price_minor": 11900, "credits": 1000, "requires_active_business_plan": false},
-    {"code": "credits_pack_5k", "account_kind": "personal", "price_minor": 54900, "credits": 5000, "requires_active_business_plan": false},
-    {"code": "credits_pack_10k_biz", "account_kind": "business", "price_minor": 99000, "credits": 10000, "requires_active_business_plan": true},
-    {"code": "credits_pack_50k_biz", "account_kind": "business", "price_minor": 469000, "credits": 50000, "requires_active_business_plan": true}
+    {
+      "code": "credits_pack_1k",
+      "account_kind": "personal",
+      "price_minor": 11900,
+      "credits": 1000,
+      "requires_active_business_plan": false
+    },
+    {
+      "code": "credits_pack_5k",
+      "account_kind": "personal",
+      "price_minor": 54900,
+      "credits": 5000,
+      "requires_active_business_plan": false
+    },
+    {
+      "code": "credits_pack_10k_biz",
+      "account_kind": "business",
+      "price_minor": 99000,
+      "credits": 10000,
+      "requires_active_business_plan": true
+    },
+    {
+      "code": "credits_pack_50k_biz",
+      "account_kind": "business",
+      "price_minor": 469000,
+      "credits": 50000,
+      "requires_active_business_plan": true
+    }
   ],
   "refund_policy": {
     "terms_version": "purchase-2026-12",
@@ -61,15 +135,27 @@
         "enabled": true,
         "currency": "CNY",
         "merchant_entity": "shenzhen-zhongmiao",
-        "regions": ["CN"],
-        "capabilities": ["one_time", "term_monthly", "term_annual"]
+        "regions": [
+          "CN"
+        ],
+        "capabilities": [
+          "one_time",
+          "term_monthly",
+          "term_annual"
+        ]
       },
       "wechat": {
         "enabled": true,
         "currency": "CNY",
         "merchant_entity": "shenzhen-zhongmiao",
-        "regions": ["CN"],
-        "capabilities": ["one_time", "term_monthly", "term_annual"]
+        "regions": [
+          "CN"
+        ],
+        "capabilities": [
+          "one_time",
+          "term_monthly",
+          "term_annual"
+        ]
       }
     },
     "terms_documents": {
