@@ -85,6 +85,7 @@
     .metric-value {
       font-size: 20px;
       font-weight: 800;
+      font-variant-numeric: tabular-nums;
       color: var(--accent);
       margin-bottom: 4px;
     }
@@ -95,6 +96,7 @@
     }
     .metric-sub {
       font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
       color: var(--subtle);
       margin-top: 4px;
     }
@@ -139,6 +141,9 @@
     .nav-card.primary {
       border-color: var(--accent-border);
       background: var(--surface-alt);
+    }
+    .nav-card.span-full {
+      grid-column: 1 / -1;
     }
     .card-tag {
       font-size: 11.5px;
@@ -233,7 +238,7 @@
 
     <section class="boundary-box" aria-label="诚实证据边界声明">
       <strong>诚实证据边界声明：</strong>
-      本仓库是经营架构、PRD、治理台账与跨产品机器契约真源，<strong>不是正在运行的生产产品</strong>。下游双仓（<code>Sage-2.0</code> 与 <code>Sanbao</code>）虽已落地 4 区锁死桌面壳层、Store V2 公开 5 支柱 52 路由＋<code>/internal/store-official/</code> 隔离评审台与 <code>AccessPlan</code> 五桶挂载框架，且 <code>UD-29 / VAL-01..04</code> 已正式冻结为 <code>FROZEN (2026-12-19 · purchase-2026-12)</code>（SaaS 套餐与点数包进入真钱开售、首批前台自助退款开关维持 <code>False</code>），但生产 8 条工作流当前仍维持 <code>preparing</code> 待 <code>store-official</code> 三权分离评审激活、外部平台 <code>L2-L4</code> 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入。静态图纸与契约发布不授予未评审工作流上线或外部真实经营写权限。
+      本仓库是经营架构、PRD、治理台账与跨产品机器契约真源，<strong>不是正在运行的生产产品</strong>。下游双仓（<code>Sage-2.0</code> 与 <code>Sanbao</code>）虽已落地 4 区锁死桌面壳层、Store V2 公开 5 支柱 52 路由＋<code>/internal/store-official/</code> 隔离评审台与 <code>AccessPlan</code> 五桶挂载框架，且 <code>UD-29 / VAL-01..04</code> 已正式冻结为 <code>FROZEN (2026-12-19 · purchase-2026-12)</code>（SaaS 套餐与点数包进入真钱开售、首批前台自助退款开关维持 <code>False</code>），创始人亦已于 <code>2026-12-25</code> 正式签署 <code>S-Q4</code> 三权实名（周健 / 职音 / 李梁）、6 条 MVP 工作流正式 Credits 定价（<code>200/200/20/150/10/200</code>）与 <code>T01–T04</code> 裁定（见 <a href="governance/supply-admission-founder-signoff-2026-12-25.md">创始人供给准入与定价签认单</a>），但 <code>S-Q4</code> 仍仅因 Wave E 切流前 3 个生产 <code>is_staff</code> 账号待开通而保留 <code>blocked_on_human_input=true</code>；生产 8 条工作流当前仍维持 <code>preparing</code> 待 <code>store-official</code> 三权分离评审激活、外部平台 <code>L2-L4</code> 高危写穿透仍保持关闭、后 5 类波 2 真实载荷待准入。静态图纸与契约发布不授予未评审工作流上线或外部真实经营写权限。
     </section>
 
     <section class="section-block" aria-labelledby="sec-interactive">
@@ -267,17 +272,33 @@
     </section>
 
     <section class="section-block" aria-labelledby="sec-contracts-gov">
-      <h2 class="section-title" id="sec-contracts-gov">二、新增核心宪法资产：六类接入标准、跨端机器契约锁与发版治理台账</h2>
+      <h2 class="section-title" id="sec-contracts-gov">二、新增核心宪法资产：PM 上架作战说明书、六类接入标准、跨端机器契约锁与发版治理台账</h2>
       <div class="card-grid-2">
+        <article class="nav-card primary span-full">
+          <div>
+            <div class="card-tag">PM Onboarding Suite · Three-Piece Chain · docs/product/</div>
+            <h3><a href="product/pm-capability-rd-and-onboarding-playbook-stable.md">《产品能力研发与 Store 上架作战说明书》</a></h3>
+            <p>面向产品经理与能力研发团队的端到端实战入口，串联 PM 上架三件套：<strong>① PM 作战说明书</strong>（四大供给管道、五步流水线、32 YAML + 9 MAS 归口与十条上架红线）→ <strong>② <code>.sagepack</code> 工业装配规范</strong>（五大缺失字段簇、五门三权提报 SOP 与双档预检）→ <strong>③ 月底 MVP 6+2 六流施工档案</strong>（6+2 分级准入与上游异构供给映射），配套 <code>scripts/compile_supply_to_sagepack.py</code>（<code>.sagepack</code> 自动编译脚手架）与 <code>scripts/check_supply_pack_readiness.py</code>（<code>--profile {store-payload,upstream-repo}</code> 双档预检器）。</p>
+          </div>
+          <div class="card-links">
+            <a href="product/pm-capability-rd-and-onboarding-playbook-stable.md">① PM 作战说明书（四管道/五步线/十红线） →</a>
+            <a href="api/sage-supply-to-sagepack-assembly-standard-stable.md">② .sagepack 工业装配规范与双档预检</a>
+            <a href="integration/mvp-store-workflows-assembly-dossier-2026-12-25.md">③ 月底 MVP 6+2 六流施工档案</a>
+            <a href="governance/supply-admission-founder-signoff-2026-12-25.md">④ 创始人供给准入与定价签认单（2026-12-25）</a>
+          </div>
+        </article>
+
         <article class="nav-card">
           <div>
             <div class="card-tag">Six-Type Standard · docs/api/</div>
             <h3><a href="api/sage-standard-six-type-access-and-acceptance-stable.md">《六类能力面向 Sage 的接入与验收标准（正式定稿）》</a></h3>
-            <p>D-12 E86～E99 正式定稿规范：定义工作台、工作流、Skill、知识库、扩展包与连接工具服务六类资产的共用六组交付材料、专项最低准入判据、组合覆盖、四项验收责任与参数管理红线。</p>
+            <p>D-12 E86～E99 正式定稿规范：定义工作台、工作流、Skill、知识库、扩展包与连接工具服务六类资产的共用六组交付材料、专项最低准入判据、组合覆盖、四项验收责任与参数管理红线，贯通「六类标准 → .sagepack 工业装配规范 → MVP 六流施工单」闭环。</p>
           </div>
           <div class="card-links">
             <a href="api/sage-standard-six-type-access-and-acceptance-stable.md">查阅正式标准正文</a>
             <a href="api/sage-standard-six-type-access-and-acceptance-stable.md#handover-checklist">开发交付登记清单</a>
+            <a href="api/sage-supply-to-sagepack-assembly-standard-stable.md">异构资产→.sagepack 装配规范</a>
+            <a href="integration/mvp-store-workflows-assembly-dossier-2026-12-25.md">月底 MVP 六流施工档案</a>
           </div>
         </article>
 
@@ -298,11 +319,12 @@
           <div>
             <div class="card-tag">Governance Ledger · docs/architecture/</div>
             <h3><a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md">《UD/GAP 统一追踪、口头补签与净室治理台账》</a></h3>
-            <p>权威追踪 <code>UD-01～UD-30</code> 未决项、<code>GAP-01～GAP-20</code> 实施差距、<code>D-67</code> 三份口头转达 PASS 补签硬死线（<code>2026-12-25</code>）以及 <code>D-78 / D-63</code> Clean-Room 净室隔离与脱敏核验状态。</p>
+            <p>权威追踪 <code>UD-01～UD-30</code> 未决项、<code>GAP-01～GAP-20</code> 实施差距、<code>D-67</code> 三份口头转达 PASS 补签硬死线（<code>2026-12-25</code>；<code>2026-12-22</code> 已由李梁完成 4 包书面独立复验闭环，<code>0 oral-relayed</code>）以及 <code>D-78 / D-63</code> Clean-Room 净室隔离与脱敏核验状态。</p>
           </div>
           <div class="card-links">
             <a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md#ud-ledger">UD-01～30 清单</a>
             <a href="architecture/sage-governance-ud-gap-signoff-ledger-stable.md#gap-ledger">GAP-01～20 清单</a>
+            <a href="governance/supply-admission-founder-signoff-2026-12-25.md">创始人供给与定价签认单</a>
           </div>
         </article>
 
@@ -388,13 +410,17 @@
           <div>
             <div class="card-tag">Acceptance &amp; Migration · docs/governance/</div>
             <h3><a href="governance/sage-acceptance-store-access-matrix-stable.md">《52 场景验收矩阵、DR-01～17 与迁移标准》</a></h3>
-            <p>52 场景接入验收签认矩阵、被测候选清单、<code>DR-01～17</code> 合成测试数据登记模板、114 仓贡献指针与 P-10 数据迁移回填标准。</p>
+            <p>52 场景接入验收签认矩阵、被测候选清单、<code>DR-01～17</code> 合成测试数据登记模板、114 仓历史快照贡献指针（演进至 110/133 仓盘点与供给→Store 整合审计）与 P-10 数据迁移回填标准。</p>
           </div>
           <div class="card-links">
             <a href="governance/sage-acceptance-store-access-matrix-stable.md">验收矩阵</a>
             <a href="governance/dr-01-17-template.md">DR-01～17 模板</a>
             <a href="workflows/sage-data-migration-backfill-standard-stable.md">迁移标准</a>
-            <a href="integration/sage-repo-contribution-pointer-stable.md">114 仓指针</a>
+            <a href="integration/sage-repo-contribution-pointer-stable.md">114 仓指针（→110/133 演进）</a>
+            <a href="integration/supply-to-store-integration-audit-2026-12-25.md">供给→Store 整合审计</a>
+            <a href="api/sage-supply-to-sagepack-assembly-standard-stable.md">.sagepack 装配规范</a>
+            <a href="integration/mvp-store-workflows-assembly-dossier-2026-12-25.md">MVP 六流装配施工档案</a>
+            <a href="governance/supply-admission-founder-signoff-2026-12-25.md">创始人供给准入签认单</a>
           </div>
         </article>
       </div>

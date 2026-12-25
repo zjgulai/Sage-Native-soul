@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: dev-10-platform-ledger
 status: stable
 created: 2026-12-18
-updated: 2026-12-21
+updated: 2026-12-25
 owner: self
 source: ai
 ---
@@ -20,7 +20,7 @@ source: ai
 |---|---|---|---|---|---|---|---|---|---|---|
 | P-10 | 数据迁移与回填 | `planned` | Store 后端主责（待实名） | `R-Wave-2` | `2027-01-31` | P-Phase-1（首链验收后、控制面迁移前） | Store 后端；灵魂仓出标准 | D-83、D-86 第 4/18 条；[迁移标准](sage-data-migration-backfill-standard-stable.md) | 首链验收完成；合成租户演练通过；回滚/续跑脚本与双跑核验可执行 | 迁移演练记录、双跑差异报告、回滚演练记录、独立验收签认 |
 | P-11 | 可观测与告警 | `planned` | 周健（Sage 平台） | `R-Wave-2` | `2027-01-31` | P-Phase-1 | Sage 平台负责人 | D-83、D-86 第 18 条；零遥测门禁 | 明确服务端指标、结构化日志、告警的字段与保留期（30/90/365 天）；零遥测门禁仍通过 | 指标字典、日志脱敏检查、告警规则与演练、门禁输出 |
-| P-15 | 跨仓 RACI | `active` | 创始人 / 周健 / Store 主责（见 `raci-roster.yaml`） | `R-Wave-0` | `2026-12-25` | P-Phase-1（已启动） | 灵魂仓维护人；Sage 与 Store 各一名 DRI | D-84、D-86 第 19/20 条、D-87.4；[跨仓联调说明](cross-repo-dev-stable.md)；[跨产品契约之家](../contracts/README.md) | 三仓 DRI 具名且与独立验收人零交集；契约 owner 共签；`contracts-pin.json` 与 `check-contracts.mjs --self-test` 全绿 | 三仓 DRI 登记、契约共签记录、升级演练记录 |
+| P-15 | 跨仓 RACI | `active` | 创始人 / 周健（Sanbao & Store 平台接口主责，见 `raci-roster.yaml`） | `R-Wave-0` | `2026-12-25` | P-Phase-1（已启动） | 灵魂仓维护人；Sage 与 Store 各一名 DRI | D-84、D-86 第 19/20 条、D-87.4；[跨仓联调说明](cross-repo-dev-stable.md)；[跨产品契约之家](../contracts/README.md) | 三仓 DRI 具名且与独立验收人零交集；契约 owner 共签；`contracts-pin.json` 与 `check-contracts.mjs --self-test` 全绿 | 三仓 DRI 登记、契约共签记录、升级演练记录 |
 | P-01a | 数据分类分级与留存规则 | `planned` | 法务/合规主责（待实名） | `R-Wave-3` | `2027-02-20` | P-Phase-2（真实企业前） | 法务/合规 + 平台 | P-10、P-11 | 数据分类分级、驻留域与 30/90/365 天最短保留口径评审通过（解环前置，不依赖 P-02） | 数据分类矩阵、保留期配置评审记录 |
 | P-02 | 数据安全工程基线 | `planned` | 安全平台主责（待实名） | `R-Wave-3` | `2027-03-01` | P-Phase-2 | 安全平台 | P-01a、P-11 | 按 P-01a 分类分级落实加密与密钥、SBOM、DPA/子处理者清单 | 安全基线评审、SBOM、密钥轮换演练 |
 | P-01b | DSR 响应与注销合规演练 | `planned` | 法务/合规主责（待实名） | `R-Wave-3` | `2027-03-10` | P-Phase-2 | 法务/合规 + 平台 | P-02、P-10 | 依托 P-02 安全基线完成 DSR 导出、擦除与租户注销不阻合法成果取回演练 | DSR 演练记录、注销留痕审计 |
@@ -35,6 +35,6 @@ source: ai
 | P-09 | 内部运营后台 | `planned` | 运营平台主责（待实名） | `R-Wave-4` | `2027-04-15` | P-Phase-3 | 运营平台 | P-02、P-04、P-11 | 受限运营面 RBAC、审批、审计留痕、敏感字段脱敏通过 | 权限矩阵、审计抽样、脱敏检查 |
 | P-12 | 备份与灾备 | `planned` | 基础设施主责（待实名） | `R-Wave-4` | `2027-04-20` | P-Phase-3 | 基础设施 | P-02、P-11 | RPO/RTO 明确；异地副本与恢复演练通过 | 备份策略、恢复演练记录 |
 
-**实名认领与状态校准（SOUL-25，2026-12-24）**：本表 16 节点中 **14/16 待实名**（`P-10`、`P-01a`、`P-02`、`P-01b`、`P-03`、`P-04`、`P-13`、`P-14`、`P-07`、`P-08`、`P-05`、`P-06`、`P-09`、`P-12` 含「待实名」占位）；`P-11` 已列周健（Sage 平台，无待实名占位）；`P-15` 为 `active`（创始人 / 周健 / Store 主责，其中 `raci-roster.yaml` 的 Store 侧主责 `person:store-backend-lead` 仍待实名，见 `blocked_on_human_input`）。状态分布：15 `planned` + 1 `active`（`P-15`）。实名认领与 3 名 `is_staff` 槽位阻塞登记在 [raci-roster.yaml](../governance/raci-roster.yaml)，严禁编造人名。D-87.3 将 `P-01` 拆为 `P-01a`/`P-01b`，本 DAG 共 16 节点且无环，不改变 108 项原子能力 / 116 业务供给包基线。
+**实名认领与状态校准（SOUL-25，2026-12-25）**：本表 16 节点中 **14/16 待实名**（`P-10`、`P-01a`、`P-02`、`P-01b`、`P-03`、`P-04`、`P-13`、`P-14`、`P-07`、`P-08`、`P-05`、`P-06`、`P-09`、`P-12` 均为 `planned` 波次 `R-Wave-2`～`R-Wave-4` 节点，保留「待实名」占位）；`P-11` 已列周健（Sage 平台，无待实名占位）；`P-15` 为 `active`，创始人已于 `2026-12-25` 书面签认 `person:zhou-jian`（周健）为 Store 平台接口主责 DRI（见 [supply-admission-founder-signoff-2026-12-25.md](../governance/supply-admission-founder-signoff-2026-12-25.md)），`P-15` Store 侧实名 DRI 已在 DDL `2026-12-25` 闭环且与独立验收人 `person:li-liang`（李梁）零交集。状态分布：15 `planned` + 1 `active`（`P-15`）。`/internal/store-official/` 三权五门 3 名互异实名槽位（`submitted_by`=职音、`verified_by`=李梁、`decided_by`=周健）已完成实名锁定，生产库 3 个 `is_active & is_staff` 账号待 Wave E 切流前开通（`PENDING_PRE_CUTOVER_PROVISIONING`），诚实阻塞登记在 [raci-roster.yaml](../governance/raci-roster.yaml)，严禁编造人名或伪造已开通状态。D-87.3 将 `P-01` 拆为 `P-01a`/`P-01b`，本 DAG 共 16 节点且无环，不改变 108 项原子能力 / 116 业务供给包基线。
 
 **跨包规则**：`P-Phase-1` 先服务首链与最小控制面（含 `D-87.3` 前移的 `P-07/P-08` 最小闭环），不与首链 7 个工作包争用同一 DRI；`P-Phase-2` 在任何真实企业采用前完成；`P-Phase-3` 在多租户扩展或 Store 外部开发者开放前完成。每包状态变化须回写本表并在 DEV-00 证据中留存。

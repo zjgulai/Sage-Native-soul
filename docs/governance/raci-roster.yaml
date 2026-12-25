@@ -2,7 +2,7 @@
 # Enforces strict separation: interface_owners ∩ independent_verifiers == empty set per release train.
 
 schema_version: "1.0"
-updated_at: "2026-12-21"
+updated_at: "2026-12-25"
 authority_refs:
   - "D-64"
   - "D-77"
@@ -28,16 +28,15 @@ repo_dris:
   sage_store:
     repo: "zjgulai/Sage-2.0"
     role: "store_platform_interface_owner"
-    dri_id: "person:store-backend-lead"
-    display_name: "Store 平台接口主责（待实名登记，严禁与独立验收人同人）"
-    note: "按 D-87.4 强制与独立验收人李梁拆离，不再由独立验收人兼任 Store 接口 owner。blocked_on_human_input：待创始人实名确认（S-Q4），严禁编造姓名。"
+    dri_id: "person:zhou-jian"
+    display_name: "周健（Jian Zhou）"
+    note: "2026-12-25 创始人 S-Q4 书面拍板实名锁定周健（person:zhou-jian）为 Store 平台接口主责，严格遵循 D-87.4 与独立验收人李梁（person:li-liang）零交集；签认记录见 docs/governance/supply-admission-founder-signoff-2026-12-25.md。"
 
 release_train_roles:
   active_train: "train/2026.12-r0"
   interface_owners:
     - "person:founder-soul-maintainer"
     - "person:zhou-jian"
-    - "person:store-backend-lead"
   independent_verifiers:
     - "person:li-liang"
   verifier_profiles:
@@ -58,25 +57,27 @@ store_official_review_is_staff_policy:
   slots:
     submitted_by:
       role: "capability_producer_staff"
-      assigned_person_id: "person:zhou-jian"
-      prod_staff_account_status: "blocked_on_human_input"
+      assigned_person_id: "person:zhi-yin"
+      display_name: "职音"
+      prod_staff_account_status: "pending_pre_cutover_provisioning"
       blocked_on_human_input: true
     verified_by:
       role: "independent_verifier_staff"
       assigned_person_id: "person:li-liang"
-      prod_staff_account_status: "blocked_on_human_input"
+      display_name: "李梁"
+      prod_staff_account_status: "pending_pre_cutover_provisioning"
       blocked_on_human_input: true
     decided_by:
       role: "release_authority_staff"
-      assigned_person_id: "person:founder-soul-maintainer"
-      prod_staff_account_status: "blocked_on_human_input"
+      assigned_person_id: "person:zhou-jian"
+      display_name: "周健"
+      prod_staff_account_status: "pending_pre_cutover_provisioning"
       blocked_on_human_input: true
 
 human_input_blockers:
   blocked_on_human_input: true
   source_question: "S-Q4"
-  note: "待创始人提供真实姓名与生产 /internal/store-official/ 三权五门 3 名互异自然人 is_staff 槽位；当前保持诚实占位，严禁编造人名或账号。"
+  signoff_ref: "docs/governance/supply-admission-founder-signoff-2026-12-25.md"
+  note: "2026-12-25 创始人书面签认已锁定 Store 平台接口主责周健（person:zhou-jian）及 /internal/store-official/ 三权五门 3 名互异实名槽位（submitted_by=职音、verified_by=李梁、decided_by=周健），P-15 Store 侧实名闭环；当前仅余 Wave E 切流前在 Sage-2.0 生产库开通上述 3 个互异 is_active & is_staff 账号（PENDING_PRE_CUTOVER_PROVISIONING），开通验真前严禁伪造已就绪。"
   blocking_items:
-    - "sage_store.repo_dris (person:store-backend-lead) 待实名登记"
-    - "store_official_review_is_staff_policy.slots (submitted_by / verified_by / decided_by) 3 个生产 is_staff 槽位待人工实名开通"
-    - "P-15 中 Store 侧主责（person:store-backend-lead）待实名确认"
+    - "Wave E 切流前在 Sage-2.0 生产库开通并验真 /internal/store-official/ 3 名互异实名 is_active & is_staff 账号：submitted_by=职音（person:zhi-yin）、verified_by=李梁（person:li-liang）、decided_by=周健（person:zhou-jian）（PENDING_PRE_CUTOVER_PROVISIONING）"

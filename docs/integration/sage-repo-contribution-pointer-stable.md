@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: repo-contribution-pointer
 status: stable
 created: 2026-12-16
-updated: 2026-12-21
+updated: 2026-12-25
 owner: self
 source: ai
 ---
@@ -26,6 +26,15 @@ source: ai
 - 机器真源：外部 `sage-ecosystem-repo-baseline-catalog-stable.json`，SHA-256 `de636b82e2621550932b7a129b58c8ccb9b5055272a27e9ef08e670096d563ff`；中文对账与口径见同目录 `sage-ecosystem-repo-baseline-catalog-stable.md`。
 - 升级版二次规划正式稿已落外部 `docs/knowledge/sage-ecosystem-secondary-plan-v2-stable.md`（SHA-256 `c7405e2fcc97c1d7b89c3a8a07dfa9e27c8f85ce57c0622331414cf193d0ea3b`，2026-12-25 一致性与 pin 修订）：110 仓机器索引共 178 资产 / 865 能力边，覆盖 108 原子能力与 13 价值流；D 阶段五路复核后 **没有无条件可施工包**，只保留 10 个 CONDITIONAL 候选包（未评级，M1/M2 上限）。净室顺序改为 04 SOP → 02 契约门 → 01 零共享复核核 → 03 卖家脱敏。
 - D-61 / D-63 / D-78 / D-84、契约 pin 与 P2/P3 闸门不变；`fit` 仍是建议接入级，不是采用、实现、验收或经营结果。
+
+### 2026-12-25 实测 133 仓演进与 Wave A/B 整合导航
+
+- **138 → 133 仓实测对账**：2026-12-25 GitHub 实盘复核显示，由 138 仓基线（纳入 110 仓）演进为 **133 仓**可访问全集，共发生 **13 项净变更**：7 仓不可达（404，含 6 仓 `included` ＋ 1 仓 `excluded_stale`）、4 仓 `included` 由 public 转为 private（须重做 `D-63` 许可核查）、2 仓新建 public MIT 仓（`zjgulai/ST-Workbench` 与 `zjgulai/repos-for-sageos`）。
+- **非六仓外源池不变量**：上述 133 仓实测演进仅作外源候选池现状刷新，不改动 [D-61](../architecture/sage-decisions-native-agenticos-stable.md#d-61) 六仓能力基线、108 项原子能力与证据态计数。
+- **Wave A/B 整合导航（双向索引）**：
+  - [供给层 → Store V2 全链路整合审计与月底发版清零台账（2026-12-25）](supply-to-store-integration-audit-2026-12-25.md)
+  - [月底发版 MVP 标准工作流（6+2 分级）与上游供给装配施工档案（2026-12-25）](mvp-store-workflows-assembly-dossier-2026-12-25.md)
+  - [供给侧异构资产向 Store .sagepack 工业化装配与接入规范](../api/sage-supply-to-sagepack-assembly-standard-stable.md)
 
 ## 非六仓外源池的分层口径
 

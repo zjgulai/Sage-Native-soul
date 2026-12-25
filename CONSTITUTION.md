@@ -5,14 +5,14 @@ module: sage-native-soul
 topic: constitution
 status: stable
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-25
 owner: self
 source: human+ai
 ---
 
 # Sage Native AgenticOS｜工程宪法（Layer 1）
 
-> **一条事实只有一个家**：本文件为三仓生态（`Sage-Native-soul` / `Sanbao` / `Sage-2.0`）的唯一高阶宪法入口；所有动态计数与纪元锁定于 [docs/constitution-manifest.json](docs/constitution-manifest.json)，跨端机器协议唯一真源为 [docs/contracts/](docs/contracts/README.md)（`Epoch v1.3` · 36 份受锁文件）。
+> **一条事实只有一个家**：本文件为三仓生态（`Sage-Native-soul` / `Sanbao` / `Sage-2.0`）的唯一高阶宪法入口；所有动态计数与纪元锁定于 [docs/constitution-manifest.json](docs/constitution-manifest.json)，跨端机器协议唯一真源为 [docs/contracts/](docs/contracts/README.md)（`Epoch v1.4` · 44 份受锁文件）。
 
 ---
 

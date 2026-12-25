@@ -317,8 +317,8 @@ def run_gate8_fault_probes(
     def _mut8(r: Path) -> None:
         p = r / "docs/governance/raci-roster.yaml"
         txt = p.read_text(encoding="utf-8").replace(
-            '    - "person:store-backend-lead"',
-            '    - "person:store-backend-lead"\n    - "person:li-liang"',
+            '  interface_owners:\n',
+            '  interface_owners:\n    - "person:li-liang"\n',
             1,
         )
         p.write_text(txt, encoding="utf-8")
