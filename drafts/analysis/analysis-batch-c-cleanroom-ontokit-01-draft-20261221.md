@@ -12,7 +12,7 @@ source: human+ai
 
 # 批次 C 净室打样 01｜零共享独立复核核与反假绿套件
 
-> 净室打样件，不是已上架资产。证据上限 `M2-synthetic`；没有独立验收人具名签认，不写 `succeeded/approved`，不进 `AccessPlan`，不修改 `contracts-pin.json`。源版本与文件 SHA-256 见 `tmp/sage-batch-c/ontokit-cleanroom-source-lock.json`。
+> 净室打样件，不是已上架资产。证据上限 `M2-synthetic`；没有独立验收人具名签认，不写 `succeeded/approved`，不进 `AccessPlan`，不修改 `contracts-pin.json`。源版本与文件 SHA-256 原引 `tmp/sage-batch-c/ontokit-cleanroom-source-lock.json`（2026-12-25 盘点：该锁文件未找到，待重新生成）。
 
 ## 1. 冻结点与取件范围
 
@@ -48,6 +48,7 @@ source: human+ai
 - 负向 3：篡改 bundle_sha256 或条目摘要，复核必须拒绝。
 - 负向 4：在 bypass scan 中把 clean 的 `max_allowed_occurrences` 设为正数且无 tracked debt，复核必须拒绝。
 - 负向 5：让编译侧与复核侧共享一个 hash helper，AST 零共享测试必须失败。
+- 勘误（2026-12-25）：上面只列了 4 类变异负例（悬空冲突 ID、TODO 晋级、bundle/条目摘要篡改、bypass 阈值）+ 零共享 helper 例；“冲突主题错配”“crosswalk note 丢失”两类夹具尚未补，6/6 口径在补齐前不得引用。
 - 证据上限：`M2-synthetic`；不接真实商家、不做生产写、不进入 `M3/M4`。
 
 ## 5. 六联单缺口（不得伪闭合）
@@ -63,4 +64,4 @@ source: human+ai
 
 ## 6. 结论
 
-本件证明 `lightweight_ontology` 的零共享独立复核核与反假绿套件是可净室重写、可 M2 合成验证的 P0 实现级小件，可优先进入 Sage 侧建设；但当前只完成 M1 规格草案与源侧实跑证据，不具备接入、签认或上架资格。Gate 7 跨仓 shadow replay 离线跳过，D-78 独立审查人签认仍缺，禁止据此扩面到首批 18 包。
+本件证明 `lightweight_ontology` 的零共享独立复核核与反假绿套件是可净室重写、可 M2 合成验证的 P0 实现级小件；按终稿 04→02→01→03 顺序在 04/02 前置门闭合后方可进入 Sage 侧建设（2026-12-25 勘误：原“可优先进入”表述作废）；当前只完成 M1 规格草案与源侧实跑证据，不具备接入、签认或上架资格。Gate 7 跨仓 shadow replay 离线跳过，D-78 独立审查人签认仍缺，禁止据此扩面到首批 18 包。

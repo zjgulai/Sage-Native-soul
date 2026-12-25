@@ -12,7 +12,7 @@ source: human+ai
 
 # 批次 C 净室打样 04｜S0–S6 标准 SOP 与四步锁步发版列车
 
-> 净室打样件，不是已上架资产。证据上限 `M2-synthetic`；无独立验收人具名签认，不写 `succeeded/approved`，不进 `AccessPlan`，不修改 `contracts-pin.json`。源文件 SHA-256 见 `tmp/sage-batch-c/ontokit-cleanroom-source-lock.json`。
+> 净室打样件，不是已上架资产。证据上限 `M2-synthetic`；无独立验收人具名签认，不写 `succeeded/approved`，不进 `AccessPlan`，不修改 `contracts-pin.json`。源文件 SHA-256 原引 `tmp/sage-batch-c/ontokit-cleanroom-source-lock.json`（2026-12-25 盘点：该锁文件未找到，待重新生成）。
 
 ## 1. 冻结点与取件范围
 

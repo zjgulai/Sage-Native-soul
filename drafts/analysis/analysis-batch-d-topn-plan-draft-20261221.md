@@ -12,7 +12,7 @@ source: human+ai
 
 # 批次 D Top-N 可施工包与重复主源裁定（草稿）
 
-> 结论先行：**当前没有无条件可施工包**。178 个资产按能力价值、实现态、绑定通道与风险打分后，高分资产全部被 D-63/D-78 三查、许可、品牌/PII、主源未裁定或绑定通道缺失中的至少一项拦住。本轮只产出 **10 个 B+ 条件候选包**（M1/M2 上限，不得进 `AccessPlan`、不得声称 M3/M4）。机器真源：`tmp/sage-batch-c/d-topn-final.json`；复核真源：`tmp/sage-batch-c/d-review.json`；排序真源：`tmp/sage-batch-c/topn-ranked-assets.json`。
+> 结论先行：**当前没有无条件可施工包**。178 个资产按能力价值、实现态、绑定通道与风险打分后，高分资产全部被 D-63/D-78 三查、许可、品牌/PII、主源未裁定或绑定通道缺失中的至少一项拦住。本轮只产出 **10 个 CONDITIONAL 条件候选包（未评级）**（M1/M2 上限，不得进 `AccessPlan`、不得声称 M3/M4）。机器真源：`tmp/sage-batch-c/d-topn-final.json`；复核真源：`tmp/sage-batch-c/d-review.json`；排序真源：`tmp/sage-batch-c/topn-ranked-assets.json`。
 
 ## 1. 方法与硬门
 
@@ -27,7 +27,7 @@ source: human+ai
 
 因此 Top-N 不能只按总分选连接器/Knowledge 件，必须保留 `BVS-07`、`BVS-05`、`BVS-09` 等平衡候选；但价值流平衡同样不能越过 D-63/D-78 硬门。
 
-## 3. 10 个 B+ 条件候选包
+## 3. 10 个 CONDITIONAL 条件候选包（未评级）
 
 | 包 ID | 资产 | 状态 | 主要前置门 |
 |---|---|---|---|
@@ -51,7 +51,7 @@ source: human+ai
 | `D08-05` | 未闭合 | 8 套预留账本并存；binding 门、主源门、净室门给出的候选不一致；不得选 Top-N 高分直接当主源 |
 | `D08-06` | 未闭合 | StoreRun Outbox 与 Sanbao append-only ledger 等并存；必须以既有权威源和 D-63 三查裁定 |
 | `D02-03` | 未闭合 | plugin_hub、voc-workbench、AI-Native-Organization、control_plane/Sanbao 都出现；binding v1 无条目 |
-| `D08-11` | 未闭合 | binding v1 只有 `not_registered` 的公共目录只读连接器；DRAFT-only Admin GraphQL 写连接器不可映射 |
+| `D08-11` | 未闭合 | binding v1 有 `CB-FC-007` active/runnable 与 `CB-FC-008` planned/not_registered；review 0 认为无可用绑定、review 1 认为 CB-FC-007 为主绑定，分歧未闭合；写型 Admin GraphQL 不可映射 |
 | `D06-09` | 倾向主源 | `Native-ai-organ` RAG spec + `V` Stage3 六路径骨架；`kb`/`mas_router_method` 仅实现参照 |
 | `D09-08` | 未闭合 | 税率/关税与争议证据需 K0–K2 官方锚定 |
 | `D07-04` | 条件主源 | `lightweight_ontology@92a42930` 零信任不可篡改守卫为 M1 候选，D-78 签认未闭合 |

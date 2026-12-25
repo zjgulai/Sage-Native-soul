@@ -21,9 +21,9 @@ source: human+ai
 - 13 价值流：`docs/product/sage-prd-modules-and-nodes-spec-stable.md` Part C，`BVS-01..BVS-09` + `CVS-01..CVS-04`。
 - 净室边界：D-63 三查、D-78 独立非侵权设计记录、`BOS/SRC-015/SRC-017` 零命中、`D04-05` 卖家脱敏、六联单、GATE-ADM-7D / GATE-RUN-7D、三权分离、五道硬门均按正式标准执行；本轮打样只到 M1 净室规格/M2 合成夹具证据上限，不跨 M3/M4。
 
-## 1. 107 仓重铸计划（MECE 分工）
+## 1. 104 旧卡重铸计划（MECE 分工）
 
-批次 A 已纳入 110 仓；批次 B 深读 6 个新仓，其中 4 个 fork 与 2 个自有仓均已出 source-fit 卡。因此批次 C 的 107 个保留仓 = 104 旧卡中仍在纳入集的仓 + 2 个旧 `yueguz-jojo` 私有仓 + 1 个新近纳入的 `lightweight_ontology`（实际跨批次合并去重后按批次 A catalog 计数）。批次 C 不再重新发现仓，只重铸已有仓；本报告以下 C1–C4 桶对 104 旧卡做排产，6 个新仓沿用批次 B 卡，不重复计数。
+批次 A 已纳入 110 仓；批次 B 深读 6 个新仓，其中 4 个 fork 与 2 个自有仓均已出 source-fit 卡。因此批次 C 的排产范围为 104 张旧卡（104 旧卡 + 6 批次 B 新仓 = 110 纳入仓，含 2 个 `yueguz-jojo` 私有仓；`lightweight_ontology` 已计入批次 B 的 6 张新卡）。批次 C 不再重新发现仓，只重铸已有仓；本报告以下 C1–C4 桶对 104 旧卡做排产，6 个新仓沿用批次 B 卡，不重复计数。
 
 重铸分四桶，桶间互斥、桶内可并行，桶的划分仅表示**启动先后**，不改变许可结论、采用态或 D-61 基线：
 
@@ -63,7 +63,9 @@ source: human+ai
 - 净室扫描：对实现核心 `src/ontokit/{schema,compiler,ast_probes,independent_checker,mutate_runner,soul_bridge}.py`、`scripts/verify_all.py`、`schemas/sage-l2-semantic-pack-v1.schema.json`、`artifacts/soul_bridge/*.json` 与 `domains/*/dist/contracts.py` 扫描 禁源标识、真实商品编码字面量、本机绝对路径三类扫描模式，仅命中 `soul_bridge.py:60` 的禁词检测正则本身（预期存在，非污染）；无真实 ASIN、无本机绝对路径、无禁抽源代码标识符。
 - 边界：该仓完整文档与 `workbench_exporter.py` 仍含 Momcozy 品牌词、真实数值与私有兄弟仓引用，未获 owner 裁定前不进入净室包；首轮只取以下 4 条最小件。
 
-### 3.2 四条 P0 小件（顺序固定，前件未清不做后件）
+### 3.2 四条 P0 小件（执行顺序以终稿 04→02→01→03 为准；前件未清不做后件）
+
+> 2026-12-25 勘误：净室执行顺序以终稿为准：`04 → 02 → 01 → 03`（`d-topn-final.json.cleanroom_order`）。下文按 01..04 编号书写（沿用原草稿结构），执行排产以本注与终稿为准。
 
 1. **零共享独立复核核 + 反假绿套件**（D07-01 / D07-03 / D07-04）
    - 源：`src/ontokit/schema.py:377-458`、`src/ontokit/independent_checker.py:141-145,411-743`、`src/ontokit/mutate_runner.py:493-662`、`tests/test_zero_shared_logic.py:64-76`、`domains/ad_performance_attribution/dist/contracts.py:43-75`。
@@ -91,7 +93,7 @@ source: human+ai
 
 ### 3.3 打样输出与红线
 
-- 输出位置：`drafts/analysis/batch-c-cleanroom-ontokit-*.draft-20261221.md`（逐件），机器证据留 `tmp/sage-batch-c/`。
+- 输出位置：`drafts/analysis/analysis-batch-c-cleanroom-ontokit-{01..04}-draft-20261221.md`（逐件），机器证据留 `tmp/sage-batch-c/`。
 - 命名/状态：草稿，禁入正式 `docs/` 与 `docs/contracts/`，禁修改 `contracts-pin.json`。
 - 三权分离：制作/接入/独立验收/发布责任仍按 D-64/D-77；本轮没有独立验收人签名，所有证据只能标记 `M1-spec` 或 `M2-synthetic`，不得写 `succeeded`/`approved`。
 - 已知限制：D-78 的 `WP-D01-06` 七字段与独立审查人签认仍未闭环（2026-12-21 台账），本轮打样不得据此扩面至首批 18 包；Gate 7 离线跳过，跨仓 shadow replay 仍未验证。
@@ -102,8 +104,8 @@ source: human+ai
 
 ## 5. 首轮执行状态
 
-- 已完成：`retention-prioritization.json` 对 104 旧卡完成 C1–C4 分桶；`ontokit-cleanroom-source-lock.json` 冻结首轮净室取件文件 SHA-256；净室打样 01–04（零共享独立复核核、fail-closed 契约运行时、D04-05 语义桥接剥离门禁、S0–S6 SOP 与发版列车）已落草稿。
-- 未执行：C1 13 仓逐个机器卡、旧卡 candidate 主源裁定、六类资产 × 13 价值流覆盖矩阵重算；这些属于下一步，不在本报告中冒充完成。
+- 已完成：`retention-prioritization.json` 对 104 旧卡完成 C1–C4 分桶；（2026-12-25 勘误：`ontokit-cleanroom-source-lock.json` 在 2026-12-25 盘点中未找到，“已冻结”声明不成立，需重新生成锁文件）净室打样 01–04（零共享独立复核核、fail-closed 契约运行时、D04-05 语义桥接剥离门禁、S0–S6 SOP 与发版列车）已落草稿。
+- 未执行：旧卡 candidate 主源裁定。（2026-12-25 勘误：C1 13 仓机器卡与全量覆盖矩阵已在批次 C 后续产物生成——`c1-cards.json` 13 卡/113 资产/450 边、`all-110-coverage-matrix.json` 110/178/865；原“未执行”表述作废）
 - 待裁决：`lightweight_ontology` 私有 diff/内部路径/Momcozy 数值是否脱敏后对 Sage 内部可见；未裁前只保留机制与判据，不复制业务内容。
 - 门禁：本轮全部草稿已通过 Sage-Native-soul 7 道宪法门，但该门禁只证明结构与禁词合规，不证明 D-63/D-78 签认、专家 M4 胜任或生产可用。
 

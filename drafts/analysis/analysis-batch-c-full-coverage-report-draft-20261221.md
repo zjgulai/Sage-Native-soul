@@ -67,7 +67,7 @@ source: human+ai
 
 ## 4. C2 轻量卡边界
 
-C2 39 仓由旧卡证据派生，全部标记 `partial/spec_only`，只保留旧卡非 none 边与 HEAD SHA 锚点，不新增 candidate、不做当前 SHA 深读、不进入净室。其用途是补齐反向索引与排产可见性，不是施工许可。
+C2 39 仓由旧卡证据派生（2026-12-25 勘误：实际 `status` 为 ok 23 / partial 16，原“全部 partial/spec_only”作废），只保留旧卡非 none 边与 HEAD SHA 锚点，不新增 candidate、不做当前 SHA 深读、不进入净室。其用途是补齐反向索引与排产可见性，不是施工许可。
 
 ## 5. C3/C4 拒收卡边界
 

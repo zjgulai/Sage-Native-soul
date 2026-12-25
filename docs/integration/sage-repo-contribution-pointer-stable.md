@@ -24,7 +24,7 @@ source: ai
 - GitHub owner/collaborator/org 可访问全集已重算为 **138 仓**：`zjgulai` 131、`BestoreAlgorithm` 4、`yueguz-jojo` 2、`lillian-maker` 1。按「近一年推送、排除归档、空仓，且 fork 须有自研证据」口径纳入 **110 仓**；其中 46 私有、4 fork。
 - 与旧 114 卡对账：保留 104、新纳入 6、排除 10（5 归档 + 5 空仓），`104 + 6 = 110`。新纳入为 `lillian-maker/voc-workbench`、`zjgulai/dsh-desktop`、`zjgulai/Flowise`、`zjgulai/lightweight_ontology`、`zjgulai/Sage-2.0-account-unification`、`zjgulai/wechat-article-exporter`。
 - 机器真源：外部 `sage-ecosystem-repo-baseline-catalog-stable.json`，SHA-256 `de636b82e2621550932b7a129b58c8ccb9b5055272a27e9ef08e670096d563ff`；中文对账与口径见同目录 `sage-ecosystem-repo-baseline-catalog-stable.md`。
-- 升级版二次规划正式稿已落外部 `docs/knowledge/sage-ecosystem-secondary-plan-v2-stable.md`（SHA-256 `78c0ac862021d8ad8227d3155539b75897284179931a67b5e4b6017285f20347`）：110 仓机器索引共 178 资产 / 865 能力边，覆盖 108 原子能力与 13 价值流；D 阶段五路复核后 **没有无条件可施工包**，只保留 10 个 CONDITIONAL 候选包（未评级，M1/M2 上限）。净室顺序改为 04 SOP → 02 契约门 → 01 零共享复核核 → 03 卖家脱敏。
+- 升级版二次规划正式稿已落外部 `docs/knowledge/sage-ecosystem-secondary-plan-v2-stable.md`（SHA-256 `c7405e2fcc97c1d7b89c3a8a07dfa9e27c8f85ce57c0622331414cf193d0ea3b`，2026-12-25 一致性与 pin 修订）：110 仓机器索引共 178 资产 / 865 能力边，覆盖 108 原子能力与 13 价值流；D 阶段五路复核后 **没有无条件可施工包**，只保留 10 个 CONDITIONAL 候选包（未评级，M1/M2 上限）。净室顺序改为 04 SOP → 02 契约门 → 01 零共享复核核 → 03 卖家脱敏。
 - D-61 / D-63 / D-78 / D-84、契约 pin 与 P2/P3 闸门不变；`fit` 仍是建议接入级，不是采用、实现、验收或经营结果。
 
 ## 非六仓外源池的分层口径
