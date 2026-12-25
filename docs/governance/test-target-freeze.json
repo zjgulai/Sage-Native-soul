@@ -1,27 +1,10 @@
 {
-  "schema_version": "1.0",
-  "freeze_id": "FREEZE-D76-20261221",
-  "updated_at": "2026-12-23",
-  "superseded_by": "FREEZE-D76-v0.3.0-20261223",
-  "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4"],
+  "schema_version": "1.1",
+  "freeze_id": "FREEZE-D76-epoch1.4-20261226",
+  "updated_at": "2026-12-26",
+  "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
   "budget_cap_cny": 0,
   "real_customer_data_allowed": false,
-  "test_targets": {
-    "soul": {
-      "repo": "zjgulai/Sage-Native-soul",
-      "contract_epoch": "1.2",
-      "pin_format": "sage-contracts-pin-v1.1"
-    },
-    "sanbao": {
-      "repo": "zjgulai/Sanbao",
-      "product_version": "0.2.11",
-      "baseline_commit": "d0b2e40ab"
-    },
-    "sage_store": {
-      "repo": "zjgulai/Sage-2.0",
-      "baseline_commit": "cc86a07"
-    }
-  },
   "synthetic_environment": {
     "synthetic_tenants": ["SYN-TENANT-A", "SYN-TENANT-B"],
     "synthetic_instances": ["TEST-01", "TEST-02", "TEST-03"],
@@ -49,35 +32,109 @@
     "independent_verifier": "person:li-liang"
   },
   "current_freeze": {
-    "freeze_id": "FREEZE-D76-v0.3.0-20261223",
-    "frozen_at": "2026-12-23",
+    "freeze_id": "FREEZE-D76-epoch1.4-20261226",
+    "frozen_at": "2026-12-26",
     "status": "verified_frozen",
-    "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4"],
+    "contract_epoch": "1.4",
+    "pin_format": "sage-contracts-pin-v1.1",
+    "pinned_contracts_count": 44,
+    "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c",
+    "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
     "budget_cap_cny": 0,
     "real_customer_data_allowed": false,
     "test_targets": {
       "soul": {
         "repo": "zjgulai/Sage-Native-soul",
-        "contract_epoch": "1.3",
+        "release_tag": "v0.3.1",
+        "contract_epoch": "1.4",
         "pin_format": "sage-contracts-pin-v1.1",
-        "soul_commit": "049ea001",
-        "pin_sha256": "71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567"
+        "pinned_contracts_count": 44,
+        "soul_commit": "c2233e45eb30f9ef6b41bb80fa38682ffac521c7",
+        "tag_commit": "5826a79a93a74fb24680f1876752801f05cca6fe",
+        "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
       },
       "sanbao": {
         "repo": "zjgulai/Sanbao",
-        "product_version": "0.3.0",
-        "baseline_commit": "d634ccfde7cdfa5a132ea54b35274d8a20d7a91a",
-        "build_commit": "90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0",
-        "artifact": "Sage-0.3.0-arm64.dmg",
-        "artifact_sha256": "f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98"
+        "product_version": "0.3.2",
+        "release_tag": "v0.3.2",
+        "baseline_commit": "36b60a2889b9b4c5d28890c7dd4c86cfb3c78867",
+        "build_commit": "ac5c13de788e74df8e043c57bdb5119a0baca712",
+        "artifact": "Sage-0.3.2-arm64.dmg",
+        "artifact_bytes": 456586481,
+        "artifact_sha256": "733bf5a46fa264e6e954f53f4c2f38a279dcba0f0e855f9b06eb76548044e468",
+        "app_tree_sha256": "f7ebf37f7c7e39e4e5f21efb5c7b129d42fb8257017b9d48346163f37791f2f8",
+        "app_notarization_submission_id": "1a7cf294-1d77-4085-8ce8-1fe6b1eca13d",
+        "dmg_notarization_submission_id": "24a15f28-f893-4798-8984-569f136fc650"
       },
       "sage_store": {
         "repo": "zjgulai/Sage-2.0",
-        "product_version": "0.3.0",
-        "baseline_commit": "cc834664217a1213f321b779b1667f783db3b1b4"
+        "product_version": "0.3.3",
+        "release_tag": "v0.3.3",
+        "baseline_commit": "6dc3d92c44836c5c75df9eeb81b9df5602578ea1"
       }
     },
-    "historical_freeze_id": "FREEZE-D76-20261221",
-    "note": "历史冻结记录 FREEZE-D76-20261221 原样保留；本记录增补 v0.3.0 三仓现行被测冻结锚点（不改写旧冻结基线）。DR-01～17 与首批 8 场景执行状态仍以上方 signoff_status 为准，不虚报完成。"
-  }
+    "previous_freeze_id": "FREEZE-D76-v0.3.0-20261223",
+    "note": "历史冻结记录 FREEZE-D76-20261221（Epoch 1.2 / 0.2.11）与 FREEZE-D76-v0.3.0-20261223（Epoch 1.3 / v0.3.0）完整归档于 historical_freezes；current_freeze 对齐当前三仓已发布最新基线（Epoch 1.4 / 44 锁、Sanbao v0.3.2 双公证制品、Sage-2.0 v0.3.3），待下一波 Wave V2 三仓同打 v0.3.4 时随版本同步升至 v0.3.4。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
+  },
+  "historical_freezes": [
+    {
+      "freeze_id": "FREEZE-D76-20261221",
+      "frozen_at": "2026-12-21",
+      "status": "superseded",
+      "superseded_by": "FREEZE-D76-v0.3.0-20261223",
+      "contract_epoch": "1.2",
+      "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4"],
+      "budget_cap_cny": 0,
+      "real_customer_data_allowed": false,
+      "test_targets": {
+        "soul": {
+          "repo": "zjgulai/Sage-Native-soul",
+          "contract_epoch": "1.2",
+          "pin_format": "sage-contracts-pin-v1.1"
+        },
+        "sanbao": {
+          "repo": "zjgulai/Sanbao",
+          "product_version": "0.2.11",
+          "baseline_commit": "d0b2e40ab"
+        },
+        "sage_store": {
+          "repo": "zjgulai/Sage-2.0",
+          "baseline_commit": "cc86a07"
+        }
+      }
+    },
+    {
+      "freeze_id": "FREEZE-D76-v0.3.0-20261223",
+      "frozen_at": "2026-12-23",
+      "status": "superseded",
+      "superseded_by": "FREEZE-D76-epoch1.4-20261226",
+      "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4"],
+      "budget_cap_cny": 0,
+      "real_customer_data_allowed": false,
+      "test_targets": {
+        "soul": {
+          "repo": "zjgulai/Sage-Native-soul",
+          "contract_epoch": "1.3",
+          "pin_format": "sage-contracts-pin-v1.1",
+          "soul_commit": "049ea001",
+          "pin_sha256": "71f2bad97411e2b581f97076f45f273c3c78aa4d4b71697354975ad5d8a85567"
+        },
+        "sanbao": {
+          "repo": "zjgulai/Sanbao",
+          "product_version": "0.3.0",
+          "baseline_commit": "d634ccfde7cdfa5a132ea54b35274d8a20d7a91a",
+          "build_commit": "90dcf07167e4d2ea9d2aec7b94df8fce7fdf46c0",
+          "artifact": "Sage-0.3.0-arm64.dmg",
+          "artifact_sha256": "f00df9298fe3dc03383038cb6356771b53327a5f5a6a5d84f633888a754e9e98"
+        },
+        "sage_store": {
+          "repo": "zjgulai/Sage-2.0",
+          "product_version": "0.3.0",
+          "baseline_commit": "cc834664217a1213f321b779b1667f783db3b1b4"
+        }
+      },
+      "historical_freeze_id": "FREEZE-D76-20261221",
+      "note": "历史冻结记录 FREEZE-D76-20261221 原样保留；本记录增补 v0.3.0 三仓现行被测冻结锚点（不改写旧冻结基线）。DR-01～17 与首批 8 场景执行状态仍以上方 signoff_status 为准，不虚报完成。"
+    }
+  ]
 }

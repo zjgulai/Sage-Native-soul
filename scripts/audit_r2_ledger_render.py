@@ -20,6 +20,55 @@ SUPPLEMENTARY = ["RT-028", "RT-029", "RT-048", "SANBAO-47", "Security-001"]
 SOUL_PIN_COMMIT = "c2233e45eb30f9ef6b41bb80fa38682ffac521c7"
 PIN_SHA256 = "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
 SANBAO_BUILD_SRC = "f6b4cb9c9d41ce4d83d21bf6a42cc54ba8996c7e"
+SEALED_V031_TAG = "refs/tags/v0.3.1^{}"
+SEALED_V031_COMMITS = {
+    "soul": "5826a79a93a74fb24680f1876752801f05cca6fe",
+    "store": "b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d",
+    "sanbao": "5b0dd8b076a2eeec73a0ed3aedac631ce57e1674",
+}
+COMMIT_RX = re.compile(r"^[0-9a-f]{40}$")
+
+
+def resolve_sealed_v031_anchors(ctx) -> dict[str, str]:
+    resolved: dict[str, str] = {}
+    for repo in ("soul", "store", "sanbao"):
+        expected = SEALED_V031_COMMITS[repo]
+        rc, sha = ctx.git(repo, "rev-parse", SEALED_V031_TAG)
+        if rc == 0 and COMMIT_RX.match(sha) and ctx.git(repo, "cat-file", "-t", sha)[1] == "commit":
+            if sha != expected:
+                raise SystemExit(
+                    f"[OPEN] {repo}: {SEALED_V031_TAG} resolved to {sha}, expected sealed anchor {expected}"
+                )
+            resolved[repo] = sha
+            continue
+        rc_obj, obj_type = ctx.git(repo, "cat-file", "-t", expected)
+        if rc_obj != 0 or obj_type != "commit":
+            raise SystemExit(
+                f"[OPEN] {repo}: sealed v0.3.1 anchor commit {expected} is missing or not a commit"
+            )
+        resolved[repo] = expected
+    return resolved
+
+
+def resolve_sealed_row_commit(
+    ctx,
+    sealed_heads: dict[str, str],
+    repo: str,
+    pathspec: str,
+    *,
+    since_base: bool = True,
+    explicit_sha: str | None = None,
+) -> str:
+    if explicit_sha is not None:
+        if not (COMMIT_RX.match(explicit_sha) and ctx.is_ancestor(repo, explicit_sha)):
+            raise SystemExit(f"[OPEN] {repo}: sealed_commit {explicit_sha!r} is not a valid ancestor commit")
+        return explicit_sha
+    anchor = sealed_heads[repo]
+    rng = [f"v0.3.0..{anchor}"] if since_base else [anchor]
+    rc, sha = ctx.git(repo, "log", "-1", "--format=%H", *rng, "--", pathspec)
+    if rc != 0 or not COMMIT_RX.match(sha) or ctx.git(repo, "cat-file", "-t", sha)[1] != "commit":
+        raise SystemExit(f"[OPEN] {repo}: cannot resolve sealed commit for {pathspec!r} at {rng}")
+    return sha
 
 
 def mark_hist(line: str) -> str:
@@ -38,8 +87,8 @@ def code(value: object) -> str:
 
 
 def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
-    # Intentionally omit soul HEAD so --write-ledger is byte-idempotent across commits.
-    heads = {k: ctx.head(k) for k in ("store", "sanbao")}
+    # Anchor all rendered commit columns to immutable v0.3.1 commits (or pinned sealed_commit) for 0-byte idempotency.
+    heads = resolve_sealed_v031_anchors(ctx)
     items = emap["items"]
     core = [i for i in items if i["id"] not in SUPPLEMENTARY]
     count = {d: sum(1 for i in core if i["disposition"] == d) for d in DISPOSITION}
@@ -78,7 +127,7 @@ def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
         f"| 跨栈实弹 | Epoch 1.4 线协议对撞 **{rt['xstack']} PASS**（绑定 Sage-2.0 祖先提交 `{rt['xstack_store_head']}`） |",
         f"| 服务端红队 | {len(rt['drill_modules'])} 个演练模块 **{rt['drills']} PASS**，Store 全量门禁 22/22（绑定 `Sage-2.0 {heads['store']}`） |",
         f"| 契约锁 | `docs/contracts/contracts-pin.json` 44/44（Epoch 1.4，SHA-256 `{PIN_SHA256}`），零字节改动 |",
-        "| 人工阻塞 | `S-Q4`：`blocked_on_human_input=true`（RACI 实名与三权账号待创始人人工登记） |",
+        "| 人工阻塞 | `S-Q4`：三权治理槽位已于 2026-12-25 完成互异实名签认（职音 / 李梁 / 周健）；唯一残留人工前置项为 Wave E 切流前生产环境 3 个独立 `is_staff` 账号开通（`pending_pre_cutover_provisioning`, `blocked_on_human_input: true`） |",
         "",
         "## 二、136 项一对一核销表",
         "",
@@ -89,29 +138,61 @@ def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
         a = audit[i["id"]]
         title = a.get("title") or a.get("symptom") or ""
         target = i.get("target_file")
+        row_commit = resolve_sealed_row_commit(
+            ctx,
+            heads,
+            i["repo"],
+            ".scratch" if i["id"] == "SANBAO-47" else (target or ""),
+            since_base=(i["id"] == "SANBAO-47") or (i["disposition"] == "FIXED"),
+            explicit_sha=i.get("sealed_commit"),
+        )
         out.append(mark_hist(f"| `{i['id']}` | {REPO_NAME[i['repo']]} | {cell(a.get('severity'))} | {DISPOSITION[i['disposition']]} | "
-                   f"{cell(title)} | {cell(i.get('note'))} | {code(target)} | {code(i.get('guard_test_file'))} | `{res['items'][i['id']]['commit']}` |"))
+                   f"{cell(title)} | {cell(i.get('note'))} | {code(target)} | {code(i.get('guard_test_file'))} | `{row_commit}` |"))
     out += ["", "## 三、5 项差集 / 安全补项表", "",
             "| ID | 仓库 | 补项说明 | 目标文件 | 守护测试 | 提交 |", "| --- | --- | --- | --- | --- | --- |"]
     for i in items:
         if i["id"] in SUPPLEMENTARY:
+            row_commit = resolve_sealed_row_commit(
+                ctx,
+                heads,
+                i["repo"],
+                ".scratch" if i["id"] == "SANBAO-47" else (i.get("target_file") or ""),
+                since_base=(i["id"] == "SANBAO-47") or (i["disposition"] == "FIXED"),
+                explicit_sha=i.get("sealed_commit"),
+            )
             out.append(mark_hist(f"| `{i['id']}` | {REPO_NAME[i['repo']]} | {cell(i.get('title') or i.get('note'))} | {code(i.get('target_file'))} | "
-                       f"{code(i.get('guard_test_file'))} | `{res['items'][i['id']]['commit']}` |"))
+                       f"{code(i.get('guard_test_file'))} | `{row_commit}` |"))
     out += ["", "## 四、19 个降级表面真态晋级表", "",
             "> 现级为 HEAD 磁盘真态的诚实判定；保持原级的行不计作晋级。", "",
             "| 产品 | 表面 | 原级 | 现级 | 证据文件 | 关联 ID | 说明 | 提交 |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for s in res["surfaces"]:
         r = s["row"]
         ids = " ".join(f"`{c}`" for c in r.get("closing_ids", [])) or "—"
+        row_commit = resolve_sealed_row_commit(
+            ctx,
+            heads,
+            r["repo"],
+            r["anchor_file"],
+            since_base=False,
+            explicit_sha=r.get("sealed_commit"),
+        )
         out.append(f"| {cell(r['product'])} | {cell(r['surface'])} | {cell(r['from_tier'])} | **{cell(r['to_tier'])}** | "
-                   f"{code(r['anchor_file'])} | {ids} | {cell(r.get('note'))} | `{s['commit']}` |")
+                   f"{code(r['anchor_file'])} | {ids} | {cell(r.get('note'))} | `{row_commit}` |")
     out += ["", "## 五、16 道追问定案表", "",
             "| 追问 | 主题 | 定案 | 状态 | 落点文件 | 关联 ID | 提交 |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for f in res["followups"]:
         r = f["row"]
         ids = " ".join(f"`{c}`" for c in r.get("closing_ids", [])) or "—"
+        row_commit = resolve_sealed_row_commit(
+            ctx,
+            heads,
+            r["repo"],
+            r["anchor_file"],
+            since_base=False,
+            explicit_sha=r.get("sealed_commit"),
+        )
         out.append(f"| `{cell(r['id'])}` | {cell(r.get('title'))} | {cell(r.get('verdict'))} | {cell(r.get('status'))} | "
-                   f"{code(r['anchor_file'])} | {ids} | `{f['commit']}` |")
+                   f"{code(r['anchor_file'])} | {ids} | `{row_commit}` |")
     rc = res["commits"]
     out += ["", "## 六、跨栈 8/8、服务端 13/13、桌面公证与公网实证摘要", "",
             "| 实证 | 读数 | 绑定提交 |", "| --- | --- | --- |",
@@ -131,7 +212,7 @@ def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
         "| 公网实测 `latest-mac.json` | `currentRelease=0.3.1` · Draft 2020-12 + RFC 3339 FormatChecker `0 errors`（100% PASS） · sha256/dmg_sha256 双匹配 · `dmg_size_mb=444.8833894729614` · `pub_date=2026-12-24T16:05:33.428Z` | 公网 `https://sagegogo.com/releases/latest-mac.json`（2026-12-24T19:47:20Z） |",
         "| 公网实测 `Sage-0.3.1-arm64.dmg` | `Range: bytes=0-99` 源站 `HTTP 206 Partial Content` · `Content-Range: bytes 0-99/466494045` · `Content-Length: 100` · `ETag: \"6b2d426b-1bce225d\"` · `Server: nginx/1.26.3`（响应头不含 Cache-Control/Accept-Ranges） | 公网 `https://sagegogo.com/releases/Sage-0.3.1-arm64.dmg` |",
         "| 公网实测 Store RFC 9728 | 源站 `HTTP/2 200`（非 301） · `content-type: application/json` · `content-length: 178` · `resource=https://store.sagegogo.com/mcp/v1` · `authorization_servers=[\"https://auth.sagegogo.com/oidc\"]` · `bearer_methods_supported=[\"header\"]` | 公网 `https://store.sagegogo.com/.well-known/oauth-protected-resource/mcp/v1` |",
-        "| 人工阻塞项 `S-Q4` | `blocked_on_human_input=true` · RACI 实名与三权账号待创始人人工登记，严禁编造姓名 | `docs/governance/raci-roster.yaml` |",
+        "| 人工阻塞项 `S-Q4` | 三权治理槽位已于 2026-12-25 完成互异实名签认（职音 / 李梁 / 周健）；唯一残留人工前置项为 Wave E 切流前生产环境 3 个独立 `is_staff` 账号开通（`pending_pre_cutover_provisioning`, `blocked_on_human_input: true`） | `docs/governance/raci-roster.yaml` |",
         "", "## 七、复核命令", "", "```bash",
         "python3 scripts/audit_r2_closure_verifier.py --self-test",
         "python3 scripts/audit_r2_closure_verifier.py --verbose",

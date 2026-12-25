@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-25
+updated: 2026-12-26
 owner: self
 source: human+ai
 ---
@@ -357,7 +357,7 @@ source: human+ai
   - `Drill-6B` loopback `302` + `SHA-256` 组件级演练通过（`Drill-6A` `not-run`）。
 - **诚实边界与下游 YAML 现态复核**：
   - **`WP-D01-06.md` / `WP-D08-10.md` YAML 现态（`Sanbao v0.3.1` 只读核实）**：两份文件 YAML 头第 1–12 行现已均为 `status: stable`、`updated: 2026-12-22`、`signoff_mode: verified-written`（前文 §7.1～§7.5 中关于 `status: proposed` 的注记属当时历史采样，已在 `Sanbao v0.3.1` 现态核销；维持 `0 oral-relayed`）。
-  - **`S-Q4` 人工阻塞保留**：`blocked_on_human_input=true`（见 [raci-roster.yaml](../governance/raci-roster.yaml)，RACI 实名与 3 名 `is_staff` 三权账号仍待创始人人工登记，严禁编造姓名）。
+  - **`S-Q4` 人工阻塞保留**：三权治理槽位已于 2026-12-25 完成互异实名签认（职音 / 李梁 / 周健）；唯一残留人工前置项为 Wave E 切流前生产环境 3 个独立 `is_staff` 账号开通（`pending_pre_cutover_provisioning`, `blocked_on_human_input: true`，见 [raci-roster.yaml](../governance/raci-roster.yaml) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)）。
   - **`XREPO-02` 与 Wave-4 保护锁保留**：`root-ownership-matrix` 仍保持 `artifact_valid=true` / `keychainMode=system` / `release_verified=false` / `passed=false` 诚实拆分；Store 8 条工作流维持 `preparing`、外部平台 `L2-L4` 高危写穿透关闭、前台自助退款开关维持 `False`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`（Wave-4 预设保护锁）；§八 `SOUL-26 / SOUL-27 / STORE-16 / XREPO-06` 四项战略缓办维持原样不动。
 
 > GA 封典后的三仓宪法硬门禁与实时缺口对账，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。
