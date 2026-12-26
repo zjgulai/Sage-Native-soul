@@ -1,0 +1,488 @@
+#!/usr/bin/env python3
+"""Wave DL-2A: SDP-01 Data Substrate & Evidence Fabric Candidate Contract Gate."""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator, FormatChecker
+
+ROOT = Path(__file__).resolve().parents[2]
+_SCRIPTS_DIR = str(ROOT / "scripts")
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+
+import check_supply_pack_readiness as readiness  # noqa: E402
+import compile_supply_to_sagepack as compiler  # noqa: E402
+import sagepack_connector_lib as conn_lib  # noqa: E402
+
+SPEC_MD = ROOT / "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
+SCHEMA_DIR = ROOT / "docs/specs/data-substrate-v1"
+SELF_PATH = Path(__file__).resolve()
+
+SCHEMA_SPECS = {
+    "resolve": (SCHEMA_DIR / "sage-data-resolve-or-collect-v1.schema.json", "urn:sage:specs:data-substrate:resolve-or-collect:v1"),
+    "gold": (SCHEMA_DIR / "sage-gold-dataset-slice-v1.schema.json", "urn:sage:specs:data-substrate:gold-dataset-slice:v1"),
+    "inbound": (SCHEMA_DIR / "sage-inbound-signal-envelope-v1.schema.json", "urn:sage:specs:data-substrate:inbound-signal-envelope:v1"),
+    "outcome": (SCHEMA_DIR / "sage-outcome-feedback-v1.schema.json", "urn:sage:specs:data-substrate:outcome-feedback:v1"),
+}
+SLICE_KINDS = ("ReviewSlice", "ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice", "TrendBenchmarkSlice")
+MONEY_HINTS = ("cost", "amount", "price", "budget", "cpm", "fee", "cny", "usd")
+
+# Dynamically concatenated patterns so this gate file itself holds zero forbidden literals.
+FORBIDDEN_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("decision_ge_89", re.compile(r"\bD" + r"-(?:89|9\d|[1-9]\d{2,})\b")),
+    ("svc_ge_09", re.compile(r"\bSVC" + r"-(?:09|[1-9]\d)\b")),
+    ("d02_ge_10", re.compile(r"\bD02" + r"-(?:[1-9]\d)\b")),
+    ("module_ge_14", re.compile(r"\bM" + r"(?:1[4-9]|[2-9]\d)\b")),
+    ("expert_ge_51", re.compile(r"\bAGT" + r"-(?:05[1-9]|0[6-9]\d|[1-9]\d{2})\b")),
+    ("d04_05_micros", re.compile(r"cost" + r"_micros")),
+    ("asin_literal", re.compile(r"\bB" + r"0[A-Z0-9]{8}\b")),
+    ("alpha_synth_tenant", re.compile(r"\bSYN-TENANT" + r"-[A-Za-z]")),
+    ("draft_path", re.compile(r"dra" + r"fts/")),
+    ("local_user_path", re.compile(r"/Us" + r"ers/|/ho" + r"me/")),
+    ("public_ipv4", re.compile(r"(?<![0-9.])(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(?![0-9.])")),
+]
+
+UUID_A, UUID_B = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+UUID_C, UUID_D = "33333333-3333-4333-8333-333333333333", "44444444-4444-4444-8444-444444444444"
+SHA_A, SHA_B = "a" * 64, "b" * 64
+ISO_T1, ISO_T2 = "2026-12-26T08:00:00Z", "2026-12-27T08:00:00Z"
+
+
+def _base_scope() -> dict[str, Any]:
+    return {
+        "schema_version": "1.0", "brand": ["sage-demo-brand"], "market": ["US", "DE"],
+        "channel": ["amazon", "tiktok_shop"], "product": ["SKU-SYNTH-01", "SKU-SYNTH-02"],
+        "period": {"mode": "rolling_days", "days": 30}, "campaign": "none",
+    }
+
+
+def _walk_schema(node: Any, path: str, errors: list[str]) -> None:
+    if isinstance(node, dict):
+        if "$ref" in node and (not isinstance(node["$ref"], str) or not node["$ref"].startswith("#/")):
+            errors.append(f"{path}: external or invalid $ref={node['$ref']!r}")
+        if node.get("type") == "object" and node.get("additionalProperties") is not False:
+            errors.append(f"{path}: object schema missing additionalProperties=false")
+        props = node.get("properties")
+        if isinstance(props, dict):
+            for k, v in props.items():
+                if isinstance(v, dict) and any(h in k.lower() for h in MONEY_HINTS) and v.get("type") in ("number", "float"):
+                    errors.append(f"{path}.properties.{k}: money/cost field forbids float/number")
+        for k, v in node.items():
+            _walk_schema(v, f"{path}.{k}", errors)
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            _walk_schema(item, f"{path}[{i}]", errors)
+
+
+def _check_newline_and_forbidden(files: list[Path]) -> list[str]:
+    errors: list[str] = []
+    for fp in files:
+        raw = fp.read_bytes()
+        if not raw.endswith(b"\n") or raw.endswith(b"\n\n"):
+            errors.append(f"{fp.relative_to(ROOT)}: must end with a single LF newline")
+        text = raw.decode("utf-8")
+        for name, pat in FORBIDDEN_PATTERNS:
+            m = pat.search(text)
+            if m:
+                errors.append(f"{fp.relative_to(ROOT)}: forbidden pattern {name} matched {m.group(0)!r}")
+    return errors
+
+
+def _check_spec_md() -> list[str]:
+    if not SPEC_MD.is_file():
+        return [f"missing spec doc: {SPEC_MD.relative_to(ROOT)}"]
+    errors: list[str] = []
+    text = SPEC_MD.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    if len(lines) >= 580:
+        errors.append(f"{SPEC_MD.name}: line count {len(lines)} >= 580")
+    req_fm = (
+        "title: Sage Native AgenticOS｜SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1",
+        "doc_type: spec", "module: sage-native-soul", "topic: data-substrate-evidence-fabric",
+        "status: candidate", "created: 2026-12-26", "updated: 2026-12-26", "owner: self", "source: human+ai",
+    )
+    fm_block = "\n".join(lines[:15])
+    for item in req_fm:
+        if item not in fm_block:
+            errors.append(f"{SPEC_MD.name}: missing frontmatter line {item!r}")
+    for sk in SLICE_KINDS:
+        if sk not in text:
+            errors.append(f"{SPEC_MD.name}: missing SliceKind literal {sk}")
+
+    in_fence, expected_cols = False, None
+    for idx, line in enumerate(lines, start=1):
+        s = line.strip()
+        if s.startswith("```"):
+            in_fence, expected_cols = not in_fence, None
+            continue
+        if in_fence:
+            continue
+        if s.startswith("|") and s.endswith("|"):
+            cols = len(re.split(r"(?<!\\)\|", s.strip("|")))
+            if expected_cols is None:
+                expected_cols = cols
+            elif cols != expected_cols:
+                errors.append(f"{SPEC_MD.name}:L{idx} table cols={cols} expected={expected_cols}")
+        else:
+            expected_cols = None
+        for m in re.finditer(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)", line):
+            target = m.group(1).strip()
+            if not target.startswith(("http://", "https://", "mailto:")) and not (SPEC_MD.parent / target).resolve().exists():
+                errors.append(f"{SPEC_MD.name}:L{idx} broken relative link {target!r}")
+    return errors
+
+
+def _build_positive_samples() -> list[tuple[str, str, dict[str, Any]]]:
+    p01 = {
+        "record_type": "resolve_or_collect_request", "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0001",
+        "idempotency_window_hours": 24, "tenant_id": UUID_B, "billing_account_id": UUID_C, "execution_mode": "offline",
+        "slice_kind": "ReviewSlice", "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "max_staleness_hours": 72,
+        "min_sample_count": 30, "max_budget_cny": "5.00", "max_unit_credit_cost_cny": "0.025", "provider_route": "lake_cache_only",
+        "offline_fixture_ref": {"fixture_id": "DR-01", "synthetic_tenant_id": "SYN-TENANT-01", "synthetic_sku_refs": ["SKU-SYNTH-01"]},
+    }
+    p02 = {
+        "record_type": "resolve_or_collect_sync_hit", "http_status": 200, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0002",
+        "cache_disposition": "fresh_lake_hit", "dataset_version_id": "GDS-20261226-REV001", "slice_kind": "ReviewSlice",
+        "merkle_sha256": SHA_B, "operating_scope_sha256": SHA_A, "sample_count": 48, "age_hours": 6, "resolved_at": ISO_T1,
+        "estimated_cost_cny": "0.00", "live_charge_enabled": False,
+    }
+    p03 = {
+        "record_type": "resolve_or_collect_async_accepted", "http_status": 202, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0003",
+        "idempotency_expires_at": ISO_T2, "store_run_id": UUID_D, "job_state": "queued", "provider_route": "upstream_social_provider",
+        "reserved_credits": 20, "estimated_cost_cny": "0.40", "poll_after_seconds": 15, "live_charge_enabled": False,
+    }
+    p04 = {
+        "record_type": "store_run_data_settlement", "settlement_id": UUID_A, "store_run_id": UUID_D, "tenant_id": UUID_B,
+        "billing_account_id": UUID_C, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "slice_kind": "ReviewSlice",
+        "dataset_version_id": "GDS-20261226-REV002", "sample_count": 25, "run_stop_state": "completed_ok",
+        "quota_settlement_state": "released_low_sample_zero_credit", "reserved_credits": 20, "settled_credits": 0, "refunded_credits": 0,
+        "unit_credit_cost_cny": "0.020", "actual_provider_cost_cny": "0.12", "settled_amount_cny": "0.00",
+        "ledger_authority": "sage_2_0_postgresql", "live_charge_enabled": False, "reconciliation_required": False, "recorded_at": ISO_T1,
+    }
+    p05 = {**copy.deepcopy(p04), "slice_kind": "ViralContentSlice", "sample_count": 0, "run_stop_state": "unknown_timeout",
+           "quota_settlement_state": "held_pending_reconcile", "settled_credits": 0, "reconciliation_required": True}
+    p06 = {
+        "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B,
+        "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
+        "untrusted_evidence_blocks": [{"block_id": "UEB-SYNTH-0001", "source_uri_sha256": SHA_A, "captured_at": ISO_T1,
+            "content_excerpt": "Customer notes durable stitching and clear sizing chart.",
+            "instruction_execution_allowed": False, "bidi_and_html_stripped": True, "sanitized_by_gate": "G2"}],
+        "provenance_passport": {"source_evidence_grade": "L2_fixture_local", "provider_class": "synthetic_fixture",
+            "bronze_retained_in_lake_only": True, "seller_private_oauth_used": False, "captured_at": ISO_T1, "freshness_ttl_hours": 72},
+        "knowledge_governance": {"knowledge_tier": "K7", "half_life_days": 75, "write_target": "candidate_pool_only"},
+        "scope_isolation": {"isolation_level": "L4", "tenant_id": UUID_B},
+        "synthetic_fixture_marker": {"fixture_id": "DR-03", "synthetic_tenant_id": "SYN-TENANT-01", "synthetic_sku_refs": ["SKU-SYNTH-02"]},
+        "sanitization_assertion": {"g1_pii_and_credentials_redacted": True, "g2_bidi_html_and_injection_quarantined": True,
+            "g3_schema_sample_and_medical_claim_capped": True, "g4_public_signal_sovereignty_and_freshness_verified": True},
+        "payload": {"payload_kind": "ReviewSlice", "sku_ref": "SKU-SYNTH-02", "sample_count": 42, "statistical_inference_allowed": True,
+            "low_sample_zero_credit_triggered": False, "medical_claim_capped": True, "rating_mean_str": "4.35", "top_themes": ["stitching_quality", "size_accuracy"]},
+    }
+    p07 = {
+        "signal_id": "SIG-20261226-VOC001", "emitted_at": ISO_T1, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
+        "dedupe_control": {"dedupe_key": "sig-dedupe-20261226-0001", "dedupe_window_hours": 24, "first_seen_at": ISO_T1, "duplicate_count": 0},
+        "gold_slice_ref": {"dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "source_evidence_grade": "L2_fixture_local"},
+        "untrusted_evidence_excerpt": {"block_id": "UEB-SYNTH-0001", "summary_text": "Packaging complaint rose in synthetic batch.", "instruction_execution_allowed": False, "bidi_and_html_stripped": True},
+        "triage_boundary": {"write_risk_level": "WR-L0", "target_inbox_track": "inbox_track_4_signal", "auto_create_matter_allowed": False,
+            "requires_human_initiative_decision": True, "target_value_streams": ["BVS-01"], "suggested_seat_ids": ["AGT-006"]},
+    }
+    p08 = {
+        "feedback_id": "OFB-20261226-MAT001", "matter_id": "MAT-2026-0001", "recorded_at": ISO_T1,
+        "source_module_ref": {"review_surface": "M06_outcomes_review_tab", "consent_surface": "M13_settings_privacy_export"},
+        "review_outcome": {"verdict": "met", "attribution_grade": "unattributable", "observation_window_days": 21, "reviewer_kind": "human", "reviewer_role": "brand_ops_lead"},
+        "nmem_weight_delta": {"target_slice_kind": "ReviewSlice", "target_dataset_version_id": "GDS-20261226-REV003", "delta": 0.04,
+            "ledger_authority": "sage_2_0_postgresql", "ledger_persisted_first": True, "prohibited_auto_promotion": True, "d54_target_tier": "candidate_pool_weight_only"},
+        "deidentification_manifest": {"pii_stripped": True, "seller_internal_identifiers_stripped": True, "real_asin_stripped": True,
+            "raw_bronze_excluded": True, "d04_05_ruleset_version": "1.4"},
+        "telemetry_consent_gate": {"explicit_opt_in": True, "revocable_at_m13": True, "consent_recorded_at": ISO_T1, "zero_telemetry_default_preserved": True},
+    }
+    return [("P01", "resolve", p01), ("P02", "resolve", p02), ("P03", "resolve", p03), ("P04", "resolve", p04),
+            ("P05", "resolve", p05), ("P06", "gold", p06), ("P07", "inbound", p07), ("P08", "outcome", p08)]
+
+
+def _build_negative_probes(pos: dict[str, dict[str, Any]]) -> list[tuple[str, str, str, dict[str, Any]]]:
+    def mut(base_key: str, fn: Any) -> dict[str, Any]:
+        doc = copy.deepcopy(pos[base_key])
+        fn(doc)
+        return doc
+
+    return [
+        ("N01", "resolve", "ReviewSlice sample_count=25 marked settled_full", mut("P04", lambda d: d.update({"quota_settlement_state": "settled_full", "settled_credits": 20}))),
+        ("N02", "resolve", "unknown_timeout marked released_zero_credit", mut("P05", lambda d: d.update({"quota_settlement_state": "released_zero_credit"}))),
+        ("N03", "gold", "L4 isolation missing tenant_id", mut("P06", lambda d: d["scope_isolation"].pop("tenant_id"))),
+        ("N04", "gold", "K7 half_life_days=180 exceeds [60,90]", mut("P06", lambda d: d["knowledge_governance"].update({"half_life_days": 180}))),
+        ("N05", "outcome", "unattributable delta=+0.20 exceeds [-0.05,+0.05]", mut("P08", lambda d: d["nmem_weight_delta"].update({"delta": 0.20}))),
+        ("N06", "outcome", "missing M13 telemetry explicit_opt_in", mut("P08", lambda d: d["telemetry_consent_gate"].update({"explicit_opt_in": False}))),
+        ("N07", "resolve", "float cost field rejected", mut("P04", lambda d: d.update({"actual_provider_cost_cny": 0.12}))),
+        ("N08", "resolve", "illegal 7x7 running + settled_full", mut("P04", lambda d: d.update({"run_stop_state": "running", "quota_settlement_state": "settled_full", "sample_count": 50}))),
+        ("N09", "gold", "UntrustedEvidenceBlock instruction_execution_allowed=true", mut("P06", lambda d: d["untrusted_evidence_blocks"][0].update({"instruction_execution_allowed": True}))),
+        ("N10", "gold", "invalid synthetic_tenant_id format", mut("P06", lambda d: d["synthetic_fixture_marker"].update({"synthetic_tenant_id": "SYN-TENANT-1"}))),
+        ("N11", "inbound", "write_risk_level WR-L2 forbidden", mut("P07", lambda d: d["triage_boundary"].update({"write_risk_level": "WR-L2"}))),
+        ("N12", "outcome", "prohibited_auto_promotion=false forbidden", mut("P08", lambda d: d["nmem_weight_delta"].update({"prohibited_auto_promotion": False}))),
+    ]
+
+
+REQUIRED_RESOLVE_TYPES = frozenset({"resolve_or_collect_request", "resolve_or_collect_sync_hit", "resolve_or_collect_async_accepted", "store_run_data_settlement"})
+
+
+def _check_no_float_money(node: Any, path: str, errors: list[str]) -> None:
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if any(h in k.lower() for h in MONEY_HINTS) and (isinstance(v, float) or (isinstance(v, int) and not isinstance(v, bool))):
+                errors.append(f"{path}.{k}: numeric money/cost value forbidden")
+            _check_no_float_money(v, f"{path}.{k}", errors)
+    elif isinstance(node, list):
+        for i, item in enumerate(node):
+            _check_no_float_money(item, f"{path}[{i}]", errors)
+
+
+def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Validator]) -> dict[str, Any]:
+    if not exchange_dir.is_dir():
+        return {"ok": False, "exchange_dir": str(exchange_dir), "counts": {}, "desensitization_hits": 0, "errors": [f"exchange_dir not found: {exchange_dir}"]}
+    errors, desens_hits = [], 0
+    contracts = compiler.load_compiler_contracts(ROOT)
+    truth = contracts.truth
+    micros_rx = next(r.regex for r in truth.d04_05_rules if r.rule_id == "RULE-INTERNAL-COST-MICROS")
+    slice_extra = (*conn_lib.SELLER_EXTRA_RULES, ("RULE-INTERNAL-COST-MICROS", micros_rx))
+
+    def load_group(sub: str, vkey: str, min_cnt: int, check_scope: bool) -> tuple[int, list[tuple[Path, str, str, dict[str, Any]]]]:
+        d = exchange_dir / sub
+        files = sorted(d.glob("*.json")) if d.is_dir() else []
+        if len(files) < min_cnt:
+            errors.append(f"{sub}: require >= {min_cnt} .json files, found {len(files)}")
+        items: list[tuple[Path, str, str, dict[str, Any]]] = []
+        for fp in files:
+            rel = f"{sub}/{fp.name}"
+            try:
+                raw = fp.read_text(encoding="utf-8")
+                doc = json.loads(raw)
+            except (OSError, UnicodeDecodeError, ValueError) as exc:
+                errors.append(f"{rel}: invalid JSON ({exc})")
+                continue
+            if not isinstance(doc, dict):
+                errors.append(f"{rel}: JSON root must be an object")
+                continue
+            _check_no_float_money(doc, rel, errors)
+            errs = list(validators[vkey].iter_errors(doc))
+            if errs:
+                errors.append(f"{rel}: schema error: {errs[0].message}")
+            if check_scope and isinstance(doc.get("operating_scope"), dict) and conn_lib.compute_operating_scope_sha256(doc["operating_scope"]) != doc.get("operating_scope_sha256"):
+                errors.append(f"{rel}: operating_scope_sha256 canonical mismatch")
+            items.append((fp, rel, raw, doc))
+        return len(files), items
+
+    n_res, res_items = load_group("resolve", "resolve", 4, True)
+    seen_rt = {d["record_type"] for _, _, _, d in res_items if isinstance(d.get("record_type"), str)}
+    if not REQUIRED_RESOLVE_TYPES <= seen_rt:
+        errors.append(f"resolve: missing record_types {sorted(REQUIRED_RESOLVE_TYPES - seen_rt)}")
+    n_slc, slc_items = load_group("slices", "gold", 5, True)
+    seen_sk = {d["slice_kind"] for _, _, _, d in slc_items if isinstance(d.get("slice_kind"), str)}
+    for fp, rel, raw_text, doc in slc_items:
+        doc_copy = copy.deepcopy(doc)
+        if isinstance(doc_copy.get("knowledge_governance"), dict):
+            doc_copy["knowledge_governance"].pop("knowledge_tier", None)
+        hits = (readiness.scan_text(raw_text, truth, location=fp.name, include_d04_05=False, extra_rules=slice_extra)
+                + readiness.scan_text(json.dumps(doc_copy, ensure_ascii=False), truth, location=fp.name, include_d04_05=True))
+        if hits:
+            desens_hits += len(hits)
+            errors.append(f"{rel}: desensitization scan blocked ({len(hits)} hits; rules={','.join(sorted({h.rule_id for h in hits}))})")
+    if not set(SLICE_KINDS) <= seen_sk:
+        errors.append(f"slices: missing SliceKinds {sorted(set(SLICE_KINDS) - seen_sk)}")
+    n_sig, sig_items = load_group("signals", "inbound", 1, True)
+    for _, rel, _, doc in sig_items:
+        tb = doc.get("triage_boundary") if isinstance(doc.get("triage_boundary"), dict) else {}
+        if tb.get("write_risk_level") != "WR-L0" or tb.get("target_inbox_track") != "inbox_track_4_signal" or tb.get("auto_create_matter_allowed") is not False:
+            errors.append(f"{rel}: triage_boundary must lock WR-L0, inbox_track_4_signal, auto_create_matter_allowed=false")
+    n_fb, fb_items = load_group("feedback", "outcome", 1, False)
+    for _, rel, _, doc in fb_items:
+        smr = doc.get("source_module_ref") if isinstance(doc.get("source_module_ref"), dict) else {}
+        tcg = doc.get("telemetry_consent_gate") if isinstance(doc.get("telemetry_consent_gate"), dict) else {}
+        ro = doc.get("review_outcome") if isinstance(doc.get("review_outcome"), dict) else {}
+        nwd = doc.get("nmem_weight_delta") if isinstance(doc.get("nmem_weight_delta"), dict) else {}
+        if smr.get("review_surface") != "M06_outcomes_review_tab" or smr.get("consent_surface") != "M13_settings_privacy_export":
+            errors.append(f"{rel}: invalid source_module_ref surfaces")
+        if tcg.get("explicit_opt_in") is not True:
+            errors.append(f"{rel}: telemetry_consent_gate.explicit_opt_in must be true")
+        if ro.get("attribution_grade") == "unattributable":
+            delta = nwd.get("delta")
+            if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not (-0.05 <= float(delta) <= 0.05):
+                errors.append(f"{rel}: unattributable delta must be in [-0.05, 0.05]")
+    cd = exchange_dir / "connectors"
+    conn_files = sorted(cd.glob("*.connector.json")) if cd.is_dir() else []
+    if not conn_files:
+        errors.append("connectors: require >= 1 .connector.json file")
+    with tempfile.TemporaryDirectory(prefix="sage_ex_conn_") as tmp_str:
+        for idx, spec_fp in enumerate(conn_files):
+            rel = f"connectors/{spec_fp.name}"
+            try:
+                pack = conn_lib.compile_from_connector_spec(spec_fp, Path(tmp_str) / f"c{idx}", contracts, compiler)
+            except Exception as exc:
+                errors.append(f"{rel}: connector compile failed ({exc})")
+                continue
+            pack_dir = Path(pack["pack_dir"])
+            m_issues = readiness.validate_manifest(json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8")), truth)
+            if m_issues:
+                errors.append(f"{rel}: manifest invalid ({len(m_issues)} issues; first={m_issues[0].code})")
+            scan_rep = readiness.scan_path(pack_dir, truth, profile="store-payload")
+            if scan_rep["total_hits"] != 0 or not scan_rep["clean"]:
+                desens_hits += int(scan_rep["total_hits"])
+                errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
+    return {"ok": len(errors) == 0, "exchange_dir": str(exchange_dir), "desensitization_hits": desens_hits, "errors": errors,
+            "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb, "connectors": len(conn_files)}}
+
+
+def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict[str, Draft202012Validator], errors: list[str]) -> dict[str, str]:
+    scope_sha = conn_lib.compute_operating_scope_sha256(_base_scope())
+
+    def wj(path: Path, doc: dict[str, Any]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    with tempfile.TemporaryDirectory(prefix="sage_ex_selftest_") as tmp_str:
+        ex = Path(tmp_str)
+        for name, key in (("req.json", "P01"), ("sync_hit.json", "P02"), ("async_acc.json", "P03"), ("settlement.json", "P04")):
+            d = copy.deepcopy(pos_map[key])
+            if "operating_scope_sha256" in d:
+                d["operating_scope_sha256"] = scope_sha
+            wj(ex / "resolve" / name, d)
+        slice_specs = (
+            ("review.json", "ReviewSlice", "GDS-20261226-REV003", copy.deepcopy(pos_map["P06"]["payload"])),
+            ("viral.json", "ViralContentSlice", "GDS-20261226-VIR001", {"payload_kind": "ViralContentSlice", "platform": "tiktok_shop", "sample_count": 35, "hook_patterns": ["unboxing_contrast"], "engagement_rate_median_str": "0.082", "estimated_media_cost_cny": "0.00"}),
+            ("competitor.json", "CompetitorListingSlice", "GDS-20261226-CMP001", {"payload_kind": "CompetitorListingSlice", "sku_ref": "SKU-SYNTH-02", "currency": "USD", "list_price_str": "39.90", "bullet_count": 5, "compliance_risk_flags": []}),
+            ("ad_creative.json", "AdCreativeSignalSlice", "GDS-20261226-ADC001", {"payload_kind": "AdCreativeSignalSlice", "ad_channel": "meta_ads", "active_creative_count": 12, "transparency_library_verified": True, "estimated_cpm_str": "14.50", "format_mix": ["video_15s", "static_card"]}),
+            ("trend.json", "TrendBenchmarkSlice", "GDS-20261226-TRD001", {"payload_kind": "TrendBenchmarkSlice", "category_slug": "travel-drinkware", "window_days": 30, "momentum_index_str": "1.24", "benchmark_price_median_str": "34.50", "signal_sample_count": 64}),
+        )
+        for fname, skind, dvid, payload in slice_specs:
+            d = copy.deepcopy(pos_map["P06"])
+            d.update({"dataset_version_id": dvid, "slice_kind": skind, "operating_scope_sha256": scope_sha, "payload": payload})
+            wj(ex / "slices" / fname, d)
+        sig = copy.deepcopy(pos_map["P07"])
+        sig["operating_scope_sha256"] = scope_sha
+        wj(ex / "signals/sig_01.json", sig)
+        wj(ex / "feedback/fb_01.json", copy.deepcopy(pos_map["P08"]))
+        wj(ex / "connectors/public-review-bridge.connector.json", {
+            "slug": "public-review-bridge", "version": "1.0.0", "capability_id": "D06-11", "seat_id": "AGT-006",
+            "engine_interface_version": "svc-collector-v1", "knowledge_tier": "K5", "half_life_days": 120,
+            "channels": ["amazon", "reddit"], "bridge_endpoint": "/internal/connectors/public-review-bridge",
+            "bridge_required_scope": "store.connector.read", "permission_tier": "read_only",
+            "title_zh": "公开评论只读采集连接器", "summary_zh": "按限定经营范围只读拉取脱敏公开评论切片。",
+        })
+        pos_res = verify_exchange_dir(ex, validators)
+        pos_ok = 1 if pos_res["ok"] else 0
+        if not pos_res["ok"]:
+            errors.append(f"exchange self-test positive failed: {pos_res['errors'][:2]}")
+
+        def probe(pid: str, rel: str, mut: Any, extra_check: Any = None) -> bool:
+            fp = ex / rel
+            orig = fp.read_text(encoding="utf-8")
+            try:
+                doc = json.loads(orig)
+                mut(doc)
+                wj(fp, doc)
+                res = verify_exchange_dir(ex, validators)
+                ok_blk = (not res["ok"]) and (extra_check(res) if extra_check else True)
+                if not ok_blk:
+                    errors.append(f"exchange self-test {pid} was not blocked")
+                return ok_blk
+            finally:
+                fp.write_text(orig, encoding="utf-8")
+
+        dirty = f"Leak {'Api' + 'fy'} {'B0' + '8N5WRWNW'} {'cost' + '_micros'}"
+        neg_ok = sum([
+            probe("EX-N01", "resolve/req.json", lambda d: d.__setitem__("operating_scope_sha256", "0" * 64)),
+            probe("EX-N02", "slices/review.json", lambda d: d["untrusted_evidence_blocks"][0].__setitem__("content_excerpt", dirty), lambda r: r["desensitization_hits"] > 0),
+            probe("EX-N03", "feedback/fb_01.json", lambda d: d["nmem_weight_delta"].__setitem__("delta", 0.20)),
+            probe("EX-N04", "connectors/public-review-bridge.connector.json", lambda d: d.__setitem__("permission_tier", "read_write")),
+        ])
+    return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/4"}
+
+
+def run_gate(self_test: bool = False, exchange_dir: Path | None = None) -> dict[str, Any]:
+    errors, validators, schema_ids = [], {}, {}
+    if (SCHEMA_DIR / "README.md").exists():
+        errors.append("forbidden file exists: docs/specs/data-substrate-v1/README.md")
+    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 490:
+        errors.append("gate_data_substrate_contracts.py exceeds 490 lines")
+    for key, (path, expected_id) in SCHEMA_SPECS.items():
+        if not path.is_file():
+            errors.append(f"missing schema: {path.relative_to(ROOT)}")
+            continue
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if len(lines) >= 450:
+            errors.append(f"{path.name}: line count {len(lines)} >= 450")
+        data = json.loads("\n".join(lines))
+        Draft202012Validator.check_schema(data)
+        if data.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
+            errors.append(f"{path.name}: wrong $schema")
+        if data.get("$id") != expected_id:
+            errors.append(f"{path.name}: $id={data.get('$id')!r} != {expected_id!r}")
+        if data.get("contract_version") != "1.5-rc":
+            errors.append(f"{path.name}: contract_version must be '1.5-rc'")
+        _walk_schema(data, path.name, errors)
+        validators[key], schema_ids[key] = Draft202012Validator(data, format_checker=FormatChecker()), expected_id
+    errors.extend(_check_spec_md())
+    errors.extend(_check_newline_and_forbidden([SPEC_MD, SELF_PATH, *(p for p, _ in SCHEMA_SPECS.values())]))
+    positives = _build_positive_samples()
+    pos_map, pos_passed, neg_blocked = {pid: doc for pid, _, doc in positives}, 0, 0
+    for pid, key, doc in positives:
+        errs = list(validators[key].iter_errors(doc))
+        if errs:
+            errors.append(f"{pid} ({key}) unexpectedly failed: {errs[0].message}")
+        else:
+            pos_passed += 1
+    negatives = _build_negative_probes(pos_map)
+    for nid, key, desc, doc in negatives:
+        if not list(validators[key].iter_errors(doc)):
+            errors.append(f"{nid} ({key}: {desc}) unexpectedly PASSED")
+        else:
+            neg_blocked += 1
+    ex_self, ex_verify = None, None
+    if self_test:
+        probe_auto = copy.deepcopy(pos_map["P07"])
+        probe_auto["triage_boundary"]["auto_create_matter_allowed"] = True
+        if not list(validators["inbound"].iter_errors(probe_auto)):
+            errors.append("self-test: auto_create_matter_allowed=true was not rejected")
+        ex_self = _run_exchange_self_test(pos_map, validators, errors)
+    if exchange_dir is not None:
+        ex_verify = verify_exchange_dir(exchange_dir, validators)
+        if not ex_verify["ok"]:
+            errors.extend(ex_verify["errors"])
+    out: dict[str, Any] = {
+        "ok": len(errors) == 0, "schema_ids": schema_ids, "positive_passed": f"{pos_passed}/{len(positives)}",
+        "negative_blocked": f"{neg_blocked}/{len(negatives)}", "self_test": self_test, "errors": errors,
+    }
+    if ex_self is not None:
+        out["exchange_self_test"] = ex_self
+    if ex_verify is not None:
+        out["exchange_verification"] = ex_verify
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="SDP-01 candidate contract gate")
+    parser.add_argument("--self-test", action="store_true", help="Run full gate + self-test probes")
+    parser.add_argument("--verify-exchange-dir", type=Path, help="Verify cross-repo exchange fixture directory")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    args = parser.parse_args()
+    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        status = "PASS" if result["ok"] else "FAIL"
+        ex_s = f" ex_self={result['exchange_self_test']['positive']},{result['exchange_self_test']['negative_blocked']}" if "exchange_self_test" in result else ""
+        ex_v = f" ex_dir={'PASS' if result['exchange_verification']['ok'] else 'FAIL'}" if "exchange_verification" in result else ""
+        print(f"[gate_data_substrate_contracts] {status} | pos={result['positive_passed']} neg={result['negative_blocked']} schemas={len(result['schema_ids'])}{ex_s}{ex_v}")
+        for err in result["errors"]:
+            print(f"  ERROR: {err}", file=sys.stderr)
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

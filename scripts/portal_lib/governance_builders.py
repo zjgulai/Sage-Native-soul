@@ -507,7 +507,7 @@ def verify_governance_assets(pano: dict[str, Any], pm: dict[str, Any], arch: dic
 
     glossary = cat["plain_glossary"]
     assert cat["plain_glossary_count"] == len(glossary) and cat["plain_glossary_count"] >= 490
-    assert cat["p13_galaxy"]["total_items"] == 488 and all(r["entity_type"] in _VALID_CORPUS_TYPES for r in cat["search_corpus"])
+    assert cat["p13_galaxy"]["total_items"] == 449 + cat["counts"]["docs"] and all(r["entity_type"] in _VALID_CORPUS_TYPES for r in cat["search_corpus"])
 
     wp_ids = [w["wp_id"] for w in pm.get("p06_onboarding", {}).get("initial_work_packages", [])]
     assert len(wp_ids) == 18, f"expected 18 WP-* in pm_studio, got {len(wp_ids)}"

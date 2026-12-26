@@ -1,0 +1,440 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:specs:data-substrate:gold-dataset-slice:v1",
+  "title": "SDP-01 黄金五类标准数据集切片候选契约 v1",
+  "description": "定义青铜不出湖 -> 白银四道净化闸（G1..G4）-> 黄金五类标准切片的机器结构：锁定 dataset_version_id、5 类 slice_kind 枚举、merkle_sha256、UntrustedEvidenceBlock 防注入约束、来源护照、K5..K8 半衰期、L2..L4 隔离边界、合成夹具锚点与强类型 payload。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
+  "contract_version": "1.5-rc",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset_version_id",
+    "slice_kind",
+    "merkle_sha256",
+    "operating_scope",
+    "operating_scope_sha256",
+    "untrusted_evidence_blocks",
+    "provenance_passport",
+    "knowledge_governance",
+    "scope_isolation",
+    "sanitization_assertion",
+    "payload"
+  ],
+  "properties": {
+    "dataset_version_id": {
+      "type": "string",
+      "pattern": "^GDS-\\d{8}-[A-Z0-9]{6,12}$"
+    },
+    "slice_kind": {
+      "type": "string",
+      "enum": [
+        "ReviewSlice",
+        "ViralContentSlice",
+        "CompetitorListingSlice",
+        "AdCreativeSignalSlice",
+        "TrendBenchmarkSlice"
+      ]
+    },
+    "merkle_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "operating_scope": { "$ref": "#/$defs/StoreExecutionScope" },
+    "operating_scope_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "untrusted_evidence_blocks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": { "$ref": "#/$defs/UntrustedEvidenceBlock" }
+    },
+    "provenance_passport": { "$ref": "#/$defs/ProvenancePassport" },
+    "knowledge_governance": { "$ref": "#/$defs/KnowledgeGovernance" },
+    "scope_isolation": { "$ref": "#/$defs/ScopeIsolation" },
+    "synthetic_fixture_marker": { "$ref": "#/$defs/SyntheticFixtureMarker" },
+    "sanitization_assertion": { "$ref": "#/$defs/SanitizationAssertion" },
+    "payload": {
+      "oneOf": [
+        { "$ref": "#/$defs/ReviewSlicePayload" },
+        { "$ref": "#/$defs/ViralContentSlicePayload" },
+        { "$ref": "#/$defs/CompetitorListingSlicePayload" },
+        { "$ref": "#/$defs/AdCreativeSignalSlicePayload" },
+        { "$ref": "#/$defs/TrendBenchmarkSlicePayload" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provenance_passport": {
+            "properties": { "source_evidence_grade": { "const": "L2_fixture_local" } }
+          }
+        }
+      },
+      "then": { "required": ["synthetic_fixture_marker"] }
+    },
+    {
+      "if": { "properties": { "slice_kind": { "const": "ReviewSlice" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/ReviewSlicePayload" } } }
+    },
+    {
+      "if": { "properties": { "slice_kind": { "const": "ViralContentSlice" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/ViralContentSlicePayload" } } }
+    },
+    {
+      "if": { "properties": { "slice_kind": { "const": "CompetitorListingSlice" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/CompetitorListingSlicePayload" } } }
+    },
+    {
+      "if": { "properties": { "slice_kind": { "const": "AdCreativeSignalSlice" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/AdCreativeSignalSlicePayload" } } }
+    },
+    {
+      "if": { "properties": { "slice_kind": { "const": "TrendBenchmarkSlice" } } },
+      "then": { "properties": { "payload": { "$ref": "#/$defs/TrendBenchmarkSlicePayload" } } }
+    }
+  ],
+  "$defs": {
+    "UuidString": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "NonNegativeDecimalString": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,6})?$"
+    },
+    "StoreExecutionPeriod": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": { "mode": { "const": "unbounded" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "days"],
+          "properties": {
+            "mode": { "const": "rolling_days" },
+            "days": { "type": "integer", "minimum": 1, "maximum": 366 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "start_date", "end_date"],
+          "properties": {
+            "mode": { "const": "date_range" },
+            "start_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "end_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        }
+      ]
+    },
+    "StoreExecutionScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "brand", "market", "channel", "product", "period", "campaign"],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "brand": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" }
+        },
+        "market": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 60,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^(?!UK$|EU$|GLOBAL$)[A-Z]{2}$" }
+            }
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "amazon", "shopify", "tiktok_shop", "meta_ads", "tiktok_ads",
+                  "google_ads", "youtube", "instagram", "reddit"
+                ]
+              }
+            }
+          ]
+        },
+        "product": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9_./:-]{1,119}$"
+              }
+            }
+          ]
+        },
+        "period": { "$ref": "#/$defs/StoreExecutionPeriod" },
+        "campaign": {
+          "oneOf": [
+            { "const": "*" },
+            { "const": "none" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^(?!\\*$|none$)[A-Za-z0-9][A-Za-z0-9_.:-]{1,79}$" }
+            }
+          ]
+        }
+      }
+    },
+    "UntrustedEvidenceBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "source_uri_sha256",
+        "captured_at",
+        "content_excerpt",
+        "instruction_execution_allowed",
+        "bidi_and_html_stripped",
+        "sanitized_by_gate"
+      ],
+      "properties": {
+        "block_id": { "type": "string", "pattern": "^UEB-[A-Z0-9_-]{4,40}$" },
+        "source_uri_sha256": { "$ref": "#/$defs/Sha256Hex" },
+        "captured_at": { "type": "string", "format": "date-time" },
+        "content_excerpt": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "instruction_execution_allowed": { "const": false },
+        "bidi_and_html_stripped": { "const": true },
+        "sanitized_by_gate": { "const": "G2" }
+      }
+    },
+    "ProvenancePassport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_evidence_grade",
+        "provider_class",
+        "bronze_retained_in_lake_only",
+        "seller_private_oauth_used",
+        "captured_at",
+        "freshness_ttl_hours"
+      ],
+      "properties": {
+        "source_evidence_grade": {
+          "type": "string",
+          "enum": ["L2_fixture_local", "L3_live_single", "L4_authorized_live"]
+        },
+        "provider_class": {
+          "type": "string",
+          "enum": [
+            "synthetic_fixture",
+            "upstream_social_provider",
+            "upstream_actor_provider",
+            "upstream_ad_transparency_provider"
+          ]
+        },
+        "bronze_retained_in_lake_only": { "const": true },
+        "seller_private_oauth_used": { "const": false },
+        "captured_at": { "type": "string", "format": "date-time" },
+        "freshness_ttl_hours": { "type": "integer", "minimum": 1, "maximum": 2160 }
+      }
+    },
+    "KnowledgeGovernance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["knowledge_tier", "half_life_days", "write_target"],
+      "properties": {
+        "knowledge_tier": { "type": "string", "enum": ["K5", "K6", "K7", "K8"] },
+        "half_life_days": { "type": "integer", "minimum": 60, "maximum": 180 },
+        "write_target": { "const": "candidate_pool_only" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "knowledge_tier": { "enum": ["K5", "K6"] } } },
+          "then": { "properties": { "half_life_days": { "minimum": 90, "maximum": 180 } } }
+        },
+        {
+          "if": { "properties": { "knowledge_tier": { "enum": ["K7", "K8"] } } },
+          "then": { "properties": { "half_life_days": { "minimum": 60, "maximum": 90 } } }
+        }
+      ]
+    },
+    "ScopeIsolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isolation_level"],
+      "properties": {
+        "isolation_level": { "type": "string", "enum": ["L2", "L3", "L4"] },
+        "tenant_id": { "$ref": "#/$defs/UuidString" },
+        "billing_account_id": { "$ref": "#/$defs/UuidString" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "isolation_level": { "const": "L4" } } },
+          "then": { "required": ["tenant_id"] }
+        }
+      ]
+    },
+    "SyntheticFixtureMarker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture_id", "synthetic_tenant_id", "synthetic_sku_refs"],
+      "properties": {
+        "fixture_id": { "type": "string", "pattern": "^DR-(?:0[1-9]|1[0-7])$" },
+        "synthetic_tenant_id": { "type": "string", "pattern": "^SYN-TENANT-\\d{2}$" },
+        "synthetic_sku_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^SKU-SYNTH-0[1-5]$" }
+        }
+      }
+    },
+    "SanitizationAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "g1_pii_and_credentials_redacted",
+        "g2_bidi_html_and_injection_quarantined",
+        "g3_schema_sample_and_medical_claim_capped",
+        "g4_public_signal_sovereignty_and_freshness_verified"
+      ],
+      "properties": {
+        "g1_pii_and_credentials_redacted": { "const": true },
+        "g2_bidi_html_and_injection_quarantined": { "const": true },
+        "g3_schema_sample_and_medical_claim_capped": { "const": true },
+        "g4_public_signal_sovereignty_and_freshness_verified": { "const": true }
+      }
+    },
+    "ReviewSlicePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "sku_ref", "sample_count", "statistical_inference_allowed",
+        "low_sample_zero_credit_triggered", "medical_claim_capped",
+        "rating_mean_str", "top_themes"
+      ],
+      "properties": {
+        "payload_kind": { "const": "ReviewSlice" },
+        "sku_ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$" },
+        "sample_count": { "type": "integer", "minimum": 0 },
+        "statistical_inference_allowed": { "type": "boolean" },
+        "low_sample_zero_credit_triggered": { "type": "boolean" },
+        "medical_claim_capped": { "const": true },
+        "rating_mean_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "top_themes": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "sample_count": { "maximum": 7 } } },
+          "then": { "properties": { "statistical_inference_allowed": { "const": false } } }
+        },
+        {
+          "if": { "properties": { "sample_count": { "maximum": 29 } } },
+          "then": { "properties": { "low_sample_zero_credit_triggered": { "const": true } } }
+        }
+      ]
+    },
+    "ViralContentSlicePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "platform", "sample_count", "hook_patterns",
+        "engagement_rate_median_str", "estimated_media_cost_cny"
+      ],
+      "properties": {
+        "payload_kind": { "const": "ViralContentSlice" },
+        "platform": { "type": "string", "enum": ["tiktok_shop", "youtube", "instagram", "reddit"] },
+        "sample_count": { "type": "integer", "minimum": 1 },
+        "hook_patterns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+        },
+        "engagement_rate_median_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "estimated_media_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" }
+      }
+    },
+    "CompetitorListingSlicePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "sku_ref", "currency", "list_price_str",
+        "bullet_count", "compliance_risk_flags"
+      ],
+      "properties": {
+        "payload_kind": { "const": "CompetitorListingSlice" },
+        "sku_ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "list_price_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "bullet_count": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "compliance_risk_flags": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      }
+    },
+    "AdCreativeSignalSlicePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "ad_channel", "active_creative_count",
+        "transparency_library_verified", "estimated_cpm_str", "format_mix"
+      ],
+      "properties": {
+        "payload_kind": { "const": "AdCreativeSignalSlice" },
+        "ad_channel": { "type": "string", "enum": ["meta_ads", "tiktok_ads", "google_ads"] },
+        "active_creative_count": { "type": "integer", "minimum": 0 },
+        "transparency_library_verified": { "const": true },
+        "estimated_cpm_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "format_mix": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+        }
+      }
+    },
+    "TrendBenchmarkSlicePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payload_kind", "category_slug", "window_days",
+        "momentum_index_str", "benchmark_price_median_str", "signal_sample_count"
+      ],
+      "properties": {
+        "payload_kind": { "const": "TrendBenchmarkSlice" },
+        "category_slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+        "window_days": { "type": "integer", "minimum": 7, "maximum": 366 },
+        "momentum_index_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "benchmark_price_median_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "signal_sample_count": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

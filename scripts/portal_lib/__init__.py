@@ -37,10 +37,12 @@ from .governance_builders import (
     extract_governance_assets,
     verify_governance_assets,
 )
+from .sdp_fabric_builders import attach_and_index_sdp_fabric, verify_sdp_fabric_assets
 
 __all__ = [
     "EXPECTED_PIN_SHA256",
     "assemble_all_shards",
+    "attach_and_index_sdp_fabric",
     "attach_and_index_wave_p2",
     "attach_product_assets",
     "augment_story_lineage",
@@ -60,6 +62,7 @@ __all__ = [
     "verify_governance_assets",
     "verify_product_assets",
     "verify_rd_vault_contracts",
+    "verify_sdp_fabric_assets",
     "verify_shards_and_db",
     "verify_story_contracts",
     "write_outputs",

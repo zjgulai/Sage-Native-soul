@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:specs:data-substrate:outcome-feedback:v1",
+  "title": "SDP-01 经营成果静脉回流候选契约 v1",
+  "description": "定义 M06 成果 Tab 2 复盘结果经 M13 显式遥测同意门控、脱敏清单与 Sage-2.0 PostgreSQL 主账本先行落盘后，向数据底座回流有界权重调整的机器结构（严守 D-54 禁直写正式知识库与 unattributable [-0.05,+0.05] 收紧规则）。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
+  "contract_version": "1.5-rc",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "feedback_id",
+    "matter_id",
+    "recorded_at",
+    "source_module_ref",
+    "review_outcome",
+    "nmem_weight_delta",
+    "deidentification_manifest",
+    "telemetry_consent_gate"
+  ],
+  "properties": {
+    "feedback_id": {
+      "type": "string",
+      "pattern": "^OFB-\\d{8}-[A-Z0-9]{6,12}$"
+    },
+    "matter_id": {
+      "type": "string",
+      "pattern": "^MAT-[A-Z0-9-]{4,48}$"
+    },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "source_module_ref": { "$ref": "#/$defs/SourceModuleRef" },
+    "review_outcome": { "$ref": "#/$defs/ReviewOutcome" },
+    "nmem_weight_delta": { "$ref": "#/$defs/NmemWeightDelta" },
+    "deidentification_manifest": { "$ref": "#/$defs/DeidentificationManifest" },
+    "telemetry_consent_gate": { "$ref": "#/$defs/TelemetryConsentGate" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "review_outcome": {
+            "properties": { "attribution_grade": { "const": "unattributable" } }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nmem_weight_delta": {
+            "properties": {
+              "delta": { "minimum": -0.05, "maximum": 0.05 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "SourceModuleRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["review_surface", "consent_surface"],
+      "properties": {
+        "review_surface": { "const": "M06_outcomes_review_tab" },
+        "consent_surface": { "const": "M13_settings_privacy_export" }
+      }
+    },
+    "ReviewOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "attribution_grade",
+        "observation_window_days",
+        "reviewer_kind",
+        "reviewer_role"
+      ],
+      "properties": {
+        "verdict": { "type": "string", "enum": ["met", "missed"] },
+        "attribution_grade": {
+          "type": "string",
+          "enum": ["controlled-comparison", "unattributable"]
+        },
+        "observation_window_days": { "type": "integer", "minimum": 14, "maximum": 366 },
+        "reviewer_kind": { "const": "human" },
+        "reviewer_role": { "type": "string", "minLength": 2, "maxLength": 64 }
+      }
+    },
+    "NmemWeightDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_slice_kind",
+        "target_dataset_version_id",
+        "delta",
+        "ledger_authority",
+        "ledger_persisted_first",
+        "prohibited_auto_promotion",
+        "d54_target_tier"
+      ],
+      "properties": {
+        "target_slice_kind": {
+          "type": "string",
+          "enum": [
+            "ReviewSlice",
+            "ViralContentSlice",
+            "CompetitorListingSlice",
+            "AdCreativeSignalSlice",
+            "TrendBenchmarkSlice"
+          ]
+        },
+        "target_dataset_version_id": {
+          "type": "string",
+          "pattern": "^GDS-\\d{8}-[A-Z0-9]{6,12}$"
+        },
+        "delta": {
+          "type": "number",
+          "minimum": -0.25,
+          "maximum": 0.25
+        },
+        "ledger_authority": { "const": "sage_2_0_postgresql" },
+        "ledger_persisted_first": { "const": true },
+        "prohibited_auto_promotion": { "const": true },
+        "d54_target_tier": { "const": "candidate_pool_weight_only" }
+      }
+    },
+    "DeidentificationManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pii_stripped",
+        "seller_internal_identifiers_stripped",
+        "real_asin_stripped",
+        "raw_bronze_excluded",
+        "d04_05_ruleset_version"
+      ],
+      "properties": {
+        "pii_stripped": { "const": true },
+        "seller_internal_identifiers_stripped": { "const": true },
+        "real_asin_stripped": { "const": true },
+        "raw_bronze_excluded": { "const": true },
+        "d04_05_ruleset_version": { "type": "string", "pattern": "^1\\.[4-9]$" }
+      }
+    },
+    "TelemetryConsentGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "explicit_opt_in",
+        "revocable_at_m13",
+        "consent_recorded_at",
+        "zero_telemetry_default_preserved"
+      ],
+      "properties": {
+        "explicit_opt_in": { "const": true },
+        "revocable_at_m13": { "const": true },
+        "consent_recorded_at": { "type": "string", "format": "date-time" },
+        "zero_telemetry_default_preserved": { "const": true }
+      }
+    }
+  }
+}

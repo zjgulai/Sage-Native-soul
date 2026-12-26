@@ -23,6 +23,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import check_supply_pack_readiness as readiness  # noqa: E402
+import sagepack_connector_lib as conn_lib  # noqa: E402
 
 REPO_DEFAULT_ROOT = SCRIPT_DIR.parent
 STAGING_KEY_ID = "sage-official-staging-2026-12"
@@ -183,6 +184,7 @@ def sanitize_seller_text(text: str, truth: readiness.ContractTruth) -> str:
     for pat in (
         readiness.HOME_PATH_RE, readiness.PRIVKEY_HEADER_RE,
         readiness.PRIVKEY_FILE_RE, readiness.EMAIL_PII_RE, readiness.API_SECRET_RE,
+        *(p for _, p in conn_lib.SELLER_EXTRA_RULES),
     ):
         cleaned = pat.sub("", cleaned)
     cleaned = readiness.IPV4_CANDIDATE_RE.sub(
@@ -317,10 +319,11 @@ def build_submission_checklist(
     title_zh: str,
     calculators: tuple[str, ...],
     approved_credits_price: int | None = None,
+    asset_kind: str = "workflow",
 ) -> dict[str, Any]:
     return {
         "checklist_schema": "sage.delivery_submission_checklist.v1",
-        "slug": slug, "pinned_version": version, "asset_kind": "workflow", "display_title_zh": title_zh,
+        "slug": slug, "pinned_version": version, "asset_kind": asset_kind, "display_title_zh": title_zh,
         "approved_credits_price": approved_credits_price,
         "pricing_signoff_status": "FOUNDER_SIGNED_2026_12_25" if approved_credits_price is not None else "PENDING_PRICING_SIGNOFF",
         "pricing_signoff_ref": "docs/governance/supply-admission-founder-signoff-2026-12-25.md",
@@ -596,7 +599,7 @@ def run_self_test(root: Path) -> dict[str, Any]:
         dirty_probe = (
             f"测试 {'D04-' + '06'} {'AGT-' + '006'} {'M' + 'CP'} {'Operating' + 'Scope'} "
             f"{'B0' + '8N5WRWNW'} {'SRC-' + '015'} {'/' + 'Users/demo/x'} {'198.51' + '.100.7'} "
-            f"{'key' + '.p' + 'em'} {'a' + '@b.com'}"
+            f"{'key' + '.p' + 'em'} {'a' + '@b.com'} {'Api' + 'fy'} {'Tik' + 'Hub'} {'S' + 'T-007'} {'SR' + 'C-42'} {'bear' + 'er tok_1'}"
         )
         san_hits = readiness.scan_text(sanitize_seller_text(dirty_probe, truth), truth, include_d04_05=True)
         checks.append({"id": "T3_sanitizer_strips_all_probes", "passed": len(san_hits) == 0, "detail": f"remaining_hits={len(san_hits)}"})
@@ -609,6 +612,7 @@ def run_self_test(root: Path) -> dict[str, Any]:
         scan_rep = readiness.scan_path(tmp, truth, profile="store-payload")
         checks.append({"id": "T5_store_payload_scan_tree", "passed": scan_rep["clean"] and scan_rep["total_hits"] == 0 and scan_rep["scanned_files"] >= 28,
                        "detail": f"scanned_files={scan_rep['scanned_files']} total_hits={scan_rep['total_hits']}"})
+        checks.extend(conn_lib.run_connector_compile_probes(tmp, contracts, sys.modules[__name__], readiness))
 
     return {"ok": all(c["passed"] for c in checks), "passed": sum(c["passed"] for c in checks), "total": len(checks), "checks": checks}
 
@@ -620,6 +624,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--emit-mvp-packs", action="store_true", help="Emit candidate packs for all 6 MVP RUNNABLE workflows")
     mode.add_argument("--from-p2s-yaml", type=Path, help="Compile an upstream workflow YAML into a candidate pack")
+    mode.add_argument("--from-connector-spec", type=Path, help="Compile a connector spec JSON into a tool_service pack")
     mode.add_argument("--self-test", action="store_true", help="Run built-in end-to-end compilation & validation self-test")
     parser.add_argument("--out-dir", type=Path, help="Output directory for generated candidate packs")
     parser.add_argument("--slug", type=str, help="Target slug for --from-p2s-yaml")
@@ -653,6 +658,14 @@ def main(argv: list[str] | None = None) -> int:
         lines = [*(f"  [OK] {p['slug']}@{p['version']} cap={p['capability_id']} seat={p['seat_id']} iface={p['engine_interface_version']} files={p['files_count']}" for p in packs),
                  f"[emit-mvp-packs] generated={len(packs)} out_dir={out_dir.name}"]
         _emit(args.as_json, {"mode": "emit-mvp-packs", "out_dir": str(out_dir), "count": len(packs), "packs": packs}, lines)
+        return 0
+
+    if args.from_connector_spec is not None:
+        if args.out_dir is None:
+            raise SystemExit("--out-dir is required with --from-connector-spec")
+        pack = conn_lib.compile_from_connector_spec(args.from_connector_spec.resolve(), args.out_dir.resolve(), contracts, sys.modules[__name__])
+        _emit(args.as_json, {"mode": "from-connector-spec", "pack": pack},
+              [f"[from-connector-spec] slug={pack['slug']}@{pack['version']} iface={pack['engine_interface_version']} tier={pack['knowledge_tier']} files={pack['files_count']}"])
         return 0
 
     for flag, val in (("--out-dir", args.out_dir), ("--slug", args.slug), ("--capability-id", args.capability_id), ("--seat-id", args.seat_id)):

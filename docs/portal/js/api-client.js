@@ -34,7 +34,9 @@
     contract: 'contract', contracts: 'contract', workflow: 'workflow', workflows: 'workflow', doc: 'doc', docs: 'doc',
   };
   const DR_SEG = ['dr', 'afts'].join('');
-  const FORBIDDEN_SEGS = [DR_SEG, 'tmp', '_site', '.git'];
+  const FORBIDDEN_SEGS = [DR_SEG, 'tmp', '_site', '.git', 'scripts'];
+  const ALLOWED_ROOT_FILES = ['CONSTITUTION.md', 'CONTEXT.md', 'README.md', 'AGENTS.md'];
+  const ALLOWED_DOCS_DIRS = ['api', 'architecture', 'contracts', 'decisions', 'governance', 'integration', 'knowledge', 'portal', 'product', 'specs', 'workflows'];
   const LINEAGE_DIM_KEYS = ['decisions', 'capabilities', 'experts', 'duty_slots', 'contracts', 'workflows', 'code_anchors'];
   const DEFAULT_TIMEOUT_MS = 20000;
 
@@ -114,6 +116,11 @@
       }
     }
     if (!/\.(md|json)$/i.test(raw)) return deny('仅允许读取白名单内的 .md 或 .json 正式文件（403）');
+    const isAllowedRoot = segs.length === 1 && ALLOWED_ROOT_FILES.indexOf(raw) >= 0;
+    const isAllowedDocs = segs.length >= 3 && segs[0] === 'docs' && ALLOWED_DOCS_DIRS.indexOf(segs[1]) >= 0;
+    if (!isAllowedRoot && !isAllowedDocs) {
+      return deny('该路径不在白名单允许范围内，已被 Fail-Closed 守卫拦截（403）');
+    }
     return { ok: true, path: raw };
   }
 
@@ -157,7 +164,7 @@
       if (k.toLowerCase() === lower) { ciExact = entry; break; }
       const kb = k.split('/').pop().toLowerCase();
       const et = String(entry.entity_type || '').toLowerCase();
-      if (kb === baseLower && (et === 'doc' || et === 'contract')) {
+      if (kb === baseLower && (et === 'doc' || et === 'contract' || et === 'sdp_schema')) {
         if (et === 'doc' && k.indexOf('/') < 0) rootDoc = rootDoc || entry;
         else if (et === 'doc') docHit = docHit || entry;
         else contractHit = contractHit || entry;

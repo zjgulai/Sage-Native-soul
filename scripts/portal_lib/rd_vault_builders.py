@@ -443,9 +443,9 @@ def verify_rd_vault_contracts(rd: dict[str, Any], cat: dict[str, Any], arch: dic
     assert mi["total_tools"] == 11 and mi["enabled_tools"] == 10 and mi["stub_tools"] == ["sage_provide_input"] and len(mi["tools"]) == 11
     assert len(p12["clusters_5"]) == 5 and len(p12["offline_rules"]["d04_05_patterns"]) == 24 and "http" not in p12["golden_manifest"]["io_and_calculators"]["json_schema_dialect"]
     p13, p14, p15 = cat["p13_galaxy"], cat["p14_disambiguation"], cat["p15_reader_tree"]
-    assert p13["total_items"] == 488 and len(p13["clusters"]) == 7 and sum(c["count"] for c in p13["clusters"]) == 488 and len(p13["cross_edges"]) >= 6
+    assert (exp_n := 449 + cat["counts"]["docs"]) >= 488 and p13["total_items"] == exp_n and len(p13["clusters"]) == 7 and sum(c["count"] for c in p13["clusters"]) == exp_n and len(p13["cross_edges"]) >= 6
     assert len(p14["pairs_5"]) == 5 and [p["count"] for p in p14["evolution_phases_5"]] == [24, 24, 13, 23, 4] and len(p14["decisions_digest"]) == 88
-    assert p15["total_docs"] == 39 and p15["total_contracts"] == 44 and p15["total_files"] == 83 and sum(len(l["docs"]) for l in p15["layers"]) == 83
+    assert (nd := cat["counts"]["docs"]) >= 39 and p15["total_docs"] == nd and p15["total_contracts"] == 44 and p15["total_files"] == nd + 44 and sum(len(l["docs"]) for l in p15["layers"]) == nd + 44
     lin = cat["lineage"]
     for eid in ("BUNDLE-COLD-01", "BUNDLE-COLD-02", "BUNDLE-COLD-03", "CON-01", "CON-08", "D01", "D10", "SCN-001", "SCN-020", "UD-29", "purchase-2026-12", "R01", "R10", "R1", "R4", "sage_search", "sage_provide_input", "RULE-CLEANROOM-RED-SOURCE", "gross_margin_breakeven_roas", "ZONE-1", "sanbao-app-host"):
         assert eid in lin, f"missing Wave S3 lineage id: {eid}"

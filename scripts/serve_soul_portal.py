@@ -138,7 +138,7 @@ def resolve_static_request(cfg: PortalConfig, raw_path: str) -> tuple[str, Path 
     elif parts[0] in DOCS_SUBDIRS:
         sub_parts = parts
     else:
-        return ("not_found", "path not whitelisted")
+        return ("forbidden", "forbidden segment 'scripts' rejected") if parts[0] == "scripts" else ("not_found", "path not whitelisted")
     candidate = cfg.docs_dir.joinpath(*sub_parts).resolve()
     if not _is_within(candidate, cfg.docs_dir):
         return ("forbidden", "symlink escape rejected")
@@ -287,7 +287,7 @@ class PortalStore:
                         p = json.loads(row["payload_json"])
                         return {"ok": True, **p} if isinstance(p, dict) else {"ok": True, "entity_id": row["entity_id"], "entity_type": row["entity_type"], "data": p}
             matches: list[tuple[int, dict[str, Any]]] = []
-            for row in conn.execute("SELECT entity_id, payload_json FROM lineage_index WHERE entity_type IN ('contract', 'doc')"):
+            for row in conn.execute("SELECT entity_id, payload_json FROM lineage_index WHERE entity_type IN ('contract', 'doc', 'sdp_schema')"):
                 p = json.loads(row["payload_json"])
                 eid_low = str(row["entity_id"]).lower()
                 vals = [eid_low, eid_low.split(":", 1)[-1], *(str(p.get(k, "")).lower() for k in ("path", "file", "rel_path", "contract_path"))]
@@ -588,7 +588,7 @@ def run_self_test(cfg: PortalConfig) -> int:
         et = (rd_j.get("p11_trace_hub") or {}).get("error_treemap") or {}
         expect(mi.get("total_tools") == 11 and et.get("total_http_codes") == 131 and et.get("total") == 135, f"p11 mcp={mi.get('total_tools')} errs={et.get('total_http_codes')}/{et.get('total')}")
         cat_j = json.loads((cfg.data_dir / "catalog-index.json").read_text(encoding="utf-8"))
-        expect(cat_j.get("p13_galaxy", {}).get("total_items") == 488 and len(cat_j.get("p14_disambiguation", {}).get("pairs_5", [])) == 5 and cat_j.get("p15_reader_tree", {}).get("total_files") == 83, "p13-p15 denominators")
+        expect(cat_j.get("p13_galaxy", {}).get("total_items") == 449 + c.get("docs", 39) and len(cat_j.get("p14_disambiguation", {}).get("pairs_5", [])) == 5 and cat_j.get("p15_reader_tree", {}).get("total_files") == 44 + c.get("docs", 39), "p13-p15 denominators")
         comp = json.loads(lin_res["P-07/P-08"][1]) if lin_res["P-07/P-08"][0] == 200 else {}
         expect(comp.get("entity_type") == "composite" and len(comp.get("parts", [])) == 2, f"composite lineage P-07/P-08 -> {comp.get('entity_type')}")
         rm_j = json.loads(lin_res["README.md"][1]) if lin_res["README.md"][0] == 200 else {}

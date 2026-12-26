@@ -308,6 +308,15 @@
         h('div', { className: 'chip-group' }, parsed.required.map(function (rq) { return h('span', { className: 'pill pill-green mono', text: String(rq) }); })),
       ]));
     }
+    if (Array.isArray(parsed.oneOf) && parsed.oneOf.length) {
+      metaCard.appendChild(h('div', null, [
+        h('div', { className: 'inspector-block-label', style: 'margin-top:4px;', text: '顶层 oneOf 分支（' + parsed.oneOf.length + '）' }),
+        h('div', { className: 'chip-group' }, parsed.oneOf.map(function (br, idx) {
+          const leaf = br && br.$ref ? String(br.$ref).split('/').pop() : (br && br.title ? String(br.title) : ('branch_' + (idx + 1)));
+          return h('span', { className: 'pill pill-info mono', text: leaf });
+        })),
+      ]));
+    }
     stage.appendChild(metaCard);
 
     if (parsed.properties && typeof parsed.properties === 'object') {
@@ -364,11 +373,13 @@
     const client = appApi && typeof appApi.getClient === 'function' ? appApi.getClient() : null;
     const tree = (catalogData && catalogData.p15_reader_tree) || {};
     const layers = arr(tree.layers);
+    const candSchemas = arr(tree.candidate_schemas);
+    const allLayers = candSchemas.length ? layers.concat([{ id: 'Epoch 1.5-rc', title: '候选数据底座 Schema（未入 44 锁）', isCand: true, docs: candSchemas }]) : layers;
     const totalDocs = Number(tree.total_docs || 0); const totalContracts = Number(tree.total_contracts || 0); const totalFiles = Number(tree.total_files || 0);
 
     const fileByPath = {}; const fileByBase = {}; const layerOfPath = {}; const layerExpanded = {};
-    layers.forEach(function (ly, i) {
-      layerExpanded[ly.id] = i < 2;
+    allLayers.forEach(function (ly, i) {
+      layerExpanded[ly.id] = i < 2 || Boolean(ly.isCand);
       arr(ly.docs).forEach(function (d) {
         fileByPath[d.path] = d; layerOfPath[d.path] = ly.id;
         const base = String(d.name || d.path.split('/').pop() || '');
@@ -460,7 +471,7 @@
     function paintTree() {
       clear(treeHost);
       const q = treeFilter.value.trim().toLowerCase(); let matchedTotal = 0;
-      layers.forEach(function (ly) {
+      allLayers.forEach(function (ly) {
         const docs = arr(ly.docs).filter(function (d) {
           return !q || (String(d.path || '') + ' ' + String(d.name || '') + ' ' + String(d.title || '') + ' ' + String(d.sub_group || '')).toLowerCase().indexOf(q) >= 0;
         });
@@ -474,8 +485,12 @@
         const listEl = h('div', { style: 'display:flex;flex-direction:column;gap:2px;margin-top:4px;padding-left:4px;' }); listEl.hidden = !open;
         lBtn.addEventListener('click', function () { if (q) return; layerExpanded[ly.id] = !layerExpanded[ly.id]; paintTree(); });
         docs.forEach(function (d) {
+          const isCandItem = Boolean(d.badge || ly.isCand);
           const b = h('button', { type: 'button', className: 'sv-tree-file' + (d.path === currentPath ? ' is-active' : ''), title: d.path }, [
-            h('span', { className: 'mono', style: 'font-size:11.5px;word-break:break-all;', text: d.name || d.path.split('/').pop() }),
+            h('span', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;' }, [
+              h('span', { className: 'mono', style: 'font-size:11.5px;word-break:break-all;', text: d.name || d.path.split('/').pop() }),
+              isCandItem ? h('span', { className: 'pill pill-warn mono', style: 'font-size:10px;padding:1px 6px;', text: (typeof d.badge === 'string' && d.badge.trim()) ? d.badge.trim() : '1.5-rc 候选' }) : null,
+            ]),
             h('span', { style: 'font-size:11px;color:#5B718B;', text: trunc(d.title || d.sub_group || '', 26) }),
           ]);
           b.addEventListener('click', function () {

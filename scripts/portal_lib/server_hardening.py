@@ -12,7 +12,7 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 SHARD_FILES: tuple[str, ...] = (
     "panorama.json",
@@ -351,3 +351,62 @@ def run_hardening_self_tests(
     except FileNotFoundError:
         fail_fast_ok = True
     expect(fail_fast_ok, "hardening no-rebuild fail-fast on missing sqlite")
+
+    schema_names = (
+        "sage-data-resolve-or-collect-v1.schema.json",
+        "sage-gold-dataset-slice-v1.schema.json",
+        "sage-inbound-signal-envelope-v1.schema.json",
+        "sage-outcome-feedback-v1.schema.json",
+    )
+    conn = http.client.HTTPConnection(host, port, timeout=5.0)
+    try:
+        for sname in schema_names:
+            rel = f"docs/specs/data-substrate-v1/{sname}"
+            conn.request("GET", f"/api/v1/document?{urlencode({'path': rel})}")
+            dr_resp = conn.getresponse()
+            doc_j = json.loads(dr_resp.read().decode("utf-8")) if dr_resp.status == 200 else {}
+            try:
+                sc_obj = json.loads(doc_j.get("content", "")) if doc_j.get("ok") is True else {}
+            except ValueError:
+                sc_obj = {}
+            expect(
+                dr_resp.status == 200 and doc_j.get("ok") is True
+                and sc_obj.get("contract_version") == "1.5-rc"
+                and str(sc_obj.get("$id", "")).startswith("urn:sage:specs:data-substrate:"),
+                f"hardening schema api doc {sname} -> {dr_resp.status}",
+            )
+            for sroute in (f"/specs/data-substrate-v1/{sname}", f"/docs/specs/data-substrate-v1/{sname}"):
+                conn.request("GET", sroute)
+                sr = conn.getresponse()
+                sraw = sr.read().decode("utf-8")
+                try:
+                    sobj = json.loads(sraw) if sr.status == 200 else {}
+                except ValueError:
+                    sobj = {}
+                expect(
+                    sr.status == 200 and isinstance(sobj, dict) and sobj.get("contract_version") == "1.5-rc",
+                    f"hardening schema static {sroute} -> {sr.status}",
+                )
+            for lid in (rel, sname):
+                conn.request("GET", f"/api/v1/lineage?{urlencode({'id': lid})}")
+                lr = conn.getresponse()
+                lj = json.loads(lr.read().decode("utf-8")) if lr.status == 200 else {}
+                expect(lr.status == 200 and lj.get("ok") is True, f"hardening schema lineage {lid} -> {lr.status}")
+
+        blocked_dir = "dr" + "afts"
+        for url_p, label in (
+            (f"/api/v1/document?{urlencode({'path': f'{blocked_dir}/secret.md'})}", "api-blocked-dir"),
+            (f"/{blocked_dir}/secret.md", "static-blocked-dir"),
+            (f"/api/v1/document?{urlencode({'path': '../README.md'})}", "api-parent-traversal"),
+            ("/../README.md", "static-parent-traversal"),
+            (f"/api/v1/document?{urlencode({'path': 'scripts/serve_soul_portal.py'})}", "api-scripts"),
+            ("/scripts/serve_soul_portal.py", "static-scripts"),
+            (f"/api/v1/document?{urlencode({'path': 'tmp/soul-portal/soul_portal.sqlite3'})}", "api-tmp"),
+            ("/tmp/soul-portal/soul_portal.sqlite3", "static-tmp"),
+        ):
+            conn.request("GET", url_p)
+            fr = conn.getresponse()
+            fr.read()
+            expect(fr.status == 403, f"hardening fail-closed {label} -> {fr.status}")
+    finally:
+        conn.close()

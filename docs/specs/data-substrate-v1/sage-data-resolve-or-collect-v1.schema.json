@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:specs:data-substrate:resolve-or-collect:v1",
+  "title": "SDP-01 Resolve-or-Collect 与 StoreRun 7x7 结算闭表候选契约 v1",
+  "description": "定义 SDP-01 鲜度感知按需采集协议（请求 / 200 同步命中 / 202 异步受理）与 StoreRunDataSettlementRecord（6 维 StoreExecutionScope、tenant_id vs billing_account_id 隔离、NonNegativeDecimalString 金额与 7x7 run_stop_state x quota_settlement_state 闭表）。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
+  "contract_version": "1.5-rc",
+  "oneOf": [
+    { "$ref": "#/$defs/ResolveOrCollectRequest" },
+    { "$ref": "#/$defs/ResolveOrCollectSyncHitResponse" },
+    { "$ref": "#/$defs/ResolveOrCollectAsyncAcceptedResponse" },
+    { "$ref": "#/$defs/StoreRunDataSettlementRecord" }
+  ],
+  "$defs": {
+    "UuidString": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+    "Sha256Hex": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "DatasetVersionId": { "type": "string", "pattern": "^GDS-\\d{8}-[A-Z0-9]{6,12}$" },
+    "NonNegativeDecimalString": { "type": "string", "pattern": "^(?:0|[1-9]\\d*)(?:\\.\\d{1,6})?$" },
+    "ZeroDecimalString": { "type": "string", "pattern": "^0(?:\\.0{1,6})?$" },
+    "UnitCreditCostCeilingCny": {
+      "type": "string",
+      "description": "硬锁单位 Credit 成本 <= ¥0.025（UD-29 商业红线，十进制字符串禁 float）。",
+      "pattern": "^(?:0(?:\\.(?:0{1,6}|0[01]\\d{0,4}|02(?:[0-4]\\d{0,3}|50{0,3})?))?)$"
+    },
+    "SliceKind": {
+      "type": "string",
+      "enum": ["ReviewSlice", "ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice", "TrendBenchmarkSlice"]
+    },
+    "ExternalProviderRoute": {
+      "type": "string",
+      "enum": ["upstream_social_provider", "upstream_actor_provider", "upstream_ad_transparency_provider"]
+    },
+    "StoreExecutionPeriod": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": { "mode": { "const": "unbounded" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "days"],
+          "properties": { "mode": { "const": "rolling_days" }, "days": { "type": "integer", "minimum": 1, "maximum": 366 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "start_date", "end_date"],
+          "properties": {
+            "mode": { "const": "date_range" },
+            "start_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+            "end_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        }
+      ]
+    },
+    "StoreExecutionScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "brand", "market", "channel", "product", "period", "campaign"],
+      "properties": {
+        "schema_version": { "const": "1.0" },
+        "brand": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" }
+        },
+        "market": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 60,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^(?!UK$|EU$|GLOBAL$)[A-Z]{2}$" }
+            }
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 9,
+              "uniqueItems": true,
+              "items": { "enum": ["amazon", "shopify", "tiktok_shop", "meta_ads", "tiktok_ads", "google_ads", "youtube", "instagram", "reddit"] }
+            }
+          ]
+        },
+        "product": {
+          "oneOf": [
+            { "const": "*" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9_./:-]{1,119}$" }
+            }
+          ]
+        },
+        "period": { "$ref": "#/$defs/StoreExecutionPeriod" },
+        "campaign": {
+          "oneOf": [
+            { "const": "*" },
+            { "const": "none" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^(?!\\*$|none$)[A-Za-z0-9][A-Za-z0-9_.:-]{1,79}$" }
+            }
+          ]
+        }
+      }
+    },
+    "OfflineFixtureRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fixture_id", "synthetic_tenant_id", "synthetic_sku_refs"],
+      "properties": {
+        "fixture_id": { "type": "string", "pattern": "^DR-(?:0[1-9]|1[0-7])$" },
+        "synthetic_tenant_id": { "type": "string", "pattern": "^SYN-TENANT-\\d{2}$" },
+        "synthetic_sku_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^SKU-SYNTH-0[1-5]$" }
+        }
+      }
+    },
+    "ResolveOrCollectRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type", "request_id", "idempotency_key", "idempotency_window_hours",
+        "tenant_id", "billing_account_id", "execution_mode", "slice_kind",
+        "operating_scope", "operating_scope_sha256", "max_staleness_hours",
+        "min_sample_count", "max_budget_cny", "max_unit_credit_cost_cny", "provider_route"
+      ],
+      "properties": {
+        "record_type": { "const": "resolve_or_collect_request" },
+        "request_id": { "$ref": "#/$defs/UuidString" },
+        "idempotency_key": { "type": "string", "pattern": "^[A-Za-z0-9:_-]{16,128}$" },
+        "idempotency_window_hours": { "const": 24 },
+        "tenant_id": { "$ref": "#/$defs/UuidString" },
+        "billing_account_id": { "$ref": "#/$defs/UuidString" },
+        "execution_mode": { "type": "string", "enum": ["offline", "live_controlled"] },
+        "slice_kind": { "$ref": "#/$defs/SliceKind" },
+        "operating_scope": { "$ref": "#/$defs/StoreExecutionScope" },
+        "operating_scope_sha256": { "$ref": "#/$defs/Sha256Hex" },
+        "max_staleness_hours": { "type": "integer", "minimum": 1, "maximum": 2160 },
+        "min_sample_count": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "max_budget_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "max_unit_credit_cost_cny": { "$ref": "#/$defs/UnitCreditCostCeilingCny" },
+        "provider_route": {
+          "type": "string",
+          "enum": ["lake_cache_only", "upstream_social_provider", "upstream_actor_provider", "upstream_ad_transparency_provider"]
+        },
+        "offline_fixture_ref": { "$ref": "#/$defs/OfflineFixtureRef" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "execution_mode": { "const": "offline" } } },
+          "then": { "required": ["offline_fixture_ref"] }
+        }
+      ]
+    },
+    "ResolveOrCollectSyncHitResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type", "http_status", "request_id", "idempotency_key",
+        "cache_disposition", "dataset_version_id", "slice_kind",
+        "merkle_sha256", "operating_scope_sha256", "sample_count",
+        "age_hours", "resolved_at", "estimated_cost_cny", "live_charge_enabled"
+      ],
+      "properties": {
+        "record_type": { "const": "resolve_or_collect_sync_hit" },
+        "http_status": { "const": 200 },
+        "request_id": { "$ref": "#/$defs/UuidString" },
+        "idempotency_key": { "type": "string", "pattern": "^[A-Za-z0-9:_-]{16,128}$" },
+        "cache_disposition": { "const": "fresh_lake_hit" },
+        "dataset_version_id": { "$ref": "#/$defs/DatasetVersionId" },
+        "slice_kind": { "$ref": "#/$defs/SliceKind" },
+        "merkle_sha256": { "$ref": "#/$defs/Sha256Hex" },
+        "operating_scope_sha256": { "$ref": "#/$defs/Sha256Hex" },
+        "sample_count": { "type": "integer", "minimum": 0 },
+        "age_hours": { "type": "integer", "minimum": 0 },
+        "resolved_at": { "type": "string", "format": "date-time" },
+        "estimated_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "live_charge_enabled": { "type": "boolean" }
+      }
+    },
+    "ResolveOrCollectAsyncAcceptedResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type", "http_status", "request_id", "idempotency_key",
+        "idempotency_expires_at", "store_run_id", "job_state",
+        "provider_route", "reserved_credits", "estimated_cost_cny",
+        "poll_after_seconds", "live_charge_enabled"
+      ],
+      "properties": {
+        "record_type": { "const": "resolve_or_collect_async_accepted" },
+        "http_status": { "const": 202 },
+        "request_id": { "$ref": "#/$defs/UuidString" },
+        "idempotency_key": { "type": "string", "pattern": "^[A-Za-z0-9:_-]{16,128}$" },
+        "idempotency_expires_at": { "type": "string", "format": "date-time" },
+        "store_run_id": { "$ref": "#/$defs/UuidString" },
+        "job_state": { "type": "string", "enum": ["queued", "dispatched"] },
+        "provider_route": { "$ref": "#/$defs/ExternalProviderRoute" },
+        "reserved_credits": { "type": "integer", "minimum": 0 },
+        "estimated_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "poll_after_seconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "live_charge_enabled": { "type": "boolean" }
+      }
+    },
+    "StoreRunDataSettlementRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_type", "settlement_id", "store_run_id", "tenant_id",
+        "billing_account_id", "operating_scope", "operating_scope_sha256",
+        "slice_kind", "sample_count", "run_stop_state", "quota_settlement_state",
+        "reserved_credits", "settled_credits", "refunded_credits",
+        "unit_credit_cost_cny", "actual_provider_cost_cny", "settled_amount_cny",
+        "ledger_authority", "live_charge_enabled", "reconciliation_required", "recorded_at"
+      ],
+      "properties": {
+        "record_type": { "const": "store_run_data_settlement" },
+        "settlement_id": { "$ref": "#/$defs/UuidString" },
+        "store_run_id": { "$ref": "#/$defs/UuidString" },
+        "tenant_id": { "$ref": "#/$defs/UuidString" },
+        "billing_account_id": { "$ref": "#/$defs/UuidString" },
+        "operating_scope": { "$ref": "#/$defs/StoreExecutionScope" },
+        "operating_scope_sha256": { "$ref": "#/$defs/Sha256Hex" },
+        "slice_kind": { "$ref": "#/$defs/SliceKind" },
+        "dataset_version_id": { "$ref": "#/$defs/DatasetVersionId" },
+        "sample_count": { "type": "integer", "minimum": 0 },
+        "run_stop_state": {
+          "type": "string",
+          "enum": [
+            "running", "completed_ok", "stopped_by_user_pre_dispatch",
+            "stopped_by_user_mid_flight", "aborted_upstream_error",
+            "aborted_quality_gate", "unknown_timeout"
+          ]
+        },
+        "quota_settlement_state": {
+          "type": "string",
+          "enum": [
+            "reserved_locked", "held_pending_reconcile", "settled_full",
+            "settled_partial", "released_zero_credit",
+            "released_low_sample_zero_credit", "refunded_post_appeal"
+          ]
+        },
+        "reserved_credits": { "type": "integer", "minimum": 0 },
+        "settled_credits": { "type": "integer", "minimum": 0 },
+        "refunded_credits": { "type": "integer", "minimum": 0 },
+        "unit_credit_cost_cny": { "$ref": "#/$defs/UnitCreditCostCeilingCny" },
+        "actual_provider_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "settled_amount_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "ledger_authority": { "const": "sage_2_0_postgresql" },
+        "live_charge_enabled": { "type": "boolean" },
+        "reconciliation_required": { "type": "boolean" },
+        "recorded_at": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "run_stop_state": { "const": "running" } } },
+          "then": { "properties": { "quota_settlement_state": { "const": "reserved_locked" }, "settled_credits": { "const": 0 }, "refunded_credits": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "completed_ok" } } },
+          "then": { "properties": { "quota_settlement_state": { "enum": ["settled_full", "settled_partial", "released_low_sample_zero_credit", "refunded_post_appeal"] } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "stopped_by_user_pre_dispatch" } } },
+          "then": { "properties": { "quota_settlement_state": { "const": "released_zero_credit" }, "settled_credits": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "stopped_by_user_mid_flight" } } },
+          "then": { "properties": { "quota_settlement_state": { "enum": ["settled_partial", "released_zero_credit", "released_low_sample_zero_credit", "refunded_post_appeal"] } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "aborted_upstream_error" } } },
+          "then": { "properties": { "quota_settlement_state": { "const": "released_zero_credit" }, "settled_credits": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "aborted_quality_gate" } } },
+          "then": { "properties": { "quota_settlement_state": { "enum": ["released_zero_credit", "released_low_sample_zero_credit"] }, "settled_credits": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "run_stop_state": { "const": "unknown_timeout" } } },
+          "then": { "properties": { "quota_settlement_state": { "const": "held_pending_reconcile" }, "settled_credits": { "const": 0 }, "reconciliation_required": { "const": true } } }
+        },
+        {
+          "if": { "properties": { "quota_settlement_state": { "enum": ["reserved_locked", "held_pending_reconcile", "released_zero_credit", "released_low_sample_zero_credit"] } } },
+          "then": { "properties": { "settled_credits": { "const": 0 }, "settled_amount_cny": { "$ref": "#/$defs/ZeroDecimalString" } } }
+        },
+        {
+          "if": { "properties": { "slice_kind": { "const": "ReviewSlice" }, "sample_count": { "maximum": 29 } } },
+          "then": { "properties": { "quota_settlement_state": { "not": { "enum": ["settled_full", "settled_partial"] } }, "settled_credits": { "const": 0 } } }
+        },
+        {
+          "if": { "properties": { "live_charge_enabled": { "const": false } } },
+          "then": { "properties": { "settled_amount_cny": { "$ref": "#/$defs/ZeroDecimalString" } } }
+        }
+      ]
+    }
+  }
+}

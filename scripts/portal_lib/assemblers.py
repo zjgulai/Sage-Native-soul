@@ -25,6 +25,7 @@ from .rd_vault_builders import build_rd_vault_data, verify_rd_vault_contracts
 from .plain_language import enrich_shards_plain_language
 from .product_extractors import attach_product_assets, extract_product_assets, verify_product_assets
 from .governance_builders import attach_and_index_wave_p2, extract_governance_assets, verify_governance_assets
+from .sdp_fabric_builders import attach_and_index_sdp_fabric, verify_sdp_fabric_assets
 
 SHARD_NAMES = (
     "panorama.json",
@@ -441,6 +442,7 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
     attach_product_assets(product_assets, panorama, pm_studio, rd_workbench)
     gov_assets = extract_governance_assets(root_path, bundle)
     attach_and_index_wave_p2(bundle, product_assets, gov_assets, panorama, pm_studio, architecture, rd_workbench, catalog_index)
+    attach_and_index_sdp_fabric(root_path, bundle, panorama, pm_studio, architecture, rd_workbench, catalog_index)
 
     shards = sanitize_obj({
         "panorama.json": panorama,
@@ -593,6 +595,7 @@ def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: boo
     verify_rd_vault_contracts(rd, cat, arch, root)
     verify_product_assets(pano, pm, rd)
     verify_governance_assets(pano, pm, arch, cat)
+    verify_sdp_fabric_assets(pano, pm, arch, rd, cat)
     assert len(pano.get("plain_glossary_core", {})) >= 80, "plain_glossary_core too small"
     assert len(cat.get("plain_glossary", {})) >= 490 and cat.get("plain_glossary_count") == len(cat["plain_glossary"]), "plain_glossary count mismatch"
     assert not sp_mod.validate_manifest(rd["golden_manifest_sample"], truth), "normalized golden_manifest_sample failed validation"

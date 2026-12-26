@@ -644,6 +644,7 @@
       buildMcpInspectorCard(p11.mcp_inspector || { tools: arr(rdData && rdData.mcp_tools) }),
     ]);
     hostEl.appendChild(lower);
+    if (global.SoulSdpFabricViews && typeof global.SoulSdpFabricViews.renderP11Fabric === 'function') global.SoulSdpFabricViews.renderP11Fabric(hostEl, rdData, appApi);
   }
 
   global.SoulRdMacroViews = { renderP10: renderP10, renderP11: renderP11 };

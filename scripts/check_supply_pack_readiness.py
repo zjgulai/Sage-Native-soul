@@ -23,6 +23,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, NamedTuple
 
+_SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+
+import sagepack_connector_lib as conn_lib  # noqa: E402
+
 REPO_DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_SCHEMA_ID = "sage.supply_pack_readiness.v1"
 
@@ -95,6 +101,7 @@ class ContractTruth:
     patterns: dict[str, re.Pattern[str]]
     max_rolling_days: int
     max_date_span_days: int
+    root: Path = REPO_DEFAULT_ROOT
 
 
 def _load_json(path: Path) -> dict[str, Any]:
@@ -167,6 +174,7 @@ def load_contract_truth(root: Path) -> ContractTruth:
             "campaign": re.compile(sc_p["campaign"]["oneOf"][2]["items"]["pattern"]),
         },
         max_rolling_days=int(sc_meta["max_rolling_days"]), max_date_span_days=int(sc_meta["max_date_span_days"]),
+        root=root,
     )
 
 
@@ -189,6 +197,7 @@ def scan_text(
     location: str = "<memory>",
     *,
     include_d04_05: bool = True,
+    extra_rules: tuple[tuple[str, re.Pattern[str]], ...] = (),
 ) -> list[ScanHit]:
     hits: list[ScanHit] = []
     extras = (
@@ -198,6 +207,7 @@ def scan_text(
         ("EXTRA-EMAIL-PII", EMAIL_PII_RE),
         ("EXTRA-API-SECRET", API_SECRET_RE),
         ("EXTRA-SRC015-FORBIDDEN-NAME", SRC015_FORBIDDEN_NAME_RE),
+        *(conn_lib.SELLER_EXTRA_RULES if include_d04_05 else extra_rules),
     )
     active = truth.d04_05_rules if include_d04_05 else (truth.asin_rule, truth.red_source_rule)
 
@@ -231,22 +241,9 @@ def _locate_json_value_line(lines: list[str], field_path: str, val: str) -> int:
 
 
 def _scan_store_payload_file(fp: Path, text: str, rel: str, truth: ContractTruth) -> list[ScanHit]:
-    if fp.suffix.lower() == ".json":
-        try:
-            doc = json.loads(text)
-        except ValueError:
-            doc = None
-        if isinstance(doc, dict) and doc.get("manifest_schema") == MANIFEST_SCHEMA_ID:
-            hits = scan_text(text, truth, location=rel, include_d04_05=False)
-            pairs: list[tuple[str, str]] = []
-            _collect_strings(doc.get("seller_copy_preview"), "seller_copy_preview", pairs)
-            lines = text.splitlines()
-            for field_path, val in pairs:
-                base_line = _locate_json_value_line(lines, field_path, val)
-                for h in scan_text(val, truth, location=f"{rel}:{field_path}", include_d04_05=True):
-                    hits.append(ScanHit(h.location, base_line + h.line - 1, h.rule_id, h.severity, h.redacted))
-            return hits
-    return scan_text(text, truth, location=rel, include_d04_05=True)
+    return conn_lib.scan_store_payload_file(
+        fp, text, rel, truth, scan_text, _collect_strings, _locate_json_value_line, MANIFEST_SCHEMA_ID, ScanHit
+    )
 
 
 def _iter_scan_candidates(target: Path) -> list[Path]:
@@ -541,15 +538,16 @@ def _collect_strings(node: Any, prefix: str, out: list[tuple[str, str]]) -> None
             _collect_strings(item, f"{prefix}[{i}]", out)
 
 
-def _validate_cluster5(io_cfg: Any, preview: Any, truth: ContractTruth, issues: list[ValidationIssue]) -> None:
+def _validate_cluster5(
+    io_cfg: Any, preview: Any, truth: ContractTruth, issues: list[ValidationIssue], engine_iface: Any = None,
+) -> None:
     chk = _checker("cluster5", issues)
     if not isinstance(io_cfg, dict):
         chk(False, "io_and_calculators", "INVALID_TYPE", "io_and_calculators must be an object")
     else:
         dialect = io_cfg.get("json_schema_dialect")
         chk(isinstance(dialect, str) and "2020-12" in dialect, "io_and_calculators.json_schema_dialect", "INVALID_DIALECT", "Must reference Draft 2020-12")
-        chk(io_cfg.get("mcp_endpoint") == "/mcp/v1", "io_and_calculators.mcp_endpoint", "INVALID_MCP_ENDPOINT", "Must be '/mcp/v1'")
-        chk(io_cfg.get("mcp_required_scope") == "store.mcp", "io_and_calculators.mcp_required_scope", "INVALID_MCP_SCOPE", "Must be 'store.mcp'")
+        conn_lib.validate_cluster5_transport(io_cfg, engine_iface, chk)
         calcs = io_cfg.get("required_calculators")
         chk(isinstance(calcs, list) and all(isinstance(c, str) and c in truth.sets["calculators"] for c in calcs),
             "io_and_calculators.required_calculators", "INVALID_CALCULATOR", "Must be subset of 4 contract calculators")
@@ -581,7 +579,9 @@ def validate_manifest(doc: Any, truth: ContractTruth) -> list[ValidationIssue]:
     _validate_cluster2(doc.get("sagepack_manifest"), doc.get("provenance_and_cleanroom"), truth, issues)
     _validate_cluster3(doc.get("billing_and_scope"), truth, issues)
     _validate_cluster4(doc.get("governance_and_lifecycle"), issues)
-    _validate_cluster5(doc.get("io_and_calculators"), doc.get("seller_copy_preview"), truth, issues)
+    ib = doc.get("identity_binding")
+    _validate_cluster5(doc.get("io_and_calculators"), doc.get("seller_copy_preview"), truth, issues, ib.get("engine_interface_version") if isinstance(ib, dict) else None)
+    conn_lib.validate_cross_cluster_invariants(doc, truth.root, issues, ValidationIssue)
     return issues
 
 
@@ -611,7 +611,7 @@ def _golden_p1() -> dict[str, Any]:
                 "channel": ["shopify", "amazon"], "product": ["TEST-01", "SKU-SYNTH-01"],
                 "period": {"mode": "rolling_days", "days": 90}, "campaign": "none",
             },
-            "operating_scope_sha256": "e" * 64,
+            "operating_scope_sha256": "5bca0bd2fe374337289af05208cdc3ed0c182bd3493ebf2c6ad79086426b25ce",
         },
         "governance_and_lifecycle": {
             "permission_tier": "read_only", "automation_slot": False, "dependency_tier": "all",
@@ -637,6 +637,7 @@ def _golden_p2() -> dict[str, Any]:
     doc["identity_binding"].update(slug="review-topic-clustering", pinned_version="1.0.0", asset_kind="skill", sanbao_bucket="扩展", engine_interface_version="skill-cv-v1", seat_id="AGT-023", duty_slot_ids=["SKILL-AGT-023-01"], capability_id="D04-12")
     doc["sagepack_manifest"].update(bundle_id="review-topic-clustering-pack", bundle_version="1.0.0", artifact_kind="skill")
     doc["billing_and_scope"]["operating_scope"].update(market=["DE"], product=["SKU-SYNTH-02"], period={"mode": "date_range", "start_date": "2026-01-01", "end_date": "2026-12-25"})
+    doc["billing_and_scope"]["operating_scope_sha256"] = conn_lib.compute_operating_scope_sha256(doc["billing_and_scope"]["operating_scope"])
     doc["io_and_calculators"]["required_calculators"] = ["first_leg_dimensional_freight"]
     doc["seller_copy_preview"] = {"title_zh": "独立站广告异动与头程成本核算（合成样板）", "summary_zh": "基于脱敏数据评估德国站运费与投放效率，仅提供只读优化建议。"}
     return doc
@@ -739,6 +740,7 @@ def run_self_test(truth: ContractTruth) -> dict[str, Any]:
     rec("N11", "negative", [
         not sp_dirty_manifest["clean"] and "RULE-DOMAIN-CODE" in sp_dirty_manifest["rule_counts"],
     ])
+    results.extend(conn_lib.run_extra_readiness_probes(truth, sys.modules[__name__]))
 
     pos, neg, s = [r for r in results if r["kind"] == "positive"], [r for r in results if r["kind"] == "negative"], truth.sets
     return {
