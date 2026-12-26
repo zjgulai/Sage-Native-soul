@@ -1,8 +1,18 @@
-/* Sage Native AgenticOS 原生可交互 SVG 图表：五端六仓桑基图、宪法金字塔、过渡时钟 */
+/* Sage Native AgenticOS 可交互图表：五端六仓流向图、四层规范金字塔、过渡规则倒计时 */
 (function (global) {
   'use strict';
 
   const SVG_NS = ['http', '://www.w3.org/2000/svg'].join('');
+
+  function renderChartError(host, title, err) {
+    if (!host) return;
+    clearNode(host);
+    const msg = err && err.message ? String(err.message) : '数据格式异常，未能完成绘制';
+    host.appendChild(htmlEl('div', { className: 'inner-slot', role: 'alert', style: 'background:#FFE4E6;color:#881337;' }, [
+      htmlEl('strong', { text: title || '图表渲染受阻' }),
+      htmlEl('p', { className: 'muted-note', style: 'color:#881337;margin-top:4px;', text: msg }),
+    ]));
+  }
 
   function svgEl(tag, attrs, text) {
     const node = document.createElementNS(SVG_NS, tag);
@@ -42,10 +52,41 @@
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
 
+  const PLAIN_STATUS_MAP = {
+    'verified-written': { label: '已书面独立复验', cls: 'pill-green' },
+    'oral-relayed': { label: '口头转述待补签', cls: 'pill-warn' },
+    'explicit_gap': { label: '显式登记待建缺口', cls: 'pill-danger' },
+    'preparing': { label: '准备中（暂未开放扣费）', cls: 'pill-warn' },
+    'listed': { label: '已上架目录', cls: 'pill-green' },
+    'read_only': { label: '安全只读封顶', cls: 'pill-green' },
+    'active_transition': { label: '过渡兼容窗口期内', cls: 'pill-info' },
+    'artifact_valid': { label: '公证制品验签有效', cls: 'pill-green' },
+    'partial': { label: '部分接线待闭环', cls: 'pill-warn' },
+    'planned_wave4': { label: '第四波规划待建', cls: 'pill-warn' },
+    'wave2_plus': { label: '二期规划占位锁', cls: 'pill-warn' },
+    'dev00-gated': { label: '待过启动门禁', cls: 'pill-neutral' },
+    'deferred_w2_ledger': { label: '已入账二期战略缓办', cls: 'pill-warn', code: 'DEFERRED_W2_LEDGER' },
+    'partial_blocked': { label: '必选灯未齐保护锁停', cls: 'pill-warn' },
+    'quote_ready': { label: '报价就绪待确认', cls: 'pill-info' },
+    'mvp': { label: '首发核心流', cls: 'pill-green' },
+  };
+
+  function formatPlainStatus(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '未标注状态';
+    const hit = PLAIN_STATUS_MAP[s.toLowerCase()];
+    if (!hit) return s;
+    const code = hit.code || s;
+    const sep = hit.label.slice(-1) === '）' ? '· ' : ' · ';
+    return hit.label + sep + code;
+  }
+
   function pickSealBadge(sealStatus) {
     const raw = String(sealStatus || '').trim();
     const low = raw.toLowerCase();
     if (!raw) return { cls: 'pill pill-neutral', text: '未标注状态' };
+    const mapped = PLAIN_STATUS_MAP[low];
+    if (mapped) return { cls: 'pill ' + mapped.cls, text: formatPlainStatus(raw) };
     if (low.indexOf('frozen') >= 0 || low.indexOf('sealed') >= 0 || low.indexOf('locked') >= 0 || low.indexOf('pinned') >= 0 || low.indexOf('active') >= 0 || raw.indexOf('封版') >= 0 || raw.indexOf('已锁') >= 0) {
       return { cls: 'pill pill-green', text: raw };
     }
@@ -69,15 +110,17 @@
   ];
 
   function renderSankey(host, legendHost, inspectorHost, sankeyData) {
+    if (!host) return;
     clearNode(host);
-    clearNode(legendHost);
-    clearNode(inspectorHost);
+    if (legendHost) clearNode(legendHost);
+    if (inspectorHost) clearNode(inspectorHost);
+    try {
     const nodes = sankeyData && Array.isArray(sankeyData.nodes) ? sankeyData.nodes.slice() : [];
     const links = sankeyData && Array.isArray(sankeyData.links) ? sankeyData.links.slice() : [];
     const tiersRaw = sankeyData && Array.isArray(sankeyData.tiers) ? sankeyData.tiers : [];
     if (!nodes.length) {
-      host.appendChild(htmlEl('p', { className: 'muted-note', text: '当前快照暂无桑基节点数据。' }));
-      inspectorHost.appendChild(htmlEl('p', { className: 'muted-note', text: '无可展示的节点明细。' }));
+      host.appendChild(htmlEl('p', { className: 'muted-note', text: '当前数据快照暂未包含生态流向节点。' }));
+      if (inspectorHost) inspectorHost.appendChild(htmlEl('p', { className: 'muted-note', text: '点击左侧任意节点查看详细说明。' }));
       return;
     }
 
@@ -138,7 +181,7 @@
       inSum[links[i].target] = (inSum[links[i].target] || 0) + v;
     }
 
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'L0 到 L3 五端六仓供给桑基流向图' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'L0 到 L3 五端六仓生态流向图' });
     for (let c = 0; c < tierOrder.length; c += 1) {
       const firstNode = tierBuckets[tierOrder[c]][0];
       const tierObj = tiersRaw[c];
@@ -175,6 +218,7 @@
     }
 
     function renderInspector(nodeId) {
+      if (!inspectorHost) return;
       const entry = nodeBox[nodeId]; if (!entry) return;
       const n = entry.node; clearNode(inspectorHost);
       const badge = pickSealBadge(n.seal_status);
@@ -186,32 +230,32 @@
       ]));
       inspectorHost.appendChild(htmlEl('h3', { className: 'inspector-title', text: n.name || n.id }));
       if (n.subtitle) inspectorHost.appendChild(htmlEl('p', { className: 'muted-note', text: n.subtitle }));
-      inspectorHost.appendChild(htmlEl('div', { className: 'role-metric-chip', text: '拓扑权重：' + (n.weight !== undefined ? n.weight : '—') }));
+      inspectorHost.appendChild(htmlEl('div', { className: 'role-metric-chip', text: '流转规模权重：' + (n.weight !== undefined ? n.weight : '—') }));
       const inLinks = links.filter(function (l) { return l.target === n.id; });
       const outLinks = links.filter(function (l) { return l.source === n.id; });
       inspectorHost.appendChild(htmlEl('div', null, [
-        htmlEl('div', { className: 'inspector-block-label', text: '流向连接' }),
-        htmlEl('p', { className: 'muted-note tabular-nums', text: '上游输入 ' + inLinks.length + ' 条 · 下游供给 ' + outLinks.length + ' 条' }),
+        htmlEl('div', { className: 'inspector-block-label', text: '上游输入 / 下游去向' }),
+        htmlEl('p', { className: 'muted-note tabular-nums', text: '上游输入 ' + inLinks.length + ' 条 · 下游去向 ' + outLinks.length + ' 条' }),
       ]));
       if (assets.length) {
         inspectorHost.appendChild(htmlEl('div', null, [
-          htmlEl('div', { className: 'inspector-block-label', text: '核心资产' }),
+          htmlEl('div', { className: 'inspector-block-label', text: '核心产出资产' }),
           htmlEl('ul', { className: 'inspector-list' }, assets.map(function (a) { return htmlEl('li', { text: String(a) }); })),
         ]));
       }
       if (gates.length) {
         inspectorHost.appendChild(htmlEl('div', null, [
-          htmlEl('div', { className: 'inspector-block-label', text: '上下游门禁' }),
+          htmlEl('div', { className: 'inspector-block-label', text: '必须通过的准入关卡' }),
           htmlEl('div', { className: 'inspector-chip-wrap' }, gates.map(function (g) { return htmlEl('span', { className: 'pill pill-neutral', text: String(g) }); })),
         ]));
       }
       const actions = htmlEl('div', { className: 'chip-group' });
       const lineageTarget = n.lineage_id || (n.doc_path ? String(n.doc_path).split('/').pop() : n.id);
       if (lineageTarget) {
-        actions.appendChild(htmlEl('button', { type: 'button', className: 'btn-secondary', 'data-lineage-id': lineageTarget, text: '查看节点血缘' }));
+        actions.appendChild(htmlEl('button', { type: 'button', className: 'btn-secondary', 'data-lineage-id': lineageTarget, text: '查看上下游关联' }));
       }
       const resolvedHref = global.SoulPortalLinks ? global.SoulPortalLinks.resolvePortalHref(n.portal_href, n.doc_path) : (n.portal_href || '');
-      if (resolvedHref) actions.appendChild(htmlEl('a', { className: 'chip-btn', href: resolvedHref, text: '权威文档 →' }));
+      if (resolvedHref) actions.appendChild(htmlEl('a', { className: 'chip-btn', href: resolvedHref, text: '查看权威文档 →' }));
       inspectorHost.appendChild(actions);
     }
 
@@ -251,35 +295,45 @@
     }
     svg.appendChild(nodeLayer); host.appendChild(svg);
 
-    [
-      { color: '#1E3A5F', label: 'L0 原始供给池' }, { color: '#2B4C7E', label: 'L1 外源候选仓' },
-      { color: '#533AFD', label: 'L2 宪法与契约真源' }, { color: '#0D253D', label: 'L2.5 商业 Store' },
-      { color: '#006B47', label: 'L3 桌面运行端' },
-    ].forEach(function (item) {
-      legendHost.appendChild(htmlEl('span', { className: 'legend-item' }, [htmlEl('span', { className: 'legend-swatch', style: 'background:' + item.color }), item.label]));
-    });
+    if (legendHost) {
+      [
+        { color: '#1E3A5F', label: 'L0 论文与方法素材池' }, { color: '#2B4C7E', label: 'L1 外部候选代码池' },
+        { color: '#533AFD', label: 'L2 跨端标准与协议锁' }, { color: '#0D253D', label: 'L2.5 云端能力商城' },
+        { color: '#006B47', label: 'L3 客户端工作台' },
+      ].forEach(function (item) {
+        legendHost.appendChild(htmlEl('span', { className: 'legend-item' }, [htmlEl('span', { className: 'legend-swatch', style: 'background:' + item.color }), item.label]));
+      });
+    }
     applyHighlight(lockedId);
+    } catch (err) {
+      renderChartError(host, '生态流向图渲染受阻', err);
+    }
   }
 
   function renderPyramid(host, inspectorHost, pyramidData) {
-    clearNode(host); clearNode(inspectorHost);
+    if (!host) return;
+    clearNode(host);
+    if (inspectorHost) clearNode(inspectorHost);
+    try {
     const layers = pyramidData && Array.isArray(pyramidData.layers) ? pyramidData.layers.slice() : [];
     const invariants = pyramidData && Array.isArray(pyramidData.invariants) ? pyramidData.invariants : [];
     const invMap = {};
     for (let i = 0; i < invariants.length; i += 1) invMap[invariants[i].id] = invariants[i];
     if (!layers.length) {
-      host.appendChild(htmlEl('p', { className: 'muted-note', text: '当前快照暂无宪法金字塔数据。' }));
+      host.appendChild(htmlEl('p', { className: 'muted-note', text: '当前数据快照暂未包含四层工程规范数据。' }));
       return;
     }
 
     const W = 540; const H = 290; const rowH = 58; const gap = 8; const topY = 16;
     const fills = ['#0D253D', '#24416A', '#533AFD', '#6D58F8'];
     const subFills = ['#BEFFDB', '#D2E4FF', '#E9E3FF', '#F3EEFF'];
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '四层工程宪法金字塔' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '四层工程规范体系金字塔' });
     const layerEls = []; let selectedIdx = 0;
 
     function renderInspector(idx) {
+      if (!inspectorHost) return;
       const layer = layers[idx]; clearNode(inspectorHost);
+      inspectorHost.appendChild(htmlEl('p', { className: 'muted-note', text: '四层工程规范体系（点击查看各层权威文档与安全红线）' }));
       inspectorHost.appendChild(htmlEl('div', { className: 'stack-item-head' }, [
         htmlEl('strong', { text: (layer.layer || ('Layer ' + (idx + 1))) + ' · ' + (layer.title || '') }),
         htmlEl('span', { className: 'pill pill-info', text: ((layer.doc_links || []).length) + ' 份权威文档' }),
@@ -298,7 +352,7 @@
       const layerInvs = Array.isArray(layer.invariants) ? layer.invariants : [];
       if (layerInvs.length) {
         inspectorHost.appendChild(htmlEl('div', null, [
-          htmlEl('div', { className: 'inspector-block-label', text: '关联架构不变量（点击查血缘）' }),
+          htmlEl('div', { className: 'inspector-block-label', text: '本层守护的安全红线（点击查看关联）' }),
           htmlEl('div', { className: 'inspector-chip-wrap' }, layerInvs.map(function (iv) {
             const invId = typeof iv === 'string' ? iv : iv.id;
             const detail = invMap[invId];
@@ -346,17 +400,23 @@
       layerEls.push({ g: g, poly: poly, marker: marker });
     }
     host.appendChild(svg); selectLayer(selectedIdx);
+    } catch (err) {
+      renderChartError(host, '四层工程规范金字塔渲染受阻', err);
+    }
   }
 
   function renderTransitionClocks(listHost, statusPill, clocks) {
+    if (!listHost) return;
     clearNode(listHost);
+    try {
     const items = Array.isArray(clocks) ? clocks : [];
     if (!items.length) {
-      listHost.appendChild(htmlEl('p', { className: 'muted-note', text: '当前快照暂无活跃过渡时钟。' }));
-      if (statusPill) { statusPill.className = 'pill pill-neutral'; statusPill.textContent = '0 个时钟'; }
+      listHost.appendChild(htmlEl('p', { className: 'muted-note', text: '当前数据快照暂无运行中的过渡期规则倒计时。' }));
+      if (statusPill) { statusPill.className = 'pill pill-neutral'; statusPill.textContent = '0 条规则'; }
       return;
     }
 
+    listHost.appendChild(htmlEl('p', { className: 'muted-note', text: '过渡期规则倒计时（点击任意行查看上下游关联）' }));
     let allValid = true;
     for (let i = 0; i < items.length; i += 1) {
       const c = items[i];
@@ -365,29 +425,29 @@
       const pct = Math.max(4, Math.min(100, Math.round(rawRatio * 100)));
       let fillCls = 'progress-fill'; let dayText = '未知';
       if (days !== null) {
-        dayText = days >= 0 ? ('余 ' + days + ' 天') : ('超期 ' + Math.abs(days) + ' 天');
+        dayText = days >= 0 ? ('剩余 ' + days + ' 天') : ('已超期 ' + Math.abs(days) + ' 天');
         if (days < 0) { fillCls += ' is-danger'; allValid = false; }
         else if (days <= 14 || rawRatio < 0.25) fillCls += ' is-warn';
         else if (days <= 45 || rawRatio < 0.5) fillCls += ' is-accent';
       }
-      const policyId = String(c.policy_id || '未命名时钟');
+      const policyId = String(c.policy_id || '未命名规则');
       const row = htmlEl('button', {
         type: 'button',
         className: 'clock-row',
         'data-lineage-id': policyId,
-        'aria-label': policyId + ' ' + dayText + '，点击打开血缘抽屉',
+        'aria-label': policyId + ' ' + dayText + '，点击查看上下游关联',
       }, [
         htmlEl('div', { className: 'clock-head' }, [
           htmlEl('div', null, [
             htmlEl('div', { className: 'clock-id mono', text: policyId }),
-            htmlEl('div', { className: 'clock-meta', text: [c.decision_ref, c.owner_repo, c.sunset_date ? ('日落 ' + c.sunset_date) : ''].filter(Boolean).join(' · ') }),
+            htmlEl('div', { className: 'clock-meta', text: [c.decision_ref, c.owner_repo, c.sunset_date ? ('截止 ' + c.sunset_date) : ''].filter(Boolean).join(' · ') }),
           ]),
           htmlEl('div', { className: 'stack-item-head', style: 'gap:6px' }, [
-            htmlEl('span', { className: 'pill pill-info', text: '血缘' }),
+            htmlEl('span', { className: 'pill pill-info', text: '查看关联' }),
             htmlEl('span', { className: 'clock-days tabular-nums', text: dayText }),
           ]),
         ]),
-        htmlEl('div', { className: 'progress-track', role: 'progressbar', 'aria-label': policyId + ' 安全余量', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
+        htmlEl('div', { className: 'progress-track', role: 'progressbar', 'aria-label': policyId + ' 剩余安全时间比例', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, [
           htmlEl('div', { className: fillCls, style: 'width:' + pct + '%' }),
         ]),
         c.description ? htmlEl('div', { className: 'clock-meta', text: c.description }) : null,
@@ -397,7 +457,10 @@
 
     if (statusPill) {
       statusPill.className = allValid ? 'pill pill-green' : 'pill pill-warn';
-      statusPill.textContent = allValid ? (items.length + '/' + items.length + ' 时钟有效') : '存在超期时钟';
+      statusPill.textContent = allValid ? (items.length + '/' + items.length + ' 条规则有效') : '存在已超期规则';
+    }
+    } catch (err) {
+      renderChartError(listHost, '过渡期规则倒计时渲染受阻', err);
     }
   }
 
@@ -408,6 +471,8 @@
     svgEl: svgEl,
     htmlEl: htmlEl,
     clearNode: clearNode,
+    PLAIN_STATUS_MAP: PLAIN_STATUS_MAP,
+    formatPlainStatus: formatPlainStatus,
     pickSealBadge: pickSealBadge,
     truncateLabel: truncateLabel,
   };

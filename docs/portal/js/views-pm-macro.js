@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS PM 席 L1/L2：P04 经营价值思维导图 + D-85 首链；P05 13×10 矩阵 + 53 席 + 五桶连线 */
+/* Sage Native AgenticOS 产品经理台 L1/L2：P04 跨境经营业务全景与首链拆解；P05 能力热力表、53 位专家与行业包映射 */
 (function (global) {
   'use strict';
 
@@ -43,11 +43,20 @@
     return h('div', { style: 'background:' + bg + ';border:none;border-radius:10px;padding:' + pad + ';' + (extra || '') }, kids);
   };
 
+  function renderErrorCard(hostEl, title, err) {
+    if (!hostEl) return;
+    clear(hostEl);
+    hostEl.appendChild(h('div', { className: 'float-card section-card', role: 'alert' }, [
+      h('h3', { className: 'card-title', text: title || '视图渲染受阻' }),
+      h('p', { className: 'muted-note', text: (err && err.message) ? String(err.message) : '数据格式异常，请稍后刷新或重新编译快照。' }),
+    ]));
+  }
+
   function bindLineage(node, id, appApi) {
     const key = String(id || '').trim();
     if (!node || !key) return node;
     node.setAttribute('data-lineage-id', key);
-    if (!node.getAttribute('title')) node.setAttribute('title', '查看血缘：' + key);
+    if (!node.getAttribute('title')) node.setAttribute('title', '查看上下游关联：' + key);
     node.style.cursor = 'pointer';
     const open = function (ev) {
       ev.stopPropagation();
@@ -93,6 +102,7 @@
   function renderP04(hostEl, pmData, appApi) {
     if (!hostEl) return;
     clear(hostEl);
+    try {
     const data = pmData || {}, p04 = data.p04_mindmap || {}, root = p04.root || {};
     const streams = Array.isArray(p04.streams) ? p04.streams : [];
     const scenarios = Array.isArray(p04.scenarios_20) ? p04.scenarios_20 : [];
@@ -101,17 +111,17 @@
     const maps = buildMaps(data);
 
     if (!streams.length) {
-      hostEl.appendChild(h('div', { className: 'float-card section-card' }, [h('p', { className: 'muted-note', text: '当前快照暂无 P04 经营价值思维导图数据。' })]));
+      hostEl.appendChild(h('div', { className: 'float-card section-card' }, [h('p', { className: 'muted-note', text: '当前数据快照暂未包含业务全景图数据。' })]));
       return;
     }
     const scnById = {};
     scenarios.forEach(function (sc) { if (sc && sc.id) scnById[sc.id] = sc; });
 
     hostEl.appendChild(h('div', { className: 'kpi-strip', style: 'margin-bottom:16px;' }, [
-      [root.chains_count || 3, '核心主链', 'BVS 业务主链 + CVS 公共流'],
-      [root.value_streams_count || streams.length, 'MECE 价值流', 'BVS-01..09 / CVS-01..04'],
-      [root.scenarios_count || scenarios.length, '核心场景', 'SCN 场景跨流协同'],
-      [(root.segments_count || 52) + ' / ' + (root.tasks_count || 117), '细分 / 工作', '52 卖家细分 · 117 项标准工作'],
+      [root.chains_count || 3, '经营主线', '新品拓展 / 在售优化 / 合规保障'],
+      [root.value_streams_count || streams.length, '业务价值流', '9 条业务主链 + 4 条公共支撑流'],
+      [root.scenarios_count || scenarios.length, '实战场景', '跨业务流协同的日常经营场景'],
+      [(root.segments_count || 52) + ' / ' + (root.tasks_count || 117), '卖家细分 / 标准工作', '52 类卖家细分 · 117 项标准工作'],
     ].map(function (t) {
       return h('div', { className: 'float-card kpi-tile' }, [
         h('div', { className: 'kpi-label', text: t[1] }),
@@ -120,40 +130,40 @@
       ]);
     })));
 
-    // 主图 ①：三次贝塞尔横向树状 SVG 思维导图
+    // 主图 ①：横向树状交互业务全景图
     const mindCard = h('div', { className: 'float-card section-card' });
     mindCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '经营价值思维导图 · 3 主链 × 13 价值流 × 20 场景' }),
-        h('p', { className: 'card-desc', text: '点击任意 BVS/CVS 分支高亮贝塞尔路径，刷新右侧场景、卖家目录、主责席位、门禁与能力血缘。' }),
+        h('h3', { className: 'card-title', text: '跨境经营业务全景图：3 条经营主线 × 13 条业务价值流 × 20 个实战场景' }),
+        h('p', { className: 'card-desc', text: '点击中间任意业务价值流，右侧立即看清它覆盖哪些经营场景、由哪位数字专家主责、关联哪些商城工作流。' }),
       ]),
-      bindLineage(h('button', { type: 'button', className: 'btn-primary', text: '查看 D-85 首链血缘' }), 'D-85', appApi),
+      bindLineage(h('button', { type: 'button', className: 'btn-primary', text: '查看首条业务链 (D-85)' }), 'D-85', appApi),
     ]));
 
     const layout = h('div', { style: 'display:grid;grid-template-columns:minmax(0,1.72fr) minmax(285px,0.95fr);gap:16px;align-items:start;' });
     const svgHost = h('div', { className: 'svg-host', style: 'min-width:0;' });
     const inspector = h('aside', {
       style: 'background:#F3EEFF;border:none;border-radius:10px;padding:15px;display:flex;flex-direction:column;gap:11px;',
-      'aria-label': '价值流明细检查面板',
+      'aria-label': '业务价值流明细面板',
     });
 
     const W = 900, step = 46, topPad = 42, H = topPad + streams.length * step + 20;
     const rX = 14, rW = 216, rH = 124, rY = Math.round((H - rH) / 2);
     const mX = 320, mW = 240, mH = 36, gX = 648, gW = 238, gH = 36;
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Sage 经营价值体系横向思维导图' });
-    [[rX, rW, '根节点 · 经营总纲'], [mX, mW, '中列 · 13 条价值流'], [gX, gW, '右列 · 核心场景 / Store 流']].forEach(function (col) {
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '跨境经营业务全景交互图' });
+    [[rX, rW, '起点 · 跨境经营总览'], [mX, mW, '中列 · 13 条业务价值流'], [gX, gW, '右列 · 实战场景 / 商城工作流']].forEach(function (col) {
       svg.appendChild(svgEl('rect', { x: col[0], y: 8, width: col[1], height: 24, rx: 12, fill: '#EAF1FF' }));
       svg.appendChild(svgEl('text', { x: col[0] + col[1] / 2, y: 24, 'text-anchor': 'middle', fill: '#0D253D', 'font-size': 11, 'font-weight': 600 }, col[2]));
     });
 
     const edgeG = svgEl('g', { 'aria-hidden': 'true' }), nodeG = svgEl('g');
     const lEdges = [], rEdges = [], mBoxes = [], gBoxes = [];
-    const rootG = svgEl('g', { role: 'button', tabindex: '0', 'aria-label': 'Sage 经营价值体系根节点' });
+    const rootG = svgEl('g', { role: 'button', tabindex: '0', 'aria-label': '跨境经营业务全景根节点' });
     rootG.appendChild(svgEl('rect', { x: rX, y: rY, width: rW, height: rH, rx: 12, fill: '#0D253D' }));
-    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 30, fill: '#BEFFDB', 'font-size': 10.8, 'font-weight': 600 }, 'L1 宏观 · 价值总图'));
-    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 56, fill: '#FFFFFF', 'font-size': 14.5, 'font-weight': 600 }, 'Sage 经营价值体系'));
-    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 80, fill: '#D2E4FF', 'font-size': 11 }, '3 主链 / 13 价值流 / 20 场景'));
-    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 100, fill: '#D2E4FF', 'font-size': 11 }, '52 细分 / 117 标准工作'));
+    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 30, fill: '#BEFFDB', 'font-size': 10.8, 'font-weight': 600 }, 'P04 · 业务全景'));
+    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 56, fill: '#FFFFFF', 'font-size': 14.5, 'font-weight': 600 }, '跨境经营业务全景'));
+    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 80, fill: '#D2E4FF', 'font-size': 11 }, '3 主线 / 13 价值流 / 20 场景'));
+    rootG.appendChild(svgEl('text', { x: rX + 14, y: rY + 100, fill: '#D2E4FF', 'font-size': 11 }, '52 卖家细分 / 117 标准工作'));
     bindLineage(rootG, root.id || 'D-01', appApi);
 
     let activeId = streams[0].id;
@@ -165,17 +175,17 @@
       const wfIds = list(s.store_workflow_ids), capIds = list(s.capability_ids), seatIds = list(s.lead_seat_ids);
       const scIds = list(s.scenario_ids), sCats = list(s.seller_categories);
       inspector.appendChild(h('div', { className: 'stack-item-head' }, [
-        h('span', { className: isCvs ? 'pill pill-neutral' : 'pill pill-info', text: s.family || (isCvs ? 'CVS 公共流' : 'BVS 业务主链') }),
-        h('span', { className: wfIds.length ? 'pill pill-green' : 'pill pill-neutral', text: wfIds.length ? (wfIds.length + ' 条 Store 流') : '未绑 Store' }),
+        h('span', { className: isCvs ? 'pill pill-neutral' : 'pill pill-info', text: s.family || (isCvs ? '公共支撑流 (CVS)' : '核心业务流 (BVS)') }),
+        h('span', { className: wfIds.length ? 'pill pill-green' : 'pill pill-neutral', text: wfIds.length ? (wfIds.length + ' 条商城工作流') : '暂未关联商城' }),
       ]));
       inspector.appendChild(h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;' }, [
         h('h4', { style: 'margin:0;font-size:16px;font-weight:600;color:#0D253D;', text: s.id + ' · ' + (s.name || '') }),
-        lChip(s.id, '查血缘', 'chip-btn mono', appApi),
+        lChip(s.id, '查看关联', 'chip-btn mono', appApi),
       ]));
       inspector.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;' }, [
-        ['细分', s.segment_count != null ? s.segment_count : '—'],
+        ['卖家细分', s.segment_count != null ? s.segment_count : '—'],
         ['标准工作', s.task_count != null ? s.task_count : '—'],
-        ['卖家类目', (sCats.length || cats.length || 10) + '/' + (cats.length || 10)],
+        ['适用类目', (sCats.length || cats.length || 10) + '/' + (cats.length || 10)],
       ].map(function (p) {
         return slot('#FFFFFF', '8px 10px', [
           h('div', { style: 'font-size:11px;color:#5B718B;font-weight:600;', text: p[0] }),
@@ -183,32 +193,32 @@
         ]);
       })));
       if (s.gate) inspector.appendChild(slot('#FFFFFF', '9px 11px', [
-        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:2px;', text: '门禁判据' }),
+        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:2px;', text: '验收把关标准' }),
         h('div', { style: 'font-size:12px;color:#0D253D;', text: s.gate }),
       ]));
       inspector.appendChild(h('div', null, [
-        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '绑定主责席位（' + (s.lead || seatIds.length + ' 席') + '）' }),
+        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '主责数字专家（' + (s.lead || seatIds.length + ' 位') + '）' }),
         h('div', { className: 'chip-group' }, seatIds.length ? seatIds.map(function (sid) {
           const ex = maps.expById[sid];
           return lChip(sid, ex ? (sid + ' ' + ex.alias) : sid, 'chip-btn', appApi);
         }) : [h('span', { className: 'muted-note', text: '未标注' })]),
       ]));
       inspector.appendChild(h('div', null, [
-        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '关联核心场景（' + scIds.length + '）' }),
+        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '覆盖的实战场景（' + scIds.length + '）' }),
         h('div', { className: 'stack-list', style: 'gap:4px;' }, scIds.length ? scIds.map(function (scId) {
           const sc = scnById[scId];
           return slot('#FFFFFF', '5px 9px', [h('strong', { className: 'mono', style: 'font-size:11.5px;', text: scId }), sc && sc.name ? document.createTextNode(' · ' + sc.name) : null], 'font-size:12px;');
-        }) : [h('span', { className: 'muted-note', text: '横贯全部核心场景（公共能力域）' })]),
+        }) : [h('span', { className: 'muted-note', text: '服务全部实战场景（公共支撑能力）' })]),
       ]));
       if (wfIds.length) inspector.appendChild(h('div', null, [
-        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '代表 Store 工作流' }),
+        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '关联的商城工作流' }),
         h('div', { className: 'chip-group' }, wfIds.map(function (wid) {
           const wf = maps.wfById[wid];
           return lChip(wid, wf ? (wid + ' ' + (wf.zh_name || wf.slug || '')) : wid, 'pill pill-green', appApi);
         })),
       ]));
       inspector.appendChild(h('div', null, [
-        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '关联能力胶囊（' + capIds.length + '，点击查血缘）' }),
+        h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '关联能力清单（' + capIds.length + ' 项，点击查看关联）' }),
         h('div', { className: 'chip-group' }, capIds.slice(0, 18).map(function (cid) {
           const cObj = maps.capById[cid];
           return lChip(cid, cid, cObj && cObj.priority === 'P0' ? 'pill pill-info mono' : 'chip-btn mono', appApi);
@@ -272,7 +282,7 @@
     mindCard.appendChild(layout);
     if (cats.length) {
       mindCard.appendChild(slot('#F6F9FC', '11px 14px', [
-        h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:7px;', text: '10 类卖家目录覆盖（' + cats.length + ' 类）' }),
+        h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:7px;', text: '覆盖的 10 类跨境卖家类目（' + cats.length + ' 类）' }),
         h('div', { className: 'chip-group' }, cats.map(function (c) {
           return h('span', { className: 'pill pill-neutral', text: typeof c === 'string' ? c : [c.id, c.name || c.title || c.label].filter(Boolean).join(' ') });
         })),
@@ -281,14 +291,17 @@
     hostEl.appendChild(mindCard);
     applyActive(activeId);
 
-    // 副块 ②：D-85 首链闭环拆解卡片
+    // 副块 ②：首条落地业务链拆解卡片 (D-85)
     const d85Card = h('div', { className: 'float-card section-card' });
     d85Card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: 'D-85 首链闭环拆解 · 必选 3 + 辅助 3 + 2 工具 + 5 v2 扩展' }),
-        h('p', { className: 'card-desc', text: d85.title || '显式拆分目标可运行态与生产库真实态（未过三权五门前维持 preparing）。' }),
+        h('h3', { className: 'card-title', text: '首条落地业务链拆解：客户评论洞察 → Shopify 商品页改版' }),
+        h('p', { className: 'card-desc', text: '3 条必选核心流 + 3 条辅助流 + 2 个工具服务 + 5 项扩展锁，当前全部维持筹备态，需过三人分权审核后上线。' }),
       ]),
-      h('span', { className: 'pill pill-warn', text: '36 例合成夹具 · 与 pilot-seat-tasks 20 题物理独立' }),
+      h('div', { className: 'chip-group' }, [
+        lChip('D-85', 'D-85', 'pill pill-info mono', appApi),
+        h('span', { className: 'pill pill-warn', text: '36 例独立测试样例 · 不与评测题混用' }),
+      ]),
     ]));
     if (d85.fixture_rule) d85Card.appendChild(slot('#FFF3D6', '10px 14px', [h('span', { style: 'color:#663C00;font-size:12.5px;', text: d85.fixture_rule })], 'margin-bottom:12px;'));
 
@@ -309,34 +322,38 @@
 
     d85Card.appendChild(h('div', { className: 'dual-grid', style: 'margin-bottom:12px;' }, [
       h('div', { className: 'inner-slot' }, [
-        h('div', { style: 'font-size:12px;font-weight:700;color:#003824;margin-bottom:8px;', text: '必选 required（' + req.length + ' · CB-FC-001..003）' }),
-        h('div', { className: 'stack-list' }, req.map(function (b) { return bCard(b, 'required', 'pill pill-green'); })),
+        h('div', { style: 'font-size:12px;font-weight:700;color:#003824;margin-bottom:8px;', text: '必选核心流（' + req.length + ' 条 · CB-FC-001..003）' }),
+        h('div', { className: 'stack-list' }, req.map(function (b) { return bCard(b, '必选', 'pill pill-green'); })),
       ]),
       h('div', { className: 'inner-slot' }, [
-        h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: '辅助 supporting（' + sup.length + ' · CB-FC-004..006）' }),
-        h('div', { className: 'stack-list' }, sup.map(function (b) { return bCard(b, 'supporting', 'pill pill-info'); })),
+        h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: '可选辅助流（' + sup.length + ' 条 · CB-FC-004..006）' }),
+        h('div', { className: 'stack-list' }, sup.map(function (b) { return bCard(b, '辅助', 'pill pill-info'); })),
       ]),
     ]));
     d85Card.appendChild(h('div', { className: 'inner-slot', style: 'margin-bottom:12px;' }, [
-      h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: '工具服务 tool_service（' + tools.length + ' · CB-FC-007 runnable / CB-FC-008 planned CSV 回落）' }),
+      h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: '配套工具服务（' + tools.length + ' 项 · CB-FC-007 可运行 / CB-FC-008 规划中，暂用 CSV 导出替代）' }),
       h('div', { className: 'dual-grid', style: 'margin-bottom:0;' }, tools.map(function (b) {
         const s = JSON.stringify(b).toLowerCase();
         const isRun = s.indexOf('runnable') >= 0 && s.indexOf('not_registered') < 0;
-        return bCard(b, isRun ? 'runnable' : 'planned · CSV 回落', isRun ? 'pill pill-green' : 'pill pill-warn');
+        return bCard(b, isRun ? '可运行' : '规划中 · CSV 替代', isRun ? 'pill pill-green' : 'pill pill-warn');
       })),
     ]));
     d85Card.appendChild(h('div', { className: 'inner-slot' }, [
-      h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: 'v2 扩展资产锁表（' + v2.length + ' · CB-V2-001..005）' }),
+      h('div', { style: 'font-size:12px;font-weight:700;color:#0D253D;margin-bottom:8px;', text: '第二阶段扩展锁（' + v2.length + ' 项 · CB-V2-001..005）' }),
       h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;' }, v2.map(function (b) {
         return bCard(b, bindingInfo(b).type || 'v2', 'pill pill-neutral');
       })),
     ]));
     hostEl.appendChild(d85Card);
+    } catch (err) {
+      renderErrorCard(hostEl, '跨境经营业务全景渲染受阻', err);
+    }
   }
 
   function renderP05(hostEl, pmData, appApi) {
     if (!hostEl) return;
     clear(hostEl);
+    try {
     const data = pmData || {}, p05 = data.p05_matrix || {};
     const streamIds = Array.isArray(p05.stream_ids) ? p05.stream_ids : [];
     const domainIds = Array.isArray(p05.domain_ids) ? p05.domain_ids : [];
@@ -345,23 +362,23 @@
     const formation = p05.formation_53 || {}, coldMap = p05.cold_packs_to_buckets || {};
     const maps = buildMaps(data);
 
-    // 主图 ②：13 × 10 能力热力矩阵
+    // 主图 ②：13 条业务价值流 × 10 大能力域覆盖热力表
     const matCard = h('div', { className: 'float-card section-card' });
-    const filterBar = h('div', { className: 'chip-group', role: 'group', 'aria-label': '能力矩阵筛选' });
+    const filterBar = h('div', { className: 'chip-group', role: 'group', 'aria-label': '能力覆盖筛选' });
     const matHost = h('div', { style: 'overflow-x:auto;padding:4px 0;' });
     const detailSlot = slot('#F3EEFF', '13px 15px', [], 'margin-top:12px;');
     const totalBadge = h('span', { className: 'pill pill-info tabular-nums', text: '全部 108 项能力' });
 
     matCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '13 价值流 × D01–D10 能力热力矩阵' }),
-        h('p', { className: 'card-desc', text: '纯色阶表达主归属密度（0 / 1 / 2-3 / 4+），绿点表示含 Store MVP 已解锁能力；点击单元格查看精确清单。' }),
+        h('h3', { className: 'card-title', text: '13 条业务价值流 × 10 大能力域覆盖热力表' }),
+        h('p', { className: 'card-desc', text: '颜色深浅代表规划能力数量，绿点表示已纳入首发商城工作流，点击任意格子查看详细能力清单。' }),
       ]),
       totalBadge,
     ]));
     matCard.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;' }, [
       filterBar,
-      h('div', { className: 'sankey-legend' }, [['#F6F9FC', '0'], ['#EAF1FF', '1'], ['#D2E4FF', '2-3'], ['#533AFD', '4+'], ['#BEFFDB', 'MVP 命中']].map(function (sw) {
+      h('div', { className: 'sankey-legend' }, [['#F6F9FC', '0 项'], ['#EAF1FF', '1 项'], ['#D2E4FF', '2-3 项'], ['#533AFD', '4+ 项'], ['#BEFFDB', '已纳入首发']].map(function (sw) {
         return h('span', { className: 'legend-item' }, [h('span', { className: 'legend-swatch', style: 'background:' + sw[0] }), sw[1]]);
       })),
     ]));
@@ -384,7 +401,7 @@
 
     function renderDetail(key) {
       clear(detailSlot);
-      if (!key || !cellMap[key]) { detailSlot.appendChild(h('p', { className: 'muted-note', text: '点击任意非空单元格查看精确能力清单与血缘。' })); return; }
+      if (!key || !cellMap[key]) { detailSlot.appendChild(h('p', { className: 'muted-note', text: '点击任意有数字的格子，查看详细能力清单与上下游关联。' })); return; }
       const c = cellMap[key], shown = cellCaps(c), refOnly = list(c.capability_ids).filter(function (x) { return shown.indexOf(x) < 0; });
       const mvpSet = {};
       list(c.store_mvp_ids).forEach(function (x) { mvpSet[x] = true; });
@@ -392,13 +409,13 @@
         h('strong', { style: 'color:#0D253D;', text: c.stream_id + ' × ' + c.domain_id + ' · 匹配 ' + shown.length + ' 项' }),
         h('div', { className: 'chip-group' }, [lChip(c.stream_id, c.stream_id, 'chip-btn mono', appApi), h('span', { className: 'pill pill-neutral tabular-nums', text: 'P0 ' + (c.p0_count || 0) + ' / P1 ' + (c.p1_count || 0) + ' / P2 ' + (c.p2_count || 0) })]),
       ]));
-      if (!shown.length) detailSlot.appendChild(h('p', { className: 'muted-note', text: '当前筛选下该单元格无主归属能力；切换「全部 (108)」查看交叉引用。' }));
+      if (!shown.length) detailSlot.appendChild(h('p', { className: 'muted-note', text: '当前筛选下此格子暂无主归属能力；可切回「全部 (108)」查看交叉引用。' }));
       else detailSlot.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;' }, shown.map(function (cid) {
         const obj = maps.capById[cid] || { id: cid }, wfs = list(obj.store_workflows), decs = list(obj.decision_refs);
         return slot('#FFFFFF', '9px 11px', [
-          h('div', { className: 'stack-item-head' }, [lChip(cid, cid, 'chip-btn mono', appApi), h('div', { className: 'chip-group' }, [mvpSet[cid] ? h('span', { className: 'pill pill-green', text: 'MVP' }) : null, obj.priority ? h('span', { className: obj.priority === 'P0' ? 'pill pill-info' : 'pill pill-neutral', text: obj.priority }) : null])]),
-          h('div', { style: 'font-size:12.5px;font-weight:600;color:#0D253D;', text: obj.name || '原子能力' }),
-          obj.audit_evidence_status ? h('span', { className: 'muted-note', text: '证据态：' + obj.audit_evidence_status }) : null,
+          h('div', { className: 'stack-item-head' }, [lChip(cid, cid, 'chip-btn mono', appApi), h('div', { className: 'chip-group' }, [mvpSet[cid] ? h('span', { className: 'pill pill-green', text: '首发' }) : null, obj.priority ? h('span', { className: obj.priority === 'P0' ? 'pill pill-info' : 'pill pill-neutral', text: obj.priority }) : null])]),
+          h('div', { style: 'font-size:12.5px;font-weight:600;color:#0D253D;', text: obj.name || '能力项' }),
+          obj.audit_evidence_status ? h('span', { className: 'muted-note', text: '验证状态：' + obj.audit_evidence_status }) : null,
           (wfs.length || decs.length) ? h('div', { className: 'chip-group' }, wfs.map(function (w) { return lChip(w, w, 'pill pill-green mono', appApi); }).concat(decs.slice(0, 3).map(function (d) { return lChip(d, d, 'chip-btn mono', appApi); }))) : null,
         ], 'display:flex;flex-direction:column;gap:4px;');
       })));
@@ -409,7 +426,7 @@
       clear(matHost);
       const hitSet = {};
       const grid = h('div', { style: 'display:grid;grid-template-columns:84px repeat(' + domainIds.length + ',minmax(56px,1fr)) 52px;gap:4px;min-width:720px;' });
-      grid.appendChild(h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;padding:6px 4px;', text: '流 \\ 域' }));
+      grid.appendChild(h('div', { style: 'font-size:11px;font-weight:700;color:#5B718B;padding:6px 4px;', text: '业务流 \\ 域' }));
       domainIds.forEach(function (d) { grid.appendChild(h('div', { className: 'mono', style: 'text-align:center;font-size:11.5px;font-weight:700;background:#F6F9FC;border:none;border-radius:6px;padding:6px 2px;', text: d })); });
       grid.appendChild(h('div', { style: 'text-align:center;font-size:11px;font-weight:700;color:#5B718B;padding:6px 2px;', text: '小计' }));
       let firstHit = '', firstMvp = '';
@@ -439,12 +456,12 @@
       });
       matHost.appendChild(grid);
       const cnt = Object.keys(hitSet).length;
-      totalBadge.textContent = ({ all: '全部 ' + cnt + ' / ' + (catalog.length || 108), mvp: 'MVP 命中 ' + cnt + ' 项', p0: 'P0 命中 ' + cnt + ' 项', p12: 'P1/P2 命中 ' + cnt + ' 项' })[mode] || String(cnt);
+      totalBadge.textContent = ({ all: '全部 ' + cnt + ' / ' + (catalog.length || 108), mvp: '已纳入首发 ' + cnt + ' 项', p0: 'P0 核心 ' + cnt + ' 项', p12: 'P1/P2 进阶 ' + cnt + ' 项' })[mode] || String(cnt);
       if (!selectedKey || !cellMap[selectedKey]) selectedKey = firstMvp || firstHit;
       renderDetail(selectedKey);
     }
 
-    [['all', '全部 (108)'], ['mvp', 'Store 已解锁 MVP'], ['p0', 'P0 (69)'], ['p12', 'P1/P2 (39)']].forEach(function (pair, i) {
+    [['all', '全部 (108)'], ['mvp', '已纳入首发商城'], ['p0', 'P0 核心 (69)'], ['p12', 'P1/P2 进阶 (39)']].forEach(function (pair, i) {
       const btn = h('button', { type: 'button', className: 'chip-btn' + (i === 0 ? ' is-active' : ''), text: pair[1] });
       btn.addEventListener('click', function () {
         mode = pair[0]; selectedKey = '';
@@ -455,21 +472,21 @@
     });
     renderGrid();
 
-    // 主图 ③：3 MGT + 50 AGT 8 域编队方阵图
+    // 主图 ③：53 位数字员工专家编队（3 位管理决策席 + 50 位专业执行席）
     const formCard = h('div', { className: 'float-card section-card' });
     const searchInput = h('input', {
-      type: 'search', placeholder: '搜索席位号 / 别名 / 职能（如 AGT-006、听澜、财务）', 'aria-label': '搜索 53 席编队',
+      type: 'search', placeholder: '搜索专家编号 / 中文花名 / 擅长职能（如 AGT-006、听澜、财务）', 'aria-label': '搜索 53 位数字专家',
       style: 'flex:1 1 260px;border:none;border-radius:8px;background:#F6F9FC;color:#0D253D;font-family:inherit;font-size:13px;padding:9px 12px;',
     });
     formCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '53 席专家编队方阵 · 3 MGT + 50 AGT（8 域）' }),
-        h('p', { className: 'card-desc', text: '点击任意席位直达实时血缘抽屉。' }),
+        h('h3', { className: 'card-title', text: '53 位数字员工专家编队（3 位管理决策席 + 50 位专业执行席）' }),
+        h('p', { className: 'card-desc', text: '按 8 大专业领域分组；点击任意专家卡片即可查看其主责业务流与上下游关联。' }),
       ]),
-      h('span', { className: 'pill pill-danger', text: formation.redline_ban || 'R01：永久禁止新增第 54 席' }),
+      h('span', { className: 'pill pill-danger', text: 'R01 红线：永久锁定 53 席、禁止随意新增第 54 席' }),
     ]));
     formCard.appendChild(h('div', { style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;' }, [
-      searchInput, h('span', { className: 'pill pill-neutral tabular-nums', text: 'MGT ' + (formation.mgt_count || 3) + ' + AGT ' + (formation.agt_count || 50) + ' = ' + (formation.total || 53) }),
+      searchInput, h('span', { className: 'pill pill-neutral tabular-nums', text: '管理决策 ' + (formation.mgt_count || 3) + ' 席 + 专业执行 ' + (formation.agt_count || 50) + ' 席 = ' + (formation.total || 53) + ' 席' }),
     ]));
     const groupsHost = h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;' });
     const groups = Array.isArray(formation.groups) ? formation.groups : [];
@@ -497,19 +514,19 @@
           })),
         ]));
       });
-      if (!shown) groupsHost.appendChild(h('p', { className: 'muted-note', text: '无匹配席位。' }));
+      if (!shown) groupsHost.appendChild(h('p', { className: 'muted-note', text: '无匹配专家席位。' }));
     }
     searchInput.addEventListener('input', function () { renderGroups(searchInput.value); });
     renderGroups(''); formCard.appendChild(groupsHost); hostEl.appendChild(formCard);
 
-    // 主图 ④：[5,5,6] 冷启动行业包 → AccessPlan 中文五桶原生贝塞尔 SVG 连线图
+    // 主图 ④：三套冷启动行业包 → 客户端五类资源挂载映射
     const coldCard = h('div', { className: 'float-card section-card' });
     coldCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '[5, 5, 6] 冷启动行业包 → AccessPlan 中文五桶连线图' }),
-        h('p', { className: 'card-desc', text: '悬停或点击左侧行业包高亮至右侧五桶的贝塞尔连线；自动化桶 Wave 1–3 恒锁定关闭。' }),
+        h('h3', { className: 'card-title', text: '三套冷启动行业包 → 客户端五类资源挂载映射' }),
+        h('p', { className: 'card-desc', text: '悬停或点击左侧行业包，即可看清它往客户端哪些分区装入能力；自动化区当前阶段默认关闭保护。' }),
       ]),
-      h('span', { className: 'pill pill-danger', text: '自动化桶恒锁关 (enabled: false)' }),
+      h('span', { className: 'pill pill-danger', text: '自动化区默认关闭保护 (enabled: false)' }),
     ]));
     const buckets = Array.isArray(coldMap.buckets) && coldMap.buckets.length ? coldMap.buckets : [
       { id: '工作流', locked: false }, { id: '专家', locked: false }, { id: '知识中心', locked: false }, { id: '扩展', locked: false }, { id: '自动化', locked: true },
@@ -519,7 +536,7 @@
     const coldInspector = slot('#F3EEFF', '13px 15px', [], 'margin-top:12px;');
 
     if (packs.length) {
-      const cSvg = svgEl('svg', { viewBox: '0 0 860 306', role: 'img', 'aria-label': '冷启动行业包到 AccessPlan 五桶连线图' });
+      const cSvg = svgEl('svg', { viewBox: '0 0 860 306', role: 'img', 'aria-label': '三套冷启动行业包到客户端五类资源分区挂载映射图' });
       const pX = 24, pW = 290, pH = 72, bX = 560, bW = 276, bH = 44;
       const bPos = {}, bNodes = {}, cEdges = [], pNodes = [];
       const mapped = function (pk) {
@@ -533,7 +550,7 @@
         bPos[bk.id] = by + bH / 2;
         const r = svgEl('rect', { x: bX, y: by, width: bW, height: bH, rx: 9, fill: locked ? '#FFE4E6' : '#EAF1FF' });
         cSvg.appendChild(r);
-        cSvg.appendChild(svgEl('text', { x: bX + 14, y: by + 19, fill: locked ? '#881337' : '#0D253D', 'font-size': 12.2, 'font-weight': 600 }, bk.id + (locked ? ' [锁关]' : '')));
+        cSvg.appendChild(svgEl('text', { x: bX + 14, y: by + 19, fill: locked ? '#881337' : '#0D253D', 'font-size': 12.2, 'font-weight': 600 }, bk.id + (locked ? ' [默认关闭]' : '')));
         cSvg.appendChild(svgEl('text', { x: bX + 14, y: by + 35, fill: locked ? '#881337' : '#5B718B', 'font-size': 10 }, trunc(bk.note || (Array.isArray(bk.asset_kinds) ? bk.asset_kinds.join(' / ') : ''), 32)));
         bNodes[bk.id] = { rect: r, locked: locked };
       });
@@ -552,8 +569,8 @@
           lChip(pk.bundle_id, pk.bundle_id, 'chip-btn mono', appApi),
         ]));
         coldInspector.appendChild(h('div', { style: 'display:flex;flex-direction:column;gap:7px;' }, [
-          h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-green', text: '必选 ' + reqS.length + ' 席' })].concat(reqS.map(function (id) { return lChip(id, id, 'chip-btn mono', appApi); }))),
-          optS.length ? h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-info', text: '可选 ' + optS.length + ' 席' })].concat(optS.map(function (id) { return lChip(id, id, 'chip-btn mono', appApi); }))) : null,
+          h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-green', text: '必选专家 ' + reqS.length + ' 席' })].concat(reqS.map(function (id) { return lChip(id, id, 'chip-btn mono', appApi); }))),
+          optS.length ? h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-info', text: '可选专家 ' + optS.length + ' 席' })].concat(optS.map(function (id) { return lChip(id, id, 'chip-btn mono', appApi); }))) : null,
           ovS.length ? h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-neutral', text: '只读监督 ' + ovS.length + ' 席' })].concat(ovS.map(function (id) { return lChip(id, id, 'chip-btn mono', appApi); }))) : null,
         ]));
       };
@@ -569,7 +586,7 @@
         g.appendChild(rect);
         g.appendChild(svgEl('text', { x: pX + 14, y: py + 23, fill: '#BEFFDB', 'font-size': 10.4, 'font-weight': 600 }, pk.bundle_id + ' · 必选 ' + (pk.required_count || list(pk.required_seat_ids).length) + ' 席'));
         g.appendChild(svgEl('text', { x: pX + 14, y: py + 43, fill: '#FFFFFF', 'font-size': 12, 'font-weight': 600 }, trunc(pk.name || pk.bundle_id, 22)));
-        g.appendChild(svgEl('text', { x: pX + 14, y: py + 60, fill: '#D2E4FF', 'font-size': 10 }, trunc(pk.flows || 'AccessPlan 五桶挂载', 30)));
+        g.appendChild(svgEl('text', { x: pX + 14, y: py + 60, fill: '#D2E4FF', 'font-size': 10 }, trunc(pk.flows || '客户端五类资源分区挂载', 30)));
         g.addEventListener('mouseenter', function () { updateCold(pk.bundle_id); });
         g.addEventListener('mouseleave', function () { updateCold(lockedPid); });
         g.addEventListener('click', function () { lockedPid = pk.bundle_id; updateCold(lockedPid); });
@@ -580,6 +597,10 @@
       updateCold(lockedPid);
     }
     coldCard.appendChild(coldSvgHost); coldCard.appendChild(coldInspector); hostEl.appendChild(coldCard);
+    if (global.SoulPmCatalogViews) global.SoulPmCatalogViews.renderP05Scenarios(hostEl, data, appApi);
+    } catch (err) {
+      renderErrorCard(hostEl, '能力覆盖与专家编队渲染受阻', err);
+    }
   }
 
   global.SoulPmMacroViews = { renderP04: renderP04, renderP05: renderP05 };

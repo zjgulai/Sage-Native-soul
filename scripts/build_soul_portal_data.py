@@ -66,12 +66,16 @@ def main() -> int:
         p06 = shards["pm-studio.json"]["p06_onboarding"]["l0_wave_bars"]
         rd_s = shards["rd-workbench.json"]["p11_trace_hub"]
         cat_s = shards["catalog-index.json"]
+        pano_s = shards["panorama.json"]
+        pm_s = shards["pm-studio.json"]
+        p09_g = shards["architecture.json"]["p09_governance"]
         if args.as_json:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
             print(f"PASS build_soul_portal_data --self-test · pin={EXPECTED_PIN_SHA256[:16]}... · counts={report['entity_counts']}")
             print(f"     denominators={[d['total'] for d in p07]} · dev10={len(p09['nodes'])}/{len(p09['edges'])}/acyclic={p09['acyclic']} · l0={[b['total'] for b in p06['batches']]} · k0k8={k0k8}")
             print(f"     p11=anchors:{rd_s['four_col_lineage']['stats']['files']}/{rd_s['four_col_lineage']['stats']['symbols']},errs:{rd_s['error_treemap']['total_http_codes']}+{rd_s['error_treemap']['total_outcome_codes']},mcp:{rd_s['mcp_inspector']['total_tools']} · p13={cat_s['p13_galaxy']['total_items']} · p15={cat_s['p15_reader_tree']['total_docs']}+{cat_s['p15_reader_tree']['total_contracts']}")
+            print(f"     wave_p2=loop:{len(pano_s['operating_loop'])},mods:{len(pano_s['p02_house']['desktop_modules'])},svcs:{len(pano_s['p02_house']['platform_services'])},wps:{len(pm_s['p06_onboarding']['initial_work_packages'])},scn:{len(pm_s['p05_matrix']['acceptance_scenarios_52'])},seg:{len(pm_s['p05_matrix']['seller_segments_52'])},plans:{len(pm_s['p06_onboarding']['commercial_catalog']['plans'])}+{len(pm_s['p06_onboarding']['commercial_catalog']['credit_packs'])},gov:{len(p09_g['ud_items'])}/{len(p09_g['gap_items'])}/{len(p09_g['wave2_deferred'])},glossary:{cat_s['plain_glossary_count']}")
             print(f"     drafts_leaked={report['drafts_leaked']} · scan_hits={report['scan_total_hits']} · scan_warnings={report['scan_warnings']} · fts={report['fts_hits']}")
             print(f"     sizes_bytes={sizes}")
         return 0

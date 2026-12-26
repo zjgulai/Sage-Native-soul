@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 知识与契约库 L3：P15 39+44 三栏安全 DOM 原文 / Schema 2020-12 与双向血缘精读台 */
+/* Sage Native AgenticOS 知识与契约库 L3：P15 83 份权威文档与跨端协议三栏精读台（安全 DOM 原文 / Schema / 双向关联） */
 (function (global) {
   'use strict';
 
@@ -382,9 +382,9 @@
     const treeCount = h('div', { className: 'muted-note tabular-nums', style: 'font-size:11.5px;margin-bottom:8px;', text: '共 ' + totalFiles + ' 份文件' });
     const treeHost = h('div', { style: 'display:flex;flex-direction:column;gap:8px;' });
 
-    const leftPane = h('aside', { className: 'float-card sv-p15-side', 'aria-label': '四层宪法文件目录树' }, [
+    const leftPane = h('aside', { className: 'float-card sv-p15-side', 'aria-label': '四层权威文件目录树' }, [
       h('div', { className: 'stack-item-head', style: 'margin-bottom:8px;' }, [
-        h('strong', { style: 'font-size:14.5px;color:#0D253D;', text: '四层宪法目录树' }),
+        h('strong', { style: 'font-size:14.5px;color:#0D253D;', text: '四层权威文件目录树' }),
         h('span', { className: 'pill pill-info tabular-nums', text: totalDocs + '+' + totalContracts + '=' + totalFiles }),
       ]),
       h('div', { className: 'inner-slot', style: 'padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;' }, [
@@ -395,18 +395,22 @@
     ]);
 
     probeBtn.addEventListener('click', async function () {
-      probeOut.hidden = false; probeOut.style.color = '#3B526B'; probeOut.textContent = '正在探测 Fail-Closed 路径守卫…';
-      if (!client || typeof client.getDocument !== 'function') { probeOut.textContent = '客户端未就绪，无法实测。'; return; }
-      const res = await client.getDocument(PATH_GUARD_PROBE);
-      if (res && res.status === 403) { probeOut.style.color = '#003824'; probeOut.textContent = 'HTTP 403 已拦截（PASS）· ' + (res.error || 'Fail-Closed 白名单生效'); }
-      else if (res && res.offline) { probeOut.style.color = '#663C00'; probeOut.textContent = '当前为 file: 离线模式，启动本地服务或部署站点后可实测 403 守卫。'; }
-      else if (res && res.ok) { probeOut.style.color = '#881337'; probeOut.textContent = '警告：探测路径未返回 403。'; }
-      else { probeOut.style.color = '#663C00'; probeOut.textContent = '返回状态：' + String((res && (res.status || res.error)) || '未知'); }
+      probeOut.hidden = false; probeOut.style.color = '#3B526B'; probeOut.textContent = '正在探测越权路径拦截守卫…';
+      if (!client || typeof client.getDocument !== 'function') { probeOut.textContent = '读取通道未就绪，无法实测。'; return; }
+      try {
+        const res = await client.getDocument(PATH_GUARD_PROBE);
+        if (res && res.status === 403) { probeOut.style.color = '#003824'; probeOut.textContent = 'HTTP 403 已拦截（PASS）· ' + (res.error || '白名单路径守卫生效'); }
+        else if (res && res.offline) { probeOut.style.color = '#663C00'; probeOut.textContent = '当前为 file: 离线模式，启动本地服务或部署站点后可实测 403 守卫。'; }
+        else if (res && res.ok) { probeOut.style.color = '#881337'; probeOut.textContent = '警告：探测路径未返回 403。'; }
+        else { probeOut.style.color = '#663C00'; probeOut.textContent = '返回状态：' + String((res && (res.status || res.error)) || '未知'); }
+      } catch (err) {
+        probeOut.style.color = '#881337'; probeOut.textContent = '探测请求异常：' + String((err && err.message) || err);
+      }
     });
 
-    const docTitleEl = h('h3', { className: 'card-title', text: '正在加载 CONSTITUTION.md…' });
+    const docTitleEl = h('h3', { className: 'card-title', text: '权威文档与协议精读台' });
     const docPathEl = h('div', { className: 'mono muted-note', style: 'font-size:12px;word-break:break-all;margin-top:3px;' });
-    const docSourcePill = h('span', { className: 'pill pill-neutral', text: '加载中' });
+    const docSourcePill = h('span', { className: 'pill pill-neutral', text: '待同步原文' });
     const prdLink = h('a', { className: 'btn-primary', href: resolveHref(PRD_BLUEPRINT_REL, ''), target: '_blank', rel: 'noopener noreferrer', text: '打开离线 PRD 蓝图 ↗' });
     const rawLink = h('a', { className: 'btn-secondary', href: resolveHref('', 'CONSTITUTION.md'), target: '_blank', rel: 'noopener noreferrer', text: '直开源文件' });
     const docMetaStrip = h('div', { className: 'chip-group', style: 'margin:10px 0 14px;' });
@@ -419,12 +423,21 @@
       docMetaStrip, docStage,
     ]);
 
-    const lineageBadge = h('span', { className: 'pill pill-info', text: '7 维血缘' });
+    const lineageBadge = h('span', { className: 'pill pill-info', text: '7 维关联' });
     const lineageBody = h('div', { style: 'display:flex;flex-direction:column;gap:10px;margin-top:10px;' });
-    const rightPane = h('aside', { className: 'float-card sv-p15-side', 'aria-label': '实时双向血缘检查器' }, [
-      h('div', { className: 'stack-item-head' }, [h('strong', { style: 'font-size:14.5px;color:#0D253D;', text: '实时双向血缘检查器' }), lineageBadge]),
+    const rightPane = h('aside', { className: 'float-card sv-p15-side', 'aria-label': '上下游关联检查器' }, [
+      h('div', { className: 'stack-item-head' }, [h('strong', { style: 'font-size:14.5px;color:#0D253D;', text: '上下游关联检查器' }), lineageBadge]),
       lineageBody,
     ]);
+    hostEl.appendChild(h('div', { className: 'float-card section-card', style: 'margin-bottom:16px;' }, [
+      h('div', { className: 'card-head', style: 'margin-bottom:0;' }, [
+        h('div', null, [
+          h('h3', { className: 'card-title', text: '83 份权威文档与跨端协议三栏精读台（左选目录 · 中读原文 · 右看上下游关联）' }),
+          h('p', { className: 'card-desc', text: '左侧按四层目录挑选文档或机器协议，中间安全排版精读原文与字段结构，右侧实时联动上下游决策与代码关联。' }),
+        ]),
+        h('span', { className: 'pill pill-green tabular-nums', text: totalDocs + ' 文档 + ' + totalContracts + ' 协议 = ' + totalFiles + ' 份' }),
+      ]),
+    ]));
     hostEl.appendChild(h('div', { className: 'sv-p15-grid' }, [leftPane, centerPane, rightPane]));
 
     let currentPath = ''; let docSeq = 0;
@@ -465,7 +478,10 @@
             h('span', { className: 'mono', style: 'font-size:11.5px;word-break:break-all;', text: d.name || d.path.split('/').pop() }),
             h('span', { style: 'font-size:11px;color:#5B718B;', text: trunc(d.title || d.sub_group || '', 26) }),
           ]);
-          b.addEventListener('click', function () { openFile(d.path, d.lineage_id || d.path); });
+          b.addEventListener('click', function () {
+            openFile(d.path, d.lineage_id || d.path, '');
+            if (global.SoulDeeplinkTour && typeof global.SoulDeeplinkTour.syncP15DocHash === 'function') global.SoulDeeplinkTour.syncP15DocHash(d.path, '');
+          });
           listEl.appendChild(b);
         });
         treeHost.appendChild(h('div', null, [lBtn, listEl]));
@@ -474,13 +490,20 @@
     }
 
     async function loadLineageFor(repoPath, fallbackId) {
-      clear(lineageBody); lineageBadge.className = 'pill pill-info'; lineageBadge.textContent = '查询中';
-      lineageBody.appendChild(h('p', { className: 'muted-note', text: '正在检索 ' + repoPath.split('/').pop() + ' 的双向血缘…' }));
+      clear(lineageBody); lineageBadge.className = 'pill pill-info'; lineageBadge.textContent = '同步关联';
+      lineageBody.appendChild(h('p', { className: 'muted-note', text: '正在检索 ' + repoPath.split('/').pop() + ' 的上下游关联…' }));
       if (!client || typeof client.getLineage !== 'function') {
         clear(lineageBody); lineageBadge.className = 'pill pill-neutral'; lineageBadge.textContent = '未连接'; return;
       }
-      let res = await client.getLineage(repoPath);
-      if (!res && fallbackId && fallbackId !== repoPath) res = await client.getLineage(fallbackId);
+      let res = null;
+      try {
+        res = await client.getLineage(repoPath);
+        if (!res && fallbackId && fallbackId !== repoPath) res = await client.getLineage(fallbackId);
+      } catch (err) {
+        clear(lineageBody); lineageBadge.className = 'pill pill-warn'; lineageBadge.textContent = '关联获取失败';
+        lineageBody.appendChild(h('p', { className: 'muted-note', text: '上下游关联检索异常：' + String((err && err.message) || err) }));
+        return;
+      }
       clear(lineageBody);
       if (!res) {
         lineageBadge.className = 'pill pill-warn'; lineageBadge.textContent = '无直接条目';
@@ -525,7 +548,19 @@
       lineageBody.appendChild(openDrawerBtn);
     }
 
-    async function openFile(rawPath, entityId) {
+    function renderDocError(target, entityId, pillCls, pillText, msg) {
+      docSourcePill.className = pillCls;
+      docSourcePill.textContent = pillText;
+      clear(docStage);
+      const retryBtn = h('button', { type: 'button', className: 'btn-secondary', text: '重试读取' });
+      retryBtn.addEventListener('click', function () { openFile(target, entityId); });
+      docStage.appendChild(h('div', { className: 'inner-slot', style: 'background:#FFF3D6;color:#663C00;display:flex;flex-direction:column;gap:10px;align-items:flex-start;' }, [
+        h('p', { style: 'margin:0;font-size:13.5px;', text: msg }),
+        retryBtn,
+      ]));
+    }
+
+    async function openFile(rawPath, entityId, focusHint) {
       const target = resolveKnownPath(rawPath) || String(rawPath || '').trim().replace(/^\/+/, '');
       if (!target) return;
       currentPath = target; const seq = ++docSeq;
@@ -534,44 +569,53 @@
       const meta = fileByPath[target] || { path: target, name: target.split('/').pop(), title: target.split('/').pop(), kind: target.endsWith('.json') ? 'json' : 'md' };
       docTitleEl.textContent = meta.title || meta.name || target; docPathEl.textContent = target;
       rawLink.setAttribute('href', resolveHref(meta.portal_href || '', target));
-      docSourcePill.className = 'pill pill-info'; docSourcePill.textContent = '读取中…';
+      docSourcePill.className = 'pill pill-info'; docSourcePill.textContent = '同步原文';
       paintMetaStrip(lyId, meta, null);
-      clear(docStage); docStage.appendChild(h('p', { className: 'muted-note', text: '正在安全读取并渲染原文…' }));
+      clear(docStage); docStage.appendChild(h('p', { className: 'muted-note', text: '正在同步并排版原文，请稍候…' }));
       loadLineageFor(target, entityId || meta.lineage_id || target);
       if (!client || typeof client.getDocument !== 'function') {
-        clear(docStage); docSourcePill.className = 'pill pill-warn'; docSourcePill.textContent = '客户端不可用'; return;
-      }
-      const res = await client.getDocument(target);
-      if (seq !== docSeq) return;
-      clear(docStage);
-      if (!res || !res.ok) {
-        docSourcePill.className = res && res.status === 403 ? 'pill pill-danger' : 'pill pill-warn';
-        docSourcePill.textContent = res && res.offline ? 'Offline (file:)' : ('HTTP ' + ((res && res.status) || 'ERR'));
-        docStage.appendChild(h('div', { className: 'inner-slot', style: 'background:#FFF3D6;color:#663C00;' }, [
-          h('p', { style: 'margin:0;font-size:13.5px;', text: (res && res.error) || '当前为离线 file: 协议或静态快照暂不支持直读原文，请点击右上角「直开源文件」或启动 python3 scripts/serve_soul_portal.py。' }),
-        ]));
+        renderDocError(target, entityId, 'pill pill-warn', '读取通道未就绪', '当前页面未连接到文档读取服务，请点击下方重试或点击右上角「直开源文件」查看。');
         return;
       }
-      paintMetaStrip(lyId, meta, res);
-      const isLive = res.source === 'fullstack-live';
-      docSourcePill.className = isLive ? 'pill pill-green' : 'pill pill-info';
-      docSourcePill.textContent = isLive ? 'Full-Stack API Live' : 'Static Same-Origin fetch';
-      const ctx = { repoPath: target, hasFile: function (p) { return !!fileByPath[p]; }, openFile: function (p) { openFile(p, p); }, scrollAnchor: function () {} };
-      if (target.toLowerCase().endsWith('.json')) renderJsonSchemaSafe(docStage, String(res.content || ''), meta);
-      else renderMarkdownSafe(docStage, String(res.content || ''), res.frontmatter || meta.frontmatter, ctx);
+      try {
+        const res = await client.getDocument(target);
+        if (seq !== docSeq) return;
+        clear(docStage);
+        if (!res || !res.ok) {
+          const pillCls = res && res.status === 403 ? 'pill pill-danger' : 'pill pill-warn';
+          const pillTxt = res && res.offline ? '离线只读提示' : ('读取失败 · HTTP ' + ((res && res.status) || 'ERR'));
+          const errMsg = (res && res.error) || '当前环境未能直接读取原文（如离线 file: 打开或网络波动），请点击下方重试、点击右上角「直开源文件」，或启动本地服务 python3 scripts/serve_soul_portal.py。';
+          renderDocError(target, entityId, pillCls, pillTxt, errMsg);
+          return;
+        }
+        paintMetaStrip(lyId, meta, res);
+        const isLive = res.source === 'fullstack-live';
+        docSourcePill.className = isLive ? 'pill pill-green' : 'pill pill-info';
+        docSourcePill.textContent = isLive ? '全栈 API 实读' : '同源静态实读';
+        const ctx = { repoPath: target, hasFile: function (p) { return !!fileByPath[p]; }, openFile: function (p) { openFile(p, p); }, scrollAnchor: function () {} };
+        if (target.toLowerCase().endsWith('.json')) renderJsonSchemaSafe(docStage, String(res.content || ''), meta);
+        else renderMarkdownSafe(docStage, String(res.content || ''), res.frontmatter || meta.frontmatter, ctx);
+        global.dispatchEvent(new CustomEvent('soul:p15-rendered', {
+          detail: { path: target, entityId: entityId || '', focus: focusHint || entityId || '', stage: docStage },
+        }));
+      } catch (err) {
+        if (seq !== docSeq) return;
+        renderDocError(target, entityId, 'pill pill-danger', '读取异常', '拉取或排版原文时发生异常：' + String((err && err.message) || err) + '。请点击下方重试或点击右上角「直开源文件」。');
+      }
     }
 
     treeFilter.addEventListener('input', paintTree);
     readerCtrl = { openFile: openFile };
     const initTarget = (pendingSelection && pendingSelection.path) || (fileByPath['CONSTITUTION.md'] ? 'CONSTITUTION.md' : ((layers[0] && layers[0].docs && layers[0].docs[0] && layers[0].docs[0].path) || 'CONSTITUTION.md'));
     const initEid = pendingSelection ? pendingSelection.entityId : initTarget;
+    const initFocus = pendingSelection ? pendingSelection.focusHint : '';
     pendingSelection = null;
-    paintTree(); openFile(initTarget, initEid);
+    paintTree(); openFile(initTarget, initEid, initFocus);
   }
 
-  function selectFile(repoPath, entityId) {
-    if (readerCtrl && typeof readerCtrl.openFile === 'function') { readerCtrl.openFile(repoPath, entityId); return; }
-    pendingSelection = { path: String(repoPath || ''), entityId: entityId };
+  function selectFile(repoPath, entityId, focusHint) {
+    if (readerCtrl && typeof readerCtrl.openFile === 'function') { readerCtrl.openFile(repoPath, entityId, focusHint); return; }
+    pendingSelection = { path: String(repoPath || ''), entityId: entityId, focusHint: focusHint };
   }
 
   global.SoulVaultReaderViews = { renderP15: renderP15, selectFile: selectFile };

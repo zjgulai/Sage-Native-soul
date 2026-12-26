@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 研发席 L3 微观视图：P12 .sagepack 五簇雷达预检沙盒与离线降级引擎 */
+/* Sage Native AgenticOS 研发席 L3 微观视图：P12 能力包上架前在线体检沙盒与离线降级引擎 */
 (function (global) {
   'use strict';
 
@@ -511,13 +511,13 @@
     var ui = { mode: 'manifest', profile: 'store-payload', sample: 'golden', open: {}, seq: 0 };
 
     var card = h('article', { className: 'float-card section-card' });
-    var modeBadge = h('span', { className: 'pill pill-info', text: '引擎检测中' });
+    var modeBadge = h('span', { className: 'pill pill-info', text: '就绪（双模沙盒）' });
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '在线 .sagepack Manifest / 文本双档预检与五簇雷达控制台' }),
-        h('p', { className: 'card-desc', text: '实时复用本仓 check_supply_pack_readiness 双档契约引擎；离线态自动降级为前端规则子集，全程仅输出 sha256 掩码，绝不回显原敏感明文。' }),
+        h('h3', { className: 'card-title', text: '能力包上架前在线体检沙盒（五大项完整性雷达 + 卖家隐私与内部代号 24 条自动脱敏检查）' }),
+        h('p', { className: 'card-desc', text: '粘贴能力包清单或卖家可见文案即可一键体检（涵盖额度预留与 24 小时防重复扣费规则、防并发锁 #WO-* 及 24 条隐私防泄漏规则）；违规词仅展示安全哈希掩码，绝不回显明文。' }),
       ]),
-      modeBadge,
+      h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-neutral mono', text: D04_LABEL }), modeBadge]),
     ]));
 
     function capGroup(opts, onSel) {
@@ -531,8 +531,8 @@
       return { el: wrap, sync: function (v) { btns.forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-opt') === v); }); } };
     }
 
-    var modeCaps = capGroup([{ key: 'manifest', label: 'Manifest 五簇校验' }, { key: 'text', label: '文本脱敏扫描' }], function (v) { ui.mode = v; sync(); run(); });
-    var profCaps = capGroup([{ key: 'store-payload', label: 'store-payload（严格商家面）' }, { key: 'upstream-repo', label: 'upstream-repo（上游供给仓）' }], function (v) { ui.profile = v; sync(); run(); });
+    var modeCaps = capGroup([{ key: 'manifest', label: '能力包清单五项体检' }, { key: 'text', label: '卖家文案隐私脱敏扫描' }], function (v) { ui.mode = v; sync(); run(); });
+    var profCaps = capGroup([{ key: 'store-payload', label: 'store-payload（严格商家上架标准）' }, { key: 'upstream-repo', label: 'upstream-repo（上游供给仓自检）' }], function (v) { ui.profile = v; sync(); run(); });
     var sampCaps = capGroup([
       { key: 'golden', label: '① 正向 Golden Manifest' },
       { key: 'seat_trust', label: '② 旧席位 + 带内公钥负例' },
@@ -544,14 +544,14 @@
       id: 'p12-sandbox-editor', className: 'mono', rows: '16', spellcheck: 'false', 'aria-label': '待预检载荷编辑器',
       style: 'width:100%;min-height:310px;background:#0D253D;color:#E2EEFF;border:none;border-radius:10px;padding:14px;font-family:var(--font-mono);font-size:12px;line-height:1.55;resize:vertical;',
     });
-    var runBtn = h('button', { type: 'button', className: 'btn-primary', text: '执行实时契约与脱敏预检 →' });
+    var runBtn = h('button', { type: 'button', className: 'btn-primary', text: '一键执行完整性与脱敏体检 →' });
     runBtn.addEventListener('click', run);
 
     var leftCol = h('div', { style: 'display:flex;flex-direction:column;gap:12px;min-width:0;' }, [
       h('div', { className: 'inner-slot', style: 'display:flex;flex-direction:column;gap:10px;' }, [
-        h('div', null, [h('div', { className: 'inspector-block-label', text: '预检模式' }), modeCaps.el]),
-        h('div', null, [h('div', { className: 'inspector-block-label', text: '扫描档位' }), profCaps.el]),
-        h('div', null, [h('div', { className: 'inspector-block-label', text: '4 键正反测试样本注入器（零明文硬编码）' }), sampCaps.el]),
+        h('div', null, [h('div', { className: 'inspector-block-label', text: '体检模式' }), modeCaps.el]),
+        h('div', null, [h('div', { className: 'inspector-block-label', text: '检查档位' }), profCaps.el]),
+        h('div', null, [h('div', { className: 'inspector-block-label', text: '4 组一键体验样本（正向达标 / 违规拦截对照）' }), sampCaps.el]),
       ]),
       editor,
       h('div', { style: 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;' }, [
@@ -648,7 +648,7 @@
           var liveRes = await client.runPrecheck(ui.mode, ui.profile, editor.value);
           if (seq !== ui.seq) return;
           var t1 = (global.performance && performance.now) ? performance.now() : Date.now();
-          renderResult(liveRes, 'Full-Stack API Live · /api/v1/sandbox/precheck', Number(Math.max(0.1, t1 - t0).toFixed(2)));
+          renderResult(liveRes, 'Full-Stack API Live · 本地全栈体检接口', Number(Math.max(0.1, t1 - t0).toFixed(2)));
           return;
         } catch (_err) { /* 在线失败自动降级至离线引擎 */ }
       }

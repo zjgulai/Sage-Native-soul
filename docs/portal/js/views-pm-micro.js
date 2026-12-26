@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 产品经理席 L3 微观视图：P06 五步上架工厂、L0 41 流、单位经济试算瀑布图、6+2+1 定价与 R01..R10 红线 */
+/* Sage Native AgenticOS 产品经理台 L3：P06 上架五步流水线、41 条工作流改造进度、毛利试算器、定价与十条红线 */
 (function (global) {
   'use strict';
 
@@ -69,7 +69,7 @@
     const id = String(lineageId).trim();
     if (!id) return node;
     node.setAttribute('data-lineage-id', id);
-    if (!node.getAttribute('title')) node.setAttribute('title', '查看血缘：' + id);
+    if (!node.getAttribute('title')) node.setAttribute('title', '查看上下游关联：' + id);
     node.style.cursor = 'pointer';
     node.addEventListener('click', function (ev) {
       ev.stopPropagation();
@@ -99,18 +99,26 @@
     return '¥' + num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function renderSectionError(hostEl, title, err) {
+    if (!hostEl) return;
+    hostEl.appendChild(h('div', { className: 'float-card section-card', role: 'alert' }, [
+      h('h3', { className: 'card-title', text: title || '模块渲染受阻' }),
+      h('p', { className: 'muted-note', text: (err && err.message) ? String(err.message) : '数据格式异常，请稍后刷新。' }),
+    ]));
+  }
+
   function renderFactoryFunnel(hostEl, steps, appApi) {
     const card = h('div', { className: 'float-card section-card' });
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: '五步上架标准工厂流水线（5-Step Factory SOP）' }),
-        h('p', { className: 'card-desc', text: '点击任意步骤查看前置输入、标准 CLI/协议入口、必交产物、D-77 主责与 fail-closed 拦截码。' }),
+        h('h3', { className: 'card-title', text: '能力包从素材到商城上架的五步标准流水线' }),
+        h('p', { className: 'card-desc', text: '点击每步查看输入、工具命令、交付件与拦截码。' }),
       ]),
-      h('span', { className: 'pill pill-info tabular-nums', text: steps.length + ' 道串行门禁' }),
+      h('span', { className: 'pill pill-info tabular-nums', text: steps.length + ' 道串行关卡' }),
     ]));
 
     if (!steps.length) {
-      card.appendChild(h('p', { className: 'muted-note', text: '当前快照暂无五步流水线数据。' }));
+      card.appendChild(h('p', { className: 'muted-note', text: '当前数据快照暂无五步标准流水线数据。' }));
       hostEl.appendChild(card);
       return;
     }
@@ -123,7 +131,7 @@
     const gap = 10;
     const startX = 15;
     const fills = ['#0D253D', '#24416A', '#3D54A0', '#533AFD', '#006B47'];
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '五步上架标准工厂流水线漏斗' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '能力包从素材到商城上架五步标准流水线' });
     const shapes = [];
     let selected = 0;
 
@@ -138,34 +146,34 @@
       clear(inspector);
       const codes = cleanList(st.fail_closed_codes);
       inspector.appendChild(h('div', { className: 'stack-item-head', style: 'margin-bottom:8px;' }, [
-        h('strong', { style: 'font-size:15.5px;color:#0D253D;', text: 'Step ' + (st.step_num || idx + 1) + ' · ' + (st.title || '') }),
-        h('span', { className: 'pill pill-neutral', text: '主责：' + (st.owner || 'PM / 研发') }),
+        h('strong', { style: 'font-size:15.5px;color:#0D253D;', text: '第 ' + (st.step_num || idx + 1) + ' 步 · ' + (st.title || '') }),
+        h('span', { className: 'pill pill-neutral', text: '主责：' + (st.owner || '产品 / 研发') }),
       ]));
       if (st.subtitle) inspector.appendChild(h('p', { className: 'muted-note', style: 'margin-bottom:10px;color:#3B526B;', text: st.subtitle }));
       inspector.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;' }, [
         h('div', { style: 'background:#FFFFFF;border:none;border-radius:8px;padding:10px 12px;' }, [
-          h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '前置输入' }),
+          h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '本步输入' }),
           h('div', { style: 'font-size:12.5px;color:#0D253D;', text: Array.isArray(st.inputs) ? st.inputs.join(' · ') : (st.inputs || '—') }),
         ]),
         h('div', { style: 'background:#FFFFFF;border:none;border-radius:8px;padding:10px 12px;' }, [
-          h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '必交产物' }),
+          h('div', { style: 'font-size:11.5px;font-weight:700;color:#5B718B;margin-bottom:4px;', text: '必交交付件' }),
           h('div', { style: 'font-size:12.5px;color:#0D253D;', text: Array.isArray(st.deliverables) ? st.deliverables.join(' · ') : (st.deliverables || '—') }),
         ]),
         h('div', { style: 'background:#0D253D;color:#BEFFDB;border:none;border-radius:8px;padding:10px 12px;' }, [
-          h('div', { style: 'font-size:11px;font-weight:700;color:#D2E4FF;margin-bottom:4px;', text: '标准 CLI / 协议入口' }),
+          h('div', { style: 'font-size:11px;font-weight:700;color:#D2E4FF;margin-bottom:4px;', text: '工具命令 / 协议入口' }),
           h('div', { className: 'mono', style: 'font-size:11.5px;word-break:break-all;', text: st.cli_entry || '—' }),
         ]),
       ]));
       if (codes.length) {
         inspector.appendChild(h('div', { style: 'margin-top:10px;' }, [
-          h('div', { style: 'font-size:11.5px;font-weight:700;color:#881337;margin-bottom:5px;', text: '典型 Fail-Closed 拦截码' }),
+          h('div', { style: 'font-size:11.5px;font-weight:700;color:#881337;margin-bottom:5px;', text: '不满足时自动退回的拦截码' }),
           h('div', { className: 'chip-group' }, codes.map(function (c) {
             return h('span', { className: 'pill pill-danger mono', text: c });
           })),
         ]));
       }
       if (st.id) {
-        inspector.appendChild(h('div', { style: 'margin-top:10px;' }, [lineageChip(st.id, '定位步骤血缘：' + st.id, 'chip-btn mono', appApi)]));
+        inspector.appendChild(h('div', { style: 'margin-top:10px;' }, [lineageChip(st.id, '查看本步关联：' + st.id, 'chip-btn mono', appApi)]));
       }
     }
 
@@ -220,14 +228,14 @@
 
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: 'L0 原矿 41 条工作流四色分段条（32 YAML + 9 MAS）' }),
-        h('p', { className: 'card-desc', text: '点击任意分波色段查看 YAML / MAS 配比与推进前置门禁（R0 内部专用永久禁入卖家目录）。' }),
+        h('h3', { className: 'card-title', text: '41 条原始工作流分批改造进度（32 条流程编排 + 9 条多智能体协作）' }),
+        h('p', { className: 'card-desc', text: '点击任意色段查看该批次的流程编排与多智能体配比，以及上线前必须满足的审核条件（内部工具不向卖家开放）。' }),
       ]),
-      h('span', { className: 'pill pill-info tabular-nums', text: 'Σ = ' + total + '（' + yamlTotal + ' YAML + ' + masTotal + ' MAS）' }),
+      h('span', { className: 'pill pill-info tabular-nums', text: '共 ' + total + ' 条（' + yamlTotal + ' YAML + ' + masTotal + ' MAS）' }),
     ]));
 
     if (!batches.length) {
-      card.appendChild(h('p', { className: 'muted-note', text: '暂无 L0 分波配平数据。' }));
+      card.appendChild(h('p', { className: 'muted-note', text: '当前数据快照暂无分批改造进度数据。' }));
       hostEl.appendChild(card);
       return;
     }
@@ -239,7 +247,7 @@
     const H = 92;
     const trackX = 16;
     const trackW = W - 32;
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'L0 41 条工作流四色分段占比条' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '41 条原始工作流分批改造进度条' });
     const rects = [];
     let cursor = trackX;
 
@@ -337,11 +345,11 @@
     const selectedOpt = {};
 
     const card = h('div', { className: 'float-card section-card' });
-    const resetBtn = h('button', { type: 'button', className: 'btn-primary', text: '恢复默认首链试算' });
+    const resetBtn = h('button', { type: 'button', className: 'btn-primary', text: '恢复默认试算' });
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: 'D-85 首链单位经济试算瀑布图（互动模拟器）' }),
-        h('p', { className: 'card-desc', text: '按冻结 UD-29 口径（1 Credit = ¥0.10 标价，可变成本上限 ¥0.025/Credit = 25%，保底毛利率 75%）实时重绘纯色瀑布图。' }),
+        h('h3', { className: 'card-title', text: '首条业务链营收、成本上限与 75% 保底毛利互动试算器' }),
+        h('p', { className: 'card-desc', text: '滑动调用轮次或勾选辅助流，实时测算标价营收、25% 成本上限与 75% 保底毛利（按 1 Credit = ¥0.10 标价口径）。' }),
       ]),
       resetBtn,
     ]));
@@ -351,17 +359,17 @@
     const freqReadout = h('strong', { className: 'tabular-nums', style: 'color:#533AFD;font-size:15px;', text: freq + ' 轮/月' });
     const slider = h('input', {
       type: 'range', min: '1', max: '100', step: '1', value: String(freq),
-      'aria-label': '每月运行轮次', style: 'width:100%;accent-color:#533AFD;cursor:pointer;',
+      'aria-label': '每月调用轮次', style: 'width:100%;accent-color:#533AFD;cursor:pointer;',
     });
     const presetGroup = h('div', { className: 'chip-group' });
     const freqCol = h('div', { style: 'display:flex;flex-direction:column;gap:8px;' }, [
-      h('div', { className: 'stack-item-head' }, [h('span', { style: 'font-size:12.5px;font-weight:700;color:#0D253D;', text: '调用频次（轮 / 月）' }), freqReadout]),
+      h('div', { className: 'stack-item-head' }, [h('span', { style: 'font-size:12.5px;font-weight:700;color:#0D253D;', text: '每月调用轮次' }), freqReadout]),
       slider,
       presetGroup,
     ]);
 
     const reqCol = h('div', { style: 'display:flex;flex-direction:column;gap:6px;' }, [
-      h('div', { style: 'font-size:12.5px;font-weight:700;color:#003824;', text: '必选首链（默认锁定）' }),
+      h('div', { style: 'font-size:12.5px;font-weight:700;color:#003824;', text: '必选核心流（默认计入）' }),
       h('div', { className: 'chip-group' }, reqItems.map(function (it) {
         return lineageChip(it.id, it.id + ' ' + it.zh + ' ' + it.credits + 'Cr/' + it.unit, 'pill pill-green tabular-nums', appApi);
       })),
@@ -392,14 +400,14 @@
     controls.appendChild(optCol);
     card.appendChild(controls);
 
-    // 实时 KPI 摘要条 + SVG 瀑布图容器
+    // 实时 KPI 摘要条 + 瀑布图容器
     const kpiBar = h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;' });
     const svgHost = h('div', { className: 'svg-host' });
     card.appendChild(kpiBar);
     card.appendChild(svgHost);
     card.appendChild(h('div', {
       style: 'margin-top:12px;background:#FFF3D6;color:#663C00;border:none;border-radius:10px;padding:10px 14px;font-size:12.5px;',
-      text: ue.honest_lock_note || '诚实锁声明：STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False（Wave 4 财税与写穿透闭环前零实扣，本图仅作单位经济模拟试算）。',
+      text: ue.honest_lock_note || '保护锁提示：工作流按次实扣默认关闭（STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False），本图仅用于营收与毛利试算。',
     }));
     hostEl.appendChild(card);
 
@@ -505,14 +513,14 @@
   }
 
   function renderPricingAndRedlines(hostEl, sheet, redlines, appApi) {
-    // Store 6+2+1 精确中文命名与定价总表
+    // 商城 9 条工作流中文命名、点数定价与三人分权审核状态表
     const pCard = h('div', { className: 'float-card section-card' });
     pCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: 'Store 6+2+1 工作流中文命名与正式 Credits 定价总表' }),
-        h('p', { className: 'card-desc', text: '严格校准 ST-001 工业级内容审核、ST-004 广告诊断及 Wave 2+ 占位锁 / ST-009 explicit_gap 永久禁签。' }),
+        h('h3', { className: 'card-title', text: '商城 9 条工作流中文命名、点数定价与三人分权审核状态表' }),
+        h('p', { className: 'card-desc', text: '逐条列明 ST-001 至 ST-009 的正式中文名、点数定价与成本上限；当前均维持筹备态，需通过三人分权审核后上线。' }),
       ]),
-      h('span', { className: 'pill pill-warn', text: 'Wave E 三权五门前维持 preparing' }),
+      h('span', { className: 'pill pill-warn', text: '三人分权审核通过前维持筹备态' }),
     ]));
 
     const tbody = h('tbody');
@@ -549,20 +557,20 @@
 
     pCard.appendChild(h('div', { className: 'table-wrap' }, [
       h('table', { className: 'data-table' }, [
-        h('thead', null, [h('tr', null, ['编号', '中文名称 / Slug', '批次分级', '能力 / 绑定 / 席位', '正式定价', '成本红线', '生产态 / Wave E 动作'].map(function (t) { return h('th', { text: t }); }))]),
+        h('thead', null, [h('tr', null, ['编号', '中文名称 / 英文标识', '上线批次', '能力 / 绑定 / 专家', '正式点数定价', '成本上限', '审核状态与上线动作'].map(function (t) { return h('th', { text: t }); }))]),
         tbody,
       ]),
     ]));
     hostEl.appendChild(pCard);
 
-    // PM 十条一票否决红线核查表 (R01..R10)
+    // 产品上架评审十条一票否决红线（R01–R10）
     const rCard = h('div', { className: 'float-card section-card' });
     rCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { className: 'card-title', text: 'PM 准入评审十条一票否决红线（R01–R10）' }),
-        h('p', { className: 'card-desc', text: '触发任一红线立即退回，零例外、零口头特批。' }),
+        h('h3', { className: 'card-title', text: '产品上架评审十条一票否决红线（R01–R10）' }),
+        h('p', { className: 'card-desc', text: '上架评审触碰任一红线立即退回，零例外、零口头特批。' }),
       ]),
-      h('span', { className: 'pill pill-danger tabular-nums', text: (redlines.length || 10) + ' 条 Fail-Closed 红线' }),
+      h('span', { className: 'pill pill-danger tabular-nums', text: (redlines.length || 10) + ' 条一票否决红线' }),
     ]));
 
     const rTbody = h('tbody');
@@ -577,7 +585,7 @@
     });
     rCard.appendChild(h('div', { className: 'table-wrap' }, [
       h('table', { className: 'data-table' }, [
-        h('thead', null, [h('tr', null, ['红线', '绝对禁止动作（一票否决）', '机器拦截码 / 门禁', '唯一合规做法'].map(function (t) { return h('th', { text: t }); }))]),
+        h('thead', null, [h('tr', null, ['红线编号', '绝对禁止行为（一票否决）', '系统拦截码 / 关卡', '唯一合规做法'].map(function (t) { return h('th', { text: t }); }))]),
         rTbody,
       ]),
     ]));
@@ -595,18 +603,23 @@
     const ue = p06.unit_economics || {};
     const redlines = Array.isArray(p06.pm_redlines) ? p06.pm_redlines : [];
 
-    // 顶部诚实锁横幅
+    // 顶部保护锁横幅
     hostEl.appendChild(h('div', {
       style: 'background:#FFE4E6;color:#881337;border:none;border-radius:12px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;',
     }, [
-      h('strong', { style: 'font-size:13.5px;', text: 'STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False · Wave 4 财税与写穿透闭环前工作流零实扣' }),
-      h('span', { className: 'pill pill-neutral', text: '与已开售 purchase-2026-12 物理隔离' }),
+      h('strong', { style: 'font-size:13.5px;', text: '当前阶段保护锁：工作流按次真实扣费默认关闭（待第四阶段财税与高风险写权限验收后再开启实扣）' }),
+      h('span', { className: 'pill pill-neutral mono', text: 'STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False' }),
     ]));
 
-    renderFactoryFunnel(hostEl, steps, appApi);
-    renderL0WaveBars(hostEl, bars);
-    renderUnitEconomicsWaterfall(hostEl, ue, sheet, appApi);
-    renderPricingAndRedlines(hostEl, sheet, redlines, appApi);
+    [
+      ['五步标准流水线渲染受阻', function () { renderFactoryFunnel(hostEl, steps, appApi); }],
+      ['41 条工作流改造进度渲染受阻', function () { renderL0WaveBars(hostEl, bars); }],
+      ['毛利互动试算器渲染受阻', function () { renderUnitEconomicsWaterfall(hostEl, ue, sheet, appApi); }],
+      ['商业套餐与 18 工作包渲染受阻', function () { if (global.SoulPmCatalogViews) global.SoulPmCatalogViews.renderP06CommercialAndWorkPackages(hostEl, data, appApi); }],
+      ['定价与红线表渲染受阻', function () { renderPricingAndRedlines(hostEl, sheet, redlines, appApi); }],
+    ].forEach(function (item) {
+      try { item[1](); } catch (err) { renderSectionError(hostEl, item[0], err); }
+    });
   }
 
   global.SoulPmMicroViews = {

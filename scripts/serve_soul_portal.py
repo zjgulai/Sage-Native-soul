@@ -421,7 +421,7 @@ class PortalHandler(BaseHTTPRequestHandler):
     def _send(self, status: int, body: bytes, ctype: str, *, headers: dict[str, str] | None = None, cache: str = "no-store") -> None:
         self.send_response(status)
         for k, v in (("Content-Type", ctype), ("Content-Length", str(len(body))), ("X-Content-Type-Options", "nosniff"),
-                     ("X-Frame-Options", "SAMEORIGIN"), ("Referrer-Policy", "no-referrer"), ("Cache-Control", cache), *((headers or {}).items())):
+                     ("X-Frame-Options", "SAMEORIGIN"), ("Referrer-Policy", "no-referrer"), ("Cache-Control", cache), ("X-Sage-Portal-Mode", "fullstack-live"), *((headers or {}).items())):
             self.send_header(k, v)
         self.end_headers()
         if self.command != "HEAD" and body:
@@ -562,8 +562,9 @@ def run_self_test(cfg: PortalConfig) -> int:
             "AGT-006", "D-88", "D04-06", "ST-007", "contracts-pin.json",
             "INV-01", "P-01a", "TR-EPOCH14-MIN-VERSION-WINDOW", "BVS-01", "CVS-04", "CB-FC-001", "CB-V2-005", "RG-07", "RT-05",
             "BUNDLE-COLD-01", "CON-01", "P-07", "P-08", "P-07/P-08", "nfr-slo-compliance-v1.md", "README.md", "sage_search", "RULE-CLEANROOM-RED-SOURCE",
+            "SVC-01", "GAP-01", "M01", "LOOP-01", "WP-D03-01", "XREPO-02", "SOUL-26",
         ]
-        s_terms = ["VOC", "GATE-ADM-7D", "AGT-006", "评论", '"()*:^']
+        s_terms = ["VOC", "GATE-ADM-7D", "AGT-006", "评论", '"()*:^', "M01", "UD-29", "SVC-03", "GAP-01", "WP-D03-01"]
         with ThreadPoolExecutor(max_workers=8) as pool:
             core_res = dict(zip(core, pool.map(lambda p: _http_call(base_url, p), core)))
             lin_res = dict(zip(lin_ids, pool.map(lambda i: _http_call(base_url, f"/api/v1/lineage?{urlencode({'id': i})}"), lin_ids)))
@@ -599,6 +600,9 @@ def run_self_test(cfg: PortalConfig) -> int:
             miss = [k for k in keys if not payload.get(k)]
             expect(not miss, f"{ep} story blocks={list(keys)} missing={miss}")
         pano_j = json.loads(core_res["/api/v1/panorama"][1]) if core_res["/api/v1/panorama"][0] == 200 else {}
+        expect(len(pano_j.get("operating_loop", [])) == 8 and len(pano_j.get("p02_house", {}).get("desktop_modules", [])) == 13
+               and len(pano_j.get("p02_house", {}).get("platform_services", [])) == 8 and cat_j.get("plain_glossary_count", 0) >= 490,
+               f"wave_p2 loop={len(pano_j.get('operating_loop', []))} mods={len(pano_j.get('p02_house', {}).get('desktop_modules', []))} svcs={len(pano_j.get('p02_house', {}).get('platform_services', []))} glossary={cat_j.get('plain_glossary_count', 0)}")
         clock_ids = [x.get("policy_id") for x in pano_j.get("transition_clocks", [])]
         expect(clock_ids == ["TR-EPOCH14-MIN-VERSION-WINDOW", "TR-D71-GOV-WRITE-SCOPE", "TR-D70-ACCOUNT-REQUIRED-ALIAS", "TR-D87-LEGACY-STATE-PROJECTION"], f"clocks sorted={clock_ids}")
         for lid, (code, body, ms) in lin_res.items():

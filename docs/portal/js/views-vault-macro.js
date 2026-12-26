@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 知识与契约库 L1/L2：P13 七维联邦检索星系 + P14 五组消歧矩阵与 88 决策演进 */
+/* Sage Native AgenticOS 知识与契约库 L1/L2：P13 全站全文搜索与七类资产星系图 + P14 易混概念对照与决策术语速查 */
 (function (global) {
   'use strict';
 
@@ -234,7 +234,7 @@
     const galaxy = normalizeGalaxy(catalogData || {});
     const st = { query: '', category: 'all', seq: 0, timer: null };
 
-    const enginePill = h('span', { className: 'pill pill-neutral', text: '索引准备中' });
+    const enginePill = h('span', { className: 'pill pill-neutral', text: '索引就绪' });
     const elapsedPill = h('span', { className: 'pill pill-info tabular-nums', text: '— ms' });
     const countPill = h('span', { className: 'pill pill-green tabular-nums', text: galaxy.total + ' 项' });
     const searchInput = h('input', { type: 'search', id: 'p13-search-input', className: 'field-input field-grow', placeholder: SEARCH_PH, 'aria-label': '全库联邦检索关键词' });
@@ -256,8 +256,8 @@
     hostEl.appendChild(h('div', { className: 'float-card section-card' }, [
       h('div', { className: 'card-head' }, [
         h('div', null, [
-          h('h3', { className: 'card-title', text: '⌘K 联邦检索与七维知识星系' }),
-          h('p', { className: 'card-desc', text: '跨决策、术语、原子能力、专家席位、受锁契约、工作流与权威文档实时检索，联动星团拓扑与上下游血缘。' }),
+          h('h3', { className: 'card-title', text: '全站知识与协议全文搜索（支持 ⌘K 快捷呼出）' }),
+          h('p', { className: 'card-desc', text: '一次输入即可同时搜遍决策记录、标准术语、规划能力、专家席位、机器协议、工作流与权威文档，一键定位原文与上下游关联。' }),
         ]),
         h('div', { className: 'chip-group' }, [enginePill, elapsedPill, countPill]),
       ]),
@@ -272,13 +272,13 @@
     hostEl.appendChild(h('div', { className: 'sv-p13-split' }, [
       h('div', { className: 'float-card' }, [
         h('div', { className: 'card-head' }, [h('div', null, [
-          h('h3', { className: 'card-title', text: '七维知识资产星系' }),
-          h('p', { className: 'card-desc', text: '以 CONSTITUTION.md 为星核辐射 7 大资产簇，线宽映射跨团血缘强度。' }),
+          h('h3', { className: 'card-title', text: '七类核心资产关联星系图' }),
+          h('p', { className: 'card-desc', text: '以工程宪法为核心向外辐射七大类资产，点击左侧任意分类圆球即可一键过滤右侧结果并高亮跨类关联。' }),
         ])]),
         galaxyStage, galaxyDetail,
       ]),
       h('div', { className: 'float-card' }, [
-        h('div', { className: 'card-head' }, [h('div', null, [h('h3', { className: 'card-title', text: '安全高亮命中流' }), streamMeta])]),
+        h('div', { className: 'card-head' }, [h('div', null, [h('h3', { className: 'card-title', text: '实时检索结果' }), streamMeta])]),
         resultsHost,
       ]),
     ]));
@@ -295,7 +295,7 @@
       clear(resultsHost);
       const isLive = payload.source && payload.source !== 'static-snapshot';
       enginePill.className = isLive ? 'pill pill-green' : 'pill pill-neutral';
-      enginePill.textContent = isLive ? 'SQLite FTS5 实时索引' : 'Static Snapshot 内存索引';
+      enginePill.textContent = isLive ? '全栈实时检索索引' : '离线内置快速检索';
       elapsedPill.textContent = (payload.elapsed_ms !== undefined ? payload.elapsed_ms : '0') + ' ms';
       countPill.textContent = Number(payload.count || 0) + ' 条命中';
       const items = arr(payload.results);
@@ -308,11 +308,11 @@
         const snipEl = h('div', { className: 'muted-note', style: 'color:#3B526B;line-height:1.55;' });
         appendSafeMarked(snipEl, it.snippet || it.subtitle || '');
         const actions = h('div', { className: 'chip-group', style: 'margin-top:4px;' });
-        const lBtn = h('button', { type: 'button', className: 'sv-mini-btn', text: '查看上下游血缘' });
+        const lBtn = h('button', { type: 'button', className: 'sv-mini-btn', text: '查看上下游关联' });
         lBtn.addEventListener('click', function () { openLineageSafe(appApi, it.entity_id, it.entity_type); });
         actions.appendChild(lBtn);
         if (it.path) {
-          const rBtn = h('button', { type: 'button', className: 'sv-mini-btn is-accent', text: '在 L3 三栏阅读器打开原文' });
+          const rBtn = h('button', { type: 'button', className: 'sv-mini-btn is-accent', text: '在精读台打开原文' });
           rBtn.addEventListener('click', function () { openReaderSafe(appApi, it.path, it.entity_id); });
           actions.appendChild(rBtn);
         }
@@ -494,8 +494,8 @@
     hostEl.appendChild(h('div', { className: 'float-card section-card' }, [
       h('div', { className: 'card-head' }, [
         h('div', null, [
-          h('h3', { className: 'card-title', text: '5 组宪法级成对概念消歧矩阵' }),
-          h('p', { className: 'card-desc', text: '划分双七维门禁、账户与租户、胜任双层台账、停机与结算态以及 M0/M4 净室边界。' }),
+          h('h3', { className: 'card-title', text: '5 组最易混淆的核心概念对照表（含商城上架七项准入检查 GATE-ADM-7D vs 客户端运行前七项环境检查 GATE-RUN-7D）' }),
+          h('p', { className: 'card-desc', text: '逐组划清最容易混用的核心边界：商城上架准入检查与运行环境检查、付款账户与企业租户、实战与模拟胜任台账、停机态与结算态、原始素材与合规资产。' }),
         ]),
         h('span', { className: 'pill pill-info tabular-nums', text: pairs.length + ' 组核心对照' }),
       ]),
@@ -516,8 +516,8 @@
     hostEl.appendChild(h('div', { className: 'float-card section-card' }, [
       h('div', { className: 'card-head' }, [
         h('div', null, [
-          h('h3', { className: 'card-title', text: 'D-01 → D-88 五阶段演进与术语/决策速查台' }),
-          h('p', { className: 'card-desc', text: '点击阶段色块联动筛选决策卡片；切换双标签按分组与关键词瞬时检索全部决策与术语。' }),
+          h('h3', { className: 'card-title', text: '88 项核心决策五阶段演进脉络与 106 项标准术语速查台' }),
+          h('p', { className: 'card-desc', text: '点击任意演进阶段卡片即可联动筛选对应决策；切换下方标签按分组与关键词即时查找全部 88 项核心决策与 106 项标准术语。' }),
         ]),
         h('span', { className: 'pill pill-green tabular-nums', text: decisions.length + ' 决策 · ' + glossary.length + ' 术语' }),
       ]),

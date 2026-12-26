@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 架构师席 P07-P08：六仓收敛网络 / 三口径消歧 / 25 实体 ER 本体 / 9x8 双层状态机 */
+/* Sage Native AgenticOS 架构师席 P07-P08：六仓归口与冲突裁决 / 成熟度与三视角 / 25 业务对象边界 / 9x8 双层流转状态机 */
 (function (global) {
   'use strict';
 
@@ -130,7 +130,7 @@
       });
     }
 
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '六仓至八项跨仓冲突至十大能力域有向贝塞尔收敛网络' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '六个历史仓库能力归口与 8 项跨仓冲突裁决图' });
     [
       { x: colX[0], w: colW[0], text: '六来源仓（D-61 · 含 P 仓）' },
       { x: colX[1], w: colW[1], text: '8 项跨仓冲突裁决网关' },
@@ -244,7 +244,7 @@
     if (!items.length) { container.appendChild(h('p', { className: 'muted-note', text: '暂无晋级阶梯数据。' })); return; }
     const pal = [['#DCE7FB', '#0D253D'], ['#C2D5FA', '#0D253D'], ['#8AAEF7', '#0D253D'], ['#533AFD', '#FFFFFF'], ['#006B47', '#FFFFFF']];
     const W = 960, H = 104, gap = 8, stepW = Math.floor((W - 24 - gap * (items.length - 1)) / items.length);
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'M0 至 M4 五阶刚性净室晋级阶梯' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '能力五级成熟度认证阶梯（M0 至 M4）' });
     const detail = h('div', { className: 'inner-slot', style: 'margin-top:12px;' });
     const polys = [];
 
@@ -287,30 +287,38 @@
   function buildThreeDenominatorsSvg(container, denominators) {
     const sets = arr(denominators);
     const colors = { 'IMPL-GATE': '#006B47', 'IMPL-PART': '#00A86B', partial: '#00A86B', 'SPEC-ONLY': '#533AFD', planned_wave4: '#D97706', DESIGN: '#7B93B5', GAP: '#E11D48', gap: '#E11D48', METHOD: '#DCE7FB' };
+    const legendMap = {
+      'IMPL-GATE': '已接门禁 IMPL-GATE', 'IMPL-PART': '部分实现 IMPL-PART', 'SPEC-ONLY': '仅规范 SPEC-ONLY',
+      DESIGN: '设计态 DESIGN', GAP: '缺口 GAP', METHOD: '方法卡 METHOD',
+      partial: '部分接线 partial', planned_wave4: '四波待建 planned_wave4', gap: '待补缺口 gap',
+    };
     container.appendChild(h('div', { style: slotBox('#FFF3D6', '10px 14px', 'margin-bottom:14px;font-size:13px;color:#663C00;') }, [
-      h('strong', { text: '口径消歧铁律：' }),
-      document.createTextNode('三套 Σ=108 分母各自独立统计，严禁跨口径混比、折算或相减；六仓审计中 METHOD=0，禁止把卡片数或设计稿伪装为运行通过。'),
+      h('strong', { text: '统计口径铁律：' }),
+      document.createTextNode('三套统计（Σ=108）各自独立口径，严禁跨表相减、折算或混比；历史六仓审计中 METHOD=0，绝不把卡片数或设计稿冒充为已跑通能力。'),
     ]));
-    const W = 940, rowH = 82, H = 20 + sets.length * rowH, labelW = 246, barW = 620, barH = 30;
+    const W = 940, rowH = 96, H = 20 + sets.length * rowH, labelW = 246, barW = 620, barH = 30;
     const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '三套 Σ=108 独立口径分段对比条形图' });
     sets.forEach(function (ds, ri) {
       const y = 18 + ri * rowH, total = Math.max(1, Number(ds.total) || 108);
       svg.appendChild(svgEl('text', { x: 12, y: y + 19, fill: '#0D253D', 'font-size': 12.5, 'font-weight': 600 }, String(ds.label || ds.id)));
       svg.appendChild(svgEl('text', { x: 12, y: y + 36, fill: '#5B718B', 'font-size': 10.5 }, trunc(ds.note || ('Σ=' + total), 32)));
-      let cx = labelW, lx = labelW;
+      let cx = labelW, lx = labelW, ly = y + 45;
       arr(ds.segments).forEach(function (sg) {
         const key = String(sg.key || sg.label || sg.name || sg.status || ''), cnt = Math.max(0, Number(sg.count) || 0);
         const fill = sg.color || colors[key] || '#5B718B';
+        const disp = legendMap[key] || key;
         if (cnt > 0) {
           const w = (cnt / total) * barW;
-          svg.appendChild(addTitle(svgEl('rect', { x: cx.toFixed(1), y: y + 4, width: Math.max(1.5, w).toFixed(1), height: barH, fill: fill, stroke: '#FFFFFF', 'stroke-width': 1 }), ds.label + ' · ' + key + ': ' + cnt + '/' + total + ' (' + ((cnt / total) * 100).toFixed(1) + '%)'));
+          svg.appendChild(addTitle(svgEl('rect', { x: cx.toFixed(1), y: y + 4, width: Math.max(1.5, w).toFixed(1), height: barH, fill: fill, stroke: '#FFFFFF', 'stroke-width': 1 }), ds.label + ' · ' + disp + ': ' + cnt + '/' + total + ' (' + ((cnt / total) * 100).toFixed(1) + '%)'));
           if (w >= 46) svg.appendChild(svgEl('text', { x: cx + w / 2, y: y + 23, 'text-anchor': 'middle', fill: '#FFFFFF', 'font-size': 10.5, 'font-weight': 600 }, cnt + ' (' + Math.round((cnt / total) * 100) + '%)'));
           cx += w;
         }
-        svg.appendChild(svgEl('rect', { x: lx, y: y + 45, width: 9, height: 9, rx: 2, fill: fill }));
-        const lt = key + ' ' + cnt;
-        svg.appendChild(svgEl('text', { x: lx + 13, y: y + 53, fill: '#3B526B', 'font-size': 10.5 }, lt));
-        lx += Math.max(80, lt.length * 6.8 + 24);
+        const lt = disp + ' ' + cnt;
+        const stepW = Math.max(106, lt.length * 8.0 + 18);
+        if (lx > labelW && lx + stepW > W - 8) { lx = labelW; ly += 18; }
+        svg.appendChild(svgEl('rect', { x: lx, y: ly, width: 9, height: 9, rx: 2, fill: fill }));
+        svg.appendChild(svgEl('text', { x: lx + 13, y: ly + 8, fill: '#3B526B', 'font-size': 10 }, lt));
+        lx += stepW;
       });
       svg.appendChild(svgEl('text', { x: labelW + barW + 10, y: y + 23, fill: '#0D253D', 'font-size': 11.5, 'font-weight': 700 }, 'Σ=' + total));
     });
@@ -324,21 +332,21 @@
     const ps = sum.priority_split || { P0: 69, P1: 36, P2: 3 };
     const p2s = conv.p2s_mapping_stats || { with_p_rows: 90, candidate: 13, supporting: 57, context: 20, none: 18 };
     hostEl.appendChild(h('div', { className: 'kpi-strip' }, [
-      kpiTile('六大来源仓 (D-61)', (conv.six_repos || []).length || 6, '含 P 仓 ' + p2s.with_p_rows + ' 行引用'),
+      kpiTile('六个历史来源仓 (D-61)', (conv.six_repos || []).length || 6, '含 P 仓 ' + p2s.with_p_rows + ' 行引用'),
       kpiTile('跨仓冲突裁决', (conv.conflicts_8 || []).length || 8, 'CON-01 至 CON-08'),
-      kpiTile('MECE 能力总量', sum.capabilities_count || 108, (sum.domains_count || 10) + ' 域 · ' + (sum.submodules_count || 36) + ' 子模块'),
+      kpiTile('标准规划能力总量', sum.capabilities_count || 108, (sum.domains_count || 10) + ' 域 · ' + (sum.submodules_count || 36) + ' 子模块'),
       kpiTile('优先级分层', 'P0=' + ps.P0, 'P1=' + ps.P1 + ' · P2=' + ps.P2 + ' · METHOD=0'),
     ]));
-    const netCard = cardShell('六仓 → 8 项跨仓冲突裁决 → D01–D10 十大能力域收敛网络', '点击任意来源仓、冲突网关或能力域节点，高亮上下游贝塞尔路径并在右侧查看证据边界与血缘入口。', h('span', { className: 'pill pill-info tabular-nums', text: '6 仓 · 8 裁决 · 10 域 · 108 能力' }));
+    const netCard = cardShell('六个历史仓库能力归口与 8 项跨仓冲突裁决图', '点击左侧仓库、中间冲突网关或右侧十大能力域，看清历史资产如何收敛为 108 项标准能力，并在右侧查看证据边界与上下游关联。', h('span', { className: 'pill pill-info tabular-nums', text: '6 仓 · 8 裁决 · 10 域 · 108 能力' }));
     const stageHost = h('div', { className: 'svg-host' });
     const inspector = h('div', { className: 'inner-slot', style: slotBox('#F3EEFF', '16px', 'display:flex;flex-direction:column;gap:10px;') });
     netCard.appendChild(h('div', { className: 'sankey-layout' }, [h('div', { className: 'sankey-stage' }, [stageHost]), inspector]));
     hostEl.appendChild(netCard);
     buildP07ConvergenceSvg(stageHost, inspector, conv, data, appApi);
-    const ladCard = cardShell('M0 → M4 五阶刚性净室晋级阶梯', '文献蒸馏卡与断链草案须逐阶过门禁，禁止越级折算为可用覆盖。', h('span', { className: 'pill pill-green', text: '5 阶硬门禁' }));
+    const ladCard = cardShell('能力五级成熟度认证（M0 原始素材 → M1 合规重写 → M2 模拟验证 → M3 官方准入 → M4 实战胜任）', '文献蒸馏素材与早期草案须逐级通过质量关审核，严禁跳过验证直接算作可用覆盖。', h('span', { className: 'pill pill-green mono', text: 'M0 → M4' }));
     buildPromotionLadder(ladCard, conv.promotion_ladder);
     hostEl.appendChild(ladCard);
-    const denCard = cardShell('三套 Σ=108 证据分母独立对比（严禁混比/相减）', '实时来自六仓审计与 CTM 追溯矩阵，逐口径独立呈现诚实底数。', h('span', { className: 'pill pill-warn', text: 'METHOD = 0' }));
+    const denCard = cardShell('108 项规划能力的三种进度视角（① 历史代码积累厚度 vs ② 跨端代码校验接通率 vs ③ 规范文档完备度）', '三套统计（Σ=108）各自独立口径、绝不跨表相减混比，直接源自六仓审计与跨端代码校验台账。', h('span', { className: 'pill pill-warn mono', text: 'CTM trace_status' }));
     buildThreeDenominatorsSvg(denCard, conv.evidence_denominators_3);
     hostEl.appendChild(denCard);
   }
@@ -370,7 +378,7 @@
       });
     });
 
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '25 核心实体四大限界上下文 ER 本体拓扑图' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '25 个核心业务数据对象与四大业务边界关系图' });
     ctxKeys.forEach(function (cid) {
       const g = ctxMap[cid], b = g.box, cx = g.ctx;
       svg.appendChild(svgEl('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 12, fill: cx.color_bg || b.bg }));
@@ -525,11 +533,12 @@
       svg.appendChild(g);
     });
 
+    const exLabels = { waiting: '等待外部 · waiting', rework_required: '退回返工 · rework_required', frozen: '异常冻结 · frozen' };
     svg.appendChild(svgEl('text', { x: 24, y: 279, fill: '#3B526B', 'font-size': 10.5, 'font-weight': 600 }, '异常旁路态（3）：'));
     exceptions.slice(0, 3).forEach(function (ex, idx) {
-      const exId = typeof ex === 'string' ? ex : (ex.id || ex.state), bx = 132 + idx * 140;
-      svg.appendChild(svgEl('rect', { x: bx, y: 264, width: 126, height: 22, rx: 11, fill: exId === 'frozen' ? '#FFE4E6' : '#FFF3D6' }));
-      svg.appendChild(svgEl('text', { x: bx + 63, y: 279, 'text-anchor': 'middle', fill: exId === 'frozen' ? '#881337' : '#663C00', 'font-size': 10, 'font-weight': 600 }, String(exId)));
+      const exId = typeof ex === 'string' ? ex : (ex.id || ex.state), bx = 132 + idx * 156;
+      svg.appendChild(svgEl('rect', { x: bx, y: 264, width: 148, height: 22, rx: 11, fill: exId === 'frozen' ? '#FFE4E6' : '#FFF3D6' }));
+      svg.appendChild(svgEl('text', { x: bx + 74, y: 279, 'text-anchor': 'middle', fill: exId === 'frozen' ? '#881337' : '#663C00', 'font-size': 9.5, 'font-weight': 600 }, exLabels[exId] || String(exId)));
     });
 
     const tx7 = 24 + Math.max(0, stages.length - 2) * (sW + sGap) + sW / 2;
@@ -563,13 +572,13 @@
     if (!hostEl) return;
     clear(hostEl);
     const data = archData || {}, ont = data.p08_ontology || {};
-    const erCard = cardShell('四大限界上下文 · 25 核心实体原生 ER 本体拓扑图', '深海蓝突出实体 23 DutySlot / 24 CapabilityCandidate / 25 CompetencyEvidence 物理分域（Store 0002 M2）；紫标突出 D-70 租户与账务解耦。', h('div', { className: 'inspector-chip-wrap' }, [h('span', { className: 'pill pill-green', text: '23-25 D-60 物理分域' }), h('span', { className: 'pill pill-info', text: 'D-70 Tenant 解耦' })]));
+    const erCard = cardShell('25 个核心业务数据对象与四大业务边界关系图', '深海蓝标出企业实战胜任三表（23 DutySlot / 24 CapabilityCandidate / 25 CompetencyEvidence）与云端商城模拟台账物理分库（D-60 · Store 0002 M2），紫色标出企业组织租户与付款账户解耦（D-70）。', h('div', { className: 'inspector-chip-wrap' }, [h('span', { className: 'pill pill-green', text: '23-25 D-60 物理分库' }), h('span', { className: 'pill pill-info', text: 'D-70 租户与付款解耦' })]));
     const erHost = h('div', { className: 'svg-host' });
     const erInspector = h('div', { className: 'inner-slot', style: slotBox('#F3EEFF', '16px', 'display:flex;flex-direction:column;gap:10px;') });
     erCard.appendChild(h('div', { className: 'sankey-layout' }, [h('div', { className: 'sankey-stage' }, [erHost]), erInspector]));
     hostEl.appendChild(erCard);
     buildP08ErSvg(erHost, erInspector, ont, appApi);
-    const smCard = cardShell('9 态事项 × 8 阶段工单（STG-01..STG-08）双泳道耦合状态机', '严格区分交付验收与经营结果复核，含 3 异常态、RG-01..07 回放门禁与 RT-01..05 运行时准入门禁。', h('span', { className: 'pill pill-warn', text: 'INV-01 防混淆红线' }));
+    const smCard = cardShell('业务事项 9 步流转与执行工单 8 步追踪（含防并发冲突锁 #WO-* 与 7 道历史回放校验 RG-01..07）', '工单交货验收（STG-07/08）不等于业务目标达标，必须经过 14 天效果观察期与结果复核才可结案（INV-01）；同时涵盖 3 种异常状态与 5 道运行准入检查（RT-01..05）。', h('span', { className: 'pill pill-warn', text: 'INV-01 观察期红线' }));
     buildDualStateMachine(smCard, ont.dual_state_machine || {}, data, appApi);
     hostEl.appendChild(smCard);
   }

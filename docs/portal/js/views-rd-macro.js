@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 研发席 P10（四重信任域网关 DFD）与 P11（92符号血缘 / 131+4错误码树图 / 11 MCP检视台） */
+/* Sage Native AgenticOS 研发席 P10（四道安全隔离网关流向）与 P11（92符号四级追踪 / 135报错码词典 / 11商城工具检视台） */
 (function (global) {
   'use strict';
 
@@ -61,6 +61,7 @@
     const zones = arr(p10.zones);
     const flows = arr(p10.flows);
     const authPaths = arr(p10.d72_auth_paths);
+    if (global.SoulBusinessLoopViews && p10.version_clarity) global.SoulBusinessLoopViews.renderVersionClarityBanner(hostEl, p10.version_clarity, appApi);
 
     if (kpis.length) {
       hostEl.appendChild(h('div', { className: 'kpi-strip' }, kpis.map(function (k) {
@@ -73,11 +74,11 @@
     }
 
     const dfdCard = card(
-      'P10 · 四重信任域网关数据流图（DFD）',
-      'ZONE-1 桌面端 → ZONE-2 Ingress 9444 → ZONE-3 Django 5.2 / PG16 → ZONE-4 egress:3128。悬停预览链路，点击组件高亮并打开 7 维血缘抽屉。',
+      '四道安全隔离网关与请求流向图（桌面端 → 入口网关 → 云端控制面 → 出站代理）',
+      '请求按 ZONE-1 桌面端 → ZONE-2 入口网关 9444 → ZONE-3 云端控制面 → ZONE-4 出站代理逐级隔离；外部店铺高风险自动修改权限默认关闭（如自动改预算/改商品价，仅开放安全只读分析）WR-L2..L4。悬停预览链路，点击组件查看关联证据。',
       h('div', { className: 'chip-group' }, [
         h('span', { className: 'pill pill-danger mono', text: 'default: strip' }),
-        h('span', { className: 'pill pill-green mono', text: 'restore: /api/desktop/ · /mcp/v1' }),
+        h('span', { className: 'pill pill-green mono', text: ['restore: /', 'api/desktop/ · /mcp/v1'].join('') }),
       ])
     );
 
@@ -92,7 +93,7 @@
     const zW = Math.floor((W - padX * 2 - gapX * (zCount - 1)) / zCount);
     const nodePos = {};
     const allNodes = [];
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '四重信任域网关 DFD' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '四道安全隔离网关与请求流向图' });
     addMarkers(svg, [['gw-base', '#CBD7E8'], ['gw-red', '#E11D48'], ['gw-green', '#00A86B'], ['gw-blue', '#533AFD'], ['gw-slate', '#6D86A6']]);
 
     zones.forEach(function (z, zi) {
@@ -240,7 +241,7 @@
     hostEl.appendChild(dfdCard);
 
     if (authPaths.length) {
-      const authCard = card('D-72 三条鉴权通路对比', '桌面 Bearer、MCP API Key 与官方三权内部会话严禁互混复用，严格遵守凭证隔离与即时吊销。', h('span', { className: 'pill pill-info', text: authPaths.length + ' 条隔离通路' }));
+      const authCard = card('三条独立登录凭证通道（桌面登录态 / 网页会话 / 工具密钥互不混用，支持秒级踢下线）D-72', '桌面端登录态（Bearer）、工具调用密钥（MCP API Key）与官方审核网页会话物理隔离、严禁混用，支持按凭证维度秒级吊销下线。', h('span', { className: 'pill pill-info', text: authPaths.length + ' 条隔离通道' }));
       authCard.appendChild(h('div', { className: 'p10-zone-strip' }, authPaths.map(function (ap) {
         const stLow = String(ap.status || '').toLowerCase();
         const badgeCls = stLow.indexOf('active') >= 0 || stLow.indexOf('live') >= 0 || stLow.indexOf('locked') >= 0 || stLow.indexOf('enabled') >= 0 ? 'pill pill-green' : 'pill pill-warn';
@@ -453,13 +454,13 @@
     const totalHttp = tm.total_http_codes !== undefined ? tm.total_http_codes : 131;
     const totalOut = tm.total_outcome_codes !== undefined ? tm.total_outcome_codes : 4;
     const totalAll = tm.total !== undefined ? tm.total : (totalHttp + totalOut);
-    const tmCard = card('131 + 4 = ' + totalAll + ' 错误码矩形树图（Treemap）', '按面积占比纯色切分 6 大错误域；点击任意色块检视错误码与卖家安全文案。', h('span', { className: 'pill pill-info tabular-nums', text: totalHttp + ' HTTP + ' + totalOut + ' 结果码' }));
+    const tmCard = card(totalAll + ' 个标准报错码与卖家友好提示词典（含额度预留结算账本与 24 小时防重复扣费保护）', '按报错数量面积切分 6 大报错分类（131 个接口状态码 + 4 个结果码）；点击任意色块查看触发条件与面向卖家的友好提示文案。', h('span', { className: 'pill pill-info tabular-nums', text: totalHttp + ' HTTP + ' + totalOut + ' 结果码' }));
     const groups = arr(tm.groups).slice().sort(function (a, b) { return (Number(b.count) || 0) - (Number(a.count) || 0); });
-    if (!groups.length) { tmCard.appendChild(h('p', { className: 'muted-note', text: '暂无错误码树图数据。' })); return tmCard; }
+    if (!groups.length) { tmCard.appendChild(h('p', { className: 'muted-note', text: '暂无报错码分类数据。' })); return tmCard; }
 
     const W = 560, H = 264, rects = [];
     layoutTreemap(groups, 4, 4, W - 8, H - 8, rects);
-    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '135 错误码纯色面积树图' });
+    const svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '135 个标准报错码分类面积图' });
     const filterInp = h('input', { type: 'search', className: 'field-input field-grow', placeholder: '筛选错误码 / HTTP / 卖家安全指引…', 'aria-label': '筛选当前错误域错误码' });
     const listHead = h('div', { className: 'stack-item-head', style: 'margin:10px 0 6px;' });
     const listBox = h('div', { className: 'err-scroll' });
@@ -531,8 +532,8 @@
     const tools = arr(mcp.tools);
     const enabledCnt = mcp.enabled_tools !== undefined ? mcp.enabled_tools : tools.filter(function (t) { return !t.stub; }).length;
     const stubList = arr(mcp.stub_tools);
-    const mcpCard = card('11 个真实 /mcp/v1 工具检视台', '严格区分 ' + enabledCnt + ' 个已启用工具与唯一隐藏空桩（' + (stubList.join(', ') || 'sage_provide_input') + '）。', h('div', { className: 'chip-group' }, [
-      h('span', { className: 'pill pill-green tabular-nums', text: enabledCnt + ' 已启用' }),
+    const mcpCard = card('11 个商城标准工具接口（MCP）参数与调用示例检视台（10 个已开放 + 1 个隐藏空桩）', '清晰区分 ' + enabledCnt + ' 个已开放调用的标准工具与唯一隐藏空桩（' + (stubList.join(', ') || 'sage_provide_input') + '），支持检视参数说明与调用示例。', h('div', { className: 'chip-group' }, [
+      h('span', { className: 'pill pill-green tabular-nums', text: enabledCnt + ' 已开放' }),
       h('span', { className: 'pill pill-warn tabular-nums', text: stubList.length + ' 隐藏空桩' }),
     ]));
     if (!tools.length) { mcpCard.appendChild(h('p', { className: 'muted-note', text: '暂无 MCP 工具目录。' })); return mcpCard; }
@@ -607,15 +608,15 @@
     const calcDetail = p11.calculators_detail || {};
     const calcItems = arr(calcDetail.items).length ? arr(calcDetail.items) : arr(rdData && rdData.calculators);
 
-    const fcCard = card('P11 · 四列贝塞尔血缘图（决策 → 能力 → 契约 → 27 文件 / 92 符号）', '按域切换 ALL / D04 / D09 / EPOCH-1.4，点击任意节点高亮完整四列传导链并检视真实代码符号。', h('span', { className: 'pill pill-green tabular-nums', text: '27 文件 · 92 符号真源' }));
+    const fcCard = card('从业务决策到真实代码函数的四级定位追踪图（27 个代码文件 / 92 个真实符号）', '按域切换 ALL / D04 / D09 / EPOCH-1.4，点击任意节点高亮完整四级定位链并查看对应真实代码文件与函数符号。', h('span', { className: 'pill pill-green tabular-nums', text: '27 文件 · 92 符号真源' }));
     if (arr(fc.decisions).length || arr(fc.code_anchors).length) buildFourColLineage(fcCard, fc, appApi);
-    else fcCard.appendChild(h('p', { className: 'muted-note', text: '暂无 four_col_lineage 血缘数据。' }));
+    else fcCard.appendChild(h('p', { className: 'muted-note', text: '暂无四级定位追踪数据。' }));
     hostEl.appendChild(fcCard);
 
     if (calcItems.length) {
       const zeroCur = arr(calcDetail.zero_minor_currencies);
-      const calcCard = card('4 大确定性核算器契约（INV-10）', '强制精确十进制字符串或最小货币整数，缺输入严格弃权不编造数值。', h('div', { className: 'chip-group' }, [
-        h('span', { className: 'pill pill-info mono', text: calcDetail.rounding_mode || 'ROUND_HALF_UP' }),
+      const calcCard = card('四大精确财务/合规计算器（毛利保本 ROAS、头尾程运费、Listing 合规、1688 采购报价——强制调用专用程序计算，缺参数直接提示补全，严禁 AI 瞎猜心算）', '全部财务与合规金额采用精确十进制字符串或最小货币整数（' + (calcDetail.rounding_mode || 'ROUND_HALF_UP') + '），缺必填参数直接提示补全并严格弃权，严禁 AI 自由心算。', h('div', { className: 'chip-group' }, [
+        h('span', { className: 'pill pill-info mono', text: 'INV-10 · INDETERMINATE_MISSING_INPUT' }),
         zeroCur.length ? h('span', { className: 'pill pill-neutral mono', text: '0 小数币种: ' + zeroCur.join('/') }) : null,
       ]));
       if (arr(calcDetail.reason_codes).length) {

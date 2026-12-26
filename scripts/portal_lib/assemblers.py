@@ -21,6 +21,9 @@ from .extractors import (
 )
 from .story_builders import augment_story_lineage, build_story_shards, verify_story_contracts
 from .rd_vault_builders import build_rd_vault_data, verify_rd_vault_contracts
+from .plain_language import enrich_shards_plain_language
+from .product_extractors import attach_product_assets, extract_product_assets, verify_product_assets
+from .governance_builders import attach_and_index_wave_p2, extract_governance_assets, verify_governance_assets
 
 SHARD_NAMES = (
     "panorama.json",
@@ -263,7 +266,8 @@ def _build_search_corpus(bundle: dict[str, Any]) -> list[dict[str, Any]]:
 
 def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tuple[dict[str, Any], dict[str, str]]:
     """Assemble all 5 portal JSON shards and sanitize every exported string."""
-    story = build_story_shards(root or Path(__file__).resolve().parents[2], bundle)
+    root_path = root or Path(__file__).resolve().parents[2]
+    story = build_story_shards(root_path, bundle)
     manifest = bundle["constitution"]["manifest"]
     caps = bundle["caps_info"]["capabilities"]
     experts = bundle["experts"]
@@ -418,7 +422,7 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
 
     lineage = _build_lineage(bundle)
     augment_story_lineage(lineage, bundle, story)
-    rv = build_rd_vault_data(root or Path(__file__).resolve().parents[2], bundle, story, lineage)
+    rv = build_rd_vault_data(root_path, bundle, story, lineage)
     rd_workbench.update(p10_gateway=rv["p10_gateway"], p11_trace_hub=rv["p11_trace_hub"], p12_sandbox_meta=rv["p12_sandbox_meta"])
     catalog_index = {
         "counts": entity_counts,
@@ -430,6 +434,12 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
         "p14_disambiguation": rv["p14_disambiguation"],
         "p15_reader_tree": rv["p15_reader_tree"],
     }
+
+    enrich_shards_plain_language(bundle, panorama, pm_studio, architecture, rd_workbench, catalog_index)
+    product_assets = extract_product_assets(root_path, bundle)
+    attach_product_assets(product_assets, panorama, pm_studio, rd_workbench)
+    gov_assets = extract_governance_assets(root_path, bundle)
+    attach_and_index_wave_p2(bundle, product_assets, gov_assets, panorama, pm_studio, architecture, rd_workbench, catalog_index)
 
     shards = sanitize_obj({
         "panorama.json": panorama,
@@ -579,6 +589,10 @@ def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: boo
     assert drafts_leaked == 0, f"drafts_leaked={drafts_leaked}"
     verify_story_contracts(pano, pm, arch, cat)
     verify_rd_vault_contracts(rd, cat, arch, root)
+    verify_product_assets(pano, pm, rd)
+    verify_governance_assets(pano, pm, arch, cat)
+    assert len(pano.get("plain_glossary_core", {})) >= 80, "plain_glossary_core too small"
+    assert len(cat.get("plain_glossary", {})) >= 490 and cat.get("plain_glossary_count") == len(cat["plain_glossary"]), "plain_glossary count mismatch"
     assert not sp_mod.validate_manifest(rd["golden_manifest_sample"], truth), "normalized golden_manifest_sample failed validation"
 
     # Verify panorama portal_href targets resolve on disk

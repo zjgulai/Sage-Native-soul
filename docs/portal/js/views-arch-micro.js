@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 架构师席 P09：知识6x4 / 半衰期曲线 / DEV-10 DAG / RACI 三权欧拉图 / 88决策与12不变量 */
+/* Sage Native AgenticOS 架构师席 P09：知识权限 6x4 / 保鲜期衰减模拟 / 16 工作包排期依赖 / 三人分权审核 / 88 决策与 12 底线 */
 (function (global) {
   'use strict';
 
@@ -390,8 +390,8 @@
     rightSvg.appendChild(svgEl('text', { x: 215, y: 222, 'text-anchor': 'middle', fill: '#3B526B', 'font-size': 10.5 }, String(sod.endpoint || '/internal/store-official/') + ' · 三权互斥'));
 
     card.appendChild(h('div', { className: 'dual-grid', style: 'margin-bottom:12px;' }, [
-      h('div', { className: 'inner-slot', style: slotBox('#F6F9FC', '12px') }, [h('div', { className: 'inspector-block-label', text: '仓级责任分离欧拉图（零交集）' }), h('div', { className: 'svg-host' }, [leftSvg])]),
-      h('div', { className: 'inner-slot', style: slotBox('#F6F9FC', '12px') }, [h('div', { className: 'inspector-block-label', text: '/internal/store-official/ 三权互斥三角' }), h('div', { className: 'svg-host' }, [rightSvg])]),
+      h('div', { className: 'inner-slot', style: slotBox('#F6F9FC', '12px') }, [h('div', { className: 'inspector-block-label', text: '仓库研发/验收分权图（零交集）' }), h('div', { className: 'svg-host' }, [leftSvg])]),
+      h('div', { className: 'inner-slot', style: slotBox('#F6F9FC', '12px') }, [h('div', { className: 'inspector-block-label', text: '官方上架三人分权互斥审核（/internal/store-official/）' }), h('div', { className: 'svg-host' }, [rightSvg])]),
     ]));
     card.appendChild(h('div', { style: slotBox('#FFF3D6', '11px 14px', 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#663C00;') }, [
       h('div', null, [h('strong', { className: 'mono', text: 'PENDING_PRE_CUTOVER_PROVISIONING' }), document.createTextNode(' · 创始人 S-Q4 已锁定实名（职音 / 李梁 / 周健），生产 3 个 is_staff 账号待 Wave E 切流前开通（blocked_on_human_input=' + String(sod.blocked_on_human_input) + '）。')]),
@@ -401,7 +401,7 @@
 
   function buildDecisionsAndInvariants(hostEl, decisions, invariants, appApi) {
     const invList = Array.isArray(invariants) ? invariants : [];
-    const invCard = cardShell('12 条架构不变量（INV-01..INV-12）', '任何设计与运行变更不得突破以下底线，点击胶囊开血缘抽屉。', h('span', { className: 'pill pill-neutral tabular-nums', text: invList.length + ' 条不变量' }));
+    const invCard = cardShell('12 条系统不可违背底线（INV-01..INV-12）', '任何架构设计与代码变更不得突破以下底线，点击卡片查看上下游关联与原文出处。', h('span', { className: 'pill pill-neutral tabular-nums', text: invList.length + ' 条底线' }));
     invCard.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;' }, invList.map(function (iv) {
       return h('button', { type: 'button', 'data-lineage-id': iv.id, style: slotBox('#F6F9FC', '10px 12px', 'text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:3px;') }, [
         h('div', { className: 'stack-item-head' }, [h('strong', { className: 'mono', style: 'font-size:12px;color:#533AFD;', text: iv.id }), h('span', { style: 'font-size:12px;font-weight:600;color:#0D253D;', text: iv.name || '' })]),
@@ -416,7 +416,7 @@
 
     const decList = Array.isArray(decisions) ? decisions : [];
     const countPill = h('span', { className: 'pill pill-info tabular-nums', text: decList.length + ' / ' + decList.length + ' 项' });
-    const decCard = cardShell('88 项决策速查表（D-01..D-88）', '支持按编号、标题、分组或正文关键词即时过滤，点击编号查看血缘与真源。', countPill);
+    const decCard = cardShell('88 项已拍板决策速查表（D-01..D-88）', '支持按编号、标题、分组或正文关键词即时过滤，点击编号查看关联证据与原文。', countPill);
     const input = h('input', { type: 'search', placeholder: '筛选决策号 / 关键词 / 分组（如 D-70、计费、三权、净室）…', 'aria-label': '筛选 88 项决策', style: slotBox('#F6F9FC', '10px 14px', 'width:100%;max-width:460px;font-family:inherit;font-size:13.5px;color:#0D253D;margin-bottom:12px;') });
     const tableWrap = h('div', { className: 'table-wrap' });
     decCard.appendChild(input); decCard.appendChild(tableWrap);
@@ -448,20 +448,21 @@
     if (!hostEl) return;
     clear(hostEl);
     const data = archData || {}, gov = data.p09_governance || {};
-    const kmCard = cardShell('6×4 正交知识治理矩阵（ownershipScope × D-54 成熟度层）', '高亮 sage_pack 只读硬锁（写请求返 403 knowledge-sage-pack-read-only），点击任意格查看权属与边界。', h('span', { className: 'pill pill-danger mono', text: 'sage_pack: 403 只读' }));
+    const kmCard = cardShell('6 类归属范围 × 4 层成熟度的知识权限矩阵（官方规则包强制只读防篡改）', '高亮官方规则包（sage_pack）强制只读防篡改保护（任何写入请求直接拒绝 403 knowledge-sage-pack-read-only），点击任意格子查看权限归属与读写边界。', h('span', { className: 'pill pill-danger mono', text: 'sage_pack: 403 只读' }));
     buildKnowledgeMatrix(kmCard, gov.knowledge_6x4, appApi);
     hostEl.appendChild(kmCard);
-    const hlCard = cardShell('知识置信度半衰期衰减曲线 w(t) = 0.5^(t / T₁/₂)', '拖动滑块或点击预设天数，实时观测 K0-K2（90-180d）、K3-K4（180-365d）、K5-K6（90-180d）、K7-K8（60-90d）相对 0.50 阈值降级状态。', h('span', { className: 'pill pill-info tabular-nums', text: '0–365d · 4 阶曲线' }));
+    const hlCard = cardShell('知识保鲜期衰减模拟器（随天数推移自动降级提醒复核）', '拖动时间滑块或点击预设天数，实时观测四类知识随天数推移的衰减变化与低于 0.50 阈值后的自动降级复核提醒（w(t) = 0.5^(t / T₁/₂)）。', h('span', { className: 'pill pill-info mono', text: 'K0–K8' }));
     buildHalfLifeChart(hlCard, gov.half_life_decay);
     hostEl.appendChild(hlCard);
     const dagRef = gov.dev10_dag || data.dev10_dag || {};
-    const dagCard = cardShell('DEV-10（16 节点 / 25 边）分层有向无环图（DAG）', '按 Kahn 拓扑分层自左向右排布，悬停或点击高亮直接上游依赖（绿）与下游受阻节点（琥珀）。', h('span', { className: 'pill pill-green tabular-nums', text: (dagRef.nodes || []).length + ' 节点 / ' + (dagRef.edges || []).length + ' 边 · 无环' }));
+    const dagCard = cardShell('16 个平台底座工作包先后依赖关系图（无环排期）', '按先后依赖自左向右无环排布（' + (dagRef.nodes || []).length + ' 个工作包 / ' + (dagRef.edges || []).length + ' 条依赖），悬停或点击高亮直接前置依赖（绿）与后续受阻工作包（琥珀）。', h('span', { className: 'pill pill-green mono', text: 'DEV-10' }));
     buildDev10Dag(dagCard, dagRef, appApi);
     hostEl.appendChild(dagCard);
-    const raciCard = cardShell('RACI 三权零交集欧拉图与 Store 官方三权互斥三角', '左图验证仓级接口主责与独立验收零交集，右图呈现 /internal/store-official/ 三权互斥与切流前开通阻塞。', h('span', { className: 'pill pill-warn', text: 'blocked_on_human_input' }));
+    const raciCard = cardShell('官方上架三人分权审核（提报：职音 → 复核：李梁 → 终裁：周健，互不兼任过五道质量关）与仓库研发/验收分权图', '左图验证仓库研发主责与独立验收零交集，右图呈现官方上架三人分权互斥审核流程（/internal/store-official/）与切流前 3 个生产账号待开通状态。', h('span', { className: 'pill pill-warn mono', text: 'SoD · is_staff' }));
     buildRaciEuler(raciCard, gov.raci_euler, data.raci, appApi);
     hostEl.appendChild(raciCard);
     buildDecisionsAndInvariants(hostEl, data.decisions, data.invariants, appApi);
+    if (global.SoulArchGovernanceViews) global.SoulArchGovernanceViews.renderP09GovernanceLedger(hostEl, data, appApi);
   }
 
   global.SoulArchMicroViews = { renderP09: renderP09 };
