@@ -5,7 +5,7 @@ module: sage-ecosystem
 topic: secondary-plan-v2
 status: stable
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 owner: self
 source: ai
 ---
@@ -15,6 +15,8 @@ source: ai
 > 本文是批次 A–D 的收口件。它把 GitHub 可访问仓源、六类基础资产、108 原子能力、13 条价值流、能力准入硬门与 Top-N 条件包组织成一套可导航、可审计、可执行前仍需过门的二次规划。它不改变 D-61/D-63/D-78/D-84，不新增 D 编号、不动宪法分母、不升契约 Pin、不宣称任何资产已接入、已验收或已上架。
 >
 > 2026-12-25 一致性修订：本文件为唯一权威副本（与 `Sage-Native-soul/docs/knowledge/` 同内容同步）；路径基准为 `zjgulai/repos-for-sageos` 仓库根；本规划数字基于 2026-12-20T17:42:12Z 基线快照，仓集与可见性的 2026-12-25 漂移见 `docs/knowledge/sage-ecosystem-workspace-inventory-2026-12-25-stable.md` §3.2。修订明细见 §11。
+>
+> 2026-12-26 基线刷新：仓源基线已刷新为 **134 仓可访问 / 107 仓纳入**（新增 `zjgulai/ST-Workbench`、`zjgulai/repos-for-sageos`、`lillian-maker/SV-Agent`；6 个原 included 仓不可访问；4 仓转私有）。§1/§3.1 的 110 卡索引仍基于 2026-12-20 快照的 110 仓，新增仓尚未建卡，重算留待 §10.4。刷新明细见 `docs/knowledge/sage-ecosystem-repo-baseline-catalog-stable.md` §9。
 
 ## 1. 一页结论
 
@@ -30,7 +32,7 @@ source: ai
 
 | 层 | 真源 | 用途 |
 |---|---|---|
-| 仓源基线 | `docs/knowledge/sage-ecosystem-repo-baseline-catalog-stable.json`；SHA-256 `de636b82e2621550932b7a129b58c8ccb9b5055272a27e9ef08e670096d563ff` | 138 仓全集、110 纳入、差量、许可、fork 自研证据 |
+| 仓源基线 | `docs/knowledge/sage-ecosystem-repo-baseline-catalog-stable.json`；SHA-256 `b65d5cb48a403865ed8d6a2de5a347e664054c28acbaeae9940166b2aac9b998` | 134 仓全集、107 纳入（2026-12-26 刷新）；§1/§3.1 的 110 卡索引按 2026-12-20 快照的 110 仓 |
 | 旧能力施工单 | `docs/knowledge/sage-ecosystem-repo-contribution-map-stable.md` | 114 旧卡、108 反向索引、旧候选边、GAP、重复提案 |
 | 108 能力目录 | `tmp/sage-distill-build/catalog.json` | 能力 ID、优先级、证据态、域/子模块；不新增第 109 项 |
 | 六类标准 | `Sage-Native-soul/docs/api/sage-standard-six-type-access-and-acceptance-stable.md` | 六类基础资产、组合层隔离、双七维门禁、五道硬门 |
@@ -158,4 +160,5 @@ source: ai
 
 ## 11. 修订记录
 
+- 2026-12-26（基线刷新）：仓源基线刷新为 134 仓可访问 / 107 纳入（hash `b65d5cb4…`）；§2 基线行与 §1 注记同步；110 卡 / 178 资产 / 865 能力边索引未重算（基于 2026-12-20 快照的 110 仓）。
 - 2026-12-25（一致性与 pin 修订）：本文件定为唯一权威副本，并同步到 `Sage-Native-soul/docs/knowledge/`（同内容）；路径改为 `zjgulai/repos-for-sageos` 仓库根相对；§1 注明数字基于 2026-12-20 快照；§4.2 改为 13/16 有供给、零供给 `D01-05`/`D03-03`/`D05-03`；§5 按 review 0 的 25 BLOCK + 1 CONDITIONAL 事实重写；§5 补 D-M2-09 无锚点、D-M2-04 的 CB-FC-002 归属、D-M2-10 字节源说明；§9 终审统计改为 e-final-audit 5/5 `passed=false`、d-review 4 败 1 胜；§9 指针 pin 改为不反向固定（以指针中记录的本文 SHA-256 为准）；补 2026-12-25 漂移指引。
