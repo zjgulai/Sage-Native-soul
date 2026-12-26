@@ -27,11 +27,12 @@ RUN useradd -r -u 10001 -M -d /nonexistent -s /usr/sbin/nologin sageportal \
 
 COPY --from=builder /app/CONSTITUTION.md /app/CONTEXT.md /app/README.md /app/AGENTS.md /app/LICENSE ./
 COPY --from=builder /app/docs ./docs
-COPY --from=builder /app/scripts/serve_soul_portal.py /app/scripts/check_supply_pack_readiness.py ./scripts/
+COPY --from=builder /app/scripts/serve_soul_portal.py /app/scripts/check_supply_pack_readiness.py /app/scripts/sagepack_connector_lib.py ./scripts/
 COPY --from=builder /app/scripts/portal_lib ./scripts/portal_lib
 COPY --from=builder --chown=10001:10001 --chmod=0444 /tmp/soul_portal.sqlite3 /app/var/soul_portal.sqlite3
 
-RUN test ! -e /app/drafts && test -f /app/var/soul_portal.sqlite3
+RUN test ! -e /app/drafts && test -f /app/var/soul_portal.sqlite3 \
+    && python3 -c "import pathlib,sys; sys.path.insert(0,'/app/scripts'); import serve_soul_portal as s; cfg=s.PortalConfig.from_root(pathlib.Path('/app')); s.PortalStore(cfg).warmup(); s.SandboxService(cfg)._ensure_loaded()"
 
 USER 10001:10001
 
