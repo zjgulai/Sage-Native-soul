@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sage Native AgenticOS｜全景工程工作台（Epoch v1.4）</title>
+  <meta name="description" content="Sage 跨境品牌 Native AgenticOS 5x3 三级叙事全景工作台：生态全景、产品经理台、架构师图谱、研发与沙盒、知识与契约库。">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyOCAyOCI+PHJlY3Qgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiByeD0iNyIgZmlsbD0iIzBEMjUzRCIvPjxwb2x5Z29uIHBvaW50cz0iNywxOSAxNCw3IDIxLDE5IiBmaWxsPSIjNTMzQUZEIi8+PC9zdmc+">
+  <link rel="stylesheet" href="./styles/fintech-precision.css">
+  <script defer src="./js/api-client.js"></script>
+  <script defer src="./js/charts-panorama.js"></script>
+  <script defer src="./js/views-panorama-deep.js"></script>
+  <script defer src="./js/views-pm-macro.js"></script>
+  <script defer src="./js/views-pm-micro.js"></script>
+  <script defer src="./js/views-arch-macro.js"></script>
+  <script defer src="./js/views-arch-micro.js"></script>
+  <script defer src="./js/views-rd-macro.js"></script>
+  <script defer src="./js/views-rd-sandbox.js"></script>
+  <script defer src="./js/views-vault-macro.js"></script>
+  <script defer src="./js/views-vault-reader.js"></script>
+  <script defer src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主内容</a>
+
+  <header class="topbar" role="banner">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a class="brand-mark" href="#seat-panorama" data-seat-link="panorama" aria-label="Sage Native AgenticOS 首页">
+          <svg class="brand-icon" viewBox="0 0 28 28" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#0D253D"></rect>
+            <polygon points="7,19 14,7 21,19" fill="#533AFD"></polygon>
+            <polygon points="10,19 14,12 18,19" fill="#BEFFDB"></polygon>
+          </svg>
+          <span class="brand-text">
+            <strong>Sage Native AgenticOS</strong>
+            <small>工程宪法与跨端全景台</small>
+          </span>
+        </a>
+        <a class="portal-back-link" href="../index.html">← 宪法总索引</a>
+      </div>
+
+      <nav class="top-nav" aria-label="主导航">
+        <button type="button" class="nav-btn is-active" data-seat="panorama" aria-current="page">生态全景</button>
+        <button type="button" class="nav-btn" data-seat="pm">产品经理台</button>
+        <button type="button" class="nav-btn" data-seat="architect">架构师图谱</button>
+        <button type="button" class="nav-btn" data-seat="rd">研发与沙盒</button>
+        <button type="button" class="nav-btn" data-seat="catalog">知识与契约库</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <button type="button" id="topbar-cmdk-btn" class="chip-btn mono" aria-label="全局联邦检索 (Command+K)">检索 ⌘K</button>
+        <span id="runtime-mode-badge" class="pill pill-info" role="status" aria-live="polite">检测连接中</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell">
+    <section class="hero-band" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span id="hero-epoch-badge" class="pill pill-green">Epoch v1.4 · 44 份契约锁</span>
+            <span id="hero-wave-badge" class="pill pill-hero-neutral">R-Wave-2</span>
+          </div>
+          <h1 id="hero-title" class="hero-title">Sage 生态工程宪法与供给全景工作台</h1>
+          <p class="hero-lead">
+            聚合三仓机器契约、L0 到 L3 五端六仓供给拓扑、12 条不可违背架构不变量、过渡时钟与五席 × L1/L2/L3 三级叙事工作台；同一真源支持本地全栈 API 与离线静态快照双模运行。
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="hero-cta-search">进入知识与契约检索</button>
+            <a class="btn-secondary-hero" href="../../CONSTITUTION.md" data-repo-href="../../CONSTITUTION.md">阅读工程宪法</a>
+            <button type="button" class="btn-secondary-hero" id="hero-cta-lineage">实时血缘抽屉</button>
+          </div>
+        </div>
+
+        <aside class="hero-anchor-panel" aria-label="真源锁定摘要">
+          <div class="anchor-heading">真源契约锁锚点</div>
+          <dl class="anchor-dl tabular-nums">
+            <div class="anchor-row">
+              <dt>契约纪元</dt>
+              <dd id="anchor-epoch">1.4</dd>
+            </div>
+            <div class="anchor-row">
+              <dt>合约锁指纹</dt>
+              <dd id="anchor-pin" class="mono">读取中…</dd>
+            </div>
+            <div class="anchor-row">
+              <dt>当前波次</dt>
+              <dd id="anchor-wave">R-Wave-2</dd>
+            </div>
+            <div class="anchor-row">
+              <dt>快照时间</dt>
+              <dd id="anchor-generated">读取中…</dd>
+            </div>
+          </dl>
+          <div class="anchor-links">
+            <a href="../contracts/contracts-pin.json" data-repo-href="../contracts/contracts-pin.json">contracts-pin.json</a>
+            <a href="../contracts/README.md" data-repo-href="../contracts/README.md">契约目录</a>
+            <a href="../product/sage-prd-native-operating-system-blueprint-stable.html" data-repo-href="../product/sage-prd-native-operating-system-blueprint-stable.html">PRD 蓝图</a>
+          </div>
+        </aside>
+      </div>
+
+      <svg class="hero-skew-svg" viewBox="0 0 1440 112" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,112 1440,20 1440,112" fill="#EAF1FF"></polygon>
+        <polygon points="0,112 1440,42 1440,112" fill="#F6F9FC"></polygon>
+      </svg>
+    </section>
+
+    <div class="container">
+      <div class="evidence-banner" role="note" aria-label="证据边界声明">
+        <span class="pill pill-warn">证据边界</span>
+        <p>
+          <strong>静态契约与图纸 ≠ 生产已上线 / 专家已获 M3/M4 胜任：</strong>
+          Store 生产 8 条工作流仍维持 <code>preparing</code> 待三名互异 <code>is_staff</code> 完成三权五门激活，外部平台 <code>WR-L2..L4</code> 高危写穿透保持关闭。本页面展示的基线、门禁与沙盒结果均严格区分实时 API 与离线快照边界。
+        </p>
+      </div>
+
+      <div id="global-alert" class="inner-slot alert-slot" hidden></div>
+
+      <!-- 席位 1：生态全景驾驶舱 -->
+      <section id="seat-panorama" class="seat-panel is-active" data-seat-panel="panorama" aria-label="生态全景驾驶舱">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">生态全景｜驾驶舱、系统屋与演进路线</h2>
+            <p class="section-desc">按 L1 宏观、L2 中观、L3 微观逐层展开 Sage 供给拓扑、四层分层建筑与三仓锁步发版列车。</p>
+          </div>
+          <span class="pill pill-green">12/12 · 22/22 宪法与门禁基线</span>
+        </div>
+
+        <div class="subnav-bar" role="tablist" aria-label="生态全景层级切换">
+          <button type="button" class="level-pill is-active" role="tab" aria-selected="true" data-seat="panorama" data-level="l1">L1 宏观 · 遥测与供给全景</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="panorama" data-level="l2">L2 中观 · 分层系统屋</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="panorama" data-level="l3">L3 微观 · 路线图与发版列车</button>
+        </div>
+
+        <div id="pane-panorama-l1" class="level-pane" data-level-pane="l1">
+          <div id="telemetry-grid" class="telemetry-grid" role="list" aria-label="6 联核心基线遥测卡片"></div>
+          <div id="telemetry-detail" class="inner-slot telemetry-detail" hidden aria-live="polite"></div>
+
+          <article class="float-card section-card" aria-labelledby="sankey-heading">
+            <div class="card-head">
+              <div>
+                <h2 id="sankey-heading" class="card-title">L0 → L3 五端六仓 Supply-to-Store 工业供给桑基流向图</h2>
+                <p class="card-desc">基于真源供给与契约权重实时绘制五列节点与三次贝塞尔流向带。悬停、点击或使用方向键查看明细与血缘。</p>
+              </div>
+              <span class="pill pill-info">原生 SVG · 可交互</span>
+            </div>
+            <div class="sankey-layout">
+              <div class="sankey-stage">
+                <div id="sankey-svg-host" class="svg-host" aria-label="五端六仓桑基流向图画布"></div>
+                <div id="sankey-legend" class="sankey-legend"></div>
+              </div>
+              <aside id="sankey-inspector" class="inner-slot sankey-inspector" aria-live="polite" aria-label="节点明细面板">
+                <p class="muted-note">正在加载供给流向拓扑…</p>
+              </aside>
+            </div>
+          </article>
+
+          <div class="dual-grid">
+            <article class="float-card section-card" aria-labelledby="pyramid-heading">
+              <div class="card-head">
+                <div>
+                  <h2 id="pyramid-heading" class="card-title">四层工程宪法金字塔</h2>
+                  <p class="card-desc">点击 Layer 1～Layer 4 预览权威文档，点击不变量胶囊直开全局血缘抽屉。</p>
+                </div>
+                <span class="pill pill-info">INV-01..12</span>
+              </div>
+              <div id="pyramid-svg-host" class="svg-host" aria-label="四层工程宪法金字塔画布"></div>
+              <div id="pyramid-inspector" class="inner-slot pyramid-inspector" aria-live="polite">
+                <p class="muted-note">正在加载宪法分层数据…</p>
+              </div>
+            </article>
+
+            <article class="float-card section-card" aria-labelledby="clocks-heading">
+              <div class="card-head">
+                <div>
+                  <h2 id="clocks-heading" class="card-title">活跃过渡时钟安全余量</h2>
+                  <p class="card-desc">按日落日期升序排列；点击任意时钟行直接打开全局实时血缘抽屉。</p>
+                </div>
+                <span id="clocks-status-pill" class="pill pill-green">校验中</span>
+              </div>
+              <div id="clocks-list" class="clocks-list" aria-live="polite"></div>
+              <div class="inner-slot clocks-footnote">
+                <span>真源注册表：</span>
+                <a href="../contracts/registries/sage-compatibility-matrix-v1.json" data-repo-href="../contracts/registries/sage-compatibility-matrix-v1.json">sage-compatibility-matrix-v1.json</a>
+              </div>
+            </article>
+          </div>
+
+          <section class="role-guides-block" aria-labelledby="role-guides-heading">
+            <div class="section-header">
+              <div>
+                <h2 id="role-guides-heading" class="section-title">三大角色快速导流</h2>
+                <p class="section-desc">按岗位直达高频台账、血缘图谱与预检沙盒，零学习成本切入。</p>
+              </div>
+            </div>
+            <div id="role-guides-grid" class="three-col-grid"></div>
+          </section>
+        </div>
+
+        <div id="pane-panorama-l2" class="level-pane" data-level-pane="l2" hidden>
+          <div id="p02-house-root"></div>
+        </div>
+
+        <div id="pane-panorama-l3" class="level-pane" data-level-pane="l3" hidden>
+          <div id="p03-roadmap-root"></div>
+        </div>
+      </section>
+
+      <!-- 席位 2：产品经理台 -->
+      <section id="seat-pm" class="seat-panel" data-seat-panel="pm" hidden aria-label="产品经理台">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">产品经理台｜经营价值、能力编队与上架工厂</h2>
+            <p class="section-desc">贯通 L1 经营思维导图与 D-85 首链、L2 13×10 能力矩阵与 53 席编队、L3 五步工厂与单位经济瀑布试算。</p>
+          </div>
+          <span class="pill pill-info">PM Studio · 真实真源</span>
+        </div>
+
+        <div class="subnav-bar" role="tablist" aria-label="产品经理台层级切换">
+          <button type="button" class="level-pill is-active" role="tab" aria-selected="true" data-seat="pm" data-level="l1">L1 宏观 · 价值导图与首链</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="pm" data-level="l2">L2 中观 · 能力矩阵与编队</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="pm" data-level="l3">L3 微观 · 上架工厂与定价</button>
+        </div>
+
+        <div id="pane-pm-l1" class="level-pane" data-level-pane="l1">
+          <div id="pm-kpi-grid" class="kpi-strip"></div>
+          <div id="p04-mindmap-root"></div>
+        </div>
+
+        <div id="pane-pm-l2" class="level-pane" data-level-pane="l2" hidden>
+          <div id="p05-matrix-root"></div>
+        </div>
+
+        <div id="pane-pm-l3" class="level-pane" data-level-pane="l3" hidden>
+          <div id="p06-onboarding-root"></div>
+        </div>
+      </section>
+
+      <!-- 席位 3：架构师图谱 -->
+      <section id="seat-architect" class="seat-panel" data-seat-panel="architect" hidden aria-label="架构师图谱">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">架构师图谱｜六仓收敛、本体状态机与治理矩阵</h2>
+            <p class="section-desc">贯通 L1 六仓 108 能力收敛与三口径消歧、L2 25 实体 ER 与双层状态机、L3 知识衰减与 DEV-10 DAG。</p>
+          </div>
+          <span class="pill pill-info">Architecture · 真实真源</span>
+        </div>
+
+        <div class="subnav-bar" role="tablist" aria-label="架构师图谱层级切换">
+          <button type="button" class="level-pill is-active" role="tab" aria-selected="true" data-seat="architect" data-level="l1">L1 宏观 · 六仓收敛与三口径</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="architect" data-level="l2">L2 中观 · 25 实体与状态机</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="architect" data-level="l3">L3 微观 · 治理衰减与 DAG</button>
+        </div>
+
+        <div id="pane-architect-l1" class="level-pane" data-level-pane="l1">
+          <div id="arch-kpi-grid" class="kpi-strip"></div>
+          <div id="p07-convergence-root"></div>
+        </div>
+
+        <div id="pane-architect-l2" class="level-pane" data-level-pane="l2" hidden>
+          <div id="p08-ontology-root"></div>
+        </div>
+
+        <div id="pane-architect-l3" class="level-pane" data-level-pane="l3" hidden>
+          <div id="p09-governance-root"></div>
+        </div>
+      </section>
+
+      <!-- 席位 4：研发与沙盒 -->
+      <section id="seat-rd" class="seat-panel" data-seat-panel="rd" hidden aria-label="研发与沙盒">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">研发与沙盒｜信任域网关、全链路追溯与预检沙盒</h2>
+            <p class="section-desc">穿透四重信任域网关 DFD、92 符号血缘 / 131+4 错误码 / 11 MCP 检视台与 .sagepack 五簇雷达预检沙盒。</p>
+          </div>
+          <span class="pill pill-info">R&amp;D Workbench · Epoch v1.4</span>
+        </div>
+
+        <div class="subnav-bar" role="tablist" aria-label="研发与沙盒层级切换">
+          <button type="button" class="level-pill is-active" role="tab" aria-selected="true" data-seat="rd" data-level="l1">L1 宏观 · 四重信任域网关 DFD</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="rd" data-level="l2">L2 中观 · 92 符号血缘 / 131 错误码 / 11 MCP</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="rd" data-level="l3">L3 微观 · .sagepack 五簇雷达预检沙盒</button>
+        </div>
+
+        <div id="pane-rd-l1" class="level-pane" data-level-pane="l1">
+          <div id="p10-gateway-root"></div>
+        </div>
+
+        <div id="pane-rd-l2" class="level-pane" data-level-pane="l2" hidden>
+          <div id="p11-trace-root"></div>
+        </div>
+
+        <div id="pane-rd-l3" class="level-pane" data-level-pane="l3" hidden>
+          <div id="p12-sandbox-root"></div>
+        </div>
+      </section>
+
+      <!-- 席位 5：知识与契约库 -->
+      <section id="seat-catalog" class="seat-panel" data-seat-panel="catalog" hidden aria-label="知识与契约库">
+        <span id="seat-vault" class="sr-only" aria-hidden="true"></span>
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">知识与契约库｜联邦检索、消歧矩阵与三栏精读台</h2>
+            <p class="section-desc">覆盖 7 类核心实体（488 项索引）、5 组宪法级消歧对比、88 决策五阶段演进与 39+44 正式文档/契约精读。</p>
+          </div>
+          <span id="catalog-stats-pill" class="pill pill-info">加载索引中</span>
+        </div>
+
+        <div class="subnav-bar" role="tablist" aria-label="知识与契约库层级切换">
+          <button type="button" class="level-pill is-active" role="tab" aria-selected="true" data-seat="catalog" data-level="l1">L1 宏观 · ⌘K 联邦检索与七维星系</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="catalog" data-level="l2">L2 中观 · 5 组消歧矩阵与 88 决策演进</button>
+          <button type="button" class="level-pill" role="tab" aria-selected="false" data-seat="catalog" data-level="l3">L3 微观 · 39+44 三栏原文与血缘精读台</button>
+        </div>
+
+        <div id="pane-catalog-l1" class="level-pane" data-level-pane="l1">
+          <div id="p13-federated-root"></div>
+        </div>
+
+        <div id="pane-catalog-l2" class="level-pane" data-level-pane="l2" hidden>
+          <div id="p14-disambig-root"></div>
+        </div>
+
+        <div id="pane-catalog-l3" class="level-pane" data-level-pane="l3" hidden>
+          <div id="p15-reader-root"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <aside id="global-lineage-drawer" class="float-card lineage-drawer" hidden aria-label="实时血缘与真源检查面板">
+    <div class="lineage-drawer-head">
+      <div>
+        <span id="lineage-drawer-type" class="pill pill-info">实时血缘</span>
+        <h2 id="lineage-drawer-title" class="inspector-title" style="margin-top:6px">全局 7 维血缘追溯</h2>
+      </div>
+      <button type="button" id="lineage-drawer-close" class="chip-btn" aria-label="关闭血缘抽屉">关闭</button>
+    </div>
+    <form id="lineage-drawer-form" class="inline-form" style="margin-bottom:0">
+      <label class="sr-only" for="lineage-drawer-input">输入实体 ID</label>
+      <input id="lineage-drawer-input" class="field-input field-grow" type="text" placeholder="如 AGT-006 / D-88 / INV-01 / ST-007">
+      <button type="submit" class="btn-secondary">追溯</button>
+    </form>
+    <div id="lineage-drawer-samples" class="chip-group" aria-label="血缘快捷样例"></div>
+    <div id="lineage-drawer-body" class="lineage-drawer-body" aria-live="polite">
+      <p class="muted-note">点击页面上任意编号、时钟行、不变量或能力胶囊即可实时查看 7 维关联。</p>
+    </div>
+  </aside>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div>
+        <strong>Sage Native AgenticOS</strong> · 零外部 CDN · 纯离线自包含工程工作台
+        <span class="footer-sep">·</span>
+        <span id="footer-mode-note">双模客户端初始化中</span>
+      </div>
+      <div class="footer-links">
+        <a href="../../CONSTITUTION.md" data-repo-href="../../CONSTITUTION.md">CONSTITUTION.md</a>
+        <a href="../../CONTEXT.md" data-repo-href="../../CONTEXT.md">CONTEXT.md</a>
+        <a href="../../README.md" data-repo-href="../../README.md">README.md</a>
+        <a href="../decisions/INDEX.md" data-repo-href="../decisions/INDEX.md">决策索引</a>
+        <a href="../governance/raci-roster.yaml" data-repo-href="../governance/raci-roster.yaml">RACI 名册</a>
+        <a href="../index.html">← 宪法总索引</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

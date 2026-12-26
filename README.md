@@ -28,6 +28,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 ## 在线浏览（GitHub Pages）
 
 - 门户入口：[https://zjgulai.github.io/Sage-Native-soul/](https://zjgulai.github.io/Sage-Native-soul/)
+- 五角色全景认知与知识工程交互门户（15 页宏观→微观图谱）：[https://zjgulai.github.io/Sage-Native-soul/portal/](https://zjgulai.github.io/Sage-Native-soul/portal/)（仓内入口：[docs/portal/index.html](docs/portal/index.html)；本地一键开启 SQLite FTS5 + 实时预检全栈服务：`python3 scripts/serve_soul_portal.py`，默认 `http://127.0.0.1:8765/portal/`）
 - 工程宪法总纲：[CONSTITUTION.md](CONSTITUTION.md) · [动态基线清单](docs/constitution-manifest.json) · [D-87 总裁决](docs/decisions/D-87-constitution-unification.md) · [D-88 Epoch 1.4 裁决](docs/decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)
 - [首批 18 个工作包与启动条件](docs/governance/sage-plan-dual-product-development-stable.md#first-batch) · [52 场景验收矩阵](docs/governance/sage-acceptance-store-access-matrix-stable.md) · [Layer 3 规范索引](docs/specs/README.md) · [PM 能力研发与 Store 上架作战说明书](docs/product/pm-capability-rd-and-onboarding-playbook-stable.md) · [创始人供给准入与定价签认单（2026-12-25）](docs/governance/supply-admission-founder-signoff-2026-12-25.md)
 - 离线蓝图：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)
@@ -122,10 +123,11 @@ Sage-Native-soul/
 │  ├─ governance/             RACI 名册、被测冻结清单与双产品验收规划
 │  ├─ integration/            产品源码仓贡献与联动指针
 │  ├─ knowledge/              六仓次级规划 v2 等稳定知识库文档
+│  ├─ portal/                 五角色 15 页全景认知与知识工程双模交互门户（原生 SVG + FTS5/静态快照）
 │  ├─ product/                全景总纲、全模块与节点详案、离线蓝图 HTML、PM 能力研发与 Store 上架作战说明书
 │  ├─ specs/                  NFR/SLO/DSR、职责槽基线与六仓能力映射台账
 │  └─ workflows/              跨仓联调、数据迁移回填标准与 DEV-10 平台底座台账
-├─ scripts/                   契约锁、证据同步、三仓联调校验、.sagepack 自动编译脚手架（compile_supply_to_sagepack.py）与双档预检器（check_supply_pack_readiness.py）
+├─ scripts/                   契约锁、证据同步、三仓联调校验、.sagepack 自动编译脚手架（compile_supply_to_sagepack.py）、双档预检器（check_supply_pack_readiness.py）以及门户数据编译器（build_soul_portal_data.py）与本地全栈服务（serve_soul_portal.py）
 ├─ drafts/
 │  ├─ analysis/               专家能力矩阵、D-60/D-61 基线映射与草案
 │  ├─ docs/                   双产品设计图册、Store 生态与首批切片草案

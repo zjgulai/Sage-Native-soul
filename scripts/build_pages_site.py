@@ -38,6 +38,7 @@ DOCS_SUBDIRS: tuple[str, ...] = (
     "governance",
     "integration",
     "knowledge",
+    "portal",
     "product",
     "specs",
     "workflows",
