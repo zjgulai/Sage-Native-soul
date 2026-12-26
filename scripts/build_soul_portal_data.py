@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from portal_lib import (  # noqa: E402
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Compile Sage-Native-soul portal shards and SQLite FTS5 index.")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Repository root path")
+    parser.add_argument("--db-out", type=Path, default=None, help="Override SQLite FTS5 output path")
     parser.add_argument("--today", default=None, help="Override clock date YYYY-MM-DD")
     parser.add_argument("--check", action="store_true", help="Verify existing generated shards and SQLite index")
     parser.add_argument("--self-test", action="store_true", help="Build into repo outputs and execute full assertion suite")
@@ -40,13 +42,19 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     root = args.root.resolve()
+    raw_db_out = args.db_out or (Path(p) if (p := os.environ.get("SAGE_PORTAL_DB_PATH", "").strip()) else None)
+    db_out = (
+        (root / raw_db_out).resolve()
+        if (raw_db_out is not None and not raw_db_out.is_absolute())
+        else (raw_db_out.resolve() if raw_db_out is not None else None)
+    )
     today = datetime.date.fromisoformat(args.today) if args.today else datetime.date.today()
 
     if args.check:
         parsers = load_repo_parsers(root)
         sp_mod = parsers["sp"]
         truth = sp_mod.load_contract_truth(root)
-        report = verify_shards_and_db(root, sp_mod, truth, check_disk=True)
+        report = verify_shards_and_db(root, sp_mod, truth, check_disk=True, db_path=db_out)
         if args.as_json:
             print(json.dumps(report, ensure_ascii=False, indent=2))
         else:
@@ -55,10 +63,10 @@ def main() -> int:
 
     bundle = collect_source_bundle(root, today)
     shards, build_meta = assemble_all_shards(bundle, root=root)
-    sizes = write_outputs(root, shards, build_meta)
+    sizes = write_outputs(root, shards, build_meta, db_path=db_out)
 
     if args.self_test:
-        report = verify_shards_and_db(root, bundle["sp_mod"], bundle["sanitization_truth"], check_disk=True)
+        report = verify_shards_and_db(root, bundle["sp_mod"], bundle["sanitization_truth"], check_disk=True, db_path=db_out)
         report["sizes_bytes"] = sizes
         p07 = shards["architecture.json"]["p07_convergence"]["evidence_denominators_3"]
         p09 = shards["architecture.json"]["p09_governance"]["dev10_dag"]

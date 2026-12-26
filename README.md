@@ -28,7 +28,7 @@ Sage 面向跨境电商品牌的国际化经营，围绕“经营目标 → 信�
 ## 在线浏览（GitHub Pages）
 
 - 门户入口：[https://zjgulai.github.io/Sage-Native-soul/](https://zjgulai.github.io/Sage-Native-soul/)
-- 五角色全景认知与知识工程交互门户（15 页宏观→微观图谱）：[https://zjgulai.github.io/Sage-Native-soul/portal/](https://zjgulai.github.io/Sage-Native-soul/portal/)（仓内入口：[docs/portal/index.html](docs/portal/index.html)；本地一键开启 SQLite FTS5 + 实时预检全栈服务：`python3 scripts/serve_soul_portal.py`，默认 `http://127.0.0.1:8765/portal/`）
+- 五角色全景认知与知识工程交互门户（15 页宏观→微观图谱）：[https://zjgulai.github.io/Sage-Native-soul/portal/](https://zjgulai.github.io/Sage-Native-soul/portal/)（仓内入口：[docs/portal/index.html](docs/portal/index.html)；本地一键开启 SQLite FTS5 + 实时预检全栈服务：`python3 scripts/serve_soul_portal.py`，默认 `http://127.0.0.1:8765/portal/`；只读净室容器部署：`docker compose -f docker-compose.soul.yml up -d`，默认绑定 `127.0.0.1:18765`）
 - 工程宪法总纲：[CONSTITUTION.md](CONSTITUTION.md) · [动态基线清单](docs/constitution-manifest.json) · [D-87 总裁决](docs/decisions/D-87-constitution-unification.md) · [D-88 Epoch 1.4 裁决](docs/decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)
 - [首批 18 个工作包与启动条件](docs/governance/sage-plan-dual-product-development-stable.md#first-batch) · [52 场景验收矩阵](docs/governance/sage-acceptance-store-access-matrix-stable.md) · [Layer 3 规范索引](docs/specs/README.md) · [PM 能力研发与 Store 上架作战说明书](docs/product/pm-capability-rd-and-onboarding-playbook-stable.md) · [创始人供给准入与定价签认单（2026-12-25）](docs/governance/supply-admission-founder-signoff-2026-12-25.md)
 - 离线蓝图：[sage-prd-native-operating-system-blueprint-stable.html](https://zjgulai.github.io/Sage-Native-soul/product/sage-prd-native-operating-system-blueprint-stable.html)

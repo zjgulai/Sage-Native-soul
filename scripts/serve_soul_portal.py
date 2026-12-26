@@ -11,11 +11,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.error import HTTPError
-from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
+from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
-MAX_PRECHECK_BODY_BYTES, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT = 1_048_576, 30, 100
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path: sys.path.insert(0, str(SCRIPT_DIR))
+from portal_lib import server_hardening as _sh  # noqa: E402
+MAX_PRECHECK_BODY_BYTES, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT = 262_144, 30, 100
 DOCS_SUBDIRS = frozenset({
     "api", "architecture", "contracts", "decisions", "governance",
     "integration", "knowledge", "portal", "product", "specs", "workflows",
@@ -50,14 +53,13 @@ FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.S)
 
 @dataclass(frozen=True)
 class PortalConfig:
-    root: Path; docs_dir: Path; data_dir: Path; db_path: Path; builder_script: Path; checker_script: Path
+    root: Path; docs_dir: Path; data_dir: Path; db_path: Path; builder_script: Path; checker_script: Path; hardening: _sh.HardeningConfig
 
     @classmethod
-    def from_root(cls, root: Path) -> PortalConfig:
-        r = root.resolve()
-        d = r / "docs"
-        return cls(r, d, d / "portal" / "data", r / "tmp" / "soul-portal" / "soul_portal.sqlite3",
-                   r / "scripts" / "build_soul_portal_data.py", r / "scripts" / "check_supply_pack_readiness.py")
+    def from_root(cls, root: Path, *, db_path: Path | None = None, no_rebuild: bool | None = None) -> PortalConfig:
+        r, d = root.resolve(), root.resolve() / "docs"
+        h = _sh.HardeningConfig.from_env(r, db_path=db_path, no_rebuild=no_rebuild)
+        return cls(r, d, d / "portal" / "data", h.db_path, r / "scripts" / "build_soul_portal_data.py", r / "scripts" / "check_supply_pack_readiness.py", h)
 
 
 def _decode_rounds(raw: str, max_rounds: int = 3) -> list[str]:
@@ -249,9 +251,11 @@ class PortalStore:
         self.cfg = cfg
 
     def _open_ro(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(f"file:{quote(str(self.cfg.db_path))}?mode=ro", uri=True, timeout=5.0, check_same_thread=False)
+        conn = sqlite3.connect(_sh.sqlite_ro_uri(self.cfg.db_path, self.cfg.hardening.db_immutable), uri=True, timeout=5.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         return conn
+
+    def warmup(self) -> int: return _sh.warmup_sqlite_fts(self.cfg.db_path, self.cfg.hardening.db_immutable)
 
     def read_json_bytes(self, filename: str) -> bytes:
         return (self.cfg.data_dir / filename).read_bytes()
@@ -403,10 +407,13 @@ class SandboxService:
 
 
 class PortalHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address, daemon_threads = True, True
+    allow_reuse_address, daemon_threads, request_queue_size = True, True, 128
 
     def __init__(self, server_address: tuple[str, int], cfg: PortalConfig, quiet: bool = False) -> None:
-        self.cfg, self.store, self.sandbox, self.quiet = cfg, PortalStore(cfg), SandboxService(cfg), quiet
+        self.cfg, self.hardening, self.quiet = cfg, cfg.hardening, quiet
+        self.store, self.sandbox = PortalStore(cfg), SandboxService(cfg)
+        self.sandbox_sem = threading.BoundedSemaphore(cfg.hardening.sandbox_concurrency)
+        self.store.warmup(); self.sandbox._ensure_loaded()
         super().__init__(server_address, PortalHandler)
 
 
@@ -414,44 +421,43 @@ class PortalHandler(BaseHTTPRequestHandler):
     server: PortalHTTPServer
     protocol_version = "HTTP/1.1"
 
+    def setup(self) -> None: super().setup(); self.request.settimeout(self.server.hardening.socket_timeout)
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-        if not self.server.quiet:
-            sys.stderr.write(f"[portal] {self.address_string()} - {format % args}\n")
+        if not self.server.quiet: sys.stderr.write(f"[portal] {self.address_string()} - {format % args}\n")
 
-    def _send(self, status: int, body: bytes, ctype: str, *, headers: dict[str, str] | None = None, cache: str = "no-store") -> None:
+    def _send(self, status: int, body: bytes, ctype: str, *, headers: dict[str, str] | None = None, cache: str = "no-store", content_length: int | None = None) -> None:
         self.send_response(status)
-        for k, v in (("Content-Type", ctype), ("Content-Length", str(len(body))), ("X-Content-Type-Options", "nosniff"),
+        clen = len(body) if content_length is None else content_length
+        for k, v in (("Content-Type", ctype), ("Content-Length", str(clen)), ("X-Content-Type-Options", "nosniff"),
                      ("X-Frame-Options", "SAMEORIGIN"), ("Referrer-Policy", "no-referrer"), ("Cache-Control", cache), ("X-Sage-Portal-Mode", "fullstack-live"), *((headers or {}).items())):
             self.send_header(k, v)
         self.end_headers()
-        if self.command != "HEAD" and body:
-            self.wfile.write(body)
+        if self.command != "HEAD" and body: self.wfile.write(body)
 
-    def _json(self, status: int, payload: Any) -> None:
-        self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
-
-    def _err(self, status: int, msg: str, **extra: Any) -> None:
-        self._json(status, {"ok": False, "error": msg, **extra})
-
+    def _json(self, status: int, payload: Any, *, headers: dict[str, str] | None = None) -> None:
+        self._send(status, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", headers=headers)
+    def _err(self, status: int, msg: str, *, headers: dict[str, str] | None = None, **extra: Any) -> None:
+        self._json(status, {"ok": False, "error": msg, **extra}, headers=headers)
     def do_HEAD(self) -> None: self._dispatch_read()
     def do_GET(self) -> None: self._dispatch_read()
-    def _reject_method(self) -> None: self._err(HTTPStatus.METHOD_NOT_ALLOWED, f"method {self.command} not allowed")
-    do_PUT = do_DELETE = do_PATCH = _reject_method
+    def _reject_method(self) -> None: self._err(HTTPStatus.METHOD_NOT_ALLOWED, f"method {self.command} not allowed", headers={"Allow": "GET, HEAD, POST"})
+    do_OPTIONS = do_PUT = do_DELETE = do_PATCH = _reject_method
 
     def _dispatch_read(self) -> None:
         parsed = urlsplit(self.path)
-        if parsed.path == "/favicon.ico":
-            return self._send(HTTPStatus.NO_CONTENT, b"", "image/x-icon")
-        if parsed.path.startswith("/api/"):
-            return self._handle_api_get(parsed.path, parsed.query)
+        if parsed.path == "/favicon.ico": return self._send(HTTPStatus.NO_CONTENT, b"", "image/x-icon")
+        if parsed.path.startswith("/api/"): return self._handle_api_get(parsed.path, parsed.query)
         action, target = resolve_static_request(self.server.cfg, parsed.path)
         if action == "redirect":
-            return self._send(HTTPStatus.FOUND, b"", "text/plain; charset=utf-8", headers={"Location": str(target)})
+            return self._send(HTTPStatus.FOUND, b"", "text/plain; charset=utf-8", headers={"Location": _sh.append_query(str(target), parsed.query)})
         if action != "file":
-            return self._err(HTTPStatus.FORBIDDEN if action == "forbidden" else HTTPStatus.NOT_FOUND,
-                             f"Forbidden: {target}" if action == "forbidden" else str(target))
-        fp = Path(target)
-        self._send(HTTPStatus.OK, fp.read_bytes(), CONTENT_TYPES.get(fp.suffix.lower(), "application/octet-stream"), cache="no-cache")
+            return self._err(HTTPStatus.FORBIDDEN if action == "forbidden" else HTTPStatus.NOT_FOUND, f"Forbidden: {target}" if action == "forbidden" else str(target))
+        fp, ctype = Path(target), CONTENT_TYPES.get(Path(target).suffix.lower(), "application/octet-stream")
+        if parsed.path == "/index.html":
+            return self._send(HTTPStatus.OK, _sh.rewrite_root_index_html(fp.read_text(encoding="utf-8")).encode("utf-8"), ctype, cache="no-cache")
+        if self.command == "HEAD":
+            return self._send(HTTPStatus.OK, b"", ctype, cache="no-cache", content_length=fp.stat().st_size)
+        self._send(HTTPStatus.OK, fp.read_bytes(), ctype, cache="no-cache")
 
     def _handle_api_get(self, path: str, raw_query: str) -> None:
         if reason := has_forbidden_path_token(path):
@@ -498,30 +504,19 @@ class PortalHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         raw_path = urlsplit(self.path).path
-        if reason := has_forbidden_path_token(raw_path):
-            return self._err(HTTPStatus.FORBIDDEN, f"Forbidden: {reason}")
-        if raw_path != "/api/v1/sandbox/precheck":
-            return self._err(HTTPStatus.NOT_FOUND, "API endpoint not found")
-        try:
-            length = int(self.headers.get("Content-Length", "-1"))
-        except ValueError:
-            return self._err(HTTPStatus.BAD_REQUEST, "invalid Content-Length")
-        if length < 0:
-            return self._err(HTTPStatus.BAD_REQUEST, "Content-Length required")
-        if length > MAX_PRECHECK_BODY_BYTES:
-            self.close_connection = True
-            return self._send(HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
-                              json.dumps({"ok": False, "error": "request body exceeds 1MB limit"}).encode("utf-8"),
-                              "application/json; charset=utf-8", headers={"Connection": "close"})
-        try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
-            return self._err(HTTPStatus.BAD_REQUEST, "invalid UTF-8 JSON body")
-        if not isinstance(payload, dict):
-            return self._err(HTTPStatus.BAD_REQUEST, "request JSON must be an object")
+        if reason := has_forbidden_path_token(raw_path): return self._err(HTTPStatus.FORBIDDEN, f"Forbidden: {reason}")
+        if raw_path != "/api/v1/sandbox/precheck": return self._err(HTTPStatus.NOT_FOUND, "API endpoint not found")
+        payload, err = _sh.read_precheck_payload(self, self.server.hardening)
+        if err is not None:
+            code, msg, close_conn = err
+            if close_conn: self.close_connection = True
+            return self._err(code, msg, headers={"Connection": "close"} if close_conn else None)
+        assert payload is not None
         mode, profile, content = payload.get("mode"), payload.get("profile", "store-payload"), payload.get("content")
         if mode not in ("text", "manifest") or profile not in ("store-payload", "upstream-repo") or not isinstance(content, str):
             return self._err(HTTPStatus.BAD_REQUEST, "expected mode in (text, manifest), valid profile, and string content")
+        if not self.server.sandbox_sem.acquire(blocking=False):
+            return self._err(HTTPStatus.TOO_MANY_REQUESTS, "sandbox concurrency limit reached")
         try:
             res = self.server.sandbox.precheck_text(content, profile) if mode == "text" else self.server.sandbox.precheck_manifest(content, profile)
             return self._json(HTTPStatus.OK, res)
@@ -529,11 +524,14 @@ class PortalHandler(BaseHTTPRequestHandler):
             return self._err(HTTPStatus.BAD_REQUEST, f"invalid manifest JSON: {exc}")
         except Exception as exc:
             return self._err(HTTPStatus.INTERNAL_SERVER_ERROR, f"sandbox error: {type(exc).__name__}")
+        finally:
+            self.server.sandbox_sem.release()
 
 
 def ensure_data_built(cfg: PortalConfig, rebuild: bool = False) -> None:
+    if cfg.hardening.no_rebuild: _sh.assert_prebuilt_artifacts(cfg.data_dir, cfg.db_path); return
     if rebuild or not (cfg.data_dir / "panorama.json").is_file() or not cfg.db_path.is_file():
-        subprocess.run([sys.executable, str(cfg.builder_script)], cwd=cfg.root, check=True)
+        subprocess.run([sys.executable, str(cfg.builder_script), "--db-out", str(cfg.db_path)], cwd=cfg.root, check=True)
 
 
 def _http_call(base_url: str, path: str, *, method: str = "GET", payload: dict[str, Any] | None = None) -> tuple[int, str, float]:
@@ -640,6 +638,7 @@ def run_self_test(cfg: PortalConfig) -> int:
         u_json = json.loads(u_body) if u_code == 200 else {}
         expect(u_code == 200 and u_json.get("verdict") == "PASS" and u_json.get("audit_warning_count", 0) >= 1,
                f"sandbox upstream-repo warn -> {u_json.get('verdict')} warnings={u_json.get('audit_warning_count')} ({u_ms}ms)")
+        _sh.run_hardening_self_tests("127.0.0.1", server.server_address[1], cfg, cfg.hardening, expect)
     finally:
         server.shutdown(); server.server_close(); thread.join(timeout=5.0)
     for line in notes: print(line)
@@ -653,21 +652,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Repository root directory")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8765, help="Bind port (default: 8765)")
+    parser.add_argument("--db-path", type=Path, default=None, help="Override SQLite FTS5 database path")
+    parser.add_argument("--no-rebuild", action="store_true", help="Disable auto-rebuild and fail-fast if artifacts missing")
     parser.add_argument("--rebuild", action="store_true", help="Force rebuild of portal JSON & SQLite index on startup")
     parser.add_argument("--self-test", action="store_true", help="Run concurrent end-to-end API & security self-test")
     args = parser.parse_args(argv)
-    cfg = PortalConfig.from_root(args.root)
+    cfg = PortalConfig.from_root(args.root, db_path=args.db_path, no_rebuild=True if args.no_rebuild else None)
     if args.self_test:
         return run_self_test(cfg)
     ensure_data_built(cfg, rebuild=args.rebuild)
     server = PortalHTTPServer((args.host, args.port), cfg, quiet=False)
+    _sh.install_shutdown_signals(server)
     print(f"[portal] serving Sage-Native-soul Portal at http://{server.server_address[0]}:{server.server_address[1]}/portal/")
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\n[portal] shutting down")
-    finally:
-        server.server_close()
+    try: server.serve_forever(poll_interval=0.2)
+    except KeyboardInterrupt: print("\n[portal] shutting down")
+    finally: server.server_close()
     return 0
 
 

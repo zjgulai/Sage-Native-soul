@@ -1,0 +1,28 @@
+services:
+  soul-portal:
+    container_name: sage-soul-portal-1
+    image: sage-soul-portal:${SAGE_SOUL_IMAGE_TAG:-latest}
+    ports:
+      - "127.0.0.1:${SAGE_SOUL_HOST_PORT:-18765}:8765"
+    read_only: true
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,size=16m"
+    cap_drop:
+      - "ALL"
+    security_opt:
+      - "no-new-privileges:true"
+    mem_limit: 512m
+    cpus: 1.0
+    restart: unless-stopped
+    stop_grace_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - sage-soul-net
+
+networks:
+  sage-soul-net:
+    driver: bridge

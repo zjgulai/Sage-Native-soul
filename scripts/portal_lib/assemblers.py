@@ -11,6 +11,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from .extractors import (
     EXPECTED_PIN_SHA256,
@@ -495,6 +496,7 @@ def _write_sqlite(db_path: Path, catalog: dict[str, Any], build_meta: dict[str, 
             conn.commit()
         finally:
             conn.close()
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, db_path)
     finally:
         if tmp_path.exists():
@@ -502,7 +504,7 @@ def _write_sqlite(db_path: Path, catalog: dict[str, Any], build_meta: dict[str, 
     return db_path.stat().st_size
 
 
-def write_outputs(root: Path, shards: dict[str, Any], build_meta: dict[str, str]) -> dict[str, int]:
+def write_outputs(root: Path, shards: dict[str, Any], build_meta: dict[str, str], *, db_path: Path | None = None) -> dict[str, int]:
     """Write 5 compact single-line JSON shards + SQLite FTS5 index atomically."""
     out_dir = root / "docs/portal/data"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -514,20 +516,20 @@ def write_outputs(root: Path, shards: dict[str, Any], build_meta: dict[str, str]
         tmp.write_bytes(payload)
         os.replace(tmp, dest)
         sizes[name] = len(payload)
-    db_path = root / "tmp/soul-portal/soul_portal.sqlite3"
-    sizes["soul_portal.sqlite3"] = _write_sqlite(db_path, shards["catalog-index.json"], build_meta)
+    target_db = db_path.resolve() if db_path is not None else (root / "tmp/soul-portal/soul_portal.sqlite3")
+    sizes["soul_portal.sqlite3"] = _write_sqlite(target_db, shards["catalog-index.json"], build_meta)
     return sizes
 
 
-def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: bool = True) -> dict[str, Any]:
+def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: bool = True, db_path: Path | None = None) -> dict[str, Any]:
     """Run strict denominator, hygiene, link, SQLite, and readiness scan assertions."""
     data_dir = root / "docs/portal/data"
-    db_path = root / "tmp/soul-portal/soul_portal.sqlite3"
+    target_db = db_path.resolve() if db_path is not None else (root / "tmp/soul-portal/soul_portal.sqlite3")
     for name in SHARD_NAMES:
         if not (data_dir / name).is_file():
             raise AssertionError(f"missing shard: docs/portal/data/{name}")
-    if check_disk and not db_path.is_file():
-        raise AssertionError("missing SQLite index: tmp/soul-portal/soul_portal.sqlite3")
+    if check_disk and not target_db.is_file():
+        raise AssertionError(f"missing SQLite index: {target_db}")
 
     pano = json.loads((data_dir / "panorama.json").read_text(encoding="utf-8"))
     pm = json.loads((data_dir / "pm-studio.json").read_text(encoding="utf-8"))
@@ -612,7 +614,7 @@ def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: boo
 
     # Verify SQLite schema and FTS5 queryability
     fts_hits: dict[str, int] = {}
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"file:{quote(str(target_db))}?mode=ro", uri=True)
     try:
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")}
         for req in ("portal_fts", "entities_meta", "lineage_index", "build_meta"):
