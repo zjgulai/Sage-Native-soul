@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "freeze_id": "FREEZE-D76-epoch1.4-20261226",
+  "freeze_id": "FREEZE-D76-v0.3.4-20261226",
   "updated_at": "2026-12-26",
   "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
   "budget_cap_cny": 0,
@@ -32,7 +32,7 @@
     "independent_verifier": "person:li-liang"
   },
   "current_freeze": {
-    "freeze_id": "FREEZE-D76-epoch1.4-20261226",
+    "freeze_id": "FREEZE-D76-v0.3.4-20261226",
     "frozen_at": "2026-12-26",
     "status": "verified_frozen",
     "contract_epoch": "1.4",
@@ -45,36 +45,39 @@
     "test_targets": {
       "soul": {
         "repo": "zjgulai/Sage-Native-soul",
-        "release_tag": "v0.3.1",
+        "product_version": "0.3.4",
+        "release_tag": "v0.3.4",
         "contract_epoch": "1.4",
         "pin_format": "sage-contracts-pin-v1.1",
         "pinned_contracts_count": 44,
         "soul_commit": "c2233e45eb30f9ef6b41bb80fa38682ffac521c7",
-        "tag_commit": "5826a79a93a74fb24680f1876752801f05cca6fe",
         "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
       },
       "sanbao": {
         "repo": "zjgulai/Sanbao",
-        "product_version": "0.3.2",
-        "release_tag": "v0.3.2",
-        "baseline_commit": "36b60a2889b9b4c5d28890c7dd4c86cfb3c78867",
-        "build_commit": "ac5c13de788e74df8e043c57bdb5119a0baca712",
-        "artifact": "Sage-0.3.2-arm64.dmg",
-        "artifact_bytes": 456586481,
-        "artifact_sha256": "733bf5a46fa264e6e954f53f4c2f38a279dcba0f0e855f9b06eb76548044e468",
-        "app_tree_sha256": "f7ebf37f7c7e39e4e5f21efb5c7b129d42fb8257017b9d48346163f37791f2f8",
-        "app_notarization_submission_id": "1a7cf294-1d77-4085-8ce8-1fe6b1eca13d",
-        "dmg_notarization_submission_id": "24a15f28-f893-4798-8984-569f136fc650"
+        "product_version": "0.3.4",
+        "release_tag": "v0.3.4",
+        "baseline_commit": "3962d729aac5da18c40d8df0b4cf74d89f3f172a",
+        "build_commit": "1cf9eb784b837ffd1b3e6060cd5fbf3b2ef756e7",
+        "artifact": "Sage-0.3.4-arm64.dmg",
+        "artifact_bytes": 454188063,
+        "artifact_sha256": "57caa54aad7efafc55aaac9dc5f41788404833e3a974f254813f72056e4cc48c",
+        "zip_artifact": "Sage-0.3.4-mac.zip",
+        "zip_artifact_bytes": 324722068,
+        "zip_artifact_sha256": "a57267ffb4512fec7216571118ad0fde7c1267f4f23ba9af01df15b8b9aace63",
+        "app_tree_sha256": "4333f147c69422293da66f386e7d22b8fcfa91151666e24dcbcadbed0bab0eef",
+        "app_notarization_submission_id": "adb7ddf5-489f-44e5-ab40-25638da3416e",
+        "dmg_notarization_submission_id": "06fc5d91-ed75-411e-a12f-8c890fb4bce9"
       },
       "sage_store": {
         "repo": "zjgulai/Sage-2.0",
-        "product_version": "0.3.3",
-        "release_tag": "v0.3.3",
-        "baseline_commit": "6dc3d92c44836c5c75df9eeb81b9df5602578ea1"
+        "product_version": "0.3.4",
+        "release_tag": "v0.3.4",
+        "baseline_commit": "a851c566503c8c1b4182675b8e805ef0de9e41da"
       }
     },
-    "previous_freeze_id": "FREEZE-D76-v0.3.0-20261223",
-    "note": "历史冻结记录 FREEZE-D76-20261221（Epoch 1.2 / 0.2.11）与 FREEZE-D76-v0.3.0-20261223（Epoch 1.3 / v0.3.0）完整归档于 historical_freezes；current_freeze 对齐当前三仓已发布最新基线（Epoch 1.4 / 44 锁、Sanbao v0.3.2 双公证制品、Sage-2.0 v0.3.3），待下一波 Wave V2 三仓同打 v0.3.4 时随版本同步升至 v0.3.4。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
+    "previous_freeze_id": "FREEZE-D76-epoch1.4-20261226",
+    "note": "历史 3 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226）已完整归档于 historical_freezes；current_freeze 对齐 Wave V2 三仓同源 v0.3.4 GA 基线（Epoch 1.4 / 44 锁、Sanbao v0.3.4 双公证制品、Sage-2.0 v0.3.4）。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
   },
   "historical_freezes": [
     {
@@ -135,6 +138,52 @@
       },
       "historical_freeze_id": "FREEZE-D76-20261221",
       "note": "历史冻结记录 FREEZE-D76-20261221 原样保留；本记录增补 v0.3.0 三仓现行被测冻结锚点（不改写旧冻结基线）。DR-01～17 与首批 8 场景执行状态仍以上方 signoff_status 为准，不虚报完成。"
+    },
+    {
+      "freeze_id": "FREEZE-D76-epoch1.4-20261226",
+      "frozen_at": "2026-12-26",
+      "status": "superseded",
+      "superseded_by": "FREEZE-D76-v0.3.4-20261226",
+      "contract_epoch": "1.4",
+      "pin_format": "sage-contracts-pin-v1.1",
+      "pinned_contracts_count": 44,
+      "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c",
+      "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
+      "budget_cap_cny": 0,
+      "real_customer_data_allowed": false,
+      "test_targets": {
+        "soul": {
+          "repo": "zjgulai/Sage-Native-soul",
+          "release_tag": "v0.3.1",
+          "contract_epoch": "1.4",
+          "pin_format": "sage-contracts-pin-v1.1",
+          "pinned_contracts_count": 44,
+          "soul_commit": "c2233e45eb30f9ef6b41bb80fa38682ffac521c7",
+          "tag_commit": "5826a79a93a74fb24680f1876752801f05cca6fe",
+          "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+        },
+        "sanbao": {
+          "repo": "zjgulai/Sanbao",
+          "product_version": "0.3.2",
+          "release_tag": "v0.3.2",
+          "baseline_commit": "36b60a2889b9b4c5d28890c7dd4c86cfb3c78867",
+          "build_commit": "ac5c13de788e74df8e043c57bdb5119a0baca712",
+          "artifact": "Sage-0.3.2-arm64.dmg",
+          "artifact_bytes": 456586481,
+          "artifact_sha256": "733bf5a46fa264e6e954f53f4c2f38a279dcba0f0e855f9b06eb76548044e468",
+          "app_tree_sha256": "f7ebf37f7c7e39e4e5f21efb5c7b129d42fb8257017b9d48346163f37791f2f8",
+          "app_notarization_submission_id": "1a7cf294-1d77-4085-8ce8-1fe6b1eca13d",
+          "dmg_notarization_submission_id": "24a15f28-f893-4798-8984-569f136fc650"
+        },
+        "sage_store": {
+          "repo": "zjgulai/Sage-2.0",
+          "product_version": "0.3.3",
+          "release_tag": "v0.3.3",
+          "baseline_commit": "6dc3d92c44836c5c75df9eeb81b9df5602578ea1"
+        }
+      },
+      "previous_freeze_id": "FREEZE-D76-v0.3.0-20261223",
+      "note": "历史冻结记录 FREEZE-D76-20261221（Epoch 1.2 / 0.2.11）与 FREEZE-D76-v0.3.0-20261223（Epoch 1.3 / v0.3.0）完整归档于 historical_freezes；current_freeze 对齐当前三仓已发布最新基线（Epoch 1.4 / 44 锁、Sanbao v0.3.2 双公证制品、Sage-2.0 v0.3.3），待下一波 Wave V2 三仓同打 v0.3.4 时随版本同步升至 v0.3.4。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
     }
   ]
 }

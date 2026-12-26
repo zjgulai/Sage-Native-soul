@@ -362,6 +362,47 @@ source: human+ai
 
 > GA 封典后的三仓宪法硬门禁与实时缺口对账，见[路线图 GA 三仓宪法核验表](sage-roadmap-release-train-and-compatibility-stable.md#ga-constitution-checklist)。
 
+### 7.7 2026-12-26 Wave V2-B2 三仓 v0.3.4 GA 同源封典、商业闭环 7 屏真后端直连与公网 HTTPS 更新源实测
+
+> **Wave V2-B2 封典快照（2026-12-26）**：本节记录三仓 `v0.3.4 GA` 同源锚点、`ADR-0718` / `ADR-0719` 交付摘要、Apple 双公证制品与公网 HTTPS `0.3.2 -> 0.3.4` 更新链路实测结果；前文 `§7.1～§7.6` 历史采样与 `§八` 四项战略缓办表（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）均原样保留不动，`Audit-R2` 封账台账仍锚定不可变 `v0.3.1` 提交以维持 `G-04` 0 字节幂等。
+
+#### 7.7.1 三仓 `v0.3.4 GA` 同源锚点与门禁读数
+
+| 仓库 / 锚点 | `v0.3.4 GA` 同源提交与验证读数 |
+| :--- | :--- |
+| `Sage-Native-soul`（宪法与契约真源） | `Contract Epoch 1.4`、`44/44 pinned`、`docs/contracts/contracts-pin.json` SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`（零改动；契约锁提交 `c2233e45eb30f9ef6b41bb80fa38682ffac521c7`）；`v0.3.4` GA Tag 由 Wave V2-B2 封典提交签发 |
+| `Sage-2.0`（Sage Store 供给站） | `refs/tags/v0.3.4^{}` = `main` = `HEAD` = `a851c566503c8c1b4182675b8e805ef0de9e41da`（tag obj `91d1b2a72686aa57534d8a7e0b4584187965e5e7`，工作树干净）；`tmp/gate-result.json`：`mode="full"`、`ok=true`、`requireNoSkip=true`、`worktreeClean=true`、`backendModuleCount=56`、`headCommit="a851c566503c8c1b4182675b8e805ef0de9e41da"`、`finishedAt="2026-12-26T07:07:13Z"`、`summary={"total": 22, "passed": 22, "failed": 0}` |
+| `Sage / Sanbao`（`Sage.app` 桌面经营主场） | `refs/tags/v0.3.4^{}` = `main` = `HEAD` = `3962d729aac5da18c40d8df0b4cf74d89f3f172a`（tag obj `45b7279f63128c631591cda40643cd301ae9de85`，工作树干净）；构建源 Commit 1（`ADR-0719`）：`1cf9eb784b837ffd1b3e6060cd5fbf3b2ef756e7` |
+
+#### 7.7.2 `ADR-0718` / `ADR-0719` 交付摘要
+
+- **`ADR-0718`（Wave V1-Desktop 商业闭环 7 屏真后端直连、Stitch `v0.3.4` 基线重封与 macOS CI 全绿）**：在 `106/119` 路由分母守恒下于 `/.sage/cloud-commerce` 注册 `GET usage-ledger`、`POST store-appeal-supplement`、`POST store-retry`；完成 `A13b` 账单投影 6 项修复（区分 `appeal_refund` 与释放预留、`next_offset` 自动翻页、`renewal_setup.status === 'not_offered'` 等）与 `A01` 目录定价口径；清理假成功与伪造附件 ID，打通 6 个商业闭环界面真后端接线并重封 7 份 Stitch `v0.3.4` 基线 HTML；新增 `u3-seven-screens-live-backend-e2e.mjs` 实跑通过 **`7 / 7 REAL-BACKEND-WIRED PASS`**，`desktop-bundle.js` 收敛为 **`3,360,397 B`**（`<= 3,365,000 B`）。
+- **`ADR-0719`（`Sage v0.3.4` 正式双公证 GA 发布与五大公证真包终验）**：在干净 Commit 1 `1cf9eb784b837ffd1b3e6060cd5fbf3b2ef756e7`（`apps/sage-shell/src/**` 与冻结文件零改动）完成 `Developer ID (KUCMBTLGS8)` 签名、Apple 双公证装订与装订后双制品 `latest-mac.json` 生成；串行跑通五大公证真包终验全部 `exit 0`（① `accept-dmg` `passed=true` 与 `desktop-live-check --phase baseline`；② 真系统钥匙串探针 `mockKeychain=false` 与 `root-ownership-matrix`；③ `sage://` 冷热深链到达 `[AP-20261224-COLD01, AP-20261224-COLD02]` 与非法深链拒止；④ 组件级 `0.3.2 -> 0.3.4` `324,722,068 B` 环回 `302` 流式 SHA-256 演练，`installActionInvoked=false`；⑤ DMG 拷出成品 `agent-desktop 1.4.1` `48/48 PASS`）；晋级 17 份证据并生成离线众测包。
+
+#### 7.7.3 `v0.3.4` macOS 双公证与发行制品清单
+
+| 制品 / 签发对象 | 字节数 / 证书 | 64 位 SHA-256 / 关键指纹 | Apple Notarization Submission ID 与状态 |
+| :--- | :--- | :--- | :--- |
+| `Sage.app`（`arm64`） | Developer ID `KUCMBTLGS8` | `appTreeSha256`: `4333f147c69422293da66f386e7d22b8fcfa91151666e24dcbcadbed0bab0eef` | `adb7ddf5-489f-44e5-ab40-25638da3416e`（`Accepted` + `stapler`） |
+| `Sage-0.3.4-arm64.dmg` | `454,188,063 B` | `57caa54aad7efafc55aaac9dc5f41788404833e3a974f254813f72056e4cc48c` | `06fc5d91-ed75-411e-a12f-8c890fb4bce9`（`Accepted` + `stapler`） |
+| `Sage-0.3.4-mac.zip` | `324,722,068 B` | `a57267ffb4512fec7216571118ad0fde7c1267f4f23ba9af01df15b8b9aace63` | 随 `latest-mac.json` 自动更新源分发（公网流式 SHA-256 一致） |
+| `sanbao-v2-crowdtest-0.3.4.tar.gz` | `3,880,395 B` | `d182b8e6880d830e5e5ea2835f07a3966e476cbd8e90b213e23284878d0ac0a3` | 离线众测归档包（`tarEntries=444`、`regularFiles=327`） |
+
+#### 7.7.4 公网 HTTPS `0.3.2 -> 0.3.4` 更新链路实测（`2026-12-26T07:39Z–08:06Z`）
+
+| 实测端点 | 校验协议与结果 | 关键原始响应读数 |
+| :--- | :--- | :--- |
+| `https://sagegogo.com/releases/latest-mac.json` | 对照 [sage-desktop-update-feed-v1.schema.json](../contracts/schemas/sage-desktop-update-feed-v1.schema.json) 执行 `Draft202012Validator` + RFC 3339 `FormatChecker`：**`0 errors`** | `HTTP/1.1 200 OK`、`Cache-Control: no-cache`、`Content-Length: 883`、`ETag: "6b2f460a-373"`、`Last-Modified: Sat, 26 Dec 2026 04:43:54 GMT`、`Date: Sat, 26 Dec 2026 07:39:32 GMT`、`currentRelease="0.3.4"`、`version="0.3.4"`、`pub_date="2026-12-26T04:43:53.750Z"`、`notes="Sage v0.3.4 正式公证版"`、`dmg_size_mb=433.1474905014038` |
+| `https://sagegogo.com/releases/Sage-0.3.4-arm64.dmg` | `HEAD` **`HTTP/1.1 200 OK`** + `Range: bytes=0-99` **`HTTP/1.1 206 Partial Content`** | `Content-Length: 454188063`、`Cache-Control: public, max-age=31536000, immutable`、`ETag: "6b2f45c0-1b125c1f"`、`Last-Modified: Sat, 26 Dec 2026 04:42:40 GMT`、`Date: Sat, 26 Dec 2026 07:40:31 GMT`、`Accept-Ranges: bytes`、`Content-Range: bytes 0-99/454188063`（`body_len=100`） |
+| `https://sagegogo.com/releases/Sage-0.3.4-mac.zip` | `HEAD` **`HTTP/1.1 200 OK`** + `Range: bytes=0-99` **`HTTP/1.1 206 Partial Content`** + **全量 HTTPS 内存流式 SHA-256 核验通过（零落盘）** | `Content-Length: 324722068`、`Cache-Control: public, max-age=31536000, immutable`、`ETag: "6b2f4609-135add94"`、`Last-Modified: Sat, 26 Dec 2026 04:43:53 GMT`、`Date: Sat, 26 Dec 2026 07:40:34 GMT`、`Accept-Ranges: bytes`、`Content-Range: bytes 0-99/324722068`（`body_len=100`）；310 × 1 MiB 6 并发按字节序锁定 `ETag` 流式计算耗时 `925.04s`、均速 `342.8 KiB/s`，实收 **`324,722,068 B`**、SHA-256 **`a57267ffb4512fec7216571118ad0fde7c1267f4f23ba9af01df15b8b9aace63`**（与 `latest-mac.json` 完全一致） |
+| `https://store.sagegogo.com/.well-known/oauth-protected-resource/mcp/v1` | `HEAD` / `GET` 均 **`HTTP/2 200`**（非 301） | `Date: Sat, 26 Dec 2026 07:39:54 GMT`、`Server: nginx`、`Cache-Control: no-cache`、`X-Robots-Tag: noindex, nofollow, noarchive`、`Content-Type: application/json`、`Content-Length: 178`、`Strict-Transport-Security: max-age=31536000`、`X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy: strict-origin-when-cross-origin`；RFC 9728 JSON：`resource="https://store.sagegogo.com/mcp/v1"`、`authorization_servers=["https://auth.sagegogo.com/oidc"]`、`bearer_methods_supported=["header"]`、`resource_name="Sage Store MCP"` |
+
+#### 7.7.5 诚实未解封边界
+
+- **`XREPO-02` 拆分保持**：`root-ownership-matrix` 维持 `artifact_valid=true`、`keychainMode=system`、`mockKeychain=false`、`6/22 verified / 16/22 partial / 0 gap`、`release_verified=false`、`passed=false`。
+- **演练与人工前置边界**：`Drill-5` 早期队列 FIFO 维持 `unobservable`；`Drill-6B` 为组件级演练（`installActionInvoked=false`、`Drill-6A` `not-run`）；`S-Q4` 维持 `blocked_on_human_input=true`（已于 `2026-12-25` 完成周健 / 职音 / 李梁三权实名签认，仅待 Wave E 切流前在生产开通 3 个 `is_staff` 账号，见 [raci-roster.yaml](../governance/raci-roster.yaml) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)）。
+- **商业与外部写保护锁**：Store 8 条工作流仍维持 `preparing`、外部平台 `L2-L4` 高危写穿透保持关闭、首批前台自助退款开关维持 `False`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`（Wave-4 预设保护锁）；`§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
+
 <a id="wave2-deferred-ledger"></a>
 
 ## 八、Audit-R2 战略缓办入账 Wave 2 追踪表
