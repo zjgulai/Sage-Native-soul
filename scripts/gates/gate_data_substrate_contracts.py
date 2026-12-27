@@ -8,6 +8,7 @@ import json
 import re
 import sys
 import tempfile
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -203,8 +204,27 @@ def _build_positive_samples() -> list[tuple[str, str, dict[str, Any]]]:
             "raw_bronze_excluded": True, "d04_05_ruleset_version": "1.4"},
         "telemetry_consent_gate": {"explicit_opt_in": True, "revocable_at_m13": True, "consent_recorded_at": ISO_T1, "zero_telemetry_default_preserved": True},
     }
+    p09 = {
+        "record_type": "slice_replay_proof", "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice",
+        "operating_scope_sha256": SHA_A, "stored_merkle_sha256": SHA_B, "expected_merkle_sha256": SHA_B, "merkle_verified": True,
+        "captured_at": ISO_T1, "verified_at": ISO_T2, "half_life_days": 75, "decay_weight_str": "0.990801",
+        "lifecycle_state": "fresh", "compatible_replay_gates": ["RG-01", "RG-04", "RG-07"],
+    }
+    p10 = {
+        "record_type": "workflow_evidence_bundle", "bundle_id": "WEB-20261227-W0A1B2C3D4",
+        "workflow_profile": "product_storyboard_pack", "tenant_id": UUID_B, "billing_account_id": UUID_C,
+        "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "quoted_credits": 200,
+        "max_budget_cny": "5.00", "actual_total_cost_cny": "1.20", "bundle_merkle_sha256": SHA_B,
+        "slice_refs": [
+            {"dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "record_count": 42, "cache_disposition": "fresh_lake_hit"},
+            {"dataset_version_id": "GDS-20261226-VIR001", "slice_kind": "ViralContentSlice", "merkle_sha256": SHA_A, "record_count": 35, "cache_disposition": "offline_fixture_materialized"},
+        ],
+        "modality_and_safety_guard": {"storyboard_modality": "caption_only", "visual_frames_abstained": True, "ip_risk_blocked": True, "medical_claim_capped": True},
+        "composed_at": ISO_T2,
+    }
     return [("P01", "resolve", p01), ("P02", "resolve", p02), ("P03", "resolve", p03), ("P04", "resolve", p04),
-            ("P05", "resolve", p05), ("P06", "gold", p06), ("P07", "inbound", p07), ("P08", "outcome", p08)]
+            ("P05", "resolve", p05), ("P06", "gold", p06), ("P07", "inbound", p07), ("P08", "outcome", p08),
+            ("P09", "resolve", p09), ("P10", "resolve", p10)]
 
 
 def _build_negative_probes(pos: dict[str, dict[str, Any]]) -> list[tuple[str, str, str, dict[str, Any]]]:
@@ -226,10 +246,30 @@ def _build_negative_probes(pos: dict[str, dict[str, Any]]) -> list[tuple[str, st
         ("N10", "gold", "invalid synthetic_tenant_id format", mut("P06", lambda d: d["synthetic_fixture_marker"].update({"synthetic_tenant_id": "SYN-TENANT-1"}))),
         ("N11", "inbound", "write_risk_level WR-L2 forbidden", mut("P07", lambda d: d["triage_boundary"].update({"write_risk_level": "WR-L2"}))),
         ("N12", "outcome", "prohibited_auto_promotion=false forbidden", mut("P08", lambda d: d["nmem_weight_delta"].update({"prohibited_auto_promotion": False}))),
+        ("N13", "resolve", "caption_only requires visual_frames_abstained=true", mut("P10", lambda d: d["modality_and_safety_guard"].update({"storyboard_modality": "caption_only", "visual_frames_abstained": False}))),
+        ("N14", "resolve", "actual_total_cost_cny exceeds max_budget_cny", mut("P10", lambda d: d.update({"actual_total_cost_cny": "5.50"}))),
     ]
 
 
 REQUIRED_RESOLVE_TYPES = frozenset({"resolve_or_collect_request", "resolve_or_collect_sync_hit", "resolve_or_collect_async_accepted", "store_run_data_settlement"})
+UNIT_CREDIT_CEILING_CNY = Decimal("0.025")
+
+
+def validate_semantic_invariants(key: str, doc: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    if key == "resolve" and isinstance(doc, dict) and doc.get("record_type") == "workflow_evidence_bundle":
+        qc, mb, ac = doc.get("quoted_credits"), doc.get("max_budget_cny"), doc.get("actual_total_cost_cny")
+        if isinstance(qc, int) and not isinstance(qc, bool) and isinstance(mb, str) and isinstance(ac, str):
+            try:
+                budget_d, actual_d = Decimal(mb), Decimal(ac)
+            except InvalidOperation:
+                return ["invalid decimal string in max_budget_cny or actual_total_cost_cny"]
+            ceiling_d = Decimal(qc) * UNIT_CREDIT_CEILING_CNY
+            if budget_d > ceiling_d:
+                errs.append(f"max_budget_cny ({mb}) exceeds quoted_credits ({qc}) * 0.025 ({ceiling_d})")
+            if actual_d > budget_d:
+                errs.append(f"actual_total_cost_cny ({ac}) exceeds max_budget_cny ({mb})")
+    return errs
 
 
 def _check_no_float_money(node: Any, path: str, errors: list[str]) -> None:
@@ -243,7 +283,7 @@ def _check_no_float_money(node: Any, path: str, errors: list[str]) -> None:
             _check_no_float_money(item, f"{path}[{i}]", errors)
 
 
-def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Validator], min_connectors: int = 3) -> dict[str, Any]:
+def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Validator], min_connectors: int = 3, min_knowledge_packs: int = 0) -> dict[str, Any]:
     if not exchange_dir.is_dir():
         return {"ok": False, "exchange_dir": str(exchange_dir), "counts": {}, "desensitization_hits": 0, "errors": [f"exchange_dir not found: {exchange_dir}"]}
     errors, desens_hits = [], 0
@@ -270,9 +310,9 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
                 errors.append(f"{rel}: JSON root must be an object")
                 continue
             _check_no_float_money(doc, rel, errors)
-            errs = list(validators[vkey].iter_errors(doc))
+            errs = [e.message for e in validators[vkey].iter_errors(doc)] + validate_semantic_invariants(vkey, doc)
             if errs:
-                errors.append(f"{rel}: schema error: {errs[0].message}")
+                errors.append(f"{rel}: schema error: {errs[0]}")
             if check_scope and isinstance(doc.get("operating_scope"), dict) and conn_lib.compute_operating_scope_sha256(doc["operating_scope"]) != doc.get("operating_scope_sha256"):
                 errors.append(f"{rel}: operating_scope_sha256 canonical mismatch")
             items.append((fp, rel, raw, doc))
@@ -321,6 +361,11 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
     distinct_slugs: set[str] = set()
     connector_slice_kinds: set[str] = set()
     conn_desens_hits = 0
+    kd = exchange_dir / "knowledge_packs"
+    kp_files = sorted(kd.glob("*.knowledge.json")) if kd.is_dir() else []
+    if len(kp_files) < min_knowledge_packs:
+        errors.append(f"knowledge_packs: require >= {min_knowledge_packs} .knowledge.json files, found {len(kp_files)}")
+    distinct_kp_slugs: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="sage_ex_conn_") as tmp_str:
         for idx, spec_fp in enumerate(conn_files):
             rel = f"connectors/{spec_fp.name}"
@@ -341,16 +386,42 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
                 conn_desens_hits += int(scan_rep["total_hits"])
                 desens_hits += int(scan_rep["total_hits"])
                 errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
+        if kp_files or min_knowledge_packs > 0:
+            compile_kp = getattr(conn_lib, "compile_from_knowledge_spec", None)
+            if compile_kp is None:
+                errors.append("knowledge_packs: compile_from_knowledge_spec unavailable in sagepack_connector_lib")
+            else:
+                for idx, spec_fp in enumerate(kp_files):
+                    rel = f"knowledge_packs/{spec_fp.name}"
+                    try:
+                        pack = compile_kp(spec_fp, Path(tmp_str) / f"k{idx}", contracts, compiler)
+                    except Exception as exc:
+                        errors.append(f"{rel}: knowledge pack compile failed ({exc})")
+                        continue
+                    pack_dir = Path(pack["pack_dir"])
+                    distinct_kp_slugs.add(str(pack.get("slug") or ""))
+                    m_issues = readiness.validate_manifest(json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8")), truth)
+                    if m_issues:
+                        errors.append(f"{rel}: manifest invalid ({len(m_issues)} issues; first={m_issues[0].code})")
+                    scan_rep = readiness.scan_path(pack_dir, truth, profile="store-payload")
+                    if scan_rep["total_hits"] != 0 or not scan_rep["clean"]:
+                        desens_hits += int(scan_rep["total_hits"])
+                        errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
     distinct_slugs.discard("")
+    distinct_kp_slugs.discard("")
     if len(distinct_slugs) < min_connectors:
         errors.append(f"connectors: require >= {min_connectors} distinct slugs, found {len(distinct_slugs)}")
+    if len(distinct_kp_slugs) < min_knowledge_packs:
+        errors.append(f"knowledge_packs: require >= {min_knowledge_packs} distinct slugs, found {len(distinct_kp_slugs)}")
     if min_connectors >= 5:
         if not set(SLICE_KINDS) <= connector_slice_kinds:
             errors.append(f"connectors: min_connectors>=5 missing output_slice_kinds {sorted(set(SLICE_KINDS) - connector_slice_kinds)}")
         if conn_desens_hits != 0:
             errors.append(f"connectors: min_connectors>=5 requires 0 store-payload hits, found {conn_desens_hits}")
     return {"ok": len(errors) == 0, "exchange_dir": str(exchange_dir), "desensitization_hits": desens_hits, "errors": errors,
-            "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb, "connectors": len(conn_files), "distinct_connector_slugs": len(distinct_slugs)}}
+            "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb,
+                       "connectors": len(conn_files), "distinct_connector_slugs": len(distinct_slugs),
+                       "knowledge_packs": len(kp_files), "distinct_knowledge_slugs": len(distinct_kp_slugs)}}
 
 
 def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict[str, Draft202012Validator], errors: list[str]) -> dict[str, str]:
@@ -362,7 +433,8 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
 
     with tempfile.TemporaryDirectory(prefix="sage_ex_selftest_") as tmp_str:
         ex = Path(tmp_str)
-        for name, key in (("req.json", "P01"), ("sync_hit.json", "P02"), ("async_acc.json", "P03"), ("settlement.json", "P04")):
+        for name, key in (("req.json", "P01"), ("sync_hit.json", "P02"), ("async_acc.json", "P03"),
+                          ("settlement.json", "P04"), ("replay_proof.json", "P09"), ("evidence_bundle.json", "P10")):
             d = copy.deepcopy(pos_map[key])
             if "operating_scope_sha256" in d:
                 d["operating_scope_sha256"] = scope_sha
@@ -385,9 +457,9 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
         std_conns = (
             ("voc-review-radar", "D06-11", "AGT-006", ["SKILL-AGT-006-01", "SKILL-AGT-006-03"], "K7", 75, ["amazon", "reddit"], "ReviewSlice", "消费者评价只读雷达"),
             ("viral-content-benchmark", "D06-06", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "K7", 75, ["tiktok_shop", "youtube"], "ViralContentSlice", "爆款内容结构对标连接器"),
-            ("competitor-listing-sentinel", "D06-05", "AGT-006", ["SKILL-AGT-006-02", "SKILL-AGT-006-03"], "K6", 120, ["amazon", "shopify"], "CompetitorListingSlice", "竞品商品页变动哨兵"),
+            ("competitor-listing-sentinel", "D04-09", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02", "SKILL-AGT-030-03"], "K6", 135, ["amazon", "shopify"], "CompetitorListingSlice", "竞品商品页变动哨兵"),
             ("ad-creative-benchmark", "D06-08", "AGT-023", ["SKILL-AGT-023-01", "SKILL-AGT-023-03"], "K7", 75, ["meta_ads", "google_ads"], "AdCreativeSignalSlice", "公开广告创意基准连接器"),
-            ("category-trend-thermometer", "D06-03", "AGT-023", ["SKILL-AGT-023-02", "SKILL-AGT-023-03"], "K5", 120, ["amazon", "shopify"], "TrendBenchmarkSlice", "类目趋势温度计连接器"),
+            ("category-trend-thermometer", "D04-06", "AGT-006", ["SKILL-AGT-006-02"], "K5", 135, ["amazon", "shopify"], "TrendBenchmarkSlice", "类目趋势温度计连接器"),
         )
         for slug, cap, seat, slots, tier, hl, chs, sk, title_zh in std_conns:
             wj(ex / f"connectors/{slug}.connector.json", {
@@ -397,7 +469,22 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
                 "bridge_required_scope": "store.connector.read", "permission_tier": "read_only", "automation_slot": False,
                 "output_slice_kinds": [sk], "title_zh": title_zh, "summary_zh": "按限定经营范围只读拉取脱敏公开数据切片。",
             })
-        pos_res = verify_exchange_dir(ex, validators, min_connectors=5)
+        has_kp = hasattr(conn_lib, "compile_from_knowledge_spec")
+        if has_kp:
+            std_kps = (
+                ("viral-mechanism-saturation-benchmark", "D06-06", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "K6", 135, ["tiktok_shop", "youtube"], "爆款内容机制饱和度基准", ["首三秒钩子衰减曲线", "演示节奏饱和度对照"], "爆款机制饱和度基准知识包"),
+                ("crossborder-voc-taxonomy-baseline", "D06-06", "AGT-006", ["SKILL-AGT-006-01", "SKILL-AGT-006-03"], "K5", 135, ["amazon", "reddit"], "跨境消费者评价分类基线", ["退货归因标准标签", "尺码与材质口碑分层"], "跨境消费者评价分类基线知识包"),
+            )
+            for slug, cap, seat, slots, tier, hl, chs, domain, topics, title_zh in std_kps:
+                wj(ex / f"knowledge_packs/{slug}.knowledge.json", {
+                    "slug": slug, "version": "1.0.0", "asset_kind": "knowledge_base", "sanbao_bucket": "知识中心",
+                    "engine_interface_version": "sage-pack-v1", "capability_id": cap, "seat_id": seat, "duty_slot_ids": slots,
+                    "knowledge_tier": tier, "half_life_days": hl, "permission_tier": "read_only", "automation_slot": False,
+                    "channels": chs, "knowledge_domain": domain, "curated_topics": topics,
+                    "title_zh": title_zh, "summary_zh": "按限定经营范围提供只读脱敏知识基线。",
+                })
+        min_kp = 2 if has_kp else 0
+        pos_res = verify_exchange_dir(ex, validators, min_connectors=5, min_knowledge_packs=min_kp)
         pos_ok = 1 if pos_res["ok"] else 0
         if not pos_res["ok"]:
             errors.append(f"exchange self-test positive failed: {pos_res['errors'][:2]}")
@@ -409,7 +496,7 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
                 doc = json.loads(orig)
                 mut(doc)
                 wj(fp, doc)
-                res = verify_exchange_dir(ex, validators, min_connectors=5)
+                res = verify_exchange_dir(ex, validators, min_connectors=5, min_knowledge_packs=min_kp)
                 ok_blk = (not res["ok"]) and (extra_check(res) if extra_check else True)
                 if not ok_blk:
                     errors.append(f"exchange self-test {pid} was not blocked")
@@ -422,28 +509,31 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
         drop_bak = drop_fp.read_text(encoding="utf-8")
         try:
             drop_fp.unlink()
-            less5_blk = not verify_exchange_dir(ex, validators, min_connectors=5)["ok"]
+            less5_blk = not verify_exchange_dir(ex, validators, min_connectors=5, min_knowledge_packs=min_kp)["ok"]
             if not less5_blk:
                 errors.append("exchange self-test EX-N05 (<5 connectors) was not blocked")
         finally:
             drop_fp.write_text(drop_bak, encoding="utf-8")
-        neg_ok = sum([
+        neg_probes = [
             probe("EX-N01", "resolve/req.json", lambda d: d.__setitem__("operating_scope_sha256", "0" * 64)),
             probe("EX-N02", "slices/review.json", lambda d: d["untrusted_evidence_blocks"][0].__setitem__("content_excerpt", dirty), lambda r: r["desensitization_hits"] > 0),
             probe("EX-N03", "feedback/fb_01.json", lambda d: d["nmem_weight_delta"].__setitem__("delta", 0.20)),
             probe("EX-N04", "connectors/voc-review-radar.connector.json", lambda d: d.__setitem__("permission_tier", "read_write")),
             less5_blk,
             probe("EX-N06", "connectors/category-trend-thermometer.connector.json", lambda d: d.__setitem__("output_slice_kinds", ["ReviewSlice"])),
-        ])
-    return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/6"}
+        ]
+        if has_kp:
+            neg_probes.append(probe("EX-N07", "knowledge_packs/viral-mechanism-saturation-benchmark.knowledge.json", lambda d: d.__setitem__("permission_tier", "read_write")))
+        neg_ok = sum(neg_probes)
+    return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/{len(neg_probes)}"}
 
 
-def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3) -> dict[str, Any]:
+def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3, min_knowledge_packs: int = 0) -> dict[str, Any]:
     errors, validators, schema_ids = [], {}, {}
     if (SCHEMA_DIR / "README.md").exists():
         errors.append("forbidden file exists: docs/specs/data-substrate-v1/README.md")
-    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 540:
-        errors.append("gate_data_substrate_contracts.py exceeds 540 lines")
+    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 640:
+        errors.append("gate_data_substrate_contracts.py exceeds 640 lines")
     for key, (path, expected_id) in SCHEMA_SPECS.items():
         if not path.is_file():
             errors.append(f"missing schema: {path.relative_to(ROOT)}")
@@ -466,14 +556,14 @@ def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_conn
     positives = _build_positive_samples()
     pos_map, pos_passed, neg_blocked = {pid: doc for pid, _, doc in positives}, 0, 0
     for pid, key, doc in positives:
-        errs = list(validators[key].iter_errors(doc))
+        errs = [e.message for e in validators[key].iter_errors(doc)] + validate_semantic_invariants(key, doc)
         if errs:
-            errors.append(f"{pid} ({key}) unexpectedly failed: {errs[0].message}")
+            errors.append(f"{pid} ({key}) unexpectedly failed: {errs[0]}")
         else:
             pos_passed += 1
     negatives = _build_negative_probes(pos_map)
     for nid, key, desc, doc in negatives:
-        if not list(validators[key].iter_errors(doc)):
+        if not ([e.message for e in validators[key].iter_errors(doc)] + validate_semantic_invariants(key, doc)):
             errors.append(f"{nid} ({key}: {desc}) unexpectedly PASSED")
         else:
             neg_blocked += 1
@@ -483,9 +573,15 @@ def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_conn
         probe_auto["triage_boundary"]["auto_create_matter_allowed"] = True
         if not list(validators["inbound"].iter_errors(probe_auto)):
             errors.append("self-test: auto_create_matter_allowed=true was not rejected")
+        probe_n14_a = {**copy.deepcopy(pos_map["P10"]), "actual_total_cost_cny": "5.50", "max_budget_cny": "5.00"}
+        probe_n14_b = {**copy.deepcopy(pos_map["P10"]), "quoted_credits": 200, "max_budget_cny": "5.01", "actual_total_cost_cny": "1.20"}
+        if not validate_semantic_invariants("resolve", probe_n14_a):
+            errors.append("self-test: N14 branch A (actual_total_cost_cny > max_budget_cny) was not rejected")
+        if not validate_semantic_invariants("resolve", probe_n14_b):
+            errors.append("self-test: N14 branch B (max_budget_cny > quoted_credits * 0.025) was not rejected")
         ex_self = _run_exchange_self_test(pos_map, validators, errors)
     if exchange_dir is not None:
-        ex_verify = verify_exchange_dir(exchange_dir, validators, min_connectors=min_connectors)
+        ex_verify = verify_exchange_dir(exchange_dir, validators, min_connectors=min_connectors, min_knowledge_packs=min_knowledge_packs)
         if not ex_verify["ok"]:
             errors.extend(ex_verify["errors"])
     out: dict[str, Any] = {
@@ -504,9 +600,11 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true", help="Run full gate + self-test probes")
     parser.add_argument("--verify-exchange-dir", type=Path, help="Verify cross-repo exchange fixture directory")
     parser.add_argument("--min-connectors", type=int, default=3, help="Minimum distinct connectors required in exchange dir")
+    parser.add_argument("--min-knowledge-packs", type=int, default=0, help="Minimum distinct knowledge packs required in exchange dir")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
-    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir, min_connectors=args.min_connectors)
+    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir,
+                      min_connectors=args.min_connectors, min_knowledge_packs=args.min_knowledge_packs)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

@@ -30,24 +30,24 @@ source: human+ai
 [Sage-2.0 控制面: SDP01BridgeClient]
   ├─ 出站通道收敛: HTTPS_PROXY=http://egress:3128 -> 单域 TLS 443 allowlist (SAGE_STORE_EGRESS_HOSTS)
   ├─ 身份认证头  : Authorization: Bearer dih_<key_id>.<secret>
-  ├─ 完整性签名头: X-Sage-Bridge-Signature: sha256=<hmac>
-  ├─ 防重放时间戳: X-Sage-Bridge-Timestamp: <unix_epoch_sec>   (|now - ts| <= 300s)
-  ├─ 幂等受理键  : Idempotency-Key: <16..128 chars>            (24h window, 绑定 operating_scope_sha256)
-  └─ 账务隔离头  : X-Billing-Account: <billing_account_uuid>   (与 tenant_id 物理分列, D-70)
+  ├─ 防重放时间戳: X-Sage-Bridge-Timestamp: <unix_epoch_seconds> (abs(now - timestamp) <= 300s)
+  ├─ 完整性签名头: X-Sage-Bridge-Signature: sha256=<hex>         (HMAC-SHA256 of f"{timestamp}.".encode("utf-8") + raw_body_bytes)
+  ├─ 幂等受理键  : Idempotency-Key: <16..128 chars>              (24h window, 绑定 operating_scope_sha256)
+  └─ 账务隔离头  : X-Billing-Account: <billing_account_uuid>     (与 tenant_id 物理分列, D-70)
 ```
 
 | 安全控制维 | 协议头部 / 配置锚点 | 刚性校验规则与失败闭合动作 | 对应宪法与契约依据 |
 | :--- | :--- | :--- | :--- |
 | **单域 443 出站代理** | 出站代理 `egress:3128` + `SAGE_STORE_EGRESS_HOSTS` 白名单 | 仅放行已登记的单一 `SDP-01` 443 端口主机；非白名单域名、非 443 端口或明文直连请求在代理层即刻拒绝，杜绝 SSRF 与影子外联 | `INV-12` · [NFR 与合规规范](../specs/nfr-slo-compliance-v1.md) |
 | **服务间 Bearer 凭据** | `Authorization: Bearer dih_<key_id>.<secret>` | 凭据前缀固定 `dih_` 并按 `key_id` 支持双活轮换；缺失或格式错误返回 `401`，凭据原文严禁写入日志、审计表或前端响应 | [桌面 Bearer 契约](../contracts/sage-desktop-bearer-v1.schema.json) |
-| **HMAC 报文双向签名** | `X-Sage-Bridge-Signature: sha256=<hmac>` | 基于 `METHOD + "\n" + PATH + "\n" + X-Sage-Bridge-Timestamp + "\n" + SHA256(canonical_body)` 计算 HMAC-SHA256 并使用常量时间比对；验签失败立即丢弃并记安全审计事件 | `INV-03` · `D-68` |
-| **300 秒防重放窗** | `X-Sage-Bridge-Timestamp` | 服务端核对 `abs(server_now - timestamp) <= 300` 秒；超窗报文直接拒收（防截获重放），且同 `(key_id, signature)` 在 300s 内防重复回放 | `INV-09` · 安全防重放边界 |
+| **HMAC 报文双向签名** | `X-Sage-Bridge-Signature: sha256=<hex>` + `X-Sage-Bridge-Timestamp: <unix_epoch_seconds>` | 跨仓标准规范签名载荷严格为 `f"{timestamp}.".encode("utf-8") + raw_body_bytes`（无请求体 `GET` 严格为 `f"{timestamp}."`），服务端以常量时间比对（constant-time verification）校验 HMAC-SHA256；验签失败立即丢弃并记安全审计事件 | `INV-03` · `D-68` |
+| **300 秒防重放窗** | `X-Sage-Bridge-Timestamp: <unix_epoch_seconds>` | 服务端强制核验 `abs(now - timestamp) <= 300` 秒防重放窗；超窗报文直接拒收，且同 `(key_id, signature)` 在 300s 内防重复回放 | `INV-09` · 安全防重放边界 |
 | **24 小时幂等锁** | `Idempotency-Key`（配 `idempotency_window_hours: 24`） | 同一 `(tenant_id, billing_account_id, idempotency_key)` 在 24h 内且 `operating_scope_sha256` 一致时复用原响应或原 `store_run_id`；键同而范围摘要异返回 `409 IDEMPOTENCY_CONFLICT` | [Resolve-or-Collect Schema](../specs/data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json) |
 | **账务主体双隔离** | `tenant_id` × `billing_account_id`（`X-Billing-Account`） | 治理租户与计费主体双 UUID 强制分列，缺 `X-Billing-Account` 返 `400 ACCOUNT_CONTEXT_REQUIRED`，跨主体越权返 `403 ACCOUNT_MISMATCH` | `D-70` · [六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) |
 
 ### 1.2 `SDP01BridgeClient` 核心端点契约与超时失败闭合表
 
-`SDP01BridgeClient` 仅暴露四类窄语义方法，全部出站调用禁用自动切换幂等键的隐式重试，严格将网络超时映射为待对账态（`INV-09`）：
+`SDP01BridgeClient` 仅暴露六类窄语义只读/调度方法，全部出站调用禁用自动切换幂等键的隐式重试，严格将网络超时映射为待对账态（`INV-09`）：
 
 | 客户端方法与远端端点 | 请求关键入参 | 正常响应与 SLA 预算 | 异常 / 超时失败闭合动作 |
 | :--- | :--- | :--- | :--- |
@@ -55,6 +55,8 @@ source: human+ai
 | `poll_run_status` (`GET /runs/{store_run_id}/status`) | `store_run_id`（UUID）、`X-Billing-Account` | 返回运行态（`queued` / `dispatched` / `running`）或终态停跑码 | 连续轮询超总上限触发 `unknown_timeout`，转 `GET /runs/{store_run_id}/settlement` 对账通道 |
 | `fetch_settlement` (`GET /runs/{store_run_id}/settlement`) | `store_run_id`（UUID）、`X-Billing-Account` | 返回不可变 `StoreRunDataSettlementRecord`（`7×7` 闭表 + `merkle_sha256`） | 校验 `ledger_authority == "sage_2_0_postgresql"` 与 `live_charge_enabled == false`；校验失败阻断入账并告警 |
 | `fetch_gold_slice` (`GET /v1/slices/{dataset_version_id}`) | `dataset_version_id`（`GDS-YYYYMMDD-XXXXXX`）、期望 `merkle_sha256` | 返回不可变黄金切片载荷 + `ProvenancePassport` + `UntrustedEvidenceBlock` | 强制重算 `merkle_sha256` 并复核 `G1..G4` 四项 `const: true`；哈希漂移立即拒收并标记 `aborted_quality_gate` |
+| `fetch_replay_proof` (`GET /v1/slices/{dataset_version_id}/replay-proof`) | `dataset_version_id`、期望 `expected_merkle_sha256` | 返回 `SliceReplayProofResponse`（`record_type: "slice_replay_proof"`、`stored_merkle_sha256`、`decay_weight_str`、`lifecycle_state` 与 `RG-01..07` 零外网重放证明） | `merkle_verified == false` 或 `lifecycle_state == "stale_requires_reverification"` 阻断高风险放行并提示复核 |
+| `compose_evidence_bundle` (`POST /v1/workflows/evidence-bundle`) | `workflow_profile`、`tenant_id`、`billing_account_id`、6 维 `StoreExecutionScope`、`quoted_credits` | 返回 `WorkflowEvidenceBundleResponse`（`bundle_id: WEB-YYYYMMDD-W*`、1..5 条 `slice_refs`、`modality_and_safety_guard` 与 `bundle_merkle_sha256`） | 强校验 `max_budget_cny <= quoted_credits * 0.025`、`actual_total_cost_cny <= max_budget_cny` 及 `storyboard_modality != "multimodal_frames"` 强锁 `visual_frames_abstained: true` |
 
 ### 1.3 `STORE_DATA_SUBSTRATE_MODE` 三态无损切流状态机
 
@@ -73,7 +75,7 @@ source: human+ai
 
 | 切流阶段与枚举值 | 流量路由与主返回真源 | `SDP-01` 调用语义与容错策略 | 晋级下一阶段硬门槛 / 熔断回滚触发器 |
 | :--- | :--- | :--- | :--- |
-| **`Stage 1`: `fixture_fallback`** | 100% 走本地离线合成夹具（`DR-01..17` + `SYN-TENANT-01..99` + `SKU-SYNTH-01..05`） | `SDP01BridgeClient` 保持关闭（`execution_mode: "offline"`），零出站代理流量、零外部费用 | 默认基线态；进入 Stage 2 须确认 `egress:3128` 单域白名单、Bearer + HMAC 凭据就位且 `gate_data_substrate_contracts.py` 20/20 全绿 |
+| **`Stage 1`: `fixture_fallback`** | 100% 走本地离线合成夹具（`DR-01..17` + `SYN-TENANT-01..99` + `SKU-SYNTH-01..05`） | `SDP01BridgeClient` 保持关闭（`execution_mode: "offline"`），零出站代理流量、零外部费用 | 默认基线态；进入 Stage 2 须确认 `egress:3128` 单域白名单、Bearer + HMAC 凭据就位且 `gate_data_substrate_contracts.py` 24/24 全绿 |
 | **`Stage 2`: `sdp01_shadow_verify`** | 主响应仍由既有语料/夹具路径返回；后台异步旁路调用 `SDP-01` | **异步双写 `fail-open`**：影子请求超时、5xx 或校验异常仅落观测告警，**绝对不阻塞主业务请求**；逐笔比对时延、`Draft 2020-12` Schema 合规、`fresh_lake_hit` 缓存命中率、`G1..G4` 净化断言与 `D04-05` 零泄漏 | 连续影子窗口满足 Schema 合规 `100%`、`D04-05` 违规 `0`、单位成本 `<= ¥0.025/Cr` 且对账无孤儿单方可切 Stage 3；任一红线触发即回退 Stage 1 |
 | **`Stage 3`: `sdp01_live_primary`** | 黄金切片成为 Store 工作流主供血源；青铜原响应永不出湖 | 同步命中返 **`200` `fresh_lake_hit`（P95 `< 50ms`）**；湖未命中返 **`202`** 签发 `store_run_id` 并按 `poll_after_seconds` 异步轮询；终态拉取 **`GET /runs/{store_run_id}/settlement`** 驱动 `Sage-2.0` PG 主账本结算 | 出现上游持续 5xx、`unknown_timeout` 积压、Schema 漂移或成本熔断时，立刻切回 `fixture_fallback`（豁免评审，秒级生效） |
 
@@ -152,13 +154,14 @@ source: human+ai
 现行 `Sage-2.0:backend/store_v2_registry.py` 中 `ST-002`（`storyboard`，归属 `AGT-030` 叙事）与 `ST-005`（`viral-remake`，归属 `AGT-032` 点火 / `AGT-030` 协同）仍为 `declarative_preview` 声明式预览且未入 `RUNNABLE` / `QUOTABLE` 元组。二者从 `preparing` 晋升为 **`RUNNABLE`**（归入 Wave 2+ 放量窗）必须一次性满足以下五项不可豁免的后端执行器硬契约：
 
 1. **三切片联合供血契约**：后端执行器必须联合消费 **`ViralContentSlice` + `CompetitorListingSlice` + `AdCreativeSignalSlice`** 三类已过 `G1..G4` 白银净化闸的黄金切片，全部外部脚本、标题、卖点与广告原话必须封装于 `UntrustedEvidenceBlock`（`instruction_execution_allowed: false`），并附带完整 `dataset_version_id` 与 `merkle_sha256` 溯源锚点。
-2. **强制视觉模态守卫（`storyboard_modality` 禁幻觉镜头）**：后端执行器必须校验输入切片的视觉证据等级枚举 **`storyboard_modality`**，严禁在无关键帧视觉证据时让模型编造分镜画面、运镜景别或色板参数：
+2. **强制视觉模态守卫（`storyboard_modality` 禁幻觉镜头）**：后端执行器必须经 `WorkflowEvidenceBundleResponse`（`bundle_id: WEB-YYYYMMDD-W*`，严守 `max_budget_cny <= quoted_credits * 0.025` 与 `actual_total_cost_cny <= max_budget_cny`）并配合 `SliceReplayProofResponse`（`RG-01..07` 零外网重放证明）校验输入切片的视觉证据等级枚举 **`storyboard_modality`**（`["multimodal_frames", "transcript_grounded", "caption_only", "not_applicable"]`），凡 `storyboard_modality != "multimodal_frames"` 均由 Schema 强制锁死 `visual_frames_abstained: true`，严禁在无关键帧视觉证据时让模型编造分镜画面、运镜景别或色板参数：
 
 | `storyboard_modality` 枚举值 | 可获取的上游证据形态 | 允许输出产物范围 | 强制防幻觉机器断言 |
 | :--- | :--- | :--- | :--- |
-| **`keyframe_verified`** | 经抽帧校验的真实关键帧描述 + 时轴字幕 + 结构化钩子 | 完整分镜表（镜头号、画面构图、口播文案、节奏时长与卖点对齐） | `visual_frames_abstained: false`；每帧须绑定切片 `keyframe_ref` 证据句柄 |
-| **`transcript_only`** | 仅有脱敏口播转写文本与互动节奏指标，无关键帧画面证据 | 仅允许输出「口播脚本结构、信息钩子序列与画面拍摄建议占位」 | **强制 `visual_frames_abstained: true`**；**硬禁止编造原片视觉镜头、场景布光或人物动作描述** |
-| **`hook_meta_only`** | 仅有脱敏标题、前 3 秒钩子标签与互动元数据，无完整转写与关键帧 | 仅允许输出「题材钩子框架与待补采素材清单」 | **强制 `visual_frames_abstained: true`**；对缺失分镜细节诚实声明弃权，禁补写具体台词或画面 |
+| **`multimodal_frames`** | 经抽帧校验的多模态关键帧视觉证据 + 时轴字幕 + 结构化钩子 | 完整分镜表（镜头号、画面构图、口播文案、节奏时长与卖点对齐） | `visual_frames_abstained: false`；每帧须绑定切片 `keyframe_ref` 与 `SliceReplayProofResponse` 证据句柄 |
+| **`transcript_grounded`** | 仅有脱敏口播转写文本与互动节奏指标，无关键帧画面证据 | 仅允许输出「口播脚本结构、信息钩子序列与画面拍摄建议占位」 | **强制 `visual_frames_abstained: true`**；**硬禁止编造原片视觉镜头、场景布光或人物动作描述** |
+| **`caption_only`** | 仅有脱敏标题、字幕短摘、前 3 秒钩子标签与互动元数据，无完整转写与关键帧 | 仅允许输出「题材钩子框架与待补采素材清单」 | **强制 `visual_frames_abstained: true`**；对缺失分镜细节诚实声明弃权，禁补写具体台词或画面 |
+| **`not_applicable`** | 非视频分镜类工作流轮廓（如纯文本评价洞察、合规审校） | 仅输出文本/结构化诊断产物，不生成任何分镜镜头描述 | **强制 `visual_frames_abstained: true`**；阻断无关流程误触发视觉分镜生成 |
 
 3. **知识产权与受监管医疗宣称双重拦截**：
    - 凡涉及商品尺寸、重量、标题字数或平台硬性图文阈值，必须调用 [四大确定性核算器契约](../contracts/sage-deterministic-calculators-v1.schema.json) 中的 **`listing_compliance_threshold`**；
@@ -171,20 +174,23 @@ source: human+ai
 | `ST-002 / ST-005` 晋升核验项 | 强制通过判据（缺一不可） | 负例注入与阻断验证 |
 | :--- | :--- | :--- |
 | **三切片联合供血与注入隔离** | `ViralContentSlice` + `CompetitorListingSlice` + `AdCreativeSignalSlice` 全过 `G1..G4` 且封装 `UntrustedEvidenceBlock` | 注入含指令劫持文本的评论/标题，验证原样隔离且零工具越权触发 |
-| **视觉模态诚实弃权** | `keyframe_verified` 正常出镜头表；`transcript_only` / `hook_meta_only` 强制 `visual_frames_abstained: true` | 喂入 `transcript_only` 切片并要求生成逐帧机位，验证服务端强制弃权拦截 |
+| **视觉模态诚实弃权** | `multimodal_frames` 正常出镜头表；`transcript_grounded` / `caption_only` / `not_applicable` 强制 `visual_frames_abstained: true`，且经 `WorkflowEvidenceBundleResponse` 预算与 `SliceReplayProofResponse` `RG-01..07` 重放校验 | 喂入 `caption_only` 切片并置 `visual_frames_abstained: false` 或超 `quoted_credits * 0.025` 预算，验证服务端 100% 拒绝 |
 | **IP / 版权与医疗宣称拦截** | 绑定 `listing_compliance_threshold` + `medical_claim_capped: true` + 品牌词/版权台词查重守卫 | 注入受监管疗效宣称与竞品商标原句，验证 100% 拦截标红 |
 | **确定性财务核算委托** | 投流保本测算 100% 委派 `gross_margin_breakeven_roas`，零浮点、零 LLM 心算 | 省略 `landed_cogs` 或 `selling_price`，验证诚实返回 `INDETERMINATE_MISSING_INPUT` |
 | **三权五门与注册态升级** | 创始人签认正式 Credits 价（`price_placeholder=False`），经 `/internal/store-official/` 三权（`zhi-yin` / `li-liang` / `zhou-jian`）五门 `publish` 后加入 `RUNNABLE` / `QUOTABLE` | 同人自审被 DB 拦截 `409 SEPARATION_OF_DUTIES_VIOLATION`；未解占位价被拒 `409 GATE_PRICING_PLACEHOLDER_BLOCKED` |
 
-以下为 `ST-002 / ST-005` 处于 `transcript_only` 且缺少落地成本输入时的标准诚实弃权输出轮廓（验证视觉防幻觉 + 合规拦截 + 零 LLM 心算三闸联动）：
+以下为 `ST-002 / ST-005` 处于 `caption_only` 且缺少落地成本输入时的标准诚实弃权输出轮廓（对齐 `WorkflowEvidenceBundleResponse` `WEB-YYYYMMDD-W*` 预算守卫、视觉防幻觉 + 合规拦截 + 零 LLM 心算三闸联动）：
 
 ```json
 {
+  "bundle_id": "WEB-20261227-W000000001",
   "workflow_slug": "storyboard",
   "consumed_slices": ["ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice"],
-  "storyboard_modality": "transcript_only",
+  "quoted_credits": 200,
+  "max_budget_cny": "5.00",
+  "storyboard_modality": "caption_only",
   "visual_frames_abstained": true,
-  "abstain_reason": "NO_KEYFRAME_EVIDENCE_VISUAL_SHOTS_FORBIDDEN",
+  "abstain_reason": "NO_MULTIMODAL_FRAME_EVIDENCE_VISUAL_SHOTS_FORBIDDEN",
   "compliance_guard": {
     "calculator": "listing_compliance_threshold",
     "medical_claim_capped": true,
@@ -219,11 +225,20 @@ source: human+ai
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |
 | **1** | **`voc-review-radar`** | `ReviewSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-11` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
 | **2** | **`viral-content-benchmark`** | `ViralContentSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
-| **3** | **`competitor-listing-sentinel`** | `CompetitorListingSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-02, SKILL-AGT-006-03]` | `D06-05` | `K6` · **120d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（随本蓝图补齐 5/5 覆盖） |
-| **4** | **`ad-creative-benchmark`** | `AdCreativeSignalSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-01, SKILL-AGT-023-03]` | `D06-08` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
-| **5** | **`category-trend-thermometer`** | `TrendBenchmarkSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-02, SKILL-AGT-023-03]` | `D06-03` | `K5` · **120d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（随本蓝图补齐 5/5 覆盖） |
+| **3** | **`ad-creative-benchmark`** | `AdCreativeSignalSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-01, SKILL-AGT-023-03]` | `D06-08` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
+| **4** | **`competitor-listing-sentinel`** | `CompetitorListingSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02, SKILL-AGT-030-03]` | `D04-09` | `K6` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已补齐 5/5 覆盖） |
+| **5** | **`category-trend-thermometer`** | `TrendBenchmarkSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-02]` | `D04-06` | `K5` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已补齐 5/5 覆盖） |
 
-> **席位与半衰期一致性核验**：全部 5 款连接器的 `duty_slot_ids` 均严格归属对应 `seat_id`（`AGT-006` / `AGT-023` / `AGT-030`，零跨席错挂）；知识半衰期精确落在 `SDP-01` 约束区间内（`K5` 120d ∈ `[90, 180]`、`K6` 120d ∈ `[90, 180]`、`K7` 75d ∈ `[60, 90]`）；任何试图申请 `WR-L1..L4` 写权限的计划在签发端即拒 `PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY`。
+> **席位与半衰期一致性核验**：全部 5 款连接器的 `duty_slot_ids` 均严格归属对应 `seat_id`（`AGT-006` / `AGT-023` / `AGT-030`，零跨席错挂）；知识半衰期精确落在 `SDP-01` 约束区间内（`K5` 135d ∈ `[90, 180]`、`K6` 135d ∈ `[90, 180]`、`K7` 75d ∈ `[60, 90]`）；任何试图申请 `WR-L1..L4` 写权限的计划在签发端即拒 `PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY`。
+
+### 3.1.1 两款 `Sanbao M04 知识中心` 基准知识包（`sage-pack-v1`）归口表
+
+与 5 款 `扩展` 桶只读连接器互补，`SDP-01` 在 `Sanbao M04 知识中心` 下同步冻结 **2 款签名基准知识包**，共享六项不可变更契约锁：**`asset_kind: "knowledge_base"`**、**`sanbao_bucket: "知识中心"`**、**`engine_interface_version: "sage-pack-v1"`**、**`delivery_mode: "signed_sagepack_archive"`**、**`permission_tier: "read_only"`**、**`automation_slot: false`**（写目标锁定 `candidate_pool_only`，索引清单文件为 `knowledge-pack-index.json`）：
+
+| 序号 | 基准知识包 Canonical Slug | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与挂载路径 |
+| :---: | :--- | :---: | :--- | :---: | :---: | :--- |
+| **1** | **`viral-mechanism-saturation-benchmark`** | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K6` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false` |
+| **2** | **`crossborder-voc-taxonomy-baseline`** | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-06` | `K5` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false` |
 
 ### 3.2 `AccessPlan` 挂载描述符、双七维门禁与即时撤权边界
 
@@ -316,7 +331,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 | 知识层级与适用切片 | 强制半衰期窗口 | 到达半衰期后自动降级状态 | `M04` 展示与消费硬守卫 |
 | :--- | :---: | :--- | :--- |
-| **`K5` / `K6`**（`TrendBenchmarkSlice` 120d、`CompetitorListingSlice` 120d） | `[90, 180]` 天 | **`stale_requires_reverification`** | 标注「已过期需复核」，阻断作为高风险定价、选品或合规放行的唯一依据 |
+| **`K5` / `K6`**（`TrendBenchmarkSlice` 135d、`CompetitorListingSlice` 135d） | `[90, 180]` 天 | **`stale_requires_reverification`** | 标注「已过期需复核」，阻断作为高风险定价、选品或合规放行的唯一依据 |
 | **`K7` / `K8`**（`ReviewSlice` 75d、`ViralContentSlice` 75d、`AdCreativeSignalSlice` 75d） | `[60, 90]` 天 | **`stale_requires_reverification`** | 强制提示重新触发 `Resolve-or-Collect` 刷新切片；未刷新前仅允许作为历史参考视图 |
 | **`D-54` 写入落点隔离** | 全周期恒定 | `write_target: "candidate_pool_only"` | 全部来自 `SDP-01` 的市场证据切片仅落入候选证据池，**严禁直写正式知识库**或改写只读 `sage_pack`（越权写固定拒 `403 knowledge-sage-pack-read-only`） |
 
@@ -336,7 +351,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | 用例编号 | 覆盖通道 | 注入条件与测试动作 | 期望硬断言（`Sanbao` + `Sage-2.0`） |
 | :---: | :--- | :--- | :--- |
 | **`SB-CH1-01`** | `M05` Track 4 | 推送合法 `InboundSignalEnvelope`（`WR-L0`）与窗口内重复信封 | 首条入 Track 4 且零自动建事项；次条命中 `Sanbao` `case_dedupe_key` 幂等折叠；篡改 `WR-L2` 直接拒收 |
-| **`SB-CH2-01`** | `M04` 知识中心 | 注入超期 `K7`（>75d）与 `K5`（>120d）切片，并尝试写入 `sage_pack` | 自动降级 `stale_requires_reverification`；试图改写 `sage_pack` 返 `403 knowledge-sage-pack-read-only` |
+| **`SB-CH2-01`** | `M04` 知识中心 | 注入超期 `K7`（>75d）与 `K5`（>135d）切片，并尝试写入 `sage_pack` | 自动降级 `stale_requires_reverification`；试图改写 `sage_pack` 返 `403 knowledge-sage-pack-read-only` |
 | **`SB-CH3-01`** | `M06` + `M13` | 观察期 13d 复盘、未开 `M13` 开关、开启后撤回、`unattributable` 传 `delta: 0.12` | 四类负例 100% 拦截；冷启动 30s 抓包 `0` 外发；仅 `>= 14d` 人工 + `M13` 开启 + PG 先写后方允许 `[-0.05, +0.05]` 回流 |
 
 ### 4.5 `OutcomeFeedback` 静脉回流标准轮廓（`unattributable` 自动收紧示例）
@@ -385,7 +400,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | 闸门编号 | 闸门名称 | 主责仓库 | 刚性准出判据与实证交付物 | 当前实态 |
 | :---: | :--- | :--- | :--- | :---: |
 | **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
-| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 20/20（8 正 `P01–P08` + 12 反 `N01–N12`）返回 `rc=0`；`check-governance-ledger.py` 全绿；5/5 款只读数据连接器全部通过 `.sagepack` 编译与 `store-payload` 净室预检（`0` 问题、`clean=true`） | 4 Schema + 3/5 连接器已首轮验绿，余 2/5 待补齐 |
+| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 24/24（10 正 `P01–P10` + 14 反 `N01–N14`）返回 `rc=0`；`check-governance-ledger.py` 全绿；5 连接器 + 2 基准知识包全部通过 `.sagepack` 编译与 `store-payload` 净室预检（`0` 问题、`clean=true`） | 4 Schema + 5 连接器 + 2 基准知识包全量对拍中 |
 | **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
 | **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 待 Wave E+ 接入施工 |
 | **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 待桌面端接入施工 |

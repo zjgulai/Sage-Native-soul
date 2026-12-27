@@ -28,12 +28,15 @@
   const SCHEMA_IDS = {
     resolve: 'urn:sage:specs:data-substrate:resolve-or-collect:v1', slice: 'urn:sage:specs:data-substrate:gold-dataset-slice:v1',
     signal: 'urn:sage:specs:data-substrate:inbound-signal-envelope:v1', feedback: 'urn:sage:specs:data-substrate:outcome-feedback:v1',
-    connector: 'sage.connector_descriptor.v1',
+    connector: 'sage.connector_descriptor.v1', knowledge: 'sage.knowledge_pack_index.v1',
   };
   const MONEY_HINTS = ['cost', 'amount', 'price', 'budget', 'cpm', 'fee', 'cny', 'usd'];
   const SLICE_KINDS = ['ReviewSlice', 'ViralContentSlice', 'CompetitorListingSlice', 'AdCreativeSignalSlice', 'TrendBenchmarkSlice'];
+  const MODALITIES = ['not_applicable', 'caption_only', 'transcript_grounded', 'multimodal_frames'];
+  const REPLAY_GATES = ['RG-01', 'RG-02', 'RG-03', 'RG-04', 'RG-05', 'RG-06', 'RG-07'];
   const BRIDGE_EP_RE = new RegExp('^/(?:' + ['a', 'pi'].join('') + '|internal)/[a-z0-9/_-]+$');
   const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, ZERO_DEC_RE = /^0(?:\.0{1,6})?$/;
+  const BUNDLE_ID_RE = /^WEB-\d{8}-W[0-9A-F]{9}$/, DEC_STR_RE = /^\d+(?:\.\d{1,6})?$/;
 
   const SAMPLE_SPECS = [
     { id: 'slice-pos', label: '黄金评价切片正例 (ReviewSlice)' },
@@ -43,9 +46,10 @@
     { id: 'violation-neg', label: '注入违规负例 (低样本强扣费 + 越权写 + 隐私未脱敏)' },
   ];
   const SUBKIND_OPTS = [
-    ['auto', 'auto（自动识别）'], ['resolve', 'resolve（Resolve-or-Collect / 7×7 结算单）'],
+    ['auto', 'auto（自动识别）'], ['resolve', 'resolve（Resolve-or-Collect / 7×7 / 重放 / 证据包）'],
     ['slice', 'slice（黄金五类数据集切片）'], ['signal', 'signal（入站异动信号信封）'],
     ['feedback', 'feedback（静脉结果复盘回流）'], ['connector', 'connector（只读扩展连接器规格）'],
+    ['knowledge', 'knowledge（M04 知识中心基准知识包规格）'],
   ];
 
   function buildSamplePayload(sampleId) {
@@ -155,12 +159,20 @@
     });
   }
 
+  function parseScaledCny(val) {
+    const s = String(val == null ? '' : val);
+    if (!DEC_STR_RE.test(s)) return null;
+    const parts = s.split('.');
+    return parseInt(parts[0], 10) * 1000000 + parseInt((parts[1] || '').padEnd(6, '0').slice(0, 6), 10);
+  }
+
   function detectKind(doc, subkind) {
     if (subkind && subkind !== 'auto') return subkind;
-    if ('record_type' in doc || 'store_run_id' in doc || 'quota_settlement_state' in doc) return 'resolve';
+    if ('record_type' in doc || 'store_run_id' in doc || 'quota_settlement_state' in doc || 'bundle_id' in doc || 'stored_merkle_sha256' in doc) return 'resolve';
     if ('dataset_version_id' in doc || 'untrusted_evidence_blocks' in doc || 'provenance_passport' in doc) return 'slice';
     if ('signal_id' in doc || 'triage_boundary' in doc) return 'signal';
     if ('feedback_id' in doc || 'nmem_weight_delta' in doc || 'telemetry_consent_gate' in doc) return 'feedback';
+    if (doc.asset_kind === 'knowledge_base' || doc.sanbao_bucket === '知识中心' || 'curated_topics' in doc || 'knowledge_domain' in doc) return 'knowledge';
     if ('bridge_endpoint' in doc || 'engine_interface_version' in doc || 'descriptor_schema' in doc || 'slug' in doc) return 'connector';
     return 'unknown';
   }
@@ -186,6 +198,20 @@
         }
         if (doc.live_charge_enabled === false && !ZERO_DEC_RE.test(String(doc.settled_amount_cny || ''))) errs.push('live_charge_enabled=false 时 settled_amount_cny 必须为 0.00');
         if ('raw_trace_leak' in doc || 'permission_tier' in doc) errs.push('存在契约禁止的附加字段（additionalProperties=false）');
+      } else if (kind === 'resolve' && doc.record_type === 'slice_replay_proof') {
+        if (SLICE_KINDS.indexOf(doc.slice_kind) < 0) errs.push('slice_replay_proof: slice_kind 不在黄金五类切片白名单内');
+        if (typeof doc.half_life_days !== 'number' || doc.half_life_days < 60 || doc.half_life_days > 180) errs.push('slice_replay_proof: half_life_days 须在 [60,180]');
+        if (doc.lifecycle_state !== 'fresh' && doc.lifecycle_state !== 'stale_requires_reverification') errs.push('slice_replay_proof: 非法 lifecycle_state');
+        if (Array.isArray(doc.compatible_replay_gates) && doc.compatible_replay_gates.some(function (g) { return REPLAY_GATES.indexOf(g) < 0; })) errs.push('slice_replay_proof: compatible_replay_gates 仅允许 RG-01..RG-07');
+      } else if (kind === 'resolve' && doc.record_type === 'workflow_evidence_bundle') {
+        const mg = doc.modality_and_safety_guard || {}, qCr = Number(doc.quoted_credits);
+        const maxB = parseScaledCny(doc.max_budget_cny), actC = parseScaledCny(doc.actual_total_cost_cny);
+        if (!BUNDLE_ID_RE.test(String(doc.bundle_id || ''))) errs.push('workflow_evidence_bundle: bundle_id 须匹配 WEB-YYYYMMDD-W*');
+        if (MODALITIES.indexOf(mg.storyboard_modality) < 0) errs.push('workflow_evidence_bundle: 非法 storyboard_modality');
+        else if (mg.storyboard_modality !== 'multimodal_frames' && mg.visual_frames_abstained !== true) errs.push('workflow_evidence_bundle: 非 multimodal_frames 时必须 visual_frames_abstained=true');
+        if (maxB === null || !Number.isInteger(qCr) || maxB > qCr * 25000) errs.push('workflow_evidence_bundle: max_budget_cny 超出 quoted_credits * 0.025 红线');
+        if (actC === null || maxB === null || actC > maxB) errs.push('workflow_evidence_bundle: actual_total_cost_cny 不得超过 max_budget_cny');
+        if (!Array.isArray(doc.slice_refs) || doc.slice_refs.length < 1 || doc.slice_refs.length > 5) errs.push('workflow_evidence_bundle: slice_refs 须含 1..5 条切片引用');
       } else if (kind === 'slice') {
         const pp = doc.provenance_passport || {}, kg = doc.knowledge_governance || {}, si = doc.scope_isolation || {}, pl = doc.payload || {};
         if (SLICE_KINDS.indexOf(doc.slice_kind) < 0) errs.push('slice_kind 不在黄金五类切片白名单内');
@@ -210,6 +236,18 @@
         if (doc.asset_kind !== 'tool_service' || doc.sanbao_bucket !== '扩展' || doc.automation_slot !== false) errs.push('只读连接器必须锁死 tool_service / 扩展桶 / automation_slot=false');
         if (doc.engine_interface_version !== 'svc-collector-v1' && doc.engine_interface_version !== 'mcp-v1') errs.push('engine_interface_version 必须为 svc-collector-v1 或 mcp-v1');
         if (doc.engine_interface_version === 'svc-collector-v1' && !BRIDGE_EP_RE.test(String(doc.bridge_endpoint || ''))) errs.push('bridge_endpoint 不符合受控桥接路径白名单');
+      } else if (kind === 'knowledge') {
+        const kt = String(doc.knowledge_tier || doc.knowledge_evidence_tier || ''), hl = doc.half_life_days;
+        if (!SEMVER_RE.test(String(doc.version || '')) || String(doc.version || '').toLowerCase() === 'latest') errs.push('基准知识包版本必须为精确 SemVer，禁止 latest');
+        if (('asset_kind' in doc && doc.asset_kind !== 'knowledge_base') || ('sanbao_bucket' in doc && doc.sanbao_bucket !== '知识中心') || doc.automation_slot === true) {
+          errs.push('基准知识包必须锁死 knowledge_base / 知识中心 / automation_slot=false');
+        }
+        if ('engine_interface_version' in doc && doc.engine_interface_version !== 'sage-pack-v1') errs.push('基准知识包 engine_interface_version 必须为 sage-pack-v1');
+        if (kt !== 'K5' && kt !== 'K6') errs.push('基准知识包 knowledge_tier 仅允许 K5 或 K6');
+        if (typeof hl !== 'number' || hl < 90 || hl > 180) errs.push('基准知识包 half_life_days 须在 [90,180] 天');
+        if (typeof doc.knowledge_domain !== 'string' || !doc.knowledge_domain.trim() || !Array.isArray(doc.curated_topics) || !doc.curated_topics.length) {
+          errs.push('基准知识包缺少非空 knowledge_domain 或 curated_topics');
+        }
       }
     }
     const cleanErrs = errs.map(function (m) { return scrubText(m, rules); }), ok = cleanErrs.length === 0 && hits.length === 0;

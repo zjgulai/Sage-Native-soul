@@ -9,10 +9,11 @@ from typing import Any
 from jsonschema import Draft202012Validator, FormatChecker
 
 CONNECTOR_SCHEMA_ID = "sage.connector_descriptor.v1"
+KNOWLEDGE_SCHEMA_ID = "sage.knowledge_pack_index.v1"
 SUBKIND_ALIASES: dict[str, str] = {
     "auto": "auto", "resolve": "resolve", "slice": "slice", "gold": "slice",
     "signal": "signal", "inbound": "signal", "feedback": "feedback", "outcome": "feedback",
-    "connector": "connector",
+    "connector": "connector", "knowledge": "knowledge",
 }
 SCHEMA_FILES: dict[str, str] = {
     "resolve": "sage-data-resolve-or-collect-v1.schema.json",
@@ -86,7 +87,7 @@ def _load_bundle(root: Path) -> _RunnerBundle:
 
 
 def _detect_kind(doc: dict[str, Any]) -> str:
-    if any(k in doc for k in ("record_type", "store_run_id", "quota_settlement_state")):
+    if any(k in doc for k in ("record_type", "store_run_id", "quota_settlement_state", "bundle_id", "stored_merkle_sha256")):
         return "resolve"
     if any(k in doc for k in ("dataset_version_id", "untrusted_evidence_blocks", "provenance_passport")):
         return "slice"
@@ -94,6 +95,9 @@ def _detect_kind(doc: dict[str, Any]) -> str:
         return "signal"
     if any(k in doc for k in ("feedback_id", "nmem_weight_delta", "telemetry_consent_gate")):
         return "feedback"
+    if (doc.get("asset_kind") == "knowledge_base" or doc.get("sanbao_bucket") == "知识中心"
+            or "curated_topics" in doc or "knowledge_domain" in doc):
+        return "knowledge"
     if any(k in doc for k in ("bridge_endpoint", "engine_interface_version", "descriptor_schema", "slug")):
         return "connector"
     return "unknown"
@@ -126,7 +130,7 @@ def _strip_binding_fields(doc: dict[str, Any], detected_kind: str) -> dict[str, 
     elif detected_kind == "signal" and isinstance(doc_copy.get("triage_boundary"), dict):
         doc_copy["triage_boundary"].pop("target_value_streams", None)
         doc_copy["triage_boundary"].pop("suggested_seat_ids", None)
-    elif detected_kind == "connector":
+    elif detected_kind in ("connector", "knowledge"):
         for key in ("capability_id", "seat_id", "duty_slot_ids", "knowledge_tier", "knowledge_evidence_tier"):
             doc_copy.pop(key, None)
     return doc_copy
@@ -141,6 +145,9 @@ def _validate_envelope(doc: dict[str, Any], kind: str, bundle: _RunnerBundle, er
         loc = ".".join(str(x) for x in err.absolute_path) or "$"
         errors.append(f"{loc}: {err.message}")
     bundle.gate._check_no_float_money(doc, "$", errors)
+    sem_fn = getattr(bundle.gate, "validate_semantic_invariants", None)
+    if callable(sem_fn):
+        errors.extend(sem_fn(kind, doc))
     if isinstance(doc.get("operating_scope"), dict) and "operating_scope_sha256" in doc:
         if doc.get("operating_scope_sha256") != bundle.conn_lib.compute_operating_scope_sha256(doc["operating_scope"]):
             errors.append("operating_scope_sha256: canonical SHA-256 mismatch with operating_scope")
@@ -182,6 +189,27 @@ def _validate_connector(doc: dict[str, Any], bundle: _RunnerBundle, errors: list
     return CONNECTOR_SCHEMA_ID
 
 
+def _validate_knowledge(doc: dict[str, Any], bundle: _RunnerBundle, errors: list[str]) -> str:
+    bundle.gate._check_no_float_money(doc, "$", errors)
+    compile_fn = getattr(bundle.conn_lib, "compile_from_knowledge_spec", None)
+    if not callable(compile_fn):
+        errors.append("knowledge_compile: compile_from_knowledge_spec is unavailable")
+        return KNOWLEDGE_SCHEMA_ID
+    with tempfile.TemporaryDirectory(prefix="sage_sdp_kbx_") as tmp_str:
+        tmp = Path(tmp_str)
+        spec_fp = tmp / "spec.knowledge.json"
+        spec_fp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        try:
+            pack = compile_fn(spec_fp, tmp / "out", bundle.contracts, bundle.compiler)
+        except Exception as exc:
+            errors.append(f"knowledge_compile: {exc}")
+            return KNOWLEDGE_SCHEMA_ID
+        m_doc = json.loads((Path(pack["pack_dir"]) / "manifest.json").read_text(encoding="utf-8"))
+        for issue in bundle.readiness.validate_manifest(m_doc, bundle.truth)[:MAX_SCHEMA_ERRORS]:
+            errors.append(f"{issue.cluster}.{issue.field} [{issue.code}]: {issue.message}")
+    return KNOWLEDGE_SCHEMA_ID
+
+
 def run_sdp01_precheck(
     root: Path, content: str, subkind: str = "auto", profile: str = "store-payload",
 ) -> dict[str, Any]:
@@ -202,6 +230,8 @@ def run_sdp01_precheck(
         schema_id = _validate_envelope(doc, detected_kind, bundle, schema_errors)
     elif detected_kind == "connector":
         schema_id = _validate_connector(doc, bundle, schema_errors)
+    elif detected_kind == "knowledge":
+        schema_id = _validate_knowledge(doc, bundle, schema_errors)
     else:
         schema_id = "unknown"
         schema_errors.append("detected_kind: unable to infer SDP-01 envelope or connector kind")
@@ -226,15 +256,16 @@ def run_sdp01_precheck(
 
     scrubbed_errors = [_scrub_text(msg, bundle) for msg in schema_errors]
     ok = (not scrubbed_errors) and (not hits_dicts)
-    summary_raw = (
-        f"SDP-01 契约与脱敏预检通过（识别类型：{detected_kind}，0 项契约错误，0 项敏感命中）。"
+    safe_kind = _scrub_text(str(detected_kind), bundle)
+    summary_zh = (
+        f"数据底座契约与净室预检通过（识别类型：{safe_kind}，0 项契约错误，0 项敏感命中）。"
         if ok else
-        f"SDP-01 契约与脱敏预检未通过（识别类型：{detected_kind}，契约错误 {len(scrubbed_errors)} 项，脱敏拦截 {len(hits_dicts)} 项）。"
+        f"数据底座契约或脱敏预检未通过（识别类型：{safe_kind}，契约错误 {len(scrubbed_errors)} 项，脱敏拦截 {len(hits_dicts)} 项）。"
     )
     return {
         "ok": ok, "verdict": "PASS" if ok else "FAIL", "mode": "sdp01-contract", "profile": profile,
         "subkind": norm_subkind, "detected_kind": detected_kind, "schema_id": schema_id,
         "schema_errors": scrubbed_errors, "sanitization_hits": hits_dicts, "total_hits": len(hits_dicts),
-        "redacted": True, "summary_zh": _scrub_text(summary_raw, bundle),
+        "redacted": True, "summary_zh": summary_zh,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
     }

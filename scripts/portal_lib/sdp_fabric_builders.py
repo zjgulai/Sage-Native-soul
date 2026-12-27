@@ -31,9 +31,9 @@ _FALLBACK_SCHEMAS: tuple[tuple[str, str, str, str], ...] = (
 _ARTERY_ROWS: tuple[tuple[str, str, str, str, list[str], list[str], str], ...] = (
     ("ReviewSlice", "消费者评论证据切片", "upstream_social_provider", "样本<=29 触发零扣，样本<8 拒出统计推断并封顶医疗宣称", ["ST-003", "ST-006", "ST-007", "ST-008"], ["AGT-006", "AGT-044"], "72h 鲜度缓存"),
     ("ViralContentSlice", "社媒爆款内容切片", "upstream_social_provider", "G2 剥离 HTML/BiDi 并封装 UntrustedEvidenceBlock 防注入", ["ST-002", "ST-005"], ["AGT-023", "AGT-045"], "48h 鲜度缓存"),
-    ("CompetitorListingSlice", "竞品商品页结构切片", "upstream_actor_provider", "仅采公开页面、零私有店铺 OAuth、SKU 脱敏为 SKU-SYNTH-01..05", ["ST-001", "ST-003", "ST-007"], ["AGT-006", "AGT-046"], "72h 鲜度缓存"),
+    ("CompetitorListingSlice", "竞品商品页结构切片", "upstream_actor_provider", "仅采公开页面、零私有店铺 OAuth、SKU 脱敏为 SKU-SYNTH-01..05", ["ST-001", "ST-003", "ST-007"], ["AGT-030", "AGT-046"], "72h 鲜度缓存"),
     ("AdCreativeSignalSlice", "广告透明库创意信号切片", "upstream_ad_transparency_provider", "G4 校验公开透明度库主权与时间戳鲜度，强制 WR-L0 只读", ["ST-004", "ST-005"], ["AGT-030", "AGT-048"], "24h 鲜度缓存"),
-    ("TrendBenchmarkSlice", "类目趋势与基准指标切片", "upstream_actor_provider", "锁定六维 OperatingScope 摘要与 K5/K6 [90,180]d 保鲜窗", ["ST-003", "ST-004", "ST-007"], ["AGT-030", "AGT-050"], "7d 鲜度缓存"),
+    ("TrendBenchmarkSlice", "类目趋势与基准指标切片", "upstream_actor_provider", "锁定六维 OperatingScope 摘要与 K5/K6 [90,180]d 保鲜窗", ["ST-003", "ST-004", "ST-007"], ["AGT-006", "AGT-050"], "7d 鲜度缓存"),
 )
 
 _SDP_GLOSSARY: tuple[tuple[str, str, str, str, str, list[str], list[str]], ...] = (
@@ -87,18 +87,30 @@ _STANDARD_CONNECTORS_5: tuple[tuple[str, str, str, str, list[str], str, str, int
      "误区：给评价连接器开通私有店铺写权限或跳过低样本零扣护栏；该连接器锁死 read_only 与 K7 [60,90] 天半衰期。"),
     ("viral-content-benchmark", "爆款内容对标连接器", "ViralContentSlice", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "D06-06", "K7", 75, ["tiktok_shop", "youtube", "instagram"],
      "面向 ViralContentSlice 的只读扩展桶连接器，采集短视频节奏、钩子与互动特征切片，支撑 ST-002 商品分镜与 ST-005 爆款复刻。",
-     "注意：未获取关键帧时必须声明 visual_frames_abstained=true，严禁把文本脚本脑补成视觉镜头或误当已开售。"),
-    ("competitor-listing-sentinel", "竞品页结构哨兵连接器", "CompetitorListingSlice", "AGT-006", ["SKILL-AGT-006-02", "SKILL-AGT-006-03"], "D06-05", "K6", 120, ["amazon", "shopify"],
-     "面向 CompetitorListingSlice 的只读扩展桶连接器，提取公域竞品标题、卖点与合规风险标记，SKU 全量脱敏映射且 K6 保鲜 120 天。",
-     "注意：严禁透出真实商品 ASIN 或读取卖家私域后台，所有样本须经 G1/G2 擦除与防注入封装后方可入池。"),
+     "注意：未获取多模态关键帧时必须声明 visual_frames_abstained=true，严禁把文本脚本脑补成视觉镜头或误当已开售。"),
     ("ad-creative-benchmark", "广告透明库创意对标连接器", "AdCreativeSignalSlice", "AGT-023", ["SKILL-AGT-023-01", "SKILL-AGT-023-03"], "D06-08", "K7", 75, ["meta_ads", "tiktok_ads", "google_ads"],
      "面向 AdCreativeSignalSlice 的只读扩展桶连接器，从公开广告透明库汇总素材形式与投放信号，为 ST-004/005 提供 WR-L0 参照。",
      "误区：把广告创意只读连接器用于自动调价或修改广告预算；所有扩展连接器硬锁 read_only 与 automation_slot=false。"),
-    ("category-trend-thermometer", "类目趋势温度计连接器", "TrendBenchmarkSlice", "AGT-023", ["SKILL-AGT-023-02", "SKILL-AGT-023-03"], "D06-03", "K5", 120, ["amazon", "shopify", "tiktok_shop"],
-     "面向 TrendBenchmarkSlice 的只读扩展桶连接器，按六维经营范围汇总类目动量、价格带基准与季节走势，锁死 K5 120 天半衰期。",
+    ("competitor-listing-sentinel", "竞品页结构哨兵连接器", "CompetitorListingSlice", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02", "SKILL-AGT-030-03"], "D04-09", "K6", 135, ["amazon", "shopify", "tiktok_shop"],
+     "面向 CompetitorListingSlice 的只读扩展桶连接器，提取公域竞品标题、卖点与合规风险标记，SKU 全量脱敏映射且 K6 保鲜 135 天。",
+     "注意：严禁透出真实商品 ASIN 或读取卖家私域后台，所有样本须经 G1/G2 擦除与防注入封装后方可入池。"),
+    ("category-trend-thermometer", "类目趋势温度计连接器", "TrendBenchmarkSlice", "AGT-006", ["SKILL-AGT-006-02"], "D04-06", "K5", 135, ["tiktok_shop", "amazon", "youtube", "reddit"],
+     "面向 TrendBenchmarkSlice 的只读扩展桶连接器，按六维经营范围汇总类目动量、价格带基准与季节走势，锁死 K5 135 天半衰期。",
      "注意：类目趋势基准不得跨市场或跨类目无边界外推，超期未刷新 expires_at 须自动降权并提示人工复核。"),
 )
 _CONNECTOR_SLUGS_5 = tuple(row[0] for row in _STANDARD_CONNECTORS_5)
+
+_STANDARD_KNOWLEDGE_PACKS_2: tuple[tuple[str, str, str, str, list[str], str, str, int, list[str], str, str], ...] = (
+    ("viral-mechanism-saturation-benchmark", "爆款机制与饱和度基准知识包", "viral_content_mechanism_and_saturation_benchmark",
+     "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "D06-06", "K6", 135, ["tiktok_shop", "youtube", "instagram"],
+     "面向 Sanbao M04 知识中心的签名只读基准知识包（sage-pack-v1），沉淀爆款叙事结构与题材饱和度基准，遵循 K6 135 天半衰期与 D-54 候选池隔离。",
+     "注意：基准知识包锁死 knowledge_base / 知识中心 / read_only / candidate_pool_only，超期须复核，严禁直写官方冻结知识层。"),
+    ("crossborder-voc-taxonomy-baseline", "跨境 VOC 痛点分类基准知识包", "crossborder_voc_taxonomy_and_sentiment_baseline",
+     "AGT-006", ["SKILL-AGT-006-01", "SKILL-AGT-006-03"], "D06-06", "K5", 135, ["amazon", "shopify", "reddit"],
+     "面向 Sanbao M04 知识中心的签名只读基准知识包（sage-pack-v1），统一跨境评价痛点分类维度、情感口径与低样本守卫基线，遵循 K5 135 天半衰期。",
+     "误区：把基准知识包当作正式冻结知识库直接改写或用来绕过低样本复核；其写目标硬锁 candidate_pool_only 且权限封顶 read_only。"),
+)
+_KNOWLEDGE_PACK_SLUGS_2 = tuple(row[0] for row in _STANDARD_KNOWLEDGE_PACKS_2)
 
 
 def _clean(text: Any) -> str:
@@ -122,6 +134,17 @@ def _standard_connectors_5() -> list[dict[str, Any]]:
          "permission_tier": "read_only", "automation_slot": False, "bridge_required_scope": "store.connector.read",
          "summary": _clean(plain), "doc_path": _BLUEPRINT_REL}
         for slug, zh, sk, seat, slots, cap, tier, hl, ch, plain, _ in _STANDARD_CONNECTORS_5
+    ]
+
+
+def _standard_knowledge_packs_2() -> list[dict[str, Any]]:
+    return [
+        {"slug": slug, "zh_name": zh, "knowledge_domain": dom, "seat_id": seat, "duty_slot_ids": list(slots),
+         "capability_id": cap, "knowledge_tier": tier, "half_life_days": hl, "channels": list(ch),
+         "engine_interface_version": "sage-pack-v1", "asset_kind": "knowledge_base", "sanbao_bucket": "知识中心",
+         "delivery_mode": "signed_sagepack_archive", "permission_tier": "read_only", "automation_slot": False,
+         "write_target": "candidate_pool_only", "summary": _clean(plain), "doc_path": _BLUEPRINT_REL}
+        for slug, zh, dom, seat, slots, cap, tier, hl, ch, plain, _ in _STANDARD_KNOWLEDGE_PACKS_2
     ]
 
 
@@ -309,6 +332,7 @@ def attach_and_index_sdp_fabric(
         "blueprint_meta": bp_meta,
         "sdp01_candidate_schemas": schemas,
         "standard_connectors_5": _standard_connectors_5(),
+        "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
         "connector_spec": {
             "engine_interface_version": "svc-collector-v1",
             "asset_kind": "tool_service",
@@ -414,7 +438,19 @@ def attach_and_index_sdp_fabric(
         _bi_link(lineage, slug, "decisions", ["D-12", "D-54", "D-68", "D-84", "D-88"], "contracts")
         _bi_link(lineage, slug, "code_anchors", ["M06", "M13", "SVC-06", "SVC-08"], "contracts")
         add_corpus("glossary", slug, f"{slug} {zh}", f"只读扩展连接器 · {sk} · {seat} · {cap} · {tier} {hl}d",
-                   f"{plain} {pit}", f"glossary connector sdp01 svc-collector-v1 {slug} {sk} {cap} {seat} {' '.join(ch)}", _BLUEPRINT_REL, f"#rd/l2")
+                   f"{plain} {pit}", f"glossary connector sdp01 svc-collector-v1 {slug} {sk} {cap} {seat} {' '.join(ch)}", _BLUEPRINT_REL, "#rd/l2")
+        glossary[slug] = {"code": slug, "title": _clean(zh), "plain": _clean(plain), "pitfall": _clean(pit), "lineage_id": slug, "doc_path": _BLUEPRINT_REL}
+
+    for slug, zh, dom, seat, slots, cap, tier, hl, ch, plain, pit in _STANDARD_KNOWLEDGE_PACKS_2:
+        _ensure_lineage(lineage, slug, "sdp_knowledge_pack", f"{slug} {zh}", f"sage-pack-v1 · M04 知识中心 · {tier} {hl}d", _BLUEPRINT_REL)
+        _bi_link(lineage, slug, "contracts", ["SDP-01", _BLUEPRINT_REL, _SPEC_REL, *schema_paths], "contracts")
+        _bi_link(lineage, slug, "capabilities", [cap], "contracts")
+        _bi_link(lineage, slug, "experts", [seat], "contracts")
+        _bi_link(lineage, slug, "duty_slots", slots, "contracts")
+        _bi_link(lineage, slug, "decisions", ["D-12", "D-54", "D-68", "D-84", "D-88"], "contracts")
+        _bi_link(lineage, slug, "code_anchors", ["M04", "SVC-06"], "contracts")
+        add_corpus("glossary", slug, f"{slug} {zh}", f"M04 基准知识包 · sage-pack-v1 · {seat} · {cap} · {tier} {hl}d",
+                   f"{plain} {pit}", f"glossary knowledge-pack sdp01 sage-pack-v1 {slug} {dom} {cap} {seat} {' '.join(ch)}", _BLUEPRINT_REL, "#rd/l2")
         glossary[slug] = {"code": slug, "title": _clean(zh), "plain": _clean(plain), "pitfall": _clean(pit), "lineage_id": slug, "doc_path": _BLUEPRINT_REL}
 
     catalog_index["plain_glossary_count"] = len(glossary)
@@ -444,6 +480,7 @@ def verify_sdp_fabric_assets(
     assert (p11_lin.get("connector_spec") or {}).get("engine_interface_version") == "svc-collector-v1"
     assert (p11_lin.get("blueprint_meta") or {}).get("path") == _BLUEPRINT_REL
     assert [c.get("slug") for c in (p11_lin.get("standard_connectors_5") or [])] == list(_CONNECTOR_SLUGS_5)
+    assert [k.get("slug") for k in (p11_lin.get("standard_knowledge_packs_2") or [])] == list(_KNOWLEDGE_PACK_SLUGS_2)
     for sc in p11_schemas:
         assert sc.get("on_disk") is True and int(sc.get("defs_count", 0)) >= 5 and int(sc.get("size_bytes", 0)) > 0
         assert bool(re.fullmatch(r"[0-9a-f]{64}", str(sc.get("sha256", "")))), f"invalid sha256 for {sc.get('path')}"
@@ -478,8 +515,14 @@ def verify_sdp_fabric_assets(
     for slug in _CONNECTOR_SLUGS_5:
         assert slug in lineage and slug in glossary and _BLUEPRINT_REL in lineage[slug]["links"]["contracts"]
         assert slug in lineage[_BLUEPRINT_REL]["links"]["contracts"]
+    for slug, _, _, seat, slots, cap, _, _, _, _, _ in _STANDARD_KNOWLEDGE_PACKS_2:
+        assert slug in lineage and slug in glossary and _BLUEPRINT_REL in lineage[slug]["links"]["contracts"]
+        assert slug in lineage[_BLUEPRINT_REL]["links"]["contracts"] and "SDP-01" in lineage[slug]["links"]["contracts"]
+        assert slug in lineage["SDP-01"]["links"]["contracts"] and cap in lineage[slug]["links"]["capabilities"]
+        assert seat in lineage[slug]["links"]["experts"] and all(sl in lineage[slug]["links"]["duty_slots"] for sl in slots)
+        assert "M04" in lineage[slug]["links"]["code_anchors"] and "SVC-06" in lineage[slug]["links"]["code_anchors"]
 
-    for key in (*_CORE_SDP_KEYS, *schema_paths, _BLUEPRINT_REL, *_CONNECTOR_SLUGS_5):
+    for key in (*_CORE_SDP_KEYS, *schema_paths, _BLUEPRINT_REL, *_CONNECTOR_SLUGS_5, *_KNOWLEDGE_PACK_SLUGS_2):
         assert key in lineage and key in glossary, f"missing SDP-01 index key: {key}"
         pit = str(glossary[key].get("pitfall", ""))
         assert ("误区：" in pit or "注意：" in pit) and len(pit) >= 25, f"invalid SDP-01 pitfall for {key}: {pit!r}"

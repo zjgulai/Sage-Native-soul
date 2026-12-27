@@ -376,7 +376,8 @@
           "items": { "type": "string", "minLength": 1, "maxLength": 160 }
         },
         "engagement_rate_median_str": { "$ref": "#/$defs/NonNegativeDecimalString" },
-        "estimated_media_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" }
+        "estimated_media_cost_cny": { "$ref": "#/$defs/NonNegativeDecimalString" },
+        "storyboard_modality": { "type": "string", "enum": ["not_applicable", "caption_only", "transcript_grounded", "multimodal_frames"] }
       }
     },
     "CompetitorListingSlicePayload": {

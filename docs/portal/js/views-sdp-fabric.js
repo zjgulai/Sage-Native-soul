@@ -440,9 +440,11 @@
     const bktTxt = bktRaw.indexOf('桶') >= 0 ? bktRaw : (bktRaw + ' 桶');
     const connRefs = ['D06-11', 'D06-04', 'D02-01', 'AGT-006', 'AGT-046', 'AGT-047', 'M06', 'M13'];
     arr(conn.lineage_refs).forEach(function (r) { if (connRefs.indexOf(r) < 0) connRefs.push(r); });
+    const stdConns = arr(p11Lin.standard_connectors_5);
+    const stdKpacks = arr(p11Lin.standard_knowledge_packs_2);
     card.appendChild(h('div', { style: slot('#F6F9FC', '12px 14px', 'margin-top:12px;display:flex;flex-direction:column;gap:8px;') }, [
       h('div', { className: 'stack-item-head' }, [
-        h('strong', { style: 'font-size:13px;color:#0D253D;', text: '只读扩展桶连接器映射（svc-collector-v1）' }),
+        h('strong', { style: 'font-size:13px;color:#0D253D;', text: '只读扩展桶连接器映射（svc-collector-v1 · 5 款标准连接器）' }),
         h('span', { className: 'pill pill-green mono', text: conn.half_life_summary || 'K5/K6 [90,180]d · K7/K8 [60,90]d' }),
       ]),
       h('div', { className: 'chip-group' }, [
@@ -454,10 +456,32 @@
         h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: conn.route || conn.endpoint_pattern || '/internal/connectors/<slug>' }),
         h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: conn.descriptor || conn.manifest_file || 'connector-descriptor.json' }),
       ]),
+      stdConns.length ? h('div', { id: 'p11-sdp-connectors-5', className: 'chip-group' }, stdConns.map(function (c) {
+        return lChip(c.slug, c.slug + ' · ' + (c.knowledge_tier || '') + ' ' + String(c.half_life_days || '') + 'd', 'pill pill-info mono', appApi, 'background:#FFFFFF;');
+      })) : null,
       h('div', { className: 'chip-group' }, connRefs.map(function (id) {
         return lChip(id, id, 'pill pill-neutral mono', appApi, 'background:#FFFFFF;');
       })),
     ]));
+    if (stdKpacks.length) {
+      card.appendChild(h('div', { id: 'p11-sdp-knowledge-packs-2', style: slot('#EEF9F4', '12px 14px', 'margin-top:10px;display:flex;flex-direction:column;gap:8px;') }, [
+        h('div', { className: 'stack-item-head' }, [
+          h('strong', { style: 'font-size:13px;color:#003824;', text: 'Sanbao M04 知识中心基准知识包（sage-pack-v1 · 2 款签名只读包）' }),
+          h('span', { className: 'pill pill-green mono', text: 'signed_sagepack_archive · K5/K6 135d' }),
+        ]),
+        h('div', { className: 'chip-group' }, [
+          h('span', { className: 'pill pill-info mono', text: 'sage-pack-v1' }),
+          h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'knowledge_base' }),
+          h('span', { className: 'pill pill-neutral', style: 'background:#FFFFFF;', text: '知识中心 桶' }),
+          h('span', { className: 'pill pill-green mono', text: 'read_only' }),
+          h('span', { className: 'pill pill-warn mono', text: 'automation_slot=false' }),
+          h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'candidate_pool_only' }),
+        ]),
+        h('div', { className: 'chip-group' }, stdKpacks.map(function (kp) {
+          return lChip(kp.slug, kp.slug + ' · ' + (kp.seat_id || '') + ' · ' + (kp.knowledge_tier || '') + ' ' + String(kp.half_life_days || '') + 'd', 'pill pill-green mono', appApi, 'background:#FFFFFF;');
+        })),
+      ]));
+    }
     hostEl.appendChild(card);
   }
 

@@ -625,6 +625,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--emit-mvp-packs", action="store_true", help="Emit candidate packs for all 6 MVP RUNNABLE workflows")
     mode.add_argument("--from-p2s-yaml", type=Path, help="Compile an upstream workflow YAML into a candidate pack")
     mode.add_argument("--from-connector-spec", type=Path, help="Compile a connector spec JSON into a tool_service pack")
+    mode.add_argument("--from-knowledge-spec", type=Path, help="Compile a knowledge spec JSON into a knowledge_base pack")
     mode.add_argument("--self-test", action="store_true", help="Run built-in end-to-end compilation & validation self-test")
     parser.add_argument("--out-dir", type=Path, help="Output directory for generated candidate packs")
     parser.add_argument("--slug", type=str, help="Target slug for --from-p2s-yaml")
@@ -660,13 +661,17 @@ def main(argv: list[str] | None = None) -> int:
         _emit(args.as_json, {"mode": "emit-mvp-packs", "out_dir": str(out_dir), "count": len(packs), "packs": packs}, lines)
         return 0
 
-    if args.from_connector_spec is not None:
-        if args.out_dir is None:
-            raise SystemExit("--out-dir is required with --from-connector-spec")
-        pack = conn_lib.compile_from_connector_spec(args.from_connector_spec.resolve(), args.out_dir.resolve(), contracts, sys.modules[__name__])
-        _emit(args.as_json, {"mode": "from-connector-spec", "pack": pack},
-              [f"[from-connector-spec] slug={pack['slug']}@{pack['version']} iface={pack['engine_interface_version']} tier={pack['knowledge_tier']} files={pack['files_count']}"])
-        return 0
+    for flag, spec_arg, mode_name, fn in (
+        ("--from-connector-spec", args.from_connector_spec, "from-connector-spec", conn_lib.compile_from_connector_spec),
+        ("--from-knowledge-spec", args.from_knowledge_spec, "from-knowledge-spec", conn_lib.compile_from_knowledge_spec),
+    ):
+        if spec_arg is not None:
+            if args.out_dir is None:
+                raise SystemExit(f"--out-dir is required with {flag}")
+            pack = fn(spec_arg.resolve(), args.out_dir.resolve(), contracts, sys.modules[__name__])
+            _emit(args.as_json, {"mode": mode_name, "pack": pack},
+                  [f"[{mode_name}] slug={pack['slug']}@{pack['version']} iface={pack['engine_interface_version']} tier={pack['knowledge_tier']} files={pack['files_count']}"])
+            return 0
 
     for flag, val in (("--out-dir", args.out_dir), ("--slug", args.slug), ("--capability-id", args.capability_id), ("--seat-id", args.seat_id)):
         if not val:

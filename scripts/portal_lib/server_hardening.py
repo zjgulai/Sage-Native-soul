@@ -428,7 +428,7 @@ def run_hardening_self_tests(
 
         slc_ok = {**copy.deepcopy(pos_map["P06"]), "operating_scope_sha256": scope_sha}
         st1, _, d1 = post_sdp(slc_ok, "auto")
-        expect(st1 == 200 and d1.get("detected_kind") == "slice" and d1.get("ok") is True and d1.get("verdict") == "PASS",
+        expect(st1 == 200 and d1.get("detected_kind") == "slice" and d1.get("ok") is True and d1.get("verdict") == "PASS" and "<redacted:" not in str(d1.get("summary_zh", "")),
                f"hardening sdp01-1 golden slice -> {st1} kind={d1.get('detected_kind')} verdict={d1.get('verdict')}")
 
         stl_bad = {**copy.deepcopy(pos_map["P04"]), "operating_scope_sha256": scope_sha, "sample_count": 18, "quota_settlement_state": "settled_full", "settled_credits": 20}
@@ -438,7 +438,7 @@ def run_hardening_self_tests(
 
         sig_ok = {**copy.deepcopy(pos_map["P07"]), "operating_scope_sha256": scope_sha}
         st3, _, d3 = post_sdp(sig_ok, "signal")
-        expect(st3 == 200 and d3.get("ok") is True and d3.get("verdict") == "PASS",
+        expect(st3 == 200 and d3.get("ok") is True and d3.get("verdict") == "PASS" and "<redacted:" not in str(d3.get("summary_zh", "")),
                f"hardening sdp01-3 golden signal -> {st3} verdict={d3.get('verdict')}")
 
         conn_ok = {
@@ -450,8 +450,30 @@ def run_hardening_self_tests(
             "title_zh": "消费者评价只读雷达", "summary_zh": "按限定经营范围只读拉取脱敏公开评价切片。",
         }
         st4, _, d4 = post_sdp(conn_ok, "auto")
-        expect(st4 == 200 and d4.get("detected_kind") == "connector" and d4.get("ok") is True and d4.get("verdict") == "PASS",
+        expect(st4 == 200 and d4.get("detected_kind") == "connector" and d4.get("ok") is True and d4.get("verdict") == "PASS" and "<redacted:" not in str(d4.get("summary_zh", "")),
                f"hardening sdp01-4 valid connector -> {st4} kind={d4.get('detected_kind')} verdict={d4.get('verdict')}")
+
+        if "P09" in pos_map and "P10" in pos_map:
+            st_p9, _, d_p9 = post_sdp(copy.deepcopy(pos_map["P09"]), "auto")
+            expect(st_p9 == 200 and d_p9.get("detected_kind") == "resolve" and d_p9.get("ok") is True and d_p9.get("verdict") == "PASS" and "<redacted:" not in str(d_p9.get("summary_zh", "")),
+                   f"hardening sdp01-p09 slice_replay_proof -> {st_p9} verdict={d_p9.get('verdict')}")
+
+            wb_sha = bundle.conn_lib.compute_operating_scope_sha256(pos_map["P10"]["operating_scope"])
+            wb_ok = {**copy.deepcopy(pos_map["P10"]), "operating_scope_sha256": wb_sha}
+            st_p10, _, d_p10 = post_sdp(wb_ok, "auto")
+            expect(st_p10 == 200 and d_p10.get("detected_kind") == "resolve" and d_p10.get("ok") is True and d_p10.get("verdict") == "PASS" and "<redacted:" not in str(d_p10.get("summary_zh", "")),
+                   f"hardening sdp01-p10 workflow_evidence_bundle -> {st_p10} verdict={d_p10.get('verdict')}")
+
+            wb_n13 = copy.deepcopy(wb_ok)
+            wb_n13["modality_and_safety_guard"].update({"storyboard_modality": "caption_only", "visual_frames_abstained": False})
+            st_n13, _, d_n13 = post_sdp(wb_n13, "auto")
+            expect(st_n13 == 200 and d_n13.get("detected_kind") == "resolve" and d_n13.get("ok") is False and d_n13.get("verdict") == "FAIL" and len(d_n13.get("schema_errors") or []) >= 1,
+                   f"hardening sdp01-n13 caption_only non-abstained -> {st_n13} errs={len(d_n13.get('schema_errors') or [])}")
+
+            wb_n14 = {**copy.deepcopy(wb_ok), "max_budget_cny": "5.00", "actual_total_cost_cny": "5.50"}
+            st_n14, _, d_n14 = post_sdp(wb_n14, "auto")
+            expect(st_n14 == 200 and d_n14.get("detected_kind") == "resolve" and d_n14.get("ok") is False and d_n14.get("verdict") == "FAIL" and len(d_n14.get("schema_errors") or []) >= 1,
+                   f"hardening sdp01-n14 actual_cost exceeds max_budget -> {st_n14} errs={len(d_n14.get('schema_errors') or [])}")
 
         tok_asin, tok_vendor1, tok_micros = "B0" + "8N5WRWNW", "Api" + "fy", "cost" + "_micros"
         slc_dirty = copy.deepcopy(slc_ok)
