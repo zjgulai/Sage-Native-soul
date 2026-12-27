@@ -281,7 +281,7 @@ def _scan_dir(base: Path, exts: frozenset[str], tokens: tuple[str, ...], mode: s
             fp = Path(cur) / fn
             if fp.suffix.lower() not in exts: continue
             try: txt = fp.read_text(encoding="utf-8", errors="ignore")
-            except OSError: continue
+            except (OSError, UnicodeDecodeError, ValueError): continue
             for tok in tokens:
                 if tok not in hits and tok in txt:
                     hits.add(tok)
@@ -290,69 +290,78 @@ def _scan_dir(base: Path, exts: frozenset[str], tokens: tuple[str, ...], mode: s
     return len(hits) == len(tokens)
 
 
+def _safe_read(fp: Path) -> str | None:
+    try: return fp.read_text(encoding="utf-8") if fp.is_file() else None
+    except (OSError, UnicodeDecodeError, ValueError): return None
+
 def _has_file(base: Path, name: str) -> bool:
     for _, dirs, files in (os.walk(base) if base.is_dir() else ()):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         if name in files: return True
     return False
 
-
-def _pin_sync(repo_dir: Path, soul_sha: str, soul_map: dict[str, str]) -> tuple[str, str]:
+def _pin_sync(repo_dir: Path, soul_sha: str, soul_map: dict[str, str], fail: str = "DRIFT_ERROR") -> tuple[str, str]:
     pp = repo_dir / "contracts-pin.json"
-    if not pp.is_file(): return "DRIFT_ERROR", "missing contracts-pin.json"
+    if not pp.is_file(): return fail, "missing contracts-pin.json"
     try: _, pin = _load_obj(pp); pmap = {str(e["file"]): str(e["sha256"]) for e in pin.get("contracts", [])}
-    except Exception as exc: return "DRIFT_ERROR", f"invalid contracts-pin.json ({exc})"
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError) as exc: return fail, f"invalid contracts-pin.json ({exc})"
     ok = pin.get("contract_epoch") == "1.4" and pin.get("pin_state") == "pinned" and pin.get("soul_pin_sha256") == soul_sha and len(pin.get("contracts", [])) == 44 and pmap == soul_map
-    return ("WIRED", "44/44 epoch 1.4 pinned") if ok else ("DRIFT_ERROR", "pin drift vs Soul 44/44 epoch 1.4")
+    return ("WIRED", "44/44 epoch 1.4 pinned") if ok else (fail, "pin drift vs Soul 44/44 epoch 1.4")
 
+def _is_rc_schema(fp: Path) -> bool:
+    try: return fp.is_file() and _load_obj(fp)[1].get("contract_version") == "1.5-rc"
+    except (OSError, UnicodeDecodeError, ValueError): return False
 
-def audit_consumers(root: Path) -> dict[str, Any]:
-    hub, checks = root.parent, []
-    add = lambda repo, cid, ok, dt, fail="PENDING_BT2": checks.append({"repo": repo, "check": cid, "status": "WIRED" if ok else fail, "detail": dt})
-    soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json")
-    soul_sha, soul_map = _sha(soul_raw), {str(e["file"]): str(e["sha256"]) for e in soul_pin.get("contracts", [])}
-    add("Sage-Native-soul", "epoch14_contracts_pin_44", soul_sha == EXPECTED_EPOCH14_PIN_SHA256 and soul_pin.get("contract_epoch") == "1.4" and len(soul_map) == 44, f"entries={len(soul_map)}", "DRIFT_ERROR")
-    add("Sage-Native-soul", "sdp01_candidate_schemas_4", all(p.is_file() and _load_obj(p)[1].get("contract_version") == "1.5-rc" for p, _ in g15.SCHEMA_SPECS.values()), f"schemas={len(g15.SCHEMA_SPECS)}", "DRIFT_ERROR")
-    add("Sage-Native-soul", "sagepack_7_roster_toolchain", hasattr(conn_lib, "compile_from_connector_spec") and hasattr(conn_lib, "compile_from_knowledge_spec") and len(g15.EXPECTED_SUPPLY_ROSTER) == 7, f"roster={len(g15.EXPECTED_SUPPLY_ROSTER)}", "DRIFT_ERROR")
-    da = hub / "data_achieve"
+def audit_consumers(root: Path, hub_root: Path | None = None) -> dict[str, Any]:
+    hub, cloud_checks, desk_checks = (hub_root if hub_root is not None else root.parent), [], []
+    cadd = lambda repo, cid, ok, dt, fail="PENDING_BT2": cloud_checks.append({"repo": repo, "check": cid, "status": "WIRED" if ok else fail, "detail": dt})
+    dadd = lambda cid, ok, dt, fail="DECOUPLED_CLIENT_TRACK": desk_checks.append({"repo": "Sage", "check": cid, "status": "WIRED" if ok else fail, "detail": dt})
+    try: soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json"); soul_sha, soul_map = _sha(soul_raw), {str(e["file"]): str(e["sha256"]) for e in soul_pin.get("contracts", [])}
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError): soul_sha, soul_pin, soul_map = "", {}, {}
+    cadd("Sage-Native-soul", "epoch14_contracts_pin_44", soul_sha == EXPECTED_EPOCH14_PIN_SHA256 and soul_pin.get("contract_epoch") == "1.4" and len(soul_map) == 44, f"entries={len(soul_map)}", "DRIFT_ERROR")
+    cadd("Sage-Native-soul", "sdp01_candidate_schemas_4", all(_is_rc_schema(p) for p, _ in g15.SCHEMA_SPECS.values()), f"schemas={len(g15.SCHEMA_SPECS)}", "DRIFT_ERROR")
+    cadd("Sage-Native-soul", "sagepack_7_roster_toolchain", hasattr(conn_lib, "compile_from_connector_spec") and hasattr(conn_lib, "compile_from_knowledge_spec") and len(g15.EXPECTED_SUPPLY_ROSTER) == 7, f"roster={len(g15.EXPECTED_SUPPLY_ROSTER)}", "DRIFT_ERROR")
+    da, s2 = hub / "data_achieve", hub / "Sage-2.0"
     if da.is_dir():
         pkg = da / "apps/api/src" / FORBIDDEN_SDK_PKG
-        c_sl = {p.name.removesuffix(".connector.json") for p in (da / "configs/sage-bridge/connectors").glob("*.connector.json")}
-        k_sl = {p.name.removesuffix(".knowledge.json") for p in (da / "configs/sage-bridge/knowledge-packs").glob("*.knowledge.json")}
-        add("data_achieve", "sage_bridge_v1_router", (pkg / "api/routes/sage_bridge.py").is_file(), "routes/sage_bridge.py")
-        add("data_achieve", "standalone_bridge_client_sdk", (pkg / "clients" / SDK_NAME).is_file(), f"clients/{SDK_NAME}")
-        add("data_achieve", "supply_7_specs", c_sl == set(g15.EXPECTED_CONNECTOR_ROSTER) and k_sl == set(g15.EXPECTED_KNOWLEDGE_ROSTER), f"connectors={len(c_sl)} knowledge={len(k_sl)}")
+        try: c_sl, k_sl = {p.name.removesuffix(".connector.json") for p in (da / "configs/sage-bridge/connectors").glob("*.connector.json")}, {p.name.removesuffix(".knowledge.json") for p in (da / "configs/sage-bridge/knowledge-packs").glob("*.knowledge.json")}
+        except OSError: c_sl, k_sl = set(), set()
+        cadd("data_achieve", "sage_bridge_v1_router", (pkg / "api/routes/sage_bridge.py").is_file(), "routes/sage_bridge.py")
+        cadd("data_achieve", "standalone_bridge_client_sdk", (pkg / "clients" / SDK_NAME).is_file(), f"clients/{SDK_NAME}")
+        cadd("data_achieve", "supply_7_specs", c_sl == set(g15.EXPECTED_CONNECTOR_ROSTER) and k_sl == set(g15.EXPECTED_KNOWLEDGE_ROSTER), f"connectors={len(c_sl)} knowledge={len(k_sl)}")
     else:
-        for cid in ("sage_bridge_v1_router", "standalone_bridge_client_sdk", "supply_7_specs"): add("data_achieve", cid, False, "repo absent")
-    s2 = hub / "Sage-2.0"
+        for cid in ("sage_bridge_v1_router", "standalone_bridge_client_sdk", "supply_7_specs"): cadd("data_achieve", cid, False, "repo absent")
     if s2.is_dir():
-        st, dt = _pin_sync(s2, soul_sha, soul_map); checks.append({"repo": "Sage-2.0", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
-        rt = (s2 / "backend/store_v2_registry.py").read_text(encoding="utf-8") if (s2 / "backend/store_v2_registry.py").is_file() else ""
+        st, dt = _pin_sync(s2, soul_sha, soul_map); cloud_checks.append({"repo": "Sage-2.0", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
+        rt, be, m_ex = _safe_read(s2 / "backend/store_v2_registry.py") or "", s2 / "backend", frozenset({".py", ".json", ".yaml", ".yml"})
         gm = re.search(r"['\"]" + re.escape(g15.FORBIDDEN_GAP_WORKFLOW_SLUG) + r"['\"].*?trace_meta=_trace\('" + "S" + r"T-009',", rt, re.S)
-        add("Sage-2.0", "store_v2_registry_types_and_st009_guard", all(t in rt for t in ("tool_service", "knowledge_base", "svc-collector-v1", "sage-pack-v1", "扩展")) and bool(gm) and "static_supply_state='explicit_gap'" in gm.group(0) and "'gap-spec-v1'" in gm.group(0), "registry & explicit-gap guard", "DRIFT_ERROR")
-        be, roster, m_ex = s2 / "backend", tuple(g15.EXPECTED_SUPPLY_ROSTER), frozenset({".py", ".json", ".yaml", ".yml"})
-        add("Sage-2.0", "sdp01_bridge_client_vendored", _has_file(be, SDK_NAME), f"backend/**/{SDK_NAME}")
-        add("Sage-2.0", "substrate_3mode_executor_routing", _scan_dir(be, frozenset({".py"}), ("STORE_DATA_SUBSTRATE_MODE", "sdp01_live_primary")), "STORE_DATA_SUBSTRATE_MODE")
-        add("Sage-2.0", "storerun_low_sample_zero_credit", _scan_dir(be, frozenset({".py"}), ("released_low_sample_zero_credit",)), "released_low_sample_zero_credit")
-        add("Sage-2.0", "store_7_supply_packs_mounted", _scan_dir(be, m_ex, roster) or _scan_dir(s2 / "configs", m_ex, roster), "7 supply roster slugs")
+        pack_toks = (*g15.EXPECTED_SUPPLY_ROSTER, *(f"ST-{i:03d}" for i in range(26, 33)))
+        cadd("Sage-2.0", "store_v2_registry_types_and_st009_guard", all(t in rt for t in ("tool_service", "knowledge_base", "svc-collector-v1", "sage-pack-v1", "扩展")) and bool(gm) and "static_supply_state='explicit_gap'" in gm.group(0) and "'gap-spec-v1'" in gm.group(0), "registry & explicit-gap guard", "DRIFT_ERROR")
+        cadd("Sage-2.0", "sdp01_bridge_client_vendored", _has_file(be, SDK_NAME), f"backend/**/{SDK_NAME}")
+        cadd("Sage-2.0", "substrate_3mode_executor_routing", _scan_dir(be, frozenset({".py"}), ("STORE_DATA_SUBSTRATE_MODE", "sdp01_live_primary")), "STORE_DATA_SUBSTRATE_MODE")
+        cadd("Sage-2.0", "storerun_low_sample_zero_credit", _scan_dir(be, frozenset({".py"}), ("released_low_sample_zero_credit",)), "released_low_sample_zero_credit")
+        cadd("Sage-2.0", "store_7_supply_packs_mounted", _scan_dir(be, m_ex, pack_toks) or _scan_dir(s2 / "configs", m_ex, pack_toks), "ST-026..032 (7 supply roster slugs)")
     else:
-        for cid in ("epoch14_contracts_pin_sync", "store_v2_registry_types_and_st009_guard", "sdp01_bridge_client_vendored", "substrate_3mode_executor_routing", "storerun_low_sample_zero_credit", "store_7_supply_packs_mounted"):
-            add("Sage-2.0", cid, False, "repo absent")
+        for cid in ("epoch14_contracts_pin_sync", "store_v2_registry_types_and_st009_guard", "sdp01_bridge_client_vendored", "substrate_3mode_executor_routing", "storerun_low_sample_zero_credit", "store_7_supply_packs_mounted"): cadd("Sage-2.0", cid, False, "repo absent")
     sb = hub / "Sage" if (hub / "Sage").is_dir() else hub / "Sanbao"
     if sb.is_dir():
-        st, dt = _pin_sync(sb, soul_sha, soul_map); checks.append({"repo": "Sage", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
-        rels = ("apps/sage-shell/src/domain/access-plan-contracts.ts", "apps/sage-shell/src/main/commerce/desktop-store-access-plan-validation.ts", "apps/sage-shell/test/store-v2-access-plan-t02.spec.ts")
-        sb_txt = "\n".join((sb / r).read_text(encoding="utf-8") for r in rels if (sb / r).is_file())
-        add("Sage", "access_plan_5bucket_tokens", all((sb / r).is_file() for r in rels) and all(t in sb_txt for t in g15.DOWNSTREAM_TOKENS), "5-bucket AccessPlan tokens", "DRIFT_ERROR")
+        st, dt = _pin_sync(sb, soul_sha, soul_map, fail="NORTHBOUND_COMPAT_PENDING"); desk_checks.append({"repo": "Sage", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
+        parts_sb = [_safe_read(sb / r) for r in ("apps/sage-shell/src/domain/access-plan-contracts.ts", "apps/sage-shell/src/main/commerce/desktop-store-access-plan-validation.ts", "apps/sage-shell/test/store-v2-access-plan-t02.spec.ts")]
+        dadd("access_plan_5bucket_tokens", all(p is not None for p in parts_sb) and all(t in "\n".join(p or "" for p in parts_sb) for t in g15.DOWNSTREAM_TOKENS), "5-bucket AccessPlan tokens", "NORTHBOUND_COMPAT_PENDING")
         ssrc, ts = sb / "apps/sage-shell/src", frozenset({".ts", ".tsx"})
-        add("Sage", "m05_track4_inbound_signal_envelope", _scan_dir(ssrc, ts, ("inbox_track_4_signal",)), "inbox_track_4_signal")
-        add("Sage", "m04_half_life_decay_governance", _scan_dir(ssrc, ts, ("stale_requires_reverification",)), "stale_requires_reverification")
-        add("Sage", "m06_m13_outcome_feedback_venous_loop", _scan_dir(ssrc, ts, ("OutcomeFeedback", "observation_window_days"), mode="any"), "OutcomeFeedback / observation_window_days")
+        dadd("m05_track4_inbound_signal_envelope", _scan_dir(ssrc, ts, ("inbox_track_4_signal",)), "inbox_track_4_signal")
+        dadd("m04_half_life_decay_governance", _scan_dir(ssrc, ts, ("stale_requires_reverification",)), "stale_requires_reverification")
+        dadd("m06_m13_outcome_feedback_venous_loop", _scan_dir(ssrc, ts, ("OutcomeFeedback", "observation_window_days"), mode="any"), "OutcomeFeedback / observation_window_days")
     else:
-        for cid in ("epoch14_contracts_pin_sync", "access_plan_5bucket_tokens", "m05_track4_inbound_signal_envelope", "m04_half_life_decay_governance", "m06_m13_outcome_feedback_venous_loop"):
-            add("Sage", cid, False, "repo absent")
-    cnt = {s: sum(1 for c in checks if c["status"] == s) for s in ("WIRED", "PENDING_BT2", "DRIFT_ERROR")}
-    return {"ok": cnt["DRIFT_ERROR"] == 0, "wired_count": cnt["WIRED"], "pending_bt2_count": cnt["PENDING_BT2"], "drift_error_count": cnt["DRIFT_ERROR"], "checks": checks}
+        for cid in ("epoch14_contracts_pin_sync", "access_plan_5bucket_tokens"): dadd(cid, False, "repo absent", "NORTHBOUND_COMPAT_PENDING")
+        for cid in ("m05_track4_inbound_signal_envelope", "m04_half_life_decay_governance", "m06_m13_outcome_feedback_venous_loop"): dadd(cid, False, "repo absent")
+    cw, cd = sum(1 for c in cloud_checks if c["status"] == "WIRED"), sum(1 for c in cloud_checks if c["status"] == "DRIFT_ERROR")
+    cw_s, c_ready, all_checks = f"{cw}/{len(cloud_checks)}", (len(cloud_checks) == 12 and cw == 12 and cd == 0), [*cloud_checks, *desk_checks]
+    compat_w, dec_cnt = sum(1 for c in desk_checks[:2] if c["status"] == "WIRED"), sum(1 for c in desk_checks if c["status"] == "DECOUPLED_CLIENT_TRACK")
+    return {"ok": (cd == 0 and c_ready) if (da.is_dir() or s2.is_dir()) else (cd == 0), "cloud_transfusion_ready": c_ready, "cloud_core_wired": cw_s,
+            "desktop_track_status": "DECOUPLED", "wired_count": sum(1 for c in all_checks if c["status"] == "WIRED"), "decoupled_client_count": dec_cnt, "drift_error_count": cd,
+            "cloud_core_loop": {"track": "cloud_core_loop", "blocking": True, "wired": cw_s, "wired_count": cw, "total_count": len(cloud_checks), "drift_error_count": cd, "ready": c_ready, "checks": cloud_checks},
+            "desktop_northbound_track": {"track": "desktop_northbound_track", "blocking": False, "status": "DECOUPLED", "northbound_compat_wired": f"{compat_w}/2", "decoupled_client_count": dec_cnt, "checks": desk_checks}, "checks": all_checks}
 
 
 def _build_selftest_handoff(base: Path, root: Path) -> Path:
@@ -377,14 +386,33 @@ def _build_selftest_handoff(base: Path, root: Path) -> Path:
     return hdir
 
 
+def _build_dual_track_sandbox(hub: Path, root: Path) -> Path:
+    soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json"); pkg = f"data_achieve/apps/api/src/{FORBIDDEN_SDK_PKG}"
+    files: dict[str, bytes] = {
+        f"{pkg}/api/routes/sage_bridge.py": b"", f"{pkg}/clients/{SDK_NAME}": b"",
+        **{f"data_achieve/configs/sage-bridge/connectors/{s}.connector.json": b"{}" for s in g15.EXPECTED_CONNECTOR_ROSTER},
+        **{f"data_achieve/configs/sage-bridge/knowledge-packs/{s}.knowledge.json": b"{}" for s in g15.EXPECTED_KNOWLEDGE_ROSTER},
+        "Sage-2.0/contracts-pin.json": _dump({"contract_epoch": "1.4", "pin_state": "pinned", "soul_pin_sha256": _sha(soul_raw), "contracts": soul_pin["contracts"]}),
+        "Sage-2.0/backend/store_v2_registry.py": ("tool_service knowledge_base svc-collector-v1 sage-pack-v1 扩展 '" + g15.FORBIDDEN_GAP_WORKFLOW_SLUG + "' static_supply_state='explicit_gap' 'gap-spec-v1' trace_meta=_trace('ST-009',").encode("utf-8"),
+        f"Sage-2.0/backend/{SDK_NAME}": b"", "Sage-2.0/backend/sdp01_supply_packs.py": " ".join(("STORE_DATA_SUBSTRATE_MODE", "sdp01_live_primary", "released_low_sample_zero_credit", *g15.EXPECTED_SUPPLY_ROSTER, *(f"ST-{i:03d}" for i in range(26, 33)))).encode("utf-8"),
+        "Sage/contracts-pin.json": b"{corrupt", "Sage/apps/sage-shell/src/dirty.ts": b"\xff\xfe\x00dirty",
+    }
+    for rel, raw in files.items(): fp = hub / rel; fp.parent.mkdir(parents=True, exist_ok=True); fp.write_bytes(raw)
+    return hub
+
+
 def run_self_test(root: Path) -> dict[str, Any]:
     probes: list[dict[str, Any]] = []
     rec = lambda pid, kind, ok, dt: probes.append({"id": pid, "kind": kind, "passed": bool(ok), "detail": dt})
     with tempfile.TemporaryDirectory(prefix="sage_g16_selftest_") as td:
         base = Path(td); hdir = _build_selftest_handoff(base, root)
-        p1, p2 = verify_handoff_dir(hdir, root), dry_run_epoch15(root)
+        p1, p2, p3 = verify_handoff_dir(hdir, root), dry_run_epoch15(root), audit_consumers(root)
+        dmap = {c["check"]: c["status"] for c in p3["desktop_northbound_track"]["checks"]}
+        d_keys = ("m05_track4_inbound_signal_envelope", "m04_half_life_decay_governance", "m06_m13_outcome_feedback_venous_loop")
+        p3_ok = p3["ok"] and p3["cloud_core_wired"] == "12/12" and p3["cloud_transfusion_ready"] is True and p3["drift_error_count"] == 0 and p3["desktop_northbound_track"]["northbound_compat_wired"] == "2/2" and all(dmap.get(k) == "DECOUPLED_CLIENT_TRACK" for k in d_keys)
         rec("P1_VALID_HANDOFF_7PACKS_AND_SDK", "positive", p1["ok"], f"packs={p1['pack_count']} hits={p1['scan_hits']}")
         rec("P2_EPOCH15_SANDBOX_PROMOTION", "positive", p2["ok"] and p2["contract_count"] == 48 and p2["schema_count"] == 26 and p2["positive_probes_passed"] == "11/11", f"contracts={p2['contract_count']} schemas={p2['schema_count']} pos={p2['positive_probes_passed']}")
+        rec("P3_DUAL_TRACK_CLOUD_12OF12_READY", "positive", p3_ok, f"cloud={p3['cloud_core_wired']} compat={p3['desktop_northbound_track']['northbound_compat_wired']} drift={p3['drift_error_count']}")
         sb_n1, (_, pin), fc = base / "sb_n1", _load_obj(root / "docs/contracts/contracts-pin.json"), []
         for i in range(48):
             rel, fp = f"docs/contracts/schemas/s{i:02d}.json", sb_n1 / f"docs/contracts/schemas/s{i:02d}.json"
@@ -418,6 +446,10 @@ def run_self_test(root: Path) -> dict[str, Any]:
             sdk_fp.write_bytes(bad_sdk); _, hdoc = _load_obj(hm_fp); hdoc["sdp01_bridge_client_sha256"] = _sha(bad_sdk); hm_fp.write_bytes(_dump(hdoc))
             n6 = verify_handoff_dir(hdir, root); rec("N6_SDK_INTERNAL_IMPORT_COUPLING", "negative", not n6["ok"] and any("disallowed import" in e for e in n6["errors"]), f"errs={len(n6['errors'])}")
         finally: sdk_fp.write_bytes(sdk_orig); hm_fp.write_bytes(hm_orig)
+        sb_hub = _build_dual_track_sandbox(base / "hub_n7", root); n7a = audit_consumers(root, hub_root=sb_hub)
+        s2p = sb_hub / "Sage-2.0/contracts-pin.json"; _, sp_doc = _load_obj(s2p); sp_doc["soul_pin_sha256"] = "0" * 64; s2p.write_bytes(_dump(sp_doc))
+        n7b = audit_consumers(root, hub_root=sb_hub)
+        rec("N7_DUAL_TRACK_ISOLATION_GUARD", "negative", n7a["cloud_transfusion_ready"] is True and n7a["ok"] is True and n7b["cloud_transfusion_ready"] is False and n7b["ok"] is False, f"dirty_sage_ok={n7a['ok']} drifted_s2_ok={n7b['ok']}")
     pos, neg = [p for p in probes if p["kind"] == "positive"], [p for p in probes if p["kind"] == "negative"]
     return {"ok": all(p["passed"] for p in probes), "positive": f"{sum(p['passed'] for p in pos)}/{len(pos)}", "negative_blocked": f"{sum(p['passed'] for p in neg)}/{len(neg)}", "probes": probes}
 
@@ -442,7 +474,9 @@ def main(argv: list[str] | None = None) -> int:
         if "self_test" in out: parts.append(f"self_test={out['self_test']['positive']},{out['self_test']['negative_blocked']}")
         if "dry_run_epoch15" in out: parts.append(f"epoch15={out['dry_run_epoch15']['contract_count']}c/{out['dry_run_epoch15']['schema_count']}s")
         if "verify_handoff_dir" in out: parts.append(f"handoff={'PASS' if out['verify_handoff_dir']['ok'] else 'FAIL'}")
-        if "audit_consumers" in out: parts.append(f"consumers=W:{out['audit_consumers']['wired_count']}/P:{out['audit_consumers']['pending_bt2_count']}/D:{out['audit_consumers']['drift_error_count']}")
+        if "audit_consumers" in out:
+            ac = out["audit_consumers"]; dt = ac["desktop_northbound_track"]
+            parts.append(f"cloud:{ac['cloud_core_wired']}(ready={ac['cloud_transfusion_ready']}) desktop:{ac['desktop_track_status']}({dt['northbound_compat_wired']}+{dt['decoupled_client_count']}) drift={ac['drift_error_count']}")
         print("[gate_sdp01_transfusion_readiness] " + " ".join(parts))
     return 0 if out["ok"] else 1
 

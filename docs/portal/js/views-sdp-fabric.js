@@ -13,13 +13,9 @@
   const h = C.htmlEl || function (tag, attrs, kids) {
     const n = document.createElement(tag);
     if (attrs) Object.keys(attrs).forEach(function (k) {
-      if (k === 'className') n.className = attrs[k];
-      else if (k === 'text') n.textContent = String(attrs[k]);
-      else if (attrs[k] != null) n.setAttribute(k, String(attrs[k]));
+      if (k === 'className') n.className = attrs[k]; else if (k === 'text') n.textContent = String(attrs[k]); else if (attrs[k] != null) n.setAttribute(k, String(attrs[k]));
     });
-    if (Array.isArray(kids)) kids.forEach(function (c) {
-      if (c !== null && c !== undefined && c !== false) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-    });
+    if (Array.isArray(kids)) kids.forEach(function (c) { if (c != null && c !== false) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   };
   const clear = C.clearNode || function (n) { while (n && n.firstChild) n.removeChild(n.firstChild); };
@@ -313,6 +309,52 @@
     hostEl.appendChild(card);
   }
 
+  function buildDualTrackBanner(dt, appApi) {
+    if (!dt) return null;
+    const mounted = arr(dt.mounted_artifacts);
+    const south = h('div', { 'data-track': 'cloud_core_loop', style: slot('#EEF9F4', '12px 14px', 'display:flex;flex-direction:column;gap:6px;') }, [
+      h('div', { className: 'stack-item-head' }, [
+        h('strong', { style: 'font-size:12.5px;color:#003824;', text: '南向 cloud_core_loop（云端核心输血闭环）' }),
+        h('span', { className: 'pill pill-green mono', text: (dt.cloud_core_wired || '12/12') + ' WIRED' }),
+      ]),
+      h('p', { style: 'margin:0;font-size:12px;color:#0D253D;line-height:1.5;', text: dt.cloud_detail || '' }),
+      h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-info mono', style: 'background:#FFFFFF;', text: 'ST-026..032' })].concat(
+        mounted.map(function (c) { return h('span', { className: 'pill pill-green mono', style: 'background:#FFFFFF;', text: c }); })
+      )),
+    ]);
+    const north = h('div', { 'data-track': 'desktop_northbound_track', style: slot('#EAF1FF', '12px 14px', 'display:flex;flex-direction:column;gap:6px;') }, [
+      h('div', { className: 'stack-item-head' }, [
+        h('strong', { style: 'font-size:12.5px;color:#0D253D;', text: '北向 desktop_northbound_track（桌面解耦演进轨）' }),
+        h('span', { className: 'pill pill-info mono', text: 'Epoch 1.4 ' + (dt.desktop_northbound_wired || '2/2') + ' WIRED · ' + (dt.desktop_track_mode || 'DECOUPLED_CLIENT_TRACK') }),
+      ]),
+      h('p', { style: 'margin:0;font-size:12px;color:#3B526B;line-height:1.5;', text: dt.desktop_detail || '' }),
+    ]);
+    return h('div', { 'data-sdp-dual-track': 'true', style: slot('#F6F9FC', '12px 14px', 'margin:12px 0;display:flex;flex-direction:column;gap:10px;') }, [
+      h('div', { className: 'stack-item-head' }, [h('strong', { style: 'font-size:13px;color:#0D253D;', text: dt.headline || '' }), lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi, 'background:#FFFFFF;')]),
+      h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;' }, [south, north]),
+    ]);
+  }
+
+  function renderP03DualTrack(hostEl, panoData, appApi) {
+    removeExisting(hostEl, 'p03-sdp-dual-track-card');
+    const dt = panoData && panoData.p03_roadmap ? panoData.p03_roadmap.sdp01_dual_track : null;
+    if (!hostEl || !dt) return;
+    const card = h('article', { id: 'p03-sdp-dual-track-card', className: 'float-card section-card', style: 'margin-top:16px;', 'aria-labelledby': 'p03-sdp-dual-track-heading' }, [
+      h('div', { className: 'card-head' }, [
+        h('div', null, [
+          h('h3', { id: 'p03-sdp-dual-track-heading', className: 'card-title', text: 'SDP-01 南北向双轨解耦与云端先行激活态' }),
+          h('p', { className: 'card-desc', text: '南向云端数据闭环独立达成 12/12 就绪并先行验收；北向桌面端凭 Epoch 1.4 协议零改动直享云端活水与 7 款制品。' }),
+        ]),
+        h('div', { className: 'chip-group' }, [
+          lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi),
+          h('span', { className: 'pill pill-green mono', text: (dt.cloud_core_wired || '12/12') + ' WIRED' }),
+        ]),
+      ]),
+      buildDualTrackBanner(dt, appApi),
+    ]);
+    hostEl.appendChild(card);
+  }
+
   function renderP10Zone5Extension(hostEl, rdData, appApi) {
     removeExisting(hostEl, 'p10-sdp-zone5-card');
     const z5 = rdData && rdData.p10_gateway ? rdData.p10_gateway.sdp01_zone5_extension : null;
@@ -329,6 +371,8 @@
         lChip('Epoch 1.5-rc', '4 份候选 Schema', 'pill pill-warn mono', appApi),
       ]),
     ]));
+    const dtBanner = buildDualTrackBanner(z5.dual_track_status, appApi);
+    if (dtBanner) card.appendChild(dtBanner);
 
     const svg = svgEl('svg', { viewBox: '0 0 980 236', role: 'img', 'aria-label': 'Zone 4 egress 3128 单域收敛到 Zone 5 SDP-01 与四道白银净化闸示意图' });
     svg.appendChild(svgEl('rect', { x: 10, y: 14, width: 170, height: 208, rx: 12, fill: '#EEF3FF' }));
@@ -409,11 +453,13 @@
         h('p', { className: 'card-desc', text: '集中呈现 SDP-01 候选区四份机器契约元数据、SHA-256 指纹与只读扩展桶连接器映射；点击即可直达三栏阅读器精读原文，对 Epoch 1.4 44/44 受锁契约零改动。' }),
       ]),
       h('div', { className: 'chip-group' }, [
-        h('span', { className: 'pill pill-warn', text: p11Lin.status_badge || '候选孵化态 · 44/44 受锁契约零改动' }),
+        h('span', { className: 'pill pill-green', text: p11Lin.status_badge || '云端闭环 12/12 就绪 (ST-026..032) · 北向 Epoch 1.4 解耦直享 · 44 锁零改动' }),
         lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi),
         openSchemaLink('docs/specs/sage-data-substrate-evidence-fabric-v1.md', '精读 SDP-01 规范 →', appApi),
       ]),
     ]));
+    const p11Banner = buildDualTrackBanner(p11Lin.dual_track_status, appApi);
+    if (p11Banner) card.appendChild(p11Banner);
 
     card.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;' }, schemas.map(function (sc) {
       const shapeTxt = sc.property_count
@@ -427,21 +473,17 @@
         h('strong', { style: 'font-size:13.5px;color:#0D253D;', text: sc.title || '' }),
         sc.schema_id ? h('div', { className: 'muted-note mono', style: 'font-size:11.5px;word-break:break-all;', text: sc.schema_id }) : null,
         h('div', { className: 'chip-group' }, [
-          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: shapeTxt }),
-          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: '$defs ' + (sc.defs_count || 0) }),
-          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: (sc.size_bytes || 0) + ' B' }),
-          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: 'sha256 ' + (sc.sha256_16 || sc.sha256_short || '') }),
+          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: shapeTxt }), h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: '$defs ' + (sc.defs_count || 0) }),
+          h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: (sc.size_bytes || 0) + ' B' }), h('span', { className: 'pill pill-neutral mono tabular-nums', style: 'background:#FFFFFF;', text: 'sha256 ' + (sc.sha256_16 || sc.sha256_short || '') }),
         ]),
         h('div', { style: 'margin-top:auto;padding-top:4px;' }, [openSchemaLink(sc.path, '在三栏阅读器精读 Schema →', appApi)]),
       ]);
     })));
 
-    const bktRaw = String(conn.bucket || '扩展');
-    const bktTxt = bktRaw.indexOf('桶') >= 0 ? bktRaw : (bktRaw + ' 桶');
+    const bktRaw = String(conn.bucket || '扩展'), bktTxt = bktRaw.indexOf('桶') >= 0 ? bktRaw : (bktRaw + ' 桶');
     const connRefs = ['D06-11', 'D06-04', 'D02-01', 'AGT-006', 'AGT-046', 'AGT-047', 'M06', 'M13'];
     arr(conn.lineage_refs).forEach(function (r) { if (connRefs.indexOf(r) < 0) connRefs.push(r); });
-    const stdConns = arr(p11Lin.standard_connectors_5);
-    const stdKpacks = arr(p11Lin.standard_knowledge_packs_2);
+    const stdConns = arr(p11Lin.standard_connectors_5), stdKpacks = arr(p11Lin.standard_knowledge_packs_2);
     card.appendChild(h('div', { style: slot('#F6F9FC', '12px 14px', 'margin-top:12px;display:flex;flex-direction:column;gap:8px;') }, [
       h('div', { className: 'stack-item-head' }, [
         h('strong', { style: 'font-size:13px;color:#0D253D;', text: '只读扩展桶连接器映射（svc-collector-v1 · 5 款标准连接器）' }),
@@ -450,14 +492,13 @@
       h('div', { className: 'chip-group' }, [
         h('span', { className: 'pill pill-info mono', text: conn.id || conn.service_id || 'svc-collector-v1' }),
         h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: conn.kind || conn.capability_type || 'tool_service' }),
-        h('span', { className: 'pill pill-neutral', style: 'background:#FFFFFF;', text: bktTxt }),
-        h('span', { className: 'pill pill-green mono', text: conn.mode || conn.access_mode || 'read_only' }),
+        h('span', { className: 'pill pill-neutral', style: 'background:#FFFFFF;', text: bktTxt }), h('span', { className: 'pill pill-green mono', text: conn.mode || conn.access_mode || 'read_only' }),
         h('span', { className: 'pill pill-warn mono', text: 'automation_slot=' + String(conn.automation_slot === true) }),
         h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: conn.route || conn.endpoint_pattern || '/internal/connectors/<slug>' }),
         h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: conn.descriptor || conn.manifest_file || 'connector-descriptor.json' }),
       ]),
       stdConns.length ? h('div', { id: 'p11-sdp-connectors-5', className: 'chip-group' }, stdConns.map(function (c) {
-        return lChip(c.slug, c.slug + ' · ' + (c.knowledge_tier || '') + ' ' + String(c.half_life_days || '') + 'd', 'pill pill-info mono', appApi, 'background:#FFFFFF;');
+        return lChip(c.slug, (c.store_ticket_code ? c.store_ticket_code + ' · ' : '') + c.slug + ' · ' + (c.knowledge_tier || '') + ' ' + String(c.half_life_days || '') + 'd', 'pill pill-info mono', appApi, 'background:#FFFFFF;');
       })) : null,
       h('div', { className: 'chip-group' }, connRefs.map(function (id) {
         return lChip(id, id, 'pill pill-neutral mono', appApi, 'background:#FFFFFF;');
@@ -470,15 +511,12 @@
           h('span', { className: 'pill pill-green mono', text: 'signed_sagepack_archive · K5/K6 135d' }),
         ]),
         h('div', { className: 'chip-group' }, [
-          h('span', { className: 'pill pill-info mono', text: 'sage-pack-v1' }),
-          h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'knowledge_base' }),
-          h('span', { className: 'pill pill-neutral', style: 'background:#FFFFFF;', text: '知识中心 桶' }),
-          h('span', { className: 'pill pill-green mono', text: 'read_only' }),
-          h('span', { className: 'pill pill-warn mono', text: 'automation_slot=false' }),
-          h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'candidate_pool_only' }),
+          h('span', { className: 'pill pill-info mono', text: 'sage-pack-v1' }), h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'knowledge_base' }),
+          h('span', { className: 'pill pill-neutral', style: 'background:#FFFFFF;', text: '知识中心 桶' }), h('span', { className: 'pill pill-green mono', text: 'read_only' }),
+          h('span', { className: 'pill pill-warn mono', text: 'automation_slot=false' }), h('span', { className: 'pill pill-neutral mono', style: 'background:#FFFFFF;', text: 'candidate_pool_only' }),
         ]),
         h('div', { className: 'chip-group' }, stdKpacks.map(function (kp) {
-          return lChip(kp.slug, kp.slug + ' · ' + (kp.seat_id || '') + ' · ' + (kp.knowledge_tier || '') + ' ' + String(kp.half_life_days || '') + 'd', 'pill pill-green mono', appApi, 'background:#FFFFFF;');
+          return lChip(kp.slug, (kp.store_ticket_code ? kp.store_ticket_code + ' · ' : '') + kp.slug + ' · ' + (kp.seat_id || '') + ' · ' + (kp.knowledge_tier || '') + ' ' + String(kp.half_life_days || '') + 'd', 'pill pill-green mono', appApi, 'background:#FFFFFF;');
         })),
       ]));
     }
@@ -500,12 +538,13 @@
 
   wrapMethod('SoulBusinessLoopViews', 'renderP01Loop', function (_h, data, appApi) { renderP01SdpFabric(data, appApi); });
   wrapMethod('SoulPanoramaDeepViews', 'renderP02', renderP02CrossLayer);
+  wrapMethod('SoulPanoramaDeepViews', 'renderP03', renderP03DualTrack);
   wrapMethod('SoulPmMicroViews', 'renderP06', renderP06FreshnessEcon);
   wrapMethod('SoulArchMicroViews', 'renderP09', renderP09VeinGuard);
   wrapMethod('SoulRdMacroViews', 'renderP10', renderP10Zone5Extension);
 
   global.SoulSdpFabricViews = {
-    renderP01SdpFabric: renderP01SdpFabric, renderP02CrossLayer: renderP02CrossLayer,
+    renderP01SdpFabric: renderP01SdpFabric, renderP02CrossLayer: renderP02CrossLayer, renderP03DualTrack: renderP03DualTrack,
     renderP06FreshnessEcon: renderP06FreshnessEcon, renderP09VeinGuard: renderP09VeinGuard,
     renderP10Zone5Extension: renderP10Zone5Extension, renderP11Fabric: renderP11Fabric,
   };

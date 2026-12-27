@@ -113,6 +113,14 @@ _STANDARD_KNOWLEDGE_PACKS_2: tuple[tuple[str, str, str, str, list[str], str, str
 _KNOWLEDGE_PACK_SLUGS_2 = tuple(row[0] for row in _STANDARD_KNOWLEDGE_PACKS_2)
 
 
+_ARTIFACT_TICKETS: dict[str, tuple[str, str]] = {
+    "voc-review-radar": ("ST-026", "SSL-26"), "viral-content-benchmark": ("ST-027", "SSL-27"),
+    "ad-creative-benchmark": ("ST-028", "SSL-28"), "competitor-listing-sentinel": ("ST-029", "SSL-29"),
+    "category-trend-thermometer": ("ST-030", "SSL-30"),
+    "viral-mechanism-saturation-benchmark": ("ST-031", "SSL-31"), "crossborder-voc-taxonomy-baseline": ("ST-032", "SSL-32"),
+}
+
+
 def _clean(text: Any) -> str:
     s = _BAD_UI_RE.sub("", sanitize_text(_URL_SCHEME_RE.sub("", str(text or ""))))
     return re.sub(r"\s+", " ", s).strip()
@@ -129,6 +137,7 @@ def _artery_slices() -> list[dict[str, Any]]:
 def _standard_connectors_5() -> list[dict[str, Any]]:
     return [
         {"slug": slug, "zh_name": zh, "slice_kind": sk, "seat_id": seat, "duty_slot_ids": list(slots),
+         "store_ticket_code": _ARTIFACT_TICKETS[slug][0], "store_slice_code": _ARTIFACT_TICKETS[slug][1],
          "capability_id": cap, "knowledge_tier": tier, "half_life_days": hl, "channels": list(ch),
          "engine_interface_version": "svc-collector-v1", "asset_kind": "tool_service", "sanbao_bucket": "扩展",
          "permission_tier": "read_only", "automation_slot": False, "bridge_required_scope": "store.connector.read",
@@ -140,6 +149,7 @@ def _standard_connectors_5() -> list[dict[str, Any]]:
 def _standard_knowledge_packs_2() -> list[dict[str, Any]]:
     return [
         {"slug": slug, "zh_name": zh, "knowledge_domain": dom, "seat_id": seat, "duty_slot_ids": list(slots),
+         "store_ticket_code": _ARTIFACT_TICKETS[slug][0], "store_slice_code": _ARTIFACT_TICKETS[slug][1],
          "capability_id": cap, "knowledge_tier": tier, "half_life_days": hl, "channels": list(ch),
          "engine_interface_version": "sage-pack-v1", "asset_kind": "knowledge_base", "sanbao_bucket": "知识中心",
          "delivery_mode": "signed_sagepack_archive", "permission_tier": "read_only", "automation_slot": False,
@@ -324,48 +334,38 @@ def attach_and_index_sdp_fabric(
         "gold_slices": _artery_slices(), "candidate_schemas": schemas, "spec_meta": spec_meta,
     }
 
+    dual_track_status: dict[str, Any] = {
+        "headline": "云端核心输血闭环已合龙（Soul + 数据底座 + Store V2 ST-026..032 12/12 就绪）· 桌面端按北向 Epoch 1.4 协议解耦免改直享",
+        "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
+        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 3/3 + Store V2 (de5a6347, PG16 22/22) 6/6 = 12/12 WIRED",
+        "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
+        "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
+        "desktop_detail": "Sanbao 凭 Epoch 1.4 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
+    }
+    panorama["p03_roadmap"]["sdp01_dual_track"] = dict(dual_track_status)
+    rd_workbench["p10_gateway"]["sdp01_zone5_extension"]["dual_track_status"] = dict(dual_track_status)
+
     rd_workbench["p11_lineage"] = {
-        "id": "SDP-01",
-        "candidate_epoch": "1.5-rc",
-        "status_badge": "候选孵化态 · 44/44 受锁契约零改动",
-        "spec_meta": spec_meta,
-        "blueprint_meta": bp_meta,
-        "sdp01_candidate_schemas": schemas,
-        "standard_connectors_5": _standard_connectors_5(),
-        "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
+        "id": "SDP-01", "candidate_epoch": "1.5-rc",
+        "status_badge": "云端闭环 12/12 就绪 (ST-026..032) · 北向 Epoch 1.4 解耦直享 · 44 锁零改动",
+        "dual_track_status": dict(dual_track_status),
+        "spec_meta": spec_meta, "blueprint_meta": bp_meta, "sdp01_candidate_schemas": schemas,
+        "standard_connectors_5": _standard_connectors_5(), "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
         "connector_spec": {
-            "engine_interface_version": "svc-collector-v1",
-            "asset_kind": "tool_service",
-            "sanbao_bucket": "扩展",
-            "permission_tier": "read_only",
-            "automation_slot": False,
-            "transport_mode": "controlled_bridge",
-            "bridge_endpoint_pattern": "/internal/connectors/<slug>",
-            "bridge_required_scopes": ["store.connector.read", "desktop.store", "store.mcp"],
-            "descriptor_schema": "sage.connector_descriptor.v1",
-            "descriptor_file": "connector-descriptor.json",
+            "engine_interface_version": "svc-collector-v1", "asset_kind": "tool_service", "sanbao_bucket": "扩展",
+            "permission_tier": "read_only", "automation_slot": False, "transport_mode": "controlled_bridge",
+            "bridge_endpoint_pattern": "/internal/connectors/<slug>", "bridge_required_scopes": ["store.connector.read", "desktop.store", "store.mcp"],
+            "descriptor_schema": "sage.connector_descriptor.v1", "descriptor_file": "connector-descriptor.json",
             "half_life_tiers": {"K5_K6_days": [90, 180], "K7_K8_days": [60, 90]},
-            "bound_capabilities": ["D06-11", "D06-04", "D02-01"],
-            "bound_seats": ["AGT-006", "AGT-046", "AGT-047"],
-            "bound_modules": ["M06", "M13"],
+            "bound_capabilities": ["D06-11", "D06-04", "D02-01"], "bound_seats": ["AGT-006", "AGT-046", "AGT-047"], "bound_modules": ["M06", "M13"],
         },
     }
 
     catalog_index["p15_reader_tree"]["candidate_schemas"] = [
-        {
-            "path": sc["path"],
-            "portal_href": sc["portal_href"],
-            "name": sc["name"],
-            "title": sc["title"],
-            "kind": "candidate_schema",
-            "badge": "1.5-rc 候选",
-            "sub_group": "Epoch 1.5-rc 候选数据底座 Schema",
-            "line_count": sc["line_count"],
-            "size_bytes": sc["size_bytes"],
-            "sha256_16": sc["sha256_16"],
-            "updated": "2026-12-26",
-            "lineage_id": sc["path"],
-        }
+        {"path": sc["path"], "portal_href": sc["portal_href"], "name": sc["name"], "title": sc["title"],
+         "kind": "candidate_schema", "badge": "1.5-rc 候选", "sub_group": "Epoch 1.5-rc 候选数据底座 Schema",
+         "line_count": sc["line_count"], "size_bytes": sc["size_bytes"], "sha256_16": sc["sha256_16"],
+         "updated": "2026-12-26", "lineage_id": sc["path"]}
         for sc in schemas
     ]
 
@@ -481,6 +481,13 @@ def verify_sdp_fabric_assets(
     assert (p11_lin.get("blueprint_meta") or {}).get("path") == _BLUEPRINT_REL
     assert [c.get("slug") for c in (p11_lin.get("standard_connectors_5") or [])] == list(_CONNECTOR_SLUGS_5)
     assert [k.get("slug") for k in (p11_lin.get("standard_knowledge_packs_2") or [])] == list(_KNOWLEDGE_PACK_SLUGS_2)
+    exp_tickets = [f"ST-0{i}" for i in range(26, 33)]
+    for dt in ((pano.get("p03_roadmap") or {}).get("sdp01_dual_track"), z5.get("dual_track_status"), p11_lin.get("dual_track_status")):
+        assert isinstance(dt, dict) and dt.get("cloud_core_wired") == "12/12" and dt.get("cloud_transfusion_ready") is True
+        assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
+    all_art = [*(p11_lin.get("standard_connectors_5") or []), *(p11_lin.get("standard_knowledge_packs_2") or [])]
+    assert [a.get("store_ticket_code") for a in all_art] == exp_tickets
+    assert [a.get("store_slice_code") for a in all_art] == [f"SSL-{i}" for i in range(26, 33)]
     for sc in p11_schemas:
         assert sc.get("on_disk") is True and int(sc.get("defs_count", 0)) >= 5 and int(sc.get("size_bytes", 0)) > 0
         assert bool(re.fullmatch(r"[0-9a-f]{64}", str(sc.get("sha256", "")))), f"invalid sha256 for {sc.get('path')}"

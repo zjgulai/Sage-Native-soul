@@ -123,6 +123,21 @@ source: human+ai
 }
 ```
 
+### 1.6 南北向双轨解耦演进与云端先行激活机制（Wave BT-3B 架构裁定）
+
+<a id="north-south-dual-track-decoupling"></a>
+
+为避免客户端体验迭代反向阻塞云端供血主链，Wave BT-3B 正式确立**物理与发版双解耦的南北向双轨审计模型**（由 `scripts/gates/gate_sdp01_transfusion_readiness.py` 机读门禁固化）：
+
+| 审计轨 | 阻塞属性 | 覆盖仓库与检查项构成 | 当前实测态 | 架构与发版解耦语义 |
+| :--- | :---: | :--- | :---: | :--- |
+| **南向数据平面闭环（`cloud_core_loop`）** | `blocking: true` | `Sage-Native-soul` 3 项 + `SDP-01` 数据底座 3 项 + `Sage-2.0` 6 项 = **12 项** | **`12/12 WIRED`**（`cloud_transfusion_ready = true`） | 任一契约漂移或供血挂载缺失立即阻断放行；三仓对齐即可先行完成云端激活 |
+| **北向桌面客户端解耦轨（`desktop_northbound_track`）** | `blocking: false` | `Sanbao ↔ Sage-2.0` `Epoch 1.4` 兼容底座 2 项 + 原生客户端演进 3 项 = **5 项** | **`2/2 WIRED`** + **3 项 `DECOUPLED_CLIENT_TRACK`** | 北向兼容暂态失配记 `NORTHBOUND_COMPAT_PENDING`、三通道体验演进记 `DECOUPLED_CLIENT_TRACK`，均**不记 `DRIFT_ERROR` 且不阻塞云端** |
+
+1. **北向 `Epoch 1.4` 零改动直享**：`Sanbao` 桌面端凭现有 `Epoch 1.4` 底座——**`/mcp/v1` 11 工具协议**、`AccessPlan` 中文五桶通用挂载器（**`扩展: svc-collector-v1`** / **`知识中心: sage-pack-v1`**）、**Ed25519 公钥环**与 **44/44 契约锁**——**零代码改动**即可消费云端 `SDP-01` 活水与 **`ST-026..032`（`SSL-26..32`）** 7 款净室签名制品。
+2. **异步非阻塞客户端演进轨**：`M05` Track 4 入站信封 UI、`M04` 半衰期衰减 UI 与 `M06/M13` 静脉回流表单统一转入 **`DECOUPLED_CLIENT_TRACK`** 非阻塞异步客户端演进轨，按桌面发版节奏独立交付，不再阻塞云端先行切流。
+3. **`Sage-2.0` 受血闭环已落盘证据（提交 `de5a6347`）**：`Sage-2.0` 已在提交 **`de5a6347`** 完成 `SDP01BridgeClient` 落地、`STORE_DATA_SUBSTRATE_MODE` 三态路由与 `ST-002/005` 证据包适配、`ReviewSlice <= 29` 低样本零扣结算（`released_low_sample_zero_credit`）及 **`ST-026..032`（`SSL-26..32` / `WP-ST-026..032`）** 7 款净室制品挂载，并通过 **`22/22` PG16 门禁**（`cloud_transfusion_ready = true`）。全程仍保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁，且不构成生产实扣或 `M3/M4` 已胜任证据。
+
 ---
 
 ## §2 Store `6+2` 工作流逐条活水激活与 `ST-002 / ST-005` 解锁规格表
@@ -232,13 +247,13 @@ source: human+ai
 
 五款连接器在 `AccessPlan` 线协议（[sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json)）中共享以下六项不可变更的硬锁属性：**`asset_type = "tool_service"`**、**桌面归口桶 = `扩展`**、**`engine_interface_version = "svc-collector-v1"`**、**`permission_tier = "read_only"`**、**`automation_slot = false`**、**所需最小权限范围 = `store.connector.read`**。其中 3 款已在 `Epoch 1.5-rc` 首轮实弹对撞通过 `.sagepack` 编译与 `store-payload` 净室预检，其余 2 款沿同一规范补齐实现 5/5 全覆盖：
 
-| 序号 | 连接器 Canonical Slug | 绑定黄金切片（`slice_kind`） | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与当前签封态 |
-| :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |
-| **1** | **`voc-review-radar`** | `ReviewSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-11` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
-| **2** | **`viral-content-benchmark`** | `ViralContentSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
-| **3** | **`ad-creative-benchmark`** | `AdCreativeSignalSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-01, SKILL-AGT-023-03]` | `D06-08` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
-| **4** | **`competitor-listing-sentinel`** | `CompetitorListingSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02, SKILL-AGT-030-03]` | `D04-09` | `K6` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已补齐 5/5 覆盖） |
-| **5** | **`category-trend-thermometer`** | `TrendBenchmarkSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-02]` | `D04-06` | `K5` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已补齐 5/5 覆盖） |
+| 序号 | Store 编号 / 切片码 | 连接器 Canonical Slug | 绑定黄金切片（`slice_kind`） | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与当前签封态 |
+| :---: | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |
+| **1** | **`ST-026` / `SSL-26`** | **`voc-review-radar`** | `ReviewSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-11` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`WP-ST-026` · `Sage-2.0 de5a6347` 已挂载） |
+| **2** | **`ST-027` / `SSL-27`** | **`viral-content-benchmark`** | `ViralContentSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`WP-ST-027` · `Sage-2.0 de5a6347` 已挂载） |
+| **3** | **`ST-028` / `SSL-28`** | **`ad-creative-benchmark`** | `AdCreativeSignalSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-01, SKILL-AGT-023-03]` | `D06-08` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`WP-ST-028` · `Sage-2.0 de5a6347` 已挂载） |
+| **4** | **`ST-029` / `SSL-29`** | **`competitor-listing-sentinel`** | `CompetitorListingSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02, SKILL-AGT-030-03]` | `D04-09` | `K6` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`WP-ST-029` · `Sage-2.0 de5a6347` 已挂载） |
+| **5** | **`ST-030` / `SSL-30`** | **`category-trend-thermometer`** | `TrendBenchmarkSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-02]` | `D04-06` | `K5` · **135d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`WP-ST-030` · `Sage-2.0 de5a6347` 已挂载） |
 
 > **席位与半衰期一致性核验**：全部 5 款连接器的 `duty_slot_ids` 均严格归属对应 `seat_id`（`AGT-006` / `AGT-023` / `AGT-030`，零跨席错挂）；知识半衰期精确落在 `SDP-01` 约束区间内（`K5` 135d ∈ `[90, 180]`、`K6` 135d ∈ `[90, 180]`、`K7` 75d ∈ `[60, 90]`）；任何试图申请 `WR-L1..L4` 写权限的计划在签发端即拒 `PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY`。
 
@@ -246,10 +261,10 @@ source: human+ai
 
 与 5 款 `扩展` 桶只读连接器互补，`SDP-01` 在 `Sanbao M04 知识中心` 下同步冻结 **2 款签名基准知识包**，共享六项不可变更契约锁：**`asset_kind: "knowledge_base"`**、**`sanbao_bucket: "知识中心"`**、**`engine_interface_version: "sage-pack-v1"`**、**`delivery_mode: "signed_sagepack_archive"`**、**`permission_tier: "read_only"`**、**`automation_slot: false`**（写目标锁定 `candidate_pool_only`，索引清单文件为 `knowledge-pack-index.json`）：
 
-| 序号 | 基准知识包 Canonical Slug | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与挂载路径 |
-| :---: | :--- | :---: | :--- | :---: | :---: | :--- |
-| **1** | **`viral-mechanism-saturation-benchmark`** | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K6` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false` |
-| **2** | **`crossborder-voc-taxonomy-baseline`** | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-06` | `K5` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false` |
+| 序号 | Store 编号 / 切片码 | 基准知识包 Canonical Slug | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与挂载路径 |
+| :---: | :---: | :--- | :---: | :--- | :---: | :---: | :--- |
+| **1** | **`ST-031` / `SSL-31`** | **`viral-mechanism-saturation-benchmark`** | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K6` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false`（`WP-ST-031` · `Sage-2.0 de5a6347` 已挂载） |
+| **2** | **`ST-032` / `SSL-32`** | **`crossborder-voc-taxonomy-baseline`** | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-06` | `K5` · **135d** | `knowledge_base` · `知识中心` · `sage-pack-v1` · `signed_sagepack_archive` · `read_only` · `automation_slot=false`（`WP-ST-032` · `Sage-2.0 de5a6347` 已挂载） |
 
 ### 3.2 `AccessPlan` 挂载描述符、双七维门禁与即时撤权边界
 
@@ -413,8 +428,8 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
 | **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-downstream-consumers` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）；跨四仓只读核验通过且 `check-governance-ledger.py` 全绿 | 已验证（`v4` 37 文件 + 跨四仓只读核验 PASS） |
 | **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
-| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 待 Wave E+ 接入施工 |
-| **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 待桌面端接入施工 |
+| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 云端已闭环（`de5a6347` · PG16 `22/22` · `cloud_core_loop 12/12 WIRED` · `cloud_transfusion_ready=true`）；待生产双机通电与 `Stage 2` 影子验收 |
+| **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 北向 `Epoch 1.4` **`2/2 WIRED`** 零改动直享云端活水与 7 款制品；三通道原生 UI 演进转入 **`DECOUPLED_CLIENT_TRACK`**（非阻塞异步轨） |
 | **`G-6`** | **三仓锁步终验与演练闸** | 三仓联合 | 三仓对齐 `Epoch 1.5` `contracts-pin.json` 并以 `SAGE_REQUIRE_CONTRACTS=1` 执行全量消费端测试零跳过全绿（`INV-04`）；完成 3 名生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）`/internal/store-official/` 五门实测及秒级回滚演练（`Stage 3 → Stage 1` 与 `listed → preparing`） | 待三仓锁步终验 |
 
 ### 5.1 三仓锁步发版顺序与分级回滚守则
@@ -428,11 +443,12 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 ### 5.2 本地只读核验与诚实状态声明
 
-本仓侧针对候选规范与治理台账的本地复验入口如下（仅验证静态规范、治理台账与候选契约一致性，不替代 `Sage-2.0` / `Sanbao` 下游实跑）：
+本仓侧针对候选规范、南北向双轨受血门禁（`cloud_core_loop 12/12 WIRED` 与 `desktop_northbound_track DECOUPLED_CLIENT_TRACK`）与治理台账的本地复验入口如下（验证静态规范、治理台账、候选契约与四仓只读接线态，不替代生产双机切流或 `Sanbao` 三通道 UI 实跑）：
 
 ```bash
+python3 scripts/gates/gate_sdp01_transfusion_readiness.py --self-test --dry-run-epoch15 --audit-consumers --json
+python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-downstream-consumers
 python3 scripts/check-governance-ledger.py
-python3 scripts/gates/gate_data_substrate_contracts.py --self-test
 ```
 
 > **终局诚实边界**：在 `G-1` 至 `G-6` 全部签收并完成三仓锁步发版前，本蓝图仅作为 `Epoch 1.5-rc` 施工指导基准；现行 `Epoch 1.4` 44/44 受锁契约、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、Store 工作流 `preparing` 生产实态与外部平台 `WR-L2..L4` 写穿透关闭状态均维持不变。
