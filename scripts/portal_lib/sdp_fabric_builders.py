@@ -250,9 +250,10 @@ def attach_and_index_sdp_fabric(
     spec_meta, bp_meta, schemas = _load_spec_meta(root), _load_blueprint_meta(root), _load_candidate_schemas(root)
     schema_paths = [s["path"] for s in schemas]
 
+    status_summary = "Stage 2 生产跨云影子通电运行中（RTT ~102ms · 货架 32 项含 ST-026..032 已就位 · LIVE_CHARGE=False）"
     panorama["sdp01_dual_loop"] = {
         "id": "SDP-01", "title": "SDP-01 双循环数据血脉：动脉五类切片供血 × 静脉 M06 复盘回流",
-        "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
+        "status_summary": status_summary, "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
         "vein_loop": {
             "review_surface": "M06 成果 Tab 2 (M06_outcomes_review_tab)",
             "consent_surface": "M13 账号与设置显式同意 (M13_settings_privacy_export)",
@@ -335,10 +336,11 @@ def attach_and_index_sdp_fabric(
     }
 
     dual_track_status: dict[str, Any] = {
-        "headline": "云端核心输血闭环已合龙（Soul + 数据底座 + Store V2 ST-026..032 12/12 就绪）· 桌面端按北向 Epoch 1.4 协议解耦免改直享",
+        "headline": status_summary,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 3/3 + Store V2 (de5a6347, PG16 22/22) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (PG16 202612270071 · 跨云 101–113ms RTT) 3/3 + Store V2 (a2144145, PG16 22/22, 货架 32 项 preparing) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
+        "production_stage2": {"stage": "Stage 2", "mode": "sdp01_shadow_verify", "store_commit": "a2144145", "alembic_rev": "202612270071", "rtt_ms": "101-113", "catalog_total": 32, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
         "desktop_detail": "Sanbao 凭 Epoch 1.4 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
@@ -347,7 +349,7 @@ def attach_and_index_sdp_fabric(
 
     rd_workbench["p11_lineage"] = {
         "id": "SDP-01", "candidate_epoch": "1.5-rc",
-        "status_badge": "云端闭环 12/12 就绪 (ST-026..032) · 北向 Epoch 1.4 解耦直享 · 44 锁零改动",
+        "status_badge": status_summary,
         "dual_track_status": dict(dual_track_status),
         "spec_meta": spec_meta, "blueprint_meta": bp_meta, "sdp01_candidate_schemas": schemas,
         "standard_connectors_5": _standard_connectors_5(), "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
@@ -485,6 +487,8 @@ def verify_sdp_fabric_assets(
     for dt in ((pano.get("p03_roadmap") or {}).get("sdp01_dual_track"), z5.get("dual_track_status"), p11_lin.get("dual_track_status")):
         assert isinstance(dt, dict) and dt.get("cloud_core_wired") == "12/12" and dt.get("cloud_transfusion_ready") is True
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
+        assert "Stage 2 生产跨云影子通电运行中" in str(dt.get("headline") or "") and (dt.get("production_stage2") or {}).get("live_charge_enabled") is False
+    assert "Stage 2 生产跨云影子通电运行中" in str(p11_lin.get("status_badge") or "")
     all_art = [*(p11_lin.get("standard_connectors_5") or []), *(p11_lin.get("standard_knowledge_packs_2") or [])]
     assert [a.get("store_ticket_code") for a in all_art] == exp_tickets
     assert [a.get("store_slice_code") for a in all_art] == [f"SSL-{i}" for i in range(26, 33)]

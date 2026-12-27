@@ -329,4 +329,13 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 | `M04` 基准知识包（`知识中心` / `.sagepack`） | `2/2` | `viral-mechanism-saturation-benchmark`（`AGT-030`/`D06-06`/`K6` 135d）与 `crossborder-voc-taxonomy-baseline`（`AGT-006`/`D06-06`/`K5` 135d）；统一 `knowledge_base` + `sage-pack-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
 | 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；`--verify-downstream-consumers` 只读核验 `Sage-Native-soul` / `Sage-2.0` / `Sanbao` 三仓 `44/44` `contracts-pin.json`（SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
 
-> **阶段边界诚实声明**：本次 `v4` 37 份交付文件（含 7 件受名册锁定的 `.sagepack` 与 8 份 Store 官方 Slug 合成包）及跨四仓只读核验全绿，仅确认当前处于 **`Epoch 1.5-rc` 候选契约与数据面就绪态**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，不构成生产真钱实扣或在线切流运行证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
+### 7.1 2026-12-27 跨云生产 `Stage 2: sdp01_shadow_verify` 通电验收基线
+
+| 生产基线维 | 2026-12-27 实测锁定态 | 安全与诚实边界 |
+| :--- | :--- | :--- |
+| **控制面与数据面版本** | `Sage-2.0` 生产零停机上线 **`a2144145`**（`PG16 22/22 PASS`） × `SDP-01` PG16 Alembic **`202612270071`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
+| **跨云单域 443 隧道** | `Sage-2.0 Control Plane -> egress:3128 -> TLS 1.3 (300s HMAC-SHA256) -> SDP-01 Runtime Data Plane` | 未授权外网 `403` 硬阻断；青铜层永不出湖 |
+| **运行态与黄金池 RTT** | **`Stage 2: sdp01_shadow_verify`** · 跨云黄金池缓存命中与 Merkle 重放验真 RTT **`101–113 ms`**（约 `~102 ms`） | 异步旁路影子验真（`fail-open`），可随时秒级回退 `Stage 1` |
+| **公网货架与实扣隔离** | 公网 `/api/store/v1/catalog` 正式挂载 **32 项资产**（含 `ST-026..032` 7 款净室数据连接器与基准知识包，诚实处于 `preparing` 态，`0` 脱敏泄漏） | Gunicorn 运行态 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣） |
+
+> **阶段边界诚实声明**：本次 `v4` 37 份交付文件及 `2026-12-27` 跨云生产 `Stage 2: sdp01_shadow_verify` 通电验收基线全绿，确认数据面跨云影子专线与公网 32 项货架（含 `ST-026..032`）已就位，但仍处于 **`Epoch 1.5-rc` 候选与影子验真态**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，不构成 `Stage 3` 主切流、真钱实扣或 `M3/M4` 已胜任证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。

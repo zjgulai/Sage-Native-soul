@@ -136,7 +136,17 @@ source: human+ai
 
 1. **北向 `Epoch 1.4` 零改动直享**：`Sanbao` 桌面端凭现有 `Epoch 1.4` 底座——**`/mcp/v1` 11 工具协议**、`AccessPlan` 中文五桶通用挂载器（**`扩展: svc-collector-v1`** / **`知识中心: sage-pack-v1`**）、**Ed25519 公钥环**与 **44/44 契约锁**——**零代码改动**即可消费云端 `SDP-01` 活水与 **`ST-026..032`（`SSL-26..32`）** 7 款净室签名制品。
 2. **异步非阻塞客户端演进轨**：`M05` Track 4 入站信封 UI、`M04` 半衰期衰减 UI 与 `M06/M13` 静脉回流表单统一转入 **`DECOUPLED_CLIENT_TRACK`** 非阻塞异步客户端演进轨，按桌面发版节奏独立交付，不再阻塞云端先行切流。
-3. **`Sage-2.0` 受血闭环已落盘证据（提交 `de5a6347`）**：`Sage-2.0` 已在提交 **`de5a6347`** 完成 `SDP01BridgeClient` 落地、`STORE_DATA_SUBSTRATE_MODE` 三态路由与 `ST-002/005` 证据包适配、`ReviewSlice <= 29` 低样本零扣结算（`released_low_sample_zero_credit`）及 **`ST-026..032`（`SSL-26..32` / `WP-ST-026..032`）** 7 款净室制品挂载，并通过 **`22/22` PG16 门禁**（`cloud_transfusion_ready = true`）。全程仍保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁，且不构成生产实扣或 `M3/M4` 已胜任证据。
+3. **`Sage-2.0` 受血闭环与生产通电证据**：`Sage-2.0` 先于 `de5a6347` 完成 `SDP01BridgeClient`、`STORE_DATA_SUBSTRATE_MODE` 三态路由、`ReviewSlice <= 29` 零扣结算与 `ST-026..032` 7 款净室制品挂载，并于 **`2026-12-27`** 在提交 **`a2144145`**（`PG16 22/22 PASS`）完成生产零停机上线（`cloud_transfusion_ready = true`）。
+
+### 1.7 2026-12-27 双云生产 `Stage 2: sdp01_shadow_verify` 通电验收基线
+
+| 生产通电核验项 | 2026-12-27 实测锁定态 | 诚实边界与安全守卫 |
+| :--- | :--- | :--- |
+| **控制面生产版本** | `Sage-2.0` 提交 **`a2144145`**（`PG16 22/22 PASS`，零停机热更） | `docs/contracts/` 44/44 `Epoch 1.4` 受锁契约零字节改动 |
+| **数据面架构基线** | `SDP-01 Runtime Data Plane` PG16 Alembic **`202612270071`** | 青铜层不出湖、零卖家私有店铺 OAuth、仅输出黄金五类标准切片 |
+| **跨云加密输血专线** | `Sage-2.0 Control Plane -> egress:3128 -> TLS 1.3 (300s HMAC-SHA256) -> SDP-01 Runtime Data Plane` | 单域 `443` 白名单收口；未授权外网请求 `403` 硬阻断 |
+| **运行态与跨云 RTT** | **`Stage 2: sdp01_shadow_verify`** · 跨云黄金池缓存命中与 Merkle 重放验真 RTT **`101–113 ms`**（约 `~102 ms`） | 异步旁路 `fail-open` 影子验真，不阻塞主链路；随时秒级回退 `Stage 1` |
+| **公网货架与实扣锁** | `/api/store/v1/catalog` 正式挂载 **32 项资产**（含 `ST-026..032` 7 款净室连接器与基准知识包，诚实处于 `preparing` 态，`0` 脱敏泄漏） | Gunicorn 运行态硬锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣，不构成 `Stage 3` 切流或 `M3/M4` 已胜任证据） |
 
 ---
 
@@ -428,7 +438,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
 | **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-downstream-consumers` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）；跨四仓只读核验通过且 `check-governance-ledger.py` 全绿 | 已验证（`v4` 37 文件 + 跨四仓只读核验 PASS） |
 | **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
-| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 云端已闭环（`de5a6347` · PG16 `22/22` · `cloud_core_loop 12/12 WIRED` · `cloud_transfusion_ready=true`）；待生产双机通电与 `Stage 2` 影子验收 |
+| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产已通电（`a2144145` · PG16 `22/22` · `Stage 2: sdp01_shadow_verify` · RTT `101–113 ms` · 公网 32 项含 `ST-026..032` `preparing` · `LIVE_CHARGE=False`）；待 `Stage 2` 观察窗收口后评审切 `Stage 3` |
 | **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 北向 `Epoch 1.4` **`2/2 WIRED`** 零改动直享云端活水与 7 款制品；三通道原生 UI 演进转入 **`DECOUPLED_CLIENT_TRACK`**（非阻塞异步轨） |
 | **`G-6`** | **三仓锁步终验与演练闸** | 三仓联合 | 三仓对齐 `Epoch 1.5` `contracts-pin.json` 并以 `SAGE_REQUIRE_CONTRACTS=1` 执行全量消费端测试零跳过全绿（`INV-04`）；完成 3 名生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）`/internal/store-official/` 五门实测及秒级回滚演练（`Stage 3 → Stage 1` 与 `listed → preparing`） | 待三仓锁步终验 |
 
