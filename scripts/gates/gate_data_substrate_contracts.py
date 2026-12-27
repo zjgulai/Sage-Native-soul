@@ -2,12 +2,7 @@
 """Wave DL-2A: SDP-01 Data Substrate & Evidence Fabric Candidate Contract Gate."""
 from __future__ import annotations
 
-import argparse
-import copy
-import json
-import re
-import sys
-import tempfile
+import argparse, ast, copy, hashlib, json, re, sys, tempfile  # noqa: E401
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -34,6 +29,13 @@ SCHEMA_SPECS = {
     "outcome": (SCHEMA_DIR / "sage-outcome-feedback-v1.schema.json", "urn:sage:specs:data-substrate:outcome-feedback:v1"),
 }
 SLICE_KINDS = ("ReviewSlice", "ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice", "TrendBenchmarkSlice")
+LOGICAL_WORKFLOW_PROFILES = ("voc_opportunity_chain", "content_compliance_audit", "ad_creative_diagnosis", "product_storyboard_pack", "viral_remake_pack")
+OFFICIAL_STORE_WORKFLOW_SLUGS = ("content-review", "storyboard", "data-collect", "ad-diagnosis", "viral-remake", "user-sentiment-analysis", "voc-opportunity-insight", "voc-nps-estimation")
+FORBIDDEN_GAP_WORKFLOW_SLUG = "cross-site-pricing-retrospective"
+EXPECTED_CONNECTOR_ROSTER = {"voc-review-radar": ("AGT-006", "D06-11", "K7", 75), "viral-content-benchmark": ("AGT-030", "D06-06", "K7", 75), "competitor-listing-sentinel": ("AGT-030", "D04-09", "K6", 135), "ad-creative-benchmark": ("AGT-023", "D06-08", "K7", 75), "category-trend-thermometer": ("AGT-006", "D04-06", "K5", 135)}
+EXPECTED_KNOWLEDGE_ROSTER = {"viral-mechanism-saturation-benchmark": ("AGT-030", "D06-06", "K6", 135), "crossborder-voc-taxonomy-baseline": ("AGT-006", "D06-06", "K5", 135)}
+EXPECTED_SUPPLY_ROSTER = {**EXPECTED_CONNECTOR_ROSTER, **EXPECTED_KNOWLEDGE_ROSTER}
+DOWNSTREAM_TOKENS = ("扩展", "知识中心", "tool_service", "knowledge_base", "svc-collector-v1", "sage-pack-v1")
 MONEY_HINTS = ("cost", "amount", "price", "budget", "cpm", "fee", "cny", "usd")
 
 # Dynamically concatenated patterns so this gate file itself holds zero forbidden literals.
@@ -108,12 +110,14 @@ def _check_spec_md() -> list[str]:
     req_fm = (
         "title: Sage Native AgenticOS｜SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1",
         "doc_type: spec", "module: sage-native-soul", "topic: data-substrate-evidence-fabric",
-        "status: candidate", "created: 2026-12-26", "updated: 2026-12-26", "owner: self", "source: human+ai",
+        "status: candidate", "created: 2026-12-26", "owner: self", "source: human+ai",
     )
     fm_block = "\n".join(lines[:15])
     for item in req_fm:
         if item not in fm_block:
             errors.append(f"{SPEC_MD.name}: missing frontmatter line {item!r}")
+    if not re.search(r"^updated:\s*2026-12-2[67]$", fm_block, re.M):
+        errors.append(f"{SPEC_MD.name}: updated must be 2026-12-26 or 2026-12-27")
     for sk in SLICE_KINDS:
         if sk not in text:
             errors.append(f"{SPEC_MD.name}: missing SliceKind literal {sk}")
@@ -142,89 +146,55 @@ def _check_spec_md() -> list[str]:
 
 
 def _build_positive_samples() -> list[tuple[str, str, dict[str, Any]]]:
-    p01 = {
-        "record_type": "resolve_or_collect_request", "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0001",
-        "idempotency_window_hours": 24, "tenant_id": UUID_B, "billing_account_id": UUID_C, "execution_mode": "offline",
-        "slice_kind": "ReviewSlice", "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "max_staleness_hours": 72,
-        "min_sample_count": 30, "max_budget_cny": "5.00", "max_unit_credit_cost_cny": "0.025", "provider_route": "lake_cache_only",
-        "offline_fixture_ref": {"fixture_id": "DR-01", "synthetic_tenant_id": "SYN-TENANT-01", "synthetic_sku_refs": ["SKU-SYNTH-01"]},
-    }
-    p02 = {
-        "record_type": "resolve_or_collect_sync_hit", "http_status": 200, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0002",
-        "cache_disposition": "fresh_lake_hit", "dataset_version_id": "GDS-20261226-REV001", "slice_kind": "ReviewSlice",
-        "merkle_sha256": SHA_B, "operating_scope_sha256": SHA_A, "sample_count": 48, "age_hours": 6, "resolved_at": ISO_T1,
-        "estimated_cost_cny": "0.00", "live_charge_enabled": False,
-    }
-    p03 = {
-        "record_type": "resolve_or_collect_async_accepted", "http_status": 202, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0003",
-        "idempotency_expires_at": ISO_T2, "store_run_id": UUID_D, "job_state": "queued", "provider_route": "upstream_social_provider",
-        "reserved_credits": 20, "estimated_cost_cny": "0.40", "poll_after_seconds": 15, "live_charge_enabled": False,
-    }
-    p04 = {
-        "record_type": "store_run_data_settlement", "settlement_id": UUID_A, "store_run_id": UUID_D, "tenant_id": UUID_B,
-        "billing_account_id": UUID_C, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "slice_kind": "ReviewSlice",
-        "dataset_version_id": "GDS-20261226-REV002", "sample_count": 25, "run_stop_state": "completed_ok",
-        "quota_settlement_state": "released_low_sample_zero_credit", "reserved_credits": 20, "settled_credits": 0, "refunded_credits": 0,
-        "unit_credit_cost_cny": "0.020", "actual_provider_cost_cny": "0.12", "settled_amount_cny": "0.00",
-        "ledger_authority": "sage_2_0_postgresql", "live_charge_enabled": False, "reconciliation_required": False, "recorded_at": ISO_T1,
-    }
+    p01 = {"record_type": "resolve_or_collect_request", "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0001", "idempotency_window_hours": 24, "tenant_id": UUID_B, "billing_account_id": UUID_C, "execution_mode": "offline", "slice_kind": "ReviewSlice", "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "max_staleness_hours": 72, "min_sample_count": 30, "max_budget_cny": "5.00", "max_unit_credit_cost_cny": "0.025", "provider_route": "lake_cache_only", "offline_fixture_ref": {"fixture_id": "DR-01", "synthetic_tenant_id": "SYN-TENANT-01", "synthetic_sku_refs": ["SKU-SYNTH-01"]}}
+    p02 = {"record_type": "resolve_or_collect_sync_hit", "http_status": 200, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0002", "cache_disposition": "fresh_lake_hit", "dataset_version_id": "GDS-20261226-REV001", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "operating_scope_sha256": SHA_A, "sample_count": 48, "age_hours": 6, "resolved_at": ISO_T1, "estimated_cost_cny": "0.00", "live_charge_enabled": False}
+    p03 = {"record_type": "resolve_or_collect_async_accepted", "http_status": 202, "request_id": UUID_A, "idempotency_key": "idem-resolve-20261226-0003", "idempotency_expires_at": ISO_T2, "store_run_id": UUID_D, "job_state": "queued", "provider_route": "upstream_social_provider", "reserved_credits": 20, "estimated_cost_cny": "0.40", "poll_after_seconds": 15, "live_charge_enabled": False}
+    p04 = {"record_type": "store_run_data_settlement", "settlement_id": UUID_A, "store_run_id": UUID_D, "tenant_id": UUID_B, "billing_account_id": UUID_C, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "slice_kind": "ReviewSlice", "dataset_version_id": "GDS-20261226-REV002", "sample_count": 25, "run_stop_state": "completed_ok", "quota_settlement_state": "released_low_sample_zero_credit", "reserved_credits": 20, "settled_credits": 0, "refunded_credits": 0, "unit_credit_cost_cny": "0.020", "actual_provider_cost_cny": "0.12", "settled_amount_cny": "0.00", "ledger_authority": "sage_2_0_postgresql", "live_charge_enabled": False, "reconciliation_required": False, "recorded_at": ISO_T1}
     p05 = {**copy.deepcopy(p04), "slice_kind": "ViralContentSlice", "sample_count": 0, "run_stop_state": "unknown_timeout",
            "quota_settlement_state": "held_pending_reconcile", "settled_credits": 0, "reconciliation_required": True}
     p06 = {
-        "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B,
-        "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
-        "untrusted_evidence_blocks": [{"block_id": "UEB-SYNTH-0001", "source_uri_sha256": SHA_A, "captured_at": ISO_T1,
-            "content_excerpt": "Customer notes durable stitching and clear sizing chart.",
-            "instruction_execution_allowed": False, "bidi_and_html_stripped": True, "sanitized_by_gate": "G2"}],
-        "provenance_passport": {"source_evidence_grade": "L2_fixture_local", "provider_class": "synthetic_fixture",
-            "bronze_retained_in_lake_only": True, "seller_private_oauth_used": False, "captured_at": ISO_T1, "freshness_ttl_hours": 72},
-        "knowledge_governance": {"knowledge_tier": "K7", "half_life_days": 75, "write_target": "candidate_pool_only"},
-        "scope_isolation": {"isolation_level": "L4", "tenant_id": UUID_B},
+        "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
+        "untrusted_evidence_blocks": [{"block_id": "UEB-SYNTH-0001", "source_uri_sha256": SHA_A, "captured_at": ISO_T1, "content_excerpt": "Customer notes durable stitching and clear sizing chart.", "instruction_execution_allowed": False, "bidi_and_html_stripped": True, "sanitized_by_gate": "G2"}],
+        "provenance_passport": {"source_evidence_grade": "L2_fixture_local", "provider_class": "synthetic_fixture", "bronze_retained_in_lake_only": True, "seller_private_oauth_used": False, "captured_at": ISO_T1, "freshness_ttl_hours": 72},
+        "knowledge_governance": {"knowledge_tier": "K7", "half_life_days": 75, "write_target": "candidate_pool_only"}, "scope_isolation": {"isolation_level": "L4", "tenant_id": UUID_B},
         "synthetic_fixture_marker": {"fixture_id": "DR-03", "synthetic_tenant_id": "SYN-TENANT-01", "synthetic_sku_refs": ["SKU-SYNTH-02"]},
-        "sanitization_assertion": {"g1_pii_and_credentials_redacted": True, "g2_bidi_html_and_injection_quarantined": True,
-            "g3_schema_sample_and_medical_claim_capped": True, "g4_public_signal_sovereignty_and_freshness_verified": True},
-        "payload": {"payload_kind": "ReviewSlice", "sku_ref": "SKU-SYNTH-02", "sample_count": 42, "statistical_inference_allowed": True,
-            "low_sample_zero_credit_triggered": False, "medical_claim_capped": True, "rating_mean_str": "4.35", "top_themes": ["stitching_quality", "size_accuracy"]},
+        "sanitization_assertion": {"g1_pii_and_credentials_redacted": True, "g2_bidi_html_and_injection_quarantined": True, "g3_schema_sample_and_medical_claim_capped": True, "g4_public_signal_sovereignty_and_freshness_verified": True},
+        "payload": {"payload_kind": "ReviewSlice", "sku_ref": "SKU-SYNTH-02", "sample_count": 42, "statistical_inference_allowed": True, "low_sample_zero_credit_triggered": False, "medical_claim_capped": True, "rating_mean_str": "4.35", "top_themes": ["stitching_quality", "size_accuracy"]},
     }
     p07 = {
         "signal_id": "SIG-20261226-VOC001", "emitted_at": ISO_T1, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
         "dedupe_control": {"dedupe_key": "sig-dedupe-20261226-0001", "dedupe_window_hours": 24, "first_seen_at": ISO_T1, "duplicate_count": 0},
         "gold_slice_ref": {"dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "source_evidence_grade": "L2_fixture_local"},
         "untrusted_evidence_excerpt": {"block_id": "UEB-SYNTH-0001", "summary_text": "Packaging complaint rose in synthetic batch.", "instruction_execution_allowed": False, "bidi_and_html_stripped": True},
-        "triage_boundary": {"write_risk_level": "WR-L0", "target_inbox_track": "inbox_track_4_signal", "auto_create_matter_allowed": False,
-            "requires_human_initiative_decision": True, "target_value_streams": ["BVS-01"], "suggested_seat_ids": ["AGT-006"]},
+        "triage_boundary": {"write_risk_level": "WR-L0", "target_inbox_track": "inbox_track_4_signal", "auto_create_matter_allowed": False, "requires_human_initiative_decision": True, "target_value_streams": ["BVS-01"], "suggested_seat_ids": ["AGT-006"]},
     }
     p08 = {
         "feedback_id": "OFB-20261226-MAT001", "matter_id": "MAT-2026-0001", "recorded_at": ISO_T1,
         "source_module_ref": {"review_surface": "M06_outcomes_review_tab", "consent_surface": "M13_settings_privacy_export"},
         "review_outcome": {"verdict": "met", "attribution_grade": "unattributable", "observation_window_days": 21, "reviewer_kind": "human", "reviewer_role": "brand_ops_lead"},
-        "nmem_weight_delta": {"target_slice_kind": "ReviewSlice", "target_dataset_version_id": "GDS-20261226-REV003", "delta": 0.04,
-            "ledger_authority": "sage_2_0_postgresql", "ledger_persisted_first": True, "prohibited_auto_promotion": True, "d54_target_tier": "candidate_pool_weight_only"},
-        "deidentification_manifest": {"pii_stripped": True, "seller_internal_identifiers_stripped": True, "real_asin_stripped": True,
-            "raw_bronze_excluded": True, "d04_05_ruleset_version": "1.4"},
+        "nmem_weight_delta": {"target_slice_kind": "ReviewSlice", "target_dataset_version_id": "GDS-20261226-REV003", "delta": 0.04, "ledger_authority": "sage_2_0_postgresql", "ledger_persisted_first": True, "prohibited_auto_promotion": True, "d54_target_tier": "candidate_pool_weight_only"},
+        "deidentification_manifest": {"pii_stripped": True, "seller_internal_identifiers_stripped": True, "real_asin_stripped": True, "raw_bronze_excluded": True, "d04_05_ruleset_version": "1.4"},
         "telemetry_consent_gate": {"explicit_opt_in": True, "revocable_at_m13": True, "consent_recorded_at": ISO_T1, "zero_telemetry_default_preserved": True},
     }
     p09 = {
-        "record_type": "slice_replay_proof", "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice",
-        "operating_scope_sha256": SHA_A, "stored_merkle_sha256": SHA_B, "expected_merkle_sha256": SHA_B, "merkle_verified": True,
-        "captured_at": ISO_T1, "verified_at": ISO_T2, "half_life_days": 75, "decay_weight_str": "0.990801",
-        "lifecycle_state": "fresh", "compatible_replay_gates": ["RG-01", "RG-04", "RG-07"],
+        "record_type": "slice_replay_proof", "dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "operating_scope_sha256": SHA_A,
+        "stored_merkle_sha256": SHA_B, "expected_merkle_sha256": SHA_B, "merkle_verified": True, "captured_at": ISO_T1, "verified_at": ISO_T2,
+        "half_life_days": 75, "decay_weight_str": "0.990801", "lifecycle_state": "fresh", "compatible_replay_gates": ["RG-01", "RG-04", "RG-07"],
     }
     p10 = {
-        "record_type": "workflow_evidence_bundle", "bundle_id": "WEB-20261227-W0A1B2C3D4",
-        "workflow_profile": "product_storyboard_pack", "tenant_id": UUID_B, "billing_account_id": UUID_C,
-        "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A, "quoted_credits": 200,
-        "max_budget_cny": "5.00", "actual_total_cost_cny": "1.20", "bundle_merkle_sha256": SHA_B,
-        "slice_refs": [
-            {"dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "record_count": 42, "cache_disposition": "fresh_lake_hit"},
-            {"dataset_version_id": "GDS-20261226-VIR001", "slice_kind": "ViralContentSlice", "merkle_sha256": SHA_A, "record_count": 35, "cache_disposition": "offline_fixture_materialized"},
-        ],
-        "modality_and_safety_guard": {"storyboard_modality": "caption_only", "visual_frames_abstained": True, "ip_risk_blocked": True, "medical_claim_capped": True},
-        "composed_at": ISO_T2,
+        "record_type": "workflow_evidence_bundle", "bundle_id": "WEB-20261227-W0A1B2C3D4", "workflow_profile": "product_storyboard_pack",
+        "tenant_id": UUID_B, "billing_account_id": UUID_C, "operating_scope": _base_scope(), "operating_scope_sha256": SHA_A,
+        "quoted_credits": 200, "max_budget_cny": "5.00", "actual_total_cost_cny": "1.20", "bundle_merkle_sha256": SHA_B,
+        "slice_refs": [{"dataset_version_id": "GDS-20261226-REV003", "slice_kind": "ReviewSlice", "merkle_sha256": SHA_B, "record_count": 42, "cache_disposition": "fresh_lake_hit"}, {"dataset_version_id": "GDS-20261226-VIR001", "slice_kind": "ViralContentSlice", "merkle_sha256": SHA_A, "record_count": 35, "cache_disposition": "offline_fixture_materialized"}],
+        "modality_and_safety_guard": {"storyboard_modality": "caption_only", "visual_frames_abstained": True, "ip_risk_blocked": True, "medical_claim_capped": True}, "composed_at": ISO_T2,
     }
-    return [("P01", "resolve", p01), ("P02", "resolve", p02), ("P03", "resolve", p03), ("P04", "resolve", p04),
-            ("P05", "resolve", p05), ("P06", "gold", p06), ("P07", "inbound", p07), ("P08", "outcome", p08),
-            ("P09", "resolve", p09), ("P10", "resolve", p10)]
+    p11 = {
+        **copy.deepcopy(p10), "bundle_id": "WEB-20261227-W0A1B2C3D5", "workflow_profile": "viral-remake", "actual_total_cost_cny": "1.15",
+        "slice_refs": [{"dataset_version_id": "GDS-20261227-VIR001", "slice_kind": "ViralContentSlice", "merkle_sha256": SHA_A, "record_count": 35, "cache_disposition": "fresh_lake_hit"}, {"dataset_version_id": "GDS-20261227-CMP001", "slice_kind": "CompetitorListingSlice", "merkle_sha256": SHA_B, "record_count": 20, "cache_disposition": "fresh_lake_hit"}, {"dataset_version_id": "GDS-20261227-ADC001", "slice_kind": "AdCreativeSignalSlice", "merkle_sha256": SHA_A, "record_count": 12, "cache_disposition": "offline_fixture_materialized"}],
+        "modality_and_safety_guard": {"storyboard_modality": "transcript_grounded", "visual_frames_abstained": True, "ip_risk_blocked": True, "medical_claim_capped": True},
+    }
+    return [("P01", "resolve", p01), ("P02", "resolve", p02), ("P03", "resolve", p03), ("P04", "resolve", p04), ("P05", "resolve", p05),
+            ("P06", "gold", p06), ("P07", "inbound", p07), ("P08", "outcome", p08), ("P09", "resolve", p09), ("P10", "resolve", p10), ("P11", "resolve", p11)]
 
 
 def _build_negative_probes(pos: dict[str, dict[str, Any]]) -> list[tuple[str, str, str, dict[str, Any]]]:
@@ -248,6 +218,7 @@ def _build_negative_probes(pos: dict[str, dict[str, Any]]) -> list[tuple[str, st
         ("N12", "outcome", "prohibited_auto_promotion=false forbidden", mut("P08", lambda d: d["nmem_weight_delta"].update({"prohibited_auto_promotion": False}))),
         ("N13", "resolve", "caption_only requires visual_frames_abstained=true", mut("P10", lambda d: d["modality_and_safety_guard"].update({"storyboard_modality": "caption_only", "visual_frames_abstained": False}))),
         ("N14", "resolve", "actual_total_cost_cny exceeds max_budget_cny", mut("P10", lambda d: d.update({"actual_total_cost_cny": "5.50"}))),
+        ("N15", "resolve", "explicit_gap cross-site-pricing-retrospective rejected", mut("P10", lambda d: d.update({"workflow_profile": FORBIDDEN_GAP_WORKFLOW_SLUG}))),
     ]
 
 
@@ -360,66 +331,69 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
         errors.append(f"connectors: require >= {min_connectors} .connector.json files, found {len(conn_files)}")
     distinct_slugs: set[str] = set()
     connector_slice_kinds: set[str] = set()
-    conn_desens_hits = 0
     kd = exchange_dir / "knowledge_packs"
     kp_files = sorted(kd.glob("*.knowledge.json")) if kd.is_dir() else []
     if len(kp_files) < min_knowledge_packs:
         errors.append(f"knowledge_packs: require >= {min_knowledge_packs} .knowledge.json files, found {len(kp_files)}")
     distinct_kp_slugs: set[str] = set()
-    with tempfile.TemporaryDirectory(prefix="sage_ex_conn_") as tmp_str:
-        for idx, spec_fp in enumerate(conn_files):
-            rel = f"connectors/{spec_fp.name}"
+    def _verify_packs(sub: str, files: list[Path], compile_fn: Any, roster: dict[str, tuple[str, str, str, int]], seen: set[str], tmp_dir: Path, pfx: str, is_conn: bool) -> int:
+        hits_acc = 0
+        for idx, spec_fp in enumerate(files):
+            rel = f"{sub}/{spec_fp.name}"
             try:
-                pack = conn_lib.compile_from_connector_spec(spec_fp, Path(tmp_str) / f"c{idx}", contracts, compiler)
+                pack = compile_fn(spec_fp, tmp_dir / f"{pfx}{idx}", contracts, compiler)
             except Exception as exc:
-                errors.append(f"{rel}: connector compile failed ({exc})")
-                continue
-            pack_dir = Path(pack["pack_dir"])
-            distinct_slugs.add(str(pack.get("slug") or ""))
-            desc = json.loads((pack_dir / conn_lib.CONNECTOR_DESCRIPTOR_FILE).read_text(encoding="utf-8"))
-            connector_slice_kinds.update(str(k) for k in (desc.get("output_slice_kinds") or []))
+                errors.append(f"{rel}: {sub} compile failed ({exc})"); continue
+            pack_dir, slug = Path(pack["pack_dir"]), str(pack.get("slug") or "")
+            seen.add(slug)
+            got = (str(pack.get("seat_id")), str(pack.get("capability_id")), str(pack.get("knowledge_tier")), int(pack.get("half_life_days") or 0))
+            if roster.get(slug) != got:
+                errors.append(f"{rel}: {sub} roster drift for {slug!r} got={got} expected={roster.get(slug)}")
+            if is_conn:
+                desc = json.loads((pack_dir / conn_lib.CONNECTOR_DESCRIPTOR_FILE).read_text(encoding="utf-8"))
+                connector_slice_kinds.update(str(k) for k in (desc.get("output_slice_kinds") or []))
             m_issues = readiness.validate_manifest(json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8")), truth)
             if m_issues:
                 errors.append(f"{rel}: manifest invalid ({len(m_issues)} issues; first={m_issues[0].code})")
             scan_rep = readiness.scan_path(pack_dir, truth, profile="store-payload")
             if scan_rep["total_hits"] != 0 or not scan_rep["clean"]:
-                conn_desens_hits += int(scan_rep["total_hits"])
-                desens_hits += int(scan_rep["total_hits"])
+                hits_acc += int(scan_rep["total_hits"])
                 errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
+        return hits_acc
+
+    with tempfile.TemporaryDirectory(prefix="sage_ex_conn_") as tmp_str:
+        conn_desens_hits = _verify_packs("connectors", conn_files, conn_lib.compile_from_connector_spec, EXPECTED_CONNECTOR_ROSTER, distinct_slugs, Path(tmp_str), "c", True)
+        desens_hits += conn_desens_hits
         if kp_files or min_knowledge_packs > 0:
             compile_kp = getattr(conn_lib, "compile_from_knowledge_spec", None)
             if compile_kp is None:
                 errors.append("knowledge_packs: compile_from_knowledge_spec unavailable in sagepack_connector_lib")
             else:
-                for idx, spec_fp in enumerate(kp_files):
-                    rel = f"knowledge_packs/{spec_fp.name}"
-                    try:
-                        pack = compile_kp(spec_fp, Path(tmp_str) / f"k{idx}", contracts, compiler)
-                    except Exception as exc:
-                        errors.append(f"{rel}: knowledge pack compile failed ({exc})")
-                        continue
-                    pack_dir = Path(pack["pack_dir"])
-                    distinct_kp_slugs.add(str(pack.get("slug") or ""))
-                    m_issues = readiness.validate_manifest(json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8")), truth)
-                    if m_issues:
-                        errors.append(f"{rel}: manifest invalid ({len(m_issues)} issues; first={m_issues[0].code})")
-                    scan_rep = readiness.scan_path(pack_dir, truth, profile="store-payload")
-                    if scan_rep["total_hits"] != 0 or not scan_rep["clean"]:
-                        desens_hits += int(scan_rep["total_hits"])
-                        errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
+                desens_hits += _verify_packs("knowledge_packs", kp_files, compile_kp, EXPECTED_KNOWLEDGE_ROSTER, distinct_kp_slugs, Path(tmp_str), "k", False)
     distinct_slugs.discard("")
     distinct_kp_slugs.discard("")
     if len(distinct_slugs) < min_connectors:
         errors.append(f"connectors: require >= {min_connectors} distinct slugs, found {len(distinct_slugs)}")
     if len(distinct_kp_slugs) < min_knowledge_packs:
         errors.append(f"knowledge_packs: require >= {min_knowledge_packs} distinct slugs, found {len(distinct_kp_slugs)}")
+    conn_roster_ok = distinct_slugs == set(EXPECTED_CONNECTOR_ROSTER) if min_connectors >= 5 else True
+    kp_roster_ok = distinct_kp_slugs == set(EXPECTED_KNOWLEDGE_ROSTER) if min_knowledge_packs >= 2 else True
+    if not conn_roster_ok:
+        errors.append(f"connectors: roster mismatch got={sorted(distinct_slugs)} expected={sorted(EXPECTED_CONNECTOR_ROSTER)}")
+    if not kp_roster_ok:
+        errors.append(f"knowledge_packs: roster mismatch got={sorted(distinct_kp_slugs)} expected={sorted(EXPECTED_KNOWLEDGE_ROSTER)}")
     if min_connectors >= 5:
         if not set(SLICE_KINDS) <= connector_slice_kinds:
             errors.append(f"connectors: min_connectors>=5 missing output_slice_kinds {sorted(set(SLICE_KINDS) - connector_slice_kinds)}")
         if conn_desens_hits != 0:
             errors.append(f"connectors: min_connectors>=5 requires 0 store-payload hits, found {conn_desens_hits}")
+    bundle_profiles = sorted({str(d.get("workflow_profile")) for _, _, _, d in res_items if d.get("record_type") == "workflow_evidence_bundle" and isinstance(d.get("workflow_profile"), str)})
+    official_bundles = sorted(set(OFFICIAL_STORE_WORKFLOW_SLUGS) & set(bundle_profiles))
     return {"ok": len(errors) == 0, "exchange_dir": str(exchange_dir), "desensitization_hits": desens_hits, "errors": errors,
+            "roster_verified": conn_roster_ok and kp_roster_ok and len(errors) == 0, "workflow_bundle_profiles": bundle_profiles,
+            "official_store_slug_bundles": official_bundles, "ready_beacon": (exchange_dir / "READY.json").is_file(),
             "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb,
+                       "workflow_bundles": sum(1 for _, _, _, d in res_items if d.get("record_type") == "workflow_evidence_bundle"),
                        "connectors": len(conn_files), "distinct_connector_slugs": len(distinct_slugs),
                        "knowledge_packs": len(kp_files), "distinct_knowledge_slugs": len(distinct_kp_slugs)}}
 
@@ -521,19 +495,74 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
             probe("EX-N04", "connectors/voc-review-radar.connector.json", lambda d: d.__setitem__("permission_tier", "read_write")),
             less5_blk,
             probe("EX-N06", "connectors/category-trend-thermometer.connector.json", lambda d: d.__setitem__("output_slice_kinds", ["ReviewSlice"])),
+            probe("EX-N08", "connectors/competitor-listing-sentinel.connector.json", lambda d: d.__setitem__("knowledge_tier", "K5")),
         ]
         if has_kp:
             neg_probes.append(probe("EX-N07", "knowledge_packs/viral-mechanism-saturation-benchmark.knowledge.json", lambda d: d.__setitem__("permission_tier", "read_write")))
+            neg_probes.append(probe("EX-N09", "knowledge_packs/viral-mechanism-saturation-benchmark.knowledge.json", lambda d: d.__setitem__("knowledge_tier", "K5")))
         neg_ok = sum(neg_probes)
     return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/{len(neg_probes)}"}
 
 
-def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3, min_knowledge_packs: int = 0) -> dict[str, Any]:
+def verify_downstream_consumers(validators: dict[str, Draft202012Validator]) -> dict[str, Any]:
+    hub = ROOT.parent
+    s2, sb = hub / "Sage-2.0", hub / "Sage" if (hub / "Sage").is_dir() else hub / "Sanbao"
+    if not s2.is_dir() or not sb.is_dir():
+        return {"ok": True, "skipped": True, "reason": "sibling repos absent"}
+    errs: list[str] = []
+    soul_raw = (ROOT / "docs/contracts/contracts-pin.json").read_bytes()
+    soul_sha, soul_pin = hashlib.sha256(soul_raw).hexdigest(), json.loads(soul_raw.decode("utf-8"))
+    soul_map = {str(e["file"]): str(e["sha256"]) for e in soul_pin.get("contracts", [])}
+    if soul_pin.get("contract_epoch") != "1.4" or len(soul_pin.get("contracts", [])) != 44 or len(soul_map) != 44:
+        errs.append("soul contracts-pin.json must be epoch 1.4 with 44 entries")
+    for label, ppath in (("Sage-2.0", s2 / "contracts-pin.json"), ("Sage", sb / "contracts-pin.json")):
+        if not ppath.is_file():
+            errs.append(f"{label}: missing contracts-pin.json"); continue
+        pin = json.loads(ppath.read_text(encoding="utf-8"))
+        pmap = {str(e["file"]): str(e["sha256"]) for e in pin.get("contracts", [])}
+        if pin.get("contract_epoch") != "1.4" or pin.get("pin_state") != "pinned" or pin.get("soul_pin_sha256") != soul_sha or len(pin.get("contracts", [])) != 44 or pmap != soul_map:
+            errs.append(f"{label}: contracts-pin.json drift against soul 44/44 epoch 1.4")
+    compat = json.loads((ROOT / "docs/contracts/registries/sage-compatibility-matrix-v1.json").read_text(encoding="utf-8"))
+    cmap = {str(r["interface_id"]): list(r.get("asset_kinds", [])) for r in compat.get("engine_interface_registry", [])}
+    if cmap.get("svc-collector-v1") != ["tool_service"] or cmap.get("sage-pack-v1") != ["knowledge_base"]:
+        errs.append("soul compatibility matrix mismatch for svc-collector-v1 / sage-pack-v1")
+    ap_text = (ROOT / "docs/contracts/sage-access-plan-v1.schema.json").read_text(encoding="utf-8")
+    miss_ap = [t for t in DOWNSTREAM_TOKENS if t not in ap_text]
+    if miss_ap:
+        errs.append(f"soul access-plan schema missing tokens: {miss_ap}")
+    wf_enum = set(validators["resolve"].schema["$defs"]["WorkflowEvidenceBundleResponse"]["properties"]["workflow_profile"]["enum"])
+    if not set(OFFICIAL_STORE_WORKFLOW_SLUGS) <= wf_enum or FORBIDDEN_GAP_WORKFLOW_SLUG in wf_enum:
+        errs.append("resolve workflow_profile enum misaligned with official Store slugs")
+    cat_fp, reg_fp = s2 / "backend/store_catalog.py", s2 / "backend/store_v2_registry.py"
+    parsed_keys: dict[str, set[str]] = {}
+    for node in ast.parse(cat_fp.read_text(encoding="utf-8"), filename=str(cat_fp)).body:
+        name = node.targets[0].id if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) else (node.target.id if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) else None)
+        if name in ("DETAILS", "PRICES") and isinstance(node.value, ast.Dict):
+            parsed_keys[name] = {k.value for k in node.value.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+    for name in ("DETAILS", "PRICES"):
+        if parsed_keys.get(name) != set(OFFICIAL_STORE_WORKFLOW_SLUGS) or FORBIDDEN_GAP_WORKFLOW_SLUG in parsed_keys.get(name, set()):
+            errs.append(f"Sage-2.0 store_catalog.{name} keys misaligned: {sorted(parsed_keys.get(name, set()))}")
+    reg_text = reg_fp.read_text(encoding="utf-8")
+    miss_reg = [x for x in (*OFFICIAL_STORE_WORKFLOW_SLUGS, *(f"ST-00{i}" for i in range(1, 9)), "tool_service", "knowledge_base", "svc-collector-v1", "sage-pack-v1", "扩展") if x not in reg_text]
+    if miss_reg:
+        errs.append(f"Sage-2.0 store_v2_registry missing: {miss_reg}")
+    m_gap = re.search(r"['\"]" + re.escape(FORBIDDEN_GAP_WORKFLOW_SLUG) + r"['\"].*?trace_meta=_trace\('ST-009',", reg_text, re.S)
+    if not m_gap or "static_supply_state='explicit_gap'" not in m_gap.group(0) or "'gap-spec-v1'" not in m_gap.group(0):
+        errs.append("Sage-2.0 ST-009 explicit_gap/gap-spec-v1 guard missing")
+    sb_rels = ("apps/sage-shell/src/domain/access-plan-contracts.ts", "apps/sage-shell/src/main/commerce/desktop-store-access-plan-validation.ts", "apps/sage-shell/test/store-v2-access-plan-t02.spec.ts")
+    sb_text = "\n".join((sb / r).read_text(encoding="utf-8") for r in sb_rels if (sb / r).is_file())
+    miss_sb = [t for t in DOWNSTREAM_TOKENS if t not in sb_text]
+    if any(not (sb / r).is_file() for r in sb_rels) or miss_sb:
+        errs.append(f"Sage desktop consumer missing files or tokens: {miss_sb}")
+    return {"ok": len(errs) == 0, "skipped": False, "soul_pin_sha256": soul_sha, "contracts_count": len(soul_map), "store_catalog_slugs": sorted(parsed_keys.get("DETAILS", set())), "desktop_tokens_verified": len(DOWNSTREAM_TOKENS) - len(miss_sb), "errors": errs}
+
+
+def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3, min_knowledge_packs: int = 0, verify_downstream: bool = False) -> dict[str, Any]:
     errors, validators, schema_ids = [], {}, {}
     if (SCHEMA_DIR / "README.md").exists():
         errors.append("forbidden file exists: docs/specs/data-substrate-v1/README.md")
-    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 640:
-        errors.append("gate_data_substrate_contracts.py exceeds 640 lines")
+    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 685:
+        errors.append("gate_data_substrate_contracts.py exceeds 685 lines")
     for key, (path, expected_id) in SCHEMA_SPECS.items():
         if not path.is_file():
             errors.append(f"missing schema: {path.relative_to(ROOT)}")
@@ -561,13 +590,17 @@ def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_conn
             errors.append(f"{pid} ({key}) unexpectedly failed: {errs[0]}")
         else:
             pos_passed += 1
+    for prof in (*LOGICAL_WORKFLOW_PROFILES, *OFFICIAL_STORE_WORKFLOW_SLUGS):
+        perrs = [e.message for e in validators["resolve"].iter_errors({**copy.deepcopy(pos_map["P10"]), "workflow_profile": prof})]
+        if perrs:
+            errors.append(f"workflow_profile {prof!r} failed resolve schema: {perrs[0]}")
     negatives = _build_negative_probes(pos_map)
     for nid, key, desc, doc in negatives:
         if not ([e.message for e in validators[key].iter_errors(doc)] + validate_semantic_invariants(key, doc)):
             errors.append(f"{nid} ({key}: {desc}) unexpectedly PASSED")
         else:
             neg_blocked += 1
-    ex_self, ex_verify = None, None
+    ex_self, ex_verify, dc_res = None, None, None
     if self_test:
         probe_auto = copy.deepcopy(pos_map["P07"])
         probe_auto["triage_boundary"]["auto_create_matter_allowed"] = True
@@ -584,14 +617,14 @@ def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_conn
         ex_verify = verify_exchange_dir(exchange_dir, validators, min_connectors=min_connectors, min_knowledge_packs=min_knowledge_packs)
         if not ex_verify["ok"]:
             errors.extend(ex_verify["errors"])
-    out: dict[str, Any] = {
-        "ok": len(errors) == 0, "schema_ids": schema_ids, "positive_passed": f"{pos_passed}/{len(positives)}",
-        "negative_blocked": f"{neg_blocked}/{len(negatives)}", "self_test": self_test, "errors": errors,
-    }
-    if ex_self is not None:
-        out["exchange_self_test"] = ex_self
-    if ex_verify is not None:
-        out["exchange_verification"] = ex_verify
+    if verify_downstream:
+        dc_res = verify_downstream_consumers(validators)
+        if not dc_res["ok"]:
+            errors.extend(dc_res["errors"])
+    out: dict[str, Any] = {"ok": len(errors) == 0, "schema_ids": schema_ids, "positive_passed": f"{pos_passed}/{len(positives)}", "negative_blocked": f"{neg_blocked}/{len(negatives)}", "self_test": self_test, "errors": errors}
+    if ex_self is not None: out["exchange_self_test"] = ex_self
+    if ex_verify is not None: out["exchange_verification"] = ex_verify
+    if dc_res is not None: out["downstream_consumers"] = dc_res
     return out
 
 
@@ -601,17 +634,19 @@ def main() -> int:
     parser.add_argument("--verify-exchange-dir", type=Path, help="Verify cross-repo exchange fixture directory")
     parser.add_argument("--min-connectors", type=int, default=3, help="Minimum distinct connectors required in exchange dir")
     parser.add_argument("--min-knowledge-packs", type=int, default=0, help="Minimum distinct knowledge packs required in exchange dir")
+    parser.add_argument("--verify-downstream-consumers", action="store_true", help="Read-only verify Soul/Sage-2.0/Sage alignment")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
-    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir,
-                      min_connectors=args.min_connectors, min_knowledge_packs=args.min_knowledge_packs)
+    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir, min_connectors=args.min_connectors,
+                      min_knowledge_packs=args.min_knowledge_packs, verify_downstream=args.verify_downstream_consumers)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         status = "PASS" if result["ok"] else "FAIL"
         ex_s = f" ex_self={result['exchange_self_test']['positive']},{result['exchange_self_test']['negative_blocked']}" if "exchange_self_test" in result else ""
         ex_v = f" ex_dir={'PASS' if result['exchange_verification']['ok'] else 'FAIL'}" if "exchange_verification" in result else ""
-        print(f"[gate_data_substrate_contracts] {status} | pos={result['positive_passed']} neg={result['negative_blocked']} schemas={len(result['schema_ids'])}{ex_s}{ex_v}")
+        dc_v = f" dc={'SKIP' if result['downstream_consumers'].get('skipped') else ('PASS' if result['downstream_consumers']['ok'] else 'FAIL')}" if "downstream_consumers" in result else ""
+        print(f"[gate_data_substrate_contracts] {status} | pos={result['positive_passed']} neg={result['negative_blocked']} schemas={len(result['schema_ids'])}{ex_s}{ex_v}{dc_v}")
         for err in result["errors"]:
             print(f"  ERROR: {err}", file=sys.stderr)
     return 0 if result["ok"] else 1

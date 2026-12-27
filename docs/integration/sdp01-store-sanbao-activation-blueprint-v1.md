@@ -56,7 +56,7 @@ source: human+ai
 | `fetch_settlement` (`GET /runs/{store_run_id}/settlement`) | `store_run_id`（UUID）、`X-Billing-Account` | 返回不可变 `StoreRunDataSettlementRecord`（`7×7` 闭表 + `merkle_sha256`） | 校验 `ledger_authority == "sage_2_0_postgresql"` 与 `live_charge_enabled == false`；校验失败阻断入账并告警 |
 | `fetch_gold_slice` (`GET /v1/slices/{dataset_version_id}`) | `dataset_version_id`（`GDS-YYYYMMDD-XXXXXX`）、期望 `merkle_sha256` | 返回不可变黄金切片载荷 + `ProvenancePassport` + `UntrustedEvidenceBlock` | 强制重算 `merkle_sha256` 并复核 `G1..G4` 四项 `const: true`；哈希漂移立即拒收并标记 `aborted_quality_gate` |
 | `fetch_replay_proof` (`GET /v1/slices/{dataset_version_id}/replay-proof`) | `dataset_version_id`、期望 `expected_merkle_sha256` | 返回 `SliceReplayProofResponse`（`record_type: "slice_replay_proof"`、`stored_merkle_sha256`、`decay_weight_str`、`lifecycle_state` 与 `RG-01..07` 零外网重放证明） | `merkle_verified == false` 或 `lifecycle_state == "stale_requires_reverification"` 阻断高风险放行并提示复核 |
-| `compose_evidence_bundle` (`POST /v1/workflows/evidence-bundle`) | `workflow_profile`、`tenant_id`、`billing_account_id`、6 维 `StoreExecutionScope`、`quoted_credits` | 返回 `WorkflowEvidenceBundleResponse`（`bundle_id: WEB-YYYYMMDD-W*`、1..5 条 `slice_refs`、`modality_and_safety_guard` 与 `bundle_merkle_sha256`） | 强校验 `max_budget_cny <= quoted_credits * 0.025`、`actual_total_cost_cny <= max_budget_cny` 及 `storyboard_modality != "multimodal_frames"` 强锁 `visual_frames_abstained: true` |
+| `compose_evidence_bundle` (`POST /v1/workflows/evidence-bundle`) | `workflow_profile`（封闭 13 枚举：5 逻辑 + 8 Store V2 官方 Canonical Slug）、`tenant_id`、`billing_account_id`、6 维 `StoreExecutionScope`、`quoted_credits` | 返回 `WorkflowEvidenceBundleResponse`（`bundle_id: WEB-YYYYMMDD-W*`、1..5 条 `slice_refs`、`modality_and_safety_guard` 与 `bundle_merkle_sha256`） | 强校验 13 枚举闭集并 Fail-Closed 以 HTTP `422` 拒止 `ST-009`（`cross-site-pricing-retrospective`）；校验 `max_budget_cny <= quoted_credits * 0.025`、`actual_total_cost_cny <= max_budget_cny` 及 `storyboard_modality != "multimodal_frames"` 强锁 `visual_frames_abstained: true` |
 
 ### 1.3 `STORE_DATA_SUBSTRATE_MODE` 三态无损切流状态机
 
@@ -208,6 +208,17 @@ source: human+ai
 ### 2.4 `ST-009` 永久 `explicit_gap` 阻断重申
 
 重申 **`ST-009`（`cross-site-pricing-retrospective`）** 在 `Sage-2.0:backend/store_v2_registry.py` 中锁定为非 DB 声明式占位条目（`engine_interface_version: "gap-spec-v1"`、`static_supply_state: "explicit_gap"`）：**永久禁止** `SDP-01` 为其签发任何黄金切片、**永久禁止**进入 `AccessPlan`（触发硬拦截码 `EXPLICIT_GAP_NOT_MOUNTABLE`），在 Store 目录与桌面端仅作透明缺口公示，不参与任何切流或激活波次。
+
+### 2.5 `workflow_profile` 8+5 枚举直通与 `ST-009` 422 拒止契约
+
+`WorkflowEvidenceBundleResponse.workflow_profile` 收敛为封闭 **13 项枚举**（5 项逻辑轮廓：`voc_opportunity_chain`、`content_compliance_audit`、`ad_creative_diagnosis`、`product_storyboard_pack`、`viral_remake_pack`；以及下表 8 项 Store V2 官方 Canonical Slug），消除逻辑名与 Store 注册名之间的映射歧义：
+
+| 类别 / Store 编号 | `workflow_profile` 枚举取值 | `WorkflowEvidenceBundleResponse` 行为 | `ST-009` / 越界拒止防线 |
+| :--- | :--- | :--- | :--- |
+| **`ST-001 / ST-002 / ST-003`** | `content-review`、`storyboard`、`data-collect` | 官方 Slug 直通入包，按 6 维 `StoreExecutionScope` 合成 1..5 类切片 | 预算硬锁 `max_budget_cny <= quoted_credits * 0.025` |
+| **`ST-004 / ST-005`** | `ad-diagnosis`、`viral-remake` | 官方 Slug 直通入包；`storyboard`/`viral-remake` 同步受 `storyboard_modality` 守卫 | 非 `multimodal_frames` 强锁 `visual_frames_abstained: true` |
+| **`ST-006 / ST-007 / ST-008`** | `user-sentiment-analysis`、`voc-opportunity-insight`、`voc-nps-estimation` | 官方 Slug 直通入包，携带 `dataset_version_id` 与 `bundle_merkle_sha256` | `ReviewSlice <= 29` 低样本零扣、`< 8` 禁统计推断 |
+| **`ST-009`（永久阻断）** | `cross-site-pricing-retrospective`（**已移出枚举**） | 拒绝签发任何合成包或切片引用 | 双层 Fail-Closed：Schema 枚举剔除 + `POST /v1/workflows/evidence-bundle` 返回 HTTP **`422`** + `AccessPlan` 拒绝码 **`EXPLICIT_GAP_NOT_MOUNTABLE`** |
 
 ---
 
@@ -400,7 +411,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | 闸门编号 | 闸门名称 | 主责仓库 | 刚性准出判据与实证交付物 | 当前实态 |
 | :---: | :--- | :--- | :--- | :---: |
 | **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
-| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 24/24（10 正 `P01–P10` + 14 反 `N01–N14`）返回 `rc=0`；`check-governance-ledger.py` 全绿；5 连接器 + 2 基准知识包全部通过 `.sagepack` 编译与 `store-payload` 净室预检（`0` 问题、`clean=true`） | 4 Schema + 5 连接器 + 2 基准知识包全量对拍中 |
+| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-downstream-consumers` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）；跨四仓只读核验通过且 `check-governance-ledger.py` 全绿 | 已验证（`v4` 37 文件 + 跨四仓只读核验 PASS） |
 | **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
 | **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 待 Wave E+ 接入施工 |
 | **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 待桌面端接入施工 |

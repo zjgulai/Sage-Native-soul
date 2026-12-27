@@ -360,7 +360,10 @@
         "bundle_id": { "type": "string", "pattern": "^WEB-\\d{8}-W[0-9A-F]{9}$" },
         "workflow_profile": {
           "type": "string",
-          "enum": ["voc_opportunity_chain", "content_compliance_audit", "ad_creative_diagnosis", "product_storyboard_pack", "viral_remake_pack"]
+          "enum": [
+            "voc_opportunity_chain", "content_compliance_audit", "ad_creative_diagnosis", "product_storyboard_pack", "viral_remake_pack",
+            "content-review", "storyboard", "data-collect", "ad-diagnosis", "viral-remake", "user-sentiment-analysis", "voc-opportunity-insight", "voc-nps-estimation"
+          ]
         },
         "tenant_id": { "$ref": "#/$defs/UuidString" },
         "billing_account_id": { "$ref": "#/$defs/UuidString" },

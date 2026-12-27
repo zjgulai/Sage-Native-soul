@@ -431,6 +431,11 @@ def run_hardening_self_tests(
         expect(st1 == 200 and d1.get("detected_kind") == "slice" and d1.get("ok") is True and d1.get("verdict") == "PASS" and "<redacted:" not in str(d1.get("summary_zh", "")),
                f"hardening sdp01-1 golden slice -> {st1} kind={d1.get('detected_kind')} verdict={d1.get('verdict')}")
 
+        stl_ok = {**copy.deepcopy(pos_map["P04"]), "operating_scope_sha256": scope_sha}
+        st2p, _, d2p = post_sdp(stl_ok, "auto")
+        expect(st2p == 200 and d2p.get("detected_kind") == "resolve" and d2p.get("ok") is True and d2p.get("verdict") == "PASS" and "<redacted:" not in str(d2p.get("summary_zh", "")),
+               f"hardening sdp01-2p low-sample zero-credit -> {st2p} kind={d2p.get('detected_kind')} verdict={d2p.get('verdict')}")
+
         stl_bad = {**copy.deepcopy(pos_map["P04"]), "operating_scope_sha256": scope_sha, "sample_count": 18, "quota_settlement_state": "settled_full", "settled_credits": 20}
         st2, _, d2 = post_sdp(stl_bad, "auto")
         expect(st2 == 200 and d2.get("detected_kind") == "resolve" and d2.get("ok") is False and d2.get("verdict") == "FAIL" and len(d2.get("schema_errors") or []) >= 1,
@@ -454,15 +459,34 @@ def run_hardening_self_tests(
                f"hardening sdp01-4 valid connector -> {st4} kind={d4.get('detected_kind')} verdict={d4.get('verdict')}")
 
         if "P09" in pos_map and "P10" in pos_map:
-            st_p9, _, d_p9 = post_sdp(copy.deepcopy(pos_map["P09"]), "auto")
+            rp_ok = {**copy.deepcopy(pos_map["P09"]), "compatible_replay_gates": [f"RG-0{i}" for i in range(1, 8)]}
+            st_p9, _, d_p9 = post_sdp(rp_ok, "auto")
             expect(st_p9 == 200 and d_p9.get("detected_kind") == "resolve" and d_p9.get("ok") is True and d_p9.get("verdict") == "PASS" and "<redacted:" not in str(d_p9.get("summary_zh", "")),
-                   f"hardening sdp01-p09 slice_replay_proof -> {st_p9} verdict={d_p9.get('verdict')}")
+                   f"hardening sdp01-p09 slice_replay_proof RG-01..07 -> {st_p9} verdict={d_p9.get('verdict')}")
 
             wb_sha = bundle.conn_lib.compute_operating_scope_sha256(pos_map["P10"]["operating_scope"])
             wb_ok = {**copy.deepcopy(pos_map["P10"]), "operating_scope_sha256": wb_sha}
             st_p10, _, d_p10 = post_sdp(wb_ok, "auto")
             expect(st_p10 == 200 and d_p10.get("detected_kind") == "resolve" and d_p10.get("ok") is True and d_p10.get("verdict") == "PASS" and "<redacted:" not in str(d_p10.get("summary_zh", "")),
                    f"hardening sdp01-p10 workflow_evidence_bundle -> {st_p10} verdict={d_p10.get('verdict')}")
+
+            wb_3s = {
+                **(copy.deepcopy(pos_map["P11"]) if "P11" in pos_map else copy.deepcopy(wb_ok)),
+                "workflow_profile": "viral-remake", "operating_scope_sha256": wb_sha,
+                "slice_refs": [
+                    {"dataset_version_id": "GDS-20261227-VIR001", "slice_kind": "ViralContentSlice", "merkle_sha256": "b" * 64, "record_count": 35, "cache_disposition": "fresh_lake_hit"},
+                    {"dataset_version_id": "GDS-20261227-CMP001", "slice_kind": "CompetitorListingSlice", "merkle_sha256": "b" * 64, "record_count": 20, "cache_disposition": "fresh_lake_hit"},
+                    {"dataset_version_id": "GDS-20261227-ADC001", "slice_kind": "AdCreativeSignalSlice", "merkle_sha256": "b" * 64, "record_count": 12, "cache_disposition": "offline_fixture_materialized"},
+                ],
+                "modality_and_safety_guard": {"storyboard_modality": "transcript_grounded", "visual_frames_abstained": True, "ip_risk_blocked": True, "medical_claim_capped": True},
+            }
+            for w_slug in ("content-review", "storyboard", "data-collect", "ad-diagnosis", "viral-remake", "user-sentiment-analysis", "voc-opportunity-insight", "voc-nps-estimation"):
+                st_ws, _, d_ws = post_sdp({**wb_3s, "workflow_profile": w_slug}, "auto")
+                expect(st_ws == 200 and d_ws.get("detected_kind") == "resolve" and d_ws.get("ok") is True and d_ws.get("verdict") == "PASS" and "<redacted:" not in str(d_ws.get("summary_zh", "")),
+                       f"hardening sdp01-slug {w_slug} -> {st_ws} verdict={d_ws.get('verdict')}")
+            st_gap, _, d_gap = post_sdp({**wb_3s, "workflow_profile": "cross-site-pricing-retrospective"}, "auto")
+            expect(st_gap == 200 and d_gap.get("ok") is False and d_gap.get("verdict") == "FAIL" and len(d_gap.get("schema_errors") or []) >= 1,
+                   f"hardening sdp01-gap cross-site-pricing-retrospective -> {st_gap} errs={len(d_gap.get('schema_errors') or [])}")
 
             wb_n13 = copy.deepcopy(wb_ok)
             wb_n13["modality_and_safety_guard"].update({"storyboard_modality": "caption_only", "visual_frames_abstained": False})
@@ -474,6 +498,20 @@ def run_hardening_self_tests(
             st_n14, _, d_n14 = post_sdp(wb_n14, "auto")
             expect(st_n14 == 200 and d_n14.get("detected_kind") == "resolve" and d_n14.get("ok") is False and d_n14.get("verdict") == "FAIL" and len(d_n14.get("schema_errors") or []) >= 1,
                    f"hardening sdp01-n14 actual_cost exceeds max_budget -> {st_n14} errs={len(d_n14.get('schema_errors') or [])}")
+
+        kb_ok = {
+            "slug": "viral-mechanism-saturation-benchmark", "version": "1.0.0", "asset_kind": "knowledge_base", "sanbao_bucket": "知识中心",
+            "engine_interface_version": "sage-pack-v1", "delivery_mode": "signed_sagepack_archive", "permission_tier": "read_only",
+            "automation_slot": False, "write_target": "candidate_pool_only", "capability_id": "D06-06", "seat_id": "AGT-030",
+            "duty_slot_ids": ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "knowledge_tier": "K6", "half_life_days": 135,
+            "channels": ["tiktok_shop", "youtube", "instagram"], "operating_scope": copy.deepcopy(pos_map["P06"]["operating_scope"]),
+            "knowledge_domain": "短视频爆款内容机制与供需饱和度基准",
+            "curated_topics": ["前 3 秒留存钩子衰减曲线", "题材供需四象限饱和度诊断", "单模态口播画面诚实弃权边界"],
+            "title_zh": "爆款机制与饱和度基准知识包", "summary_zh": "面向桌面知识中心的只读行业基准包，遵循半衰期衰减并仅写入候选证据池。",
+        }
+        st_kb, _, d_kb = post_sdp(kb_ok, "auto")
+        expect(st_kb == 200 and d_kb.get("detected_kind") == "knowledge" and d_kb.get("schema_id") == "sage.knowledge_pack_index.v1" and d_kb.get("ok") is True and d_kb.get("verdict") == "PASS" and "<redacted:" not in str(d_kb.get("summary_zh", "")),
+               f"hardening sdp01-8 knowledge_base K6 -> {st_kb} kind={d_kb.get('detected_kind')} verdict={d_kb.get('verdict')}")
 
         tok_asin, tok_vendor1, tok_micros = "B0" + "8N5WRWNW", "Api" + "fy", "cost" + "_micros"
         slc_dirty = copy.deepcopy(slc_ok)

@@ -34,16 +34,24 @@
   const SLICE_KINDS = ['ReviewSlice', 'ViralContentSlice', 'CompetitorListingSlice', 'AdCreativeSignalSlice', 'TrendBenchmarkSlice'];
   const MODALITIES = ['not_applicable', 'caption_only', 'transcript_grounded', 'multimodal_frames'];
   const REPLAY_GATES = ['RG-01', 'RG-02', 'RG-03', 'RG-04', 'RG-05', 'RG-06', 'RG-07'];
+  const WORKFLOW_PROFILES = [
+    'voc_opportunity_chain', 'content_compliance_audit', 'ad_creative_diagnosis', 'product_storyboard_pack', 'viral_remake_pack',
+    'content-review', 'storyboard', 'data-collect', 'ad-diagnosis', 'viral-remake',
+    'user-sentiment-analysis', 'voc-opportunity-insight', 'voc-nps-estimation',
+  ];
   const BRIDGE_EP_RE = new RegExp('^/(?:' + ['a', 'pi'].join('') + '|internal)/[a-z0-9/_-]+$');
   const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, ZERO_DEC_RE = /^0(?:\.0{1,6})?$/;
   const BUNDLE_ID_RE = /^WEB-\d{8}-W[0-9A-F]{9}$/, DEC_STR_RE = /^\d+(?:\.\d{1,6})?$/;
 
   const SAMPLE_SPECS = [
-    { id: 'slice-pos', label: '黄金评价切片正例 (ReviewSlice)' },
-    { id: 'settlement-pos', label: '7×7 结算单正例 (低样本自动零扣)' },
-    { id: 'signal-pos', label: '入站异动信号正例 (WR-L0)' },
-    { id: 'connector-pos', label: '只读扩展连接器正例 (tool_service)' },
-    { id: 'violation-neg', label: '注入违规负例 (低样本强扣费 + 越权写 + 隐私未脱敏)' },
+    { id: 'slice-pos', label: '① 黄金评价切片正例 (ReviewSlice)' },
+    { id: 'settlement-pos', label: '② 7×7 结算单正例 (低样本自动零扣)' },
+    { id: 'signal-pos', label: '③ 入站异动信号正例 (WR-L0)' },
+    { id: 'connector-pos', label: '④ 只读扩展连接器正例 (tool_service)' },
+    { id: 'violation-neg', label: '⑤ 注入违规负例 (低样本强扣费 + 越权写 + 隐私未脱敏)' },
+    { id: 'bundle-st005-pos', label: '⑥ 多切片工作流证据合成包 (viral-remake · ST-005)' },
+    { id: 'replay-proof-pos', label: '⑦ RG-01..07 确定性重放证明 (SliceReplayProof)' },
+    { id: 'knowledge-k6-pos', label: '⑧ M04 行业基准知识包 (knowledge_base · K6)' },
   ];
   const SUBKIND_OPTS = [
     ['auto', 'auto（自动识别）'], ['resolve', 'resolve（Resolve-or-Collect / 7×7 / 重放 / 证据包）'],
@@ -100,6 +108,40 @@
         knowledge_tier: 'K7', half_life_days: 75, channels: ['amazon', 'reddit'], output_slice_kinds: ['ReviewSlice'],
         bridge_endpoint: ['', 'api', 'sage-bridge', 'v1', 'resolve'].join('/'), bridge_required_scope: 'store.connector.read',
         title_zh: '评价痛点只读雷达', summary_zh: '按限定经营范围只读拉取脱敏公开评价切片。',
+      };
+    }
+    if (sampleId === 'bundle-st005-pos') {
+      return {
+        record_type: 'workflow_evidence_bundle', bundle_id: 'WEB-20261227-W0A1B2C3D4', workflow_profile: 'viral-remake',
+        tenant_id: UUID_B, billing_account_id: UUID_C, operating_scope: scope, operating_scope_sha256: CANONICAL_SCOPE_SHA,
+        quoted_credits: 200, max_budget_cny: '5.00', actual_total_cost_cny: '1.15', bundle_merkle_sha256: SHA_B,
+        slice_refs: [
+          { dataset_version_id: 'GDS-20261227-VIR001', slice_kind: 'ViralContentSlice', merkle_sha256: SHA_B, record_count: 35, cache_disposition: 'fresh_lake_hit' },
+          { dataset_version_id: 'GDS-20261227-CMP001', slice_kind: 'CompetitorListingSlice', merkle_sha256: SHA_B, record_count: 20, cache_disposition: 'fresh_lake_hit' },
+          { dataset_version_id: 'GDS-20261227-ADC001', slice_kind: 'AdCreativeSignalSlice', merkle_sha256: SHA_B, record_count: 12, cache_disposition: 'offline_fixture_materialized' },
+        ],
+        modality_and_safety_guard: { storyboard_modality: 'transcript_grounded', visual_frames_abstained: true, ip_risk_blocked: true, medical_claim_capped: true },
+        composed_at: ISO_T1,
+      };
+    }
+    if (sampleId === 'replay-proof-pos') {
+      return {
+        record_type: 'slice_replay_proof', dataset_version_id: 'GDS-20261227-VIR001', slice_kind: 'ViralContentSlice',
+        operating_scope_sha256: CANONICAL_SCOPE_SHA, stored_merkle_sha256: SHA_B, expected_merkle_sha256: SHA_B,
+        merkle_verified: true, captured_at: '2026-12-26T08:00:00Z', verified_at: ISO_T1, half_life_days: 75,
+        decay_weight_str: '0.990801', lifecycle_state: 'fresh', compatible_replay_gates: REPLAY_GATES.slice(),
+      };
+    }
+    if (sampleId === 'knowledge-k6-pos') {
+      return {
+        slug: 'viral-mechanism-saturation-benchmark', version: '1.0.0', asset_kind: 'knowledge_base', sanbao_bucket: '知识中心',
+        engine_interface_version: 'sage-pack-v1', delivery_mode: 'signed_sagepack_archive', permission_tier: 'read_only',
+        automation_slot: false, write_target: 'candidate_pool_only', capability_id: 'D06-06', seat_id: 'AGT-030',
+        duty_slot_ids: ['SKILL-AGT-030-01', 'SKILL-AGT-030-02'], knowledge_tier: 'K6', half_life_days: 135,
+        channels: ['tiktok_shop', 'youtube', 'instagram'], operating_scope: scope,
+        knowledge_domain: '短视频爆款内容机制与供需饱和度基准',
+        curated_topics: ['前 3 秒留存钩子衰减曲线', '题材供需四象限饱和度诊断', '单模态口播画面诚实弃权边界'],
+        title_zh: '爆款机制与饱和度基准知识包', summary_zh: '面向桌面知识中心的只读行业基准包，遵循半衰期衰减并仅写入候选证据池。',
       };
     }
     const dirty = buildSamplePayload('settlement-pos');
@@ -200,6 +242,8 @@
         if ('raw_trace_leak' in doc || 'permission_tier' in doc) errs.push('存在契约禁止的附加字段（additionalProperties=false）');
       } else if (kind === 'resolve' && doc.record_type === 'slice_replay_proof') {
         if (SLICE_KINDS.indexOf(doc.slice_kind) < 0) errs.push('slice_replay_proof: slice_kind 不在黄金五类切片白名单内');
+        if (typeof doc.merkle_verified !== 'boolean') errs.push('slice_replay_proof: merkle_verified 须为布尔值');
+        if (typeof doc.decay_weight_str !== 'string' || !DEC_STR_RE.test(doc.decay_weight_str) || Number(doc.decay_weight_str) < 0 || Number(doc.decay_weight_str) > 1) errs.push('slice_replay_proof: decay_weight_str 须为 [0,1] 十进制字符串');
         if (typeof doc.half_life_days !== 'number' || doc.half_life_days < 60 || doc.half_life_days > 180) errs.push('slice_replay_proof: half_life_days 须在 [60,180]');
         if (doc.lifecycle_state !== 'fresh' && doc.lifecycle_state !== 'stale_requires_reverification') errs.push('slice_replay_proof: 非法 lifecycle_state');
         if (Array.isArray(doc.compatible_replay_gates) && doc.compatible_replay_gates.some(function (g) { return REPLAY_GATES.indexOf(g) < 0; })) errs.push('slice_replay_proof: compatible_replay_gates 仅允许 RG-01..RG-07');
@@ -207,6 +251,7 @@
         const mg = doc.modality_and_safety_guard || {}, qCr = Number(doc.quoted_credits);
         const maxB = parseScaledCny(doc.max_budget_cny), actC = parseScaledCny(doc.actual_total_cost_cny);
         if (!BUNDLE_ID_RE.test(String(doc.bundle_id || ''))) errs.push('workflow_evidence_bundle: bundle_id 须匹配 WEB-YYYYMMDD-W*');
+        if (WORKFLOW_PROFILES.indexOf(String(doc.workflow_profile || '')) < 0) errs.push('workflow_evidence_bundle: workflow_profile 不在 13 项允许枚举内（显式缺口已拒止）');
         if (MODALITIES.indexOf(mg.storyboard_modality) < 0) errs.push('workflow_evidence_bundle: 非法 storyboard_modality');
         else if (mg.storyboard_modality !== 'multimodal_frames' && mg.visual_frames_abstained !== true) errs.push('workflow_evidence_bundle: 非 multimodal_frames 时必须 visual_frames_abstained=true');
         if (maxB === null || !Number.isInteger(qCr) || maxB > qCr * 25000) errs.push('workflow_evidence_bundle: max_budget_cny 超出 quoted_credits * 0.025 红线');
@@ -257,8 +302,8 @@
       subkind: subkind || 'auto', detected_kind: kind, schema_id: SCHEMA_IDS[kind] || 'unknown',
       schema_errors: cleanErrs, sanitization_hits: hits, total_hits: hits.length, redacted: true,
       summary_zh: ok
-        ? '离线子集引擎通过：结构护栏、7×7 / WR-L0 / 只读连接器规则与脱敏子集扫描零违规。'
-        : '离线子集引擎拦截：发现 ' + cleanErrs.length + ' 项契约/护栏错误与 ' + hits.length + ' 项敏感信息命中（已掩码，零明文回显）。',
+        ? '离线子集引擎通过：黄金切片、7×7 结算、WR-L0 分诊、只读连接器、证据合成包 / RG 重放 / M04 知识包与脱敏子集扫描零违规。'
+        : '离线子集引擎拦截（覆盖证据合成包 / RG 重放 / M04 知识包）：发现 ' + cleanErrs.length + ' 项契约/护栏错误与 ' + hits.length + ' 项敏感信息命中（已掩码，零明文回显）。',
       elapsed_ms: Number(Math.max(0.1, t1 - t0).toFixed(2)), _source: 'offline-fallback',
     };
   }
@@ -283,7 +328,7 @@
 
     const subkindSel = h('select', { id: 'p11-sdp-subkind', className: 'field-input', 'aria-label': '选择 SDP-01 电文子类型', style: 'min-width:250px;border:none;background:#FFFFFF;' },
       SUBKIND_OPTS.map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
-    const sampleRow = h('div', { className: 'chip-group', role: 'group', 'aria-label': 'SDP-01 五组一键样例胶囊' }), sampleBtns = [];
+    const sampleRow = h('div', { className: 'chip-group', role: 'group', 'aria-label': 'SDP-01 八组一键样例胶囊' }), sampleBtns = [];
     const editor = h('textarea', {
       id: 'p11-sdp-editor', className: 'mono', rows: '14', spellcheck: 'false', 'aria-label': 'SDP-01 待校验 JSON 电文编辑区',
       style: 'width:100%;min-height:270px;background:#0D253D;color:#E2EEFF;border:none;border-radius:10px;padding:13px 14px;font-family:var(--font-mono);font-size:12px;line-height:1.52;resize:vertical;',
@@ -365,7 +410,7 @@
     runBtn.addEventListener('click', executePrecheck);
     const ctrlSlot = h('div', { style: slot('#F6F9FC', '14px', 'display:flex;flex-direction:column;gap:10px;') }, [
       h('div', { style: 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;' }, [
-        h('label', { 'for': 'p11-sdp-subkind', className: 'inspector-block-label', style: 'margin:0;', text: '电文子类型（subkind）与 5 组一键正负样例' }),
+        h('label', { 'for': 'p11-sdp-subkind', className: 'inspector-block-label', style: 'margin:0;', text: '电文子类型（subkind）与 8 组一键正负样例' }),
         subkindSel,
       ]),
       sampleRow,

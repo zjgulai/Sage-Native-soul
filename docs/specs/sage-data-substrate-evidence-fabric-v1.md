@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: data-substrate-evidence-fabric
 status: candidate
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 owner: self
 source: human+ai
 ---
@@ -260,9 +260,9 @@ source: human+ai
 | [sage-gold-dataset-slice-v1.schema.json](./data-substrate-v1/sage-gold-dataset-slice-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:gold-dataset-slice:v1` | `1.5-rc` |
 | [sage-inbound-signal-envelope-v1.schema.json](./data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:inbound-signal-envelope:v1` | `1.5-rc` |
 | [sage-outcome-feedback-v1.schema.json](./data-substrate-v1/sage-outcome-feedback-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:outcome-feedback:v1` | `1.5-rc` |
-| `scripts/gates/gate_data_substrate_contracts.py` | Executable Gate | Draft 2020-12 静态体检 + 8 正（`P01–P08`）+ 12 反（`N01–N12`）探针 | `1.5-rc` |
+| `scripts/gates/gate_data_substrate_contracts.py` | Executable Gate | Draft 2020-12 体检 + 11 正（`P01–P11`）+ 15 反（`N01–N15`）+ 7 件名册锁 + `EX-N01..09` + `--verify-downstream-consumers` | `1.5-rc` |
 
-### 5.2 门禁正反向探针清单（8 正 `P01–P08` + 12 反 `N01–N12`）
+### 5.2 门禁正反向探针清单（11 正 `P01–P11` + 15 反 `N01–N15`）
 
 | 探针组 | 编号 | 目标 Schema | 校验语义与预期结果 |
 | :--- | :--- | :--- | :--- |
@@ -274,6 +274,9 @@ source: human+ai
 | 正向黄金 | `P06` | `gold-dataset-slice` | `ReviewSlice` + `L2_fixture_local` + `K7`（75 天）+ `L4`（含 `tenant_id`）+ `G1..G4` 全绿（通过） |
 | 正向黄金 | `P07` | `inbound-signal-envelope` | `WR-L0` + `inbox_track_4_signal` + `auto_create_matter_allowed: false`（通过） |
 | 正向黄金 | `P08` | `outcome-feedback` | `M06` + `M13` 同意 + `unattributable`（`delta: 0.04`）+ 禁直写正式知识库（通过） |
+| 正向黄金 | `P09` | `resolve-or-collect` | `slice_replay_proof` + `merkle_verified: true` + `RG-01/04/07` + `decay_weight_str`（通过） |
+| 正向黄金 | `P10` | `resolve-or-collect` | `workflow_evidence_bundle`（`product_storyboard_pack`）+ `caption_only` 弃权（通过） |
+| 正向黄金 | `P11` | `resolve-or-collect` | `workflow_evidence_bundle`（`viral-remake`）+ 3 切片 + `transcript_grounded` 弃权；全 13 枚举均验通 |
 | 负向篡改 | `N01` | `resolve-or-collect` | `ReviewSlice` 样本 25 强标 `settled_full`（必拦截） |
 | 负向篡改 | `N02` | `resolve-or-collect` | `unknown_timeout` 强标 `released_zero_credit`（必拦截） |
 | 负向篡改 | `N03` | `gold-dataset-slice` | `L4` 私域隔离缺失 `tenant_id`（必拦截） |
@@ -286,6 +289,9 @@ source: human+ai
 | 负向篡改 | `N10` | `gold-dataset-slice` | 非法合成租户格式违反两位数字正则（必拦截） |
 | 负向篡改 | `N11` | `inbound-signal-envelope` | 入站信号越权升级为 `WR-L2`（必拦截） |
 | 负向篡改 | `N12` | `outcome-feedback` | 篡改 `prohibited_auto_promotion: false` 试图直写正式知识库（必拦截） |
+| 负向篡改 | `N13` | `resolve-or-collect` | `caption_only` 置 `visual_frames_abstained: false` 试图幻觉分镜（必拦截） |
+| 负向篡改 | `N14` | `resolve-or-collect` | `actual_total_cost_cny` 超 `max_budget_cny` 或预算超 `credits * 0.025`（必拦截） |
+| 负向篡改 | `N15` | `resolve-or-collect` | `workflow_profile` 注入 `ST-009` `cross-site-pricing-retrospective`（必拦截） |
 
 ### 5.3 `Epoch 1.5-rc` → `Epoch 1.5` 三仓锁步晋升六项硬准入门槛
 
@@ -294,7 +300,7 @@ source: human+ai
 | 准入项 | 责任仓 | 硬性验收判据 | 当前状态 |
 | :--- | :--- | :--- | :--- |
 | **1. 决策签认与清单同步** | `Sage-Native-soul` | 创始人正式签认 `SDP-01`、`7×7` 结算语义与 `M13` 遥测同意边界，同步更新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单 | 待签认（`1.5-rc`） |
-| **2. 门禁 20/20 实弹全绿** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 返回 `rc=0`；零外部 `$ref`、全对象 `additionalProperties: false`、金额零 float、零禁词 | 本波已验证 |
+| **2. 门禁 26/26 与跨仓对拍全绿** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-exchange-dir /tmp/sage-bridge-exchange-v4 --min-connectors 5 --min-knowledge-packs 2 --verify-downstream-consumers` 返回 `rc=0`（26/26、`EX-N01..09`、`EXPECTED_SUPPLY_ROSTER` 7 件锁与跨仓只读核验 PASS） | 已验证（`v4`） |
 | **3. 契约迁入与锁升级** | `Sage-Native-soul` | 将 4 份 Schema 与共享夹具迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 至 `Epoch 1.5`，保持既有 44 份 `Epoch 1.4` 零破坏 | 待晋升 |
 | **4. 服务端账本与路由接线** | `Sage-2.0` | 落地 `Resolve-or-Collect` 端点、PostgreSQL `StoreRun` `7×7` 状态机、24h 幂等窗，并守住 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 独立开关隔离 | 待接入 |
 | **5. 桌面端收件箱与隐私接线** | `Sanbao` | 落地 `inbox_track_4_signal` 只读展示、`UntrustedEvidenceBlock` 沙箱、`M06` Tab 2 复盘表单与 `M13` 同意开关，通过 30s 冷启动零遥测探针 | 待接入 |
@@ -303,22 +309,24 @@ source: human+ai
 ### 5.4 本地复验命令
 
 ```bash
-python3 scripts/gates/gate_data_substrate_contracts.py --self-test
-python3 scripts/gates/gate_data_substrate_contracts.py --self-test --json
+python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exchange-dir /tmp/sage-bridge-exchange-v4 --min-connectors 5 --min-knowledge-packs 2 --verify-downstream-consumers --json
 ```
 
 ---
 
-## 7. Epoch 1.5-rc 跨仓实弹对撞签封基线（2026-12-26）
+## 7. Wave DL-7 / Epoch 1.5-rc 跨仓实弹对撞签封基线（2026-12-27）
 
-独立数据底座供给侧已完成四道白银净化闸（`G1..G4`）离线确定性实跑，产出四族 14 份跨仓候选契约电文与 3 款只读扩展桶连接器规格，并经 `gate_data_substrate_contracts.py` 第 15 门禁与 `store-payload` 净室预检一次性零违规签封：
+独立数据底座供给侧已完成四道白银净化闸（`G1..G4`）与受控异步物化校验，产出 **`v4` 共 37 份交付文件**（含 `READY.json` 信标共 38 项磁盘条目；`sdk/sdp01_bridge_client.py` 39,038 B），一次性通过第 15 门禁（`11/11` 正例、`15/15` 负例、`exchange_self_test` `1/1` + `9/9`、`roster_verified: true`、`desensitization_hits: 0`）与 `store-payload` 净室预检及跨四仓只读核验：
 
 | 交换资产簇 | 实核份数 | 核心覆盖与确定性边界断言 | 门禁与净室结论 |
 | :--- | :--- | :--- | :--- |
-| `Resolve-or-Collect` 与结算电文 | `5/5` | 覆盖离线请求（`DR-01`）、`200` 鲜度命中、`202` 异步受理、`completed_ok × settled_full` 及低样本（18 条 `<= 29`，`DR-01..06` 口径）自动 `released_low_sample_zero_credit` 零扣与 `7×7` 结算闭表 | Schema + 范围摘要全绿（`0` 浮点金额） |
-| 黄金五类标准数据集切片 | `5/5` | `DR-01..05` 全量覆盖 `ReviewSlice`、`ViralContentSlice`、`CompetitorListingSlice`、`AdCreativeSignalSlice`、`TrendBenchmarkSlice`；硬锁青铜不出湖、零私有店铺 OAuth 与 `UntrustedEvidenceBlock` 隔离 | 5/5 齐备 · 脱敏扫描 `0` 命中 |
-| `WR-L0` 入站观察信号信封 | `2/2` | 覆盖评论异动与爆款突围两类信号，硬锁 `WR-L0`、`inbox_track_4_signal`、`auto_create_matter_allowed: false` 与真人立项门槛 | 2/2 边界锁死通过 |
-| 静脉复盘与有界权重回流电文 | `2/2` | 覆盖 `M06` Tab 2 人工复盘（`controlled-comparison` `+0.12` / `unattributable` `-0.04`）、`M13` 显式同意门控、主账本先写与 `D-54` 禁直写正式知识库 | 2/2 阈值与隐私门通过 |
-| 只读扩展桶连接器（`.sagepack`） | `3/3` | `voc-review-radar`（`D06-11` / `AGT-006`）、`viral-content-benchmark`（`D06-06` / `AGT-030`）、`ad-creative-benchmark`（`D06-08` / `AGT-023`），统一锁定 `svc-collector-v1` 与 `read_only` | `.sagepack` 编译 + `store-payload` `0` 问题、`0` 命中、`clean=true` |
+| `Resolve-or-Collect` 与结算/重放/异步电文 | `8/8` | 核心 `request`、`200 fresh_lake_hit`、`202` 异步受理（`03`）、`completed_ok × settled_full`（`04`）、低样本（18 条 `<= 29`）`released_low_sample_zero_credit` 零扣（`05`）、`live_controlled` `202→200` 异步物化结算（32 条 `settled_full` `20 Cr`，`06`）、受控 `202` 工作流异步受理（`15`，`40 Cr`）与 `RG-01..07` `SliceReplayProof`（`16`，`decay_weight_str="1.000000"`、`merkle_verified: true`） | `resolve/` 合计 16/16 全绿（`0` 浮点金额、`live_charge_enabled: false`） |
+| 8 条 Store 官方 Slug `WorkflowEvidenceBundleResponse` | `8/8` | 全覆盖 `content-review`、`storyboard`、`data-collect`、`ad-diagnosis`、`viral-remake`、`user-sentiment-analysis`、`voc-opportunity-insight`、`voc-nps-estimation`；`storyboard`/`viral-remake`（2/3 切片）锁 `transcript_grounded` + `visual_frames_abstained: true`，`actual_total_cost_cny="0.000000"` 严格 `<= max_budget_cny <= credits * 0.025` | `8/8` 官方 Slug 直通入包；`ST-009` 双层 Fail-Closed 拒止（Schema 剔除 + `422`） |
+| 黄金五类标准数据集切片（`DR-01..06` + 湖切片） | `9/9` | 6 份合成夹具（`DR-01..06`）+ 3 份湖内物化切片（`LAKE-A01/B01/B02`），全量覆盖 `ReviewSlice`、`ViralContentSlice`、`CompetitorListingSlice`、`AdCreativeSignalSlice`、`TrendBenchmarkSlice`；青铜不出湖、零私有店铺 OAuth、`UntrustedEvidenceBlock` 隔离 | 9/9 齐备 · 脱敏扫描 `0` 命中 |
+| `WR-L0` 入站观察信号信封 | `2/2` | `SIG-01_review_anomaly` 与 `SIG-02_viral_breakout`，硬锁 `WR-L0`、`inbox_track_4_signal`、`auto_create_matter_allowed: false` 与真人立项门槛 | 2/2 边界锁死通过 |
+| 静脉复盘与有界权重回流电文 | `2/2` | `OFB-01`（`met` / `controlled-comparison` / 30d / `+0.12`）与 `OFB-02`（`missed` / `unattributable` / 21d / `-0.04`）；硬锁 `M06/M13`、主账本先写与 `D-54` 禁直写正式知识库 | 2/2 阈值与隐私门通过 |
+| 只读扩展桶连接器（`扩展` / `.sagepack`） | `5/5` | `voc-review-radar`（`AGT-006`/`D06-11`/`K7` 75d）、`viral-content-benchmark`（`AGT-030`/`D06-06`/`K7` 75d）、`ad-creative-benchmark`（`AGT-023`/`D06-08`/`K7` 75d）、`competitor-listing-sentinel`（`AGT-030`/`D04-09`/`K6` 135d）、`category-trend-thermometer`（`AGT-006`/`D04-06`/`K5` 135d）；统一 `tool_service` + `svc-collector-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
+| `M04` 基准知识包（`知识中心` / `.sagepack`） | `2/2` | `viral-mechanism-saturation-benchmark`（`AGT-030`/`D06-06`/`K6` 135d）与 `crossborder-voc-taxonomy-baseline`（`AGT-006`/`D06-06`/`K5` 135d）；统一 `knowledge_base` + `sage-pack-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
+| 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；`--verify-downstream-consumers` 只读核验 `Sage-Native-soul` / `Sage-2.0` / `Sanbao` 三仓 `44/44` `contracts-pin.json`（SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
 
-> **阶段边界诚实声明**：本次 17 份跨仓产物签封仅确认当前处于 `Epoch 1.5-rc` 契约与数据面就绪态（现行 `Epoch 1.4` 44/44 受锁契约保持零字节改动，不构成生产实扣运行证据）；下游 `Sage-2.0` 控制面活水切换与 `Epoch 1.5` 锁步晋升严格按 `D-84` 三仓锁步发版列车分波执行。
+> **阶段边界诚实声明**：本次 `v4` 37 份交付文件（含 7 件受名册锁定的 `.sagepack` 与 8 份 Store 官方 Slug 合成包）及跨四仓只读核验全绿，仅确认当前处于 **`Epoch 1.5-rc` 候选契约与数据面就绪态**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，不构成生产真钱实扣或在线切流运行证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
