@@ -1,0 +1,412 @@
+---
+title: Sage Native AgenticOS｜SDP-01 面向 Sage-2.0 Store 与 Sanbao 能力激活与三态切流施工蓝图 v1
+doc_type: integration
+module: sage-native-soul
+topic: sdp01-store-sanbao-activation-blueprint
+status: candidate
+created: 2026-12-27
+updated: 2026-12-27
+owner: self
+source: human+ai
+---
+
+# SDP-01 面向 Sage-2.0 Store 与 Sanbao 能力激活与三态切流施工蓝图 v1
+
+> **候选施工蓝图与宪法边界声明（`Epoch 1.5-rc`）**：本蓝图归属 `Sage-Native-soul` 跨仓整合施工层，承接 [CONSTITUTION.md](../../CONSTITUTION.md)（`INV-01..12`）、[106 项标准术语](../../CONTEXT.md)、`D-01..D-88`（[D-87](../decisions/D-87-constitution-unification.md)、[D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)）、[SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1](../specs/sage-data-substrate-evidence-fabric-v1.md)、[月底发版 MVP 6+2 施工档案](./mvp-store-workflows-assembly-dossier-2026-12-25.md) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)。本蓝图当前处于 **`Epoch 1.5-rc` 候选施工设计态**，对 [docs/contracts/](../contracts/README.md) 现行 44 份 `Epoch 1.4` 受锁契约保持**零字节改动**（[contracts-pin.json](../contracts/contracts-pin.json) 不变），维持 `SVC-01..SVC-08`、`M01..M13`、`3+50` 专家与 108 项能力基线零膨胀，严守 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁，且**绝不构成生产实扣、在线切流或 `M3/M4` 已胜任的运行证据**。
+
+---
+
+## §1 控制面 `Sage-2.0` 受血适配器（`SDP01BridgeClient`）与三态无损切流状态机
+
+<a id="sdp01-bridge-client-and-cutover"></a>
+
+本节定义 `Sage-2.0` 控制面接入 `1F` 受控数据平面 `SDP-01` 的唯一受血客户端 **`SDP01BridgeClient`**、单域代理出站与双向鉴权防重放协议、接口超时与失败闭合约定，以及基于开关 `STORE_DATA_SUBSTRATE_MODE` 的三态无损切流状态机。全链路恪守「单一商业账本锁死 `Sage-2.0` PostgreSQL」「青铜不出湖、仅传黄金切片」「`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 零真钱实扣」三条底线。
+
+### 1.1 出站代理收敛、双向鉴权与防重放协议
+
+`Sage-2.0` 控制面进程严禁直连公网或绕开出站代理访问外部数据面；全部面向 `SDP-01` 的请求必须通过容器内统一出站代理收口至**单一数据面域名 `443` 端口白名单**，并在传输层施加「Bearer 凭据 + HMAC 报文签名 + 300s 时间戳防重放 + 24h 幂等键」四重硬鉴权：
+
+```text
+[Sage-2.0 控制面: SDP01BridgeClient]
+  ├─ 出站通道收敛: HTTPS_PROXY=http://egress:3128 -> 单域 TLS 443 allowlist (SAGE_STORE_EGRESS_HOSTS)
+  ├─ 身份认证头  : Authorization: Bearer dih_<key_id>.<secret>
+  ├─ 完整性签名头: X-Sage-Bridge-Signature: sha256=<hmac>
+  ├─ 防重放时间戳: X-Sage-Bridge-Timestamp: <unix_epoch_sec>   (|now - ts| <= 300s)
+  ├─ 幂等受理键  : Idempotency-Key: <16..128 chars>            (24h window, 绑定 operating_scope_sha256)
+  └─ 账务隔离头  : X-Billing-Account: <billing_account_uuid>   (与 tenant_id 物理分列, D-70)
+```
+
+| 安全控制维 | 协议头部 / 配置锚点 | 刚性校验规则与失败闭合动作 | 对应宪法与契约依据 |
+| :--- | :--- | :--- | :--- |
+| **单域 443 出站代理** | 出站代理 `egress:3128` + `SAGE_STORE_EGRESS_HOSTS` 白名单 | 仅放行已登记的单一 `SDP-01` 443 端口主机；非白名单域名、非 443 端口或明文直连请求在代理层即刻拒绝，杜绝 SSRF 与影子外联 | `INV-12` · [NFR 与合规规范](../specs/nfr-slo-compliance-v1.md) |
+| **服务间 Bearer 凭据** | `Authorization: Bearer dih_<key_id>.<secret>` | 凭据前缀固定 `dih_` 并按 `key_id` 支持双活轮换；缺失或格式错误返回 `401`，凭据原文严禁写入日志、审计表或前端响应 | [桌面 Bearer 契约](../contracts/sage-desktop-bearer-v1.schema.json) |
+| **HMAC 报文双向签名** | `X-Sage-Bridge-Signature: sha256=<hmac>` | 基于 `METHOD + "\n" + PATH + "\n" + X-Sage-Bridge-Timestamp + "\n" + SHA256(canonical_body)` 计算 HMAC-SHA256 并使用常量时间比对；验签失败立即丢弃并记安全审计事件 | `INV-03` · `D-68` |
+| **300 秒防重放窗** | `X-Sage-Bridge-Timestamp` | 服务端核对 `abs(server_now - timestamp) <= 300` 秒；超窗报文直接拒收（防截获重放），且同 `(key_id, signature)` 在 300s 内防重复回放 | `INV-09` · 安全防重放边界 |
+| **24 小时幂等锁** | `Idempotency-Key`（配 `idempotency_window_hours: 24`） | 同一 `(tenant_id, billing_account_id, idempotency_key)` 在 24h 内且 `operating_scope_sha256` 一致时复用原响应或原 `store_run_id`；键同而范围摘要异返回 `409 IDEMPOTENCY_CONFLICT` | [Resolve-or-Collect Schema](../specs/data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json) |
+| **账务主体双隔离** | `tenant_id` × `billing_account_id`（`X-Billing-Account`） | 治理租户与计费主体双 UUID 强制分列，缺 `X-Billing-Account` 返 `400 ACCOUNT_CONTEXT_REQUIRED`，跨主体越权返 `403 ACCOUNT_MISMATCH` | `D-70` · [六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) |
+
+### 1.2 `SDP01BridgeClient` 核心端点契约与超时失败闭合表
+
+`SDP01BridgeClient` 仅暴露四类窄语义方法，全部出站调用禁用自动切换幂等键的隐式重试，严格将网络超时映射为待对账态（`INV-09`）：
+
+| 客户端方法与远端端点 | 请求关键入参 | 正常响应与 SLA 预算 | 异常 / 超时失败闭合动作 |
+| :--- | :--- | :--- | :--- |
+| `resolve_or_collect` (`POST /v1/resolve-or-collect`) | `idempotency_key`、`tenant_id`、`billing_account_id`、6 维 `StoreExecutionScope`、`slice_kind`、`max_staleness_hours`、`min_sample_count`、`max_budget_cny` | `200 fresh_lake_hit`（P95 `< 50ms`）或 `202` 签发 `store_run_id` 与 `poll_after_seconds` | 连接 `<= 2s` / 读 `<= 5s`；`504` 或读超时禁换键重发，落盘 `unknown_timeout` + `held_pending_reconcile` |
+| `poll_run_status` (`GET /runs/{store_run_id}/status`) | `store_run_id`（UUID）、`X-Billing-Account` | 返回运行态（`queued` / `dispatched` / `running`）或终态停跑码 | 连续轮询超总上限触发 `unknown_timeout`，转 `GET /runs/{store_run_id}/settlement` 对账通道 |
+| `fetch_settlement` (`GET /runs/{store_run_id}/settlement`) | `store_run_id`（UUID）、`X-Billing-Account` | 返回不可变 `StoreRunDataSettlementRecord`（`7×7` 闭表 + `merkle_sha256`） | 校验 `ledger_authority == "sage_2_0_postgresql"` 与 `live_charge_enabled == false`；校验失败阻断入账并告警 |
+| `fetch_gold_slice` (`GET /v1/slices/{dataset_version_id}`) | `dataset_version_id`（`GDS-YYYYMMDD-XXXXXX`）、期望 `merkle_sha256` | 返回不可变黄金切片载荷 + `ProvenancePassport` + `UntrustedEvidenceBlock` | 强制重算 `merkle_sha256` 并复核 `G1..G4` 四项 `const: true`；哈希漂移立即拒收并标记 `aborted_quality_gate` |
+
+### 1.3 `STORE_DATA_SUBSTRATE_MODE` 三态无损切流状态机
+
+控制面通过环境变量 `STORE_DATA_SUBSTRATE_MODE` 控制 `SDP01BridgeClient` 的运行模式，严格按 **`Stage 1 → Stage 2 → Stage 3`** 顺序推进，并保留随时从任意高阶段零停机秒级回滚至 `Stage 1` 的安全逃生阀：
+
+```text
+[Stage 1: fixture_fallback] (默认基线 · 零外网 · DR-01..17 确定性回放)
+        │  ▲ (任一熔断秒级回退, DB/Web 零重启)
+        ▼  │
+[Stage 2: sdp01_shadow_verify] (异步双写 fail-open 影子对账: 时延 / Schema / 命中率 / D04-05)
+        │  ▲ (影子告警/Schema漂移/单价超顶即回退)
+        ▼  │
+[Stage 3: sdp01_live_primary] (黄金切片主供血: 200 <50ms | 202 轮询 | GET /runs/{store_run_id}/settlement)
+                                 └─ 始终硬锁 STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False (零真钱实扣)
+```
+
+| 切流阶段与枚举值 | 流量路由与主返回真源 | `SDP-01` 调用语义与容错策略 | 晋级下一阶段硬门槛 / 熔断回滚触发器 |
+| :--- | :--- | :--- | :--- |
+| **`Stage 1`: `fixture_fallback`** | 100% 走本地离线合成夹具（`DR-01..17` + `SYN-TENANT-01..99` + `SKU-SYNTH-01..05`） | `SDP01BridgeClient` 保持关闭（`execution_mode: "offline"`），零出站代理流量、零外部费用 | 默认基线态；进入 Stage 2 须确认 `egress:3128` 单域白名单、Bearer + HMAC 凭据就位且 `gate_data_substrate_contracts.py` 20/20 全绿 |
+| **`Stage 2`: `sdp01_shadow_verify`** | 主响应仍由既有语料/夹具路径返回；后台异步旁路调用 `SDP-01` | **异步双写 `fail-open`**：影子请求超时、5xx 或校验异常仅落观测告警，**绝对不阻塞主业务请求**；逐笔比对时延、`Draft 2020-12` Schema 合规、`fresh_lake_hit` 缓存命中率、`G1..G4` 净化断言与 `D04-05` 零泄漏 | 连续影子窗口满足 Schema 合规 `100%`、`D04-05` 违规 `0`、单位成本 `<= ¥0.025/Cr` 且对账无孤儿单方可切 Stage 3；任一红线触发即回退 Stage 1 |
+| **`Stage 3`: `sdp01_live_primary`** | 黄金切片成为 Store 工作流主供血源；青铜原响应永不出湖 | 同步命中返 **`200` `fresh_lake_hit`（P95 `< 50ms`）**；湖未命中返 **`202`** 签发 `store_run_id` 并按 `poll_after_seconds` 异步轮询；终态拉取 **`GET /runs/{store_run_id}/settlement`** 驱动 `Sage-2.0` PG 主账本结算 | 出现上游持续 5xx、`unknown_timeout` 积压、Schema 漂移或成本熔断时，立刻切回 `fixture_fallback`（豁免评审，秒级生效） |
+
+### 1.4 `Stage 3` 双态交付、PG `7×7` 结算与秒级回滚协同
+
+1. **`200` 同步鲜度命中（`< 50ms`）**：`SDP01BridgeClient` 携带 6 维 `StoreExecutionScope` 及其 `operating_scope_sha256`、`slice_kind`、`max_staleness_hours` 与 `min_sample_count` 发起 `Resolve-or-Collect`；湖内存在满足鲜度与样本下限的冻结切片时，直接返回 `http_status: 200`、`cache_disposition: "fresh_lake_hit"`、`dataset_version_id` 与 `merkle_sha256`（目标 P95 `< 50ms`，外部采集零新增成本）。
+2. **`202` `StoreRun` 异步轮询与超时对账**：湖内未命中或已过鲜度窗时，服务端预占 `reserved_credits` 后返回 `http_status: 202`、`store_run_id` 与 `poll_after_seconds`；控制面按固定退避轮询直至终态，若遇网络中断或超时，严格落盘 `run_stop_state: "unknown_timeout"` × `quota_settlement_state: "held_pending_reconcile"`（`reconciliation_required: true`，严禁换幂等键盲重跑）。
+3. **`GET /runs/{store_run_id}/settlement` 驱动 `Sage-2.0` PG `7×7` 双事实结算**：
+   - 控制面拉取不可变 `StoreRunDataSettlementRecord`，校验 `ledger_authority == "sage_2_0_postgresql"` 与 `7×7` `run_stop_state × quota_settlement_state` 闭表合法性后，由 **`Sage-2.0` PostgreSQL** 唯一主写配额释放或记账流水。
+   - 当 `slice_kind == "ReviewSlice"` 且实得 `sample_count <= 29` 时，自动落盘 **`released_low_sample_zero_credit`**（`settled_credits: 0`，禁止 `settled_full` 或 `settled_partial`）；样本 `< 8` 额外锁死 `statistical_inference_allowed: false`。
+   - 全程严格守卫 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**：结算记录中 `live_charge_enabled: false` 且 `settled_amount_cny` 恒为零值十进制串（`"0.00"`），仅演练配额状态机与成本台账，**绝不触发真钱实扣**。
+4. **影子对账核心指标与无损秒级回滚 SOP**：
+   - `Stage 2` 影子比对面板强制记录五项指标：① 同步命中 P50/P95 时延差、② `Draft 2020-12` Schema 合规率（要求 `100%`）、③ `fresh_lake_hit` 缓存命中率、④ `G1..G4` 净化阻断率与 `D04-05` 扫描命中数（要求恒为 `0`）、⑤ 单次估算成本相对 `max_budget_cny` 水位。
+   - 触发回滚时仅需将 `STORE_DATA_SUBSTRATE_MODE` 切回 `fixture_fallback` 并重载 worker 配置，**不重启 `PostgreSQL`、不修改既有 `AccessPlan` 签名信封**，在途 `202` 运行单继续由对账定时任务收口，避免产生未结算孤儿单。
+
+### 1.5 `Sage-2.0` 控制面切流配置变量与安全句柄清单
+
+| 环境变量名 | 合法值域 / 格式约束 | 默认安全值 | 运维与审计红线 |
+| :--- | :--- | :--- | :--- |
+| `STORE_DATA_SUBSTRATE_MODE` | `fixture_fallback` / `sdp01_shadow_verify` / `sdp01_live_primary` | `fixture_fallback` | 严禁跳级直切；非枚举值启动即 fail-closed 回落 `fixture_fallback` |
+| `STORE_WORKFLOW_LIVE_CHARGE_ENABLED` | 布尔常量 | `False` | `Epoch 1.5-rc` 至 Wave 4 财税与写穿透闭环前恒锁 `False` |
+| `SAGE_STORE_EGRESS_HOSTS` | 单一数据面标准域名（仅 `443` 端口） | 空（默认禁外联） | 须与出站代理 `egress:3128` 白名单一致，严禁配置通配符或裸 IP |
+| `SDP01_BRIDGE_BEARER_TOKEN` | `dih_<key_id>.<secret>` 密文注入句柄 | 空（Stage 1 无需） | 仅允许核验变量存在性与长度，严禁在日志、审计或响应中回显明文 |
+| `SDP01_BRIDGE_HMAC_SECRET` | `>= 32` 字节随机签名密钥句柄 | 空（Stage 1 无需） | 仅由 `SDP01BridgeClient` 内存签名使用，支持按 `key_id` 双轨零停机轮换 |
+| `SDP01_BRIDGE_MAX_SKEW_SECONDS` | 整数秒数，固定锁定 `300` | `300` | 禁止放大防重放时间窗；超窗请求双端一致拒收 |
+
+离线确定性回放基线（`Stage 1` 与 CI 回归）固定遵循以下最小请求轮廓（零外网、零浮点金额）：
+
+```json
+{
+  "record_type": "resolve_or_collect_request",
+  "idempotency_window_hours": 24,
+  "execution_mode": "offline",
+  "slice_kind": "ReviewSlice",
+  "max_staleness_hours": 72,
+  "min_sample_count": 30,
+  "max_budget_cny": "5.00",
+  "max_unit_credit_cost_cny": "0.025",
+  "provider_route": "lake_cache_only",
+  "offline_fixture_ref": {
+    "fixture_id": "DR-01",
+    "synthetic_tenant_id": "SYN-TENANT-01",
+    "synthetic_sku_refs": ["SKU-SYNTH-01"]
+  }
+}
+```
+
+---
+
+## §2 Store `6+2` 工作流逐条活水激活与 `ST-002 / ST-005` 解锁规格表
+
+<a id="store-6-plus-2-activation-spec"></a>
+
+本节承接 [月底发版 MVP 6+2 施工档案](./mvp-store-workflows-assembly-dossier-2026-12-25.md) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)，锁定 6 条已签正式价 `RUNNABLE` 工作流的逐条 `SDP-01` 活水供给参数与成本硬顶，明确 `ST-002 / ST-005` 后端执行器晋升契约，并重申 `ST-009` 永久阻断边界。
+
+### 2.1 MVP 6 条 `RUNNABLE` 工作流逐条活水激活规格表
+
+以下 6 条工作流的正式 Credits 定价已于 `2026-12-25` 由创始人签认；单次运行外部采集预算硬顶 `max_budget_cny` 全部以 `NonNegativeDecimalString` 编码并严格满足 **`max_budget_cny <= credits × 0.025`**（守住 `<= ¥0.025/Cr` 单位成本红线，在 `UD-29` 商业口径下确保 `>= 75%` 毛利率底线，禁止任何二进制浮点参与预算或结算）：
+
+| Store 编号 / Canonical Slug | 批次与 Soul 绑定（`seat_id`） | 正式 Credits | 消费 `slice_kind`（精确枚举） | `min_sample_count` | `max_staleness_hours` | 单次 `max_budget_cny`（`<= Cr × 0.025`） | 活水激活与低样本 / 质量硬守卫 |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :--- |
+| **`ST-003`** / `data-collect` | MVP-P0 · `CB-FC-003` (`D06-11`, `AGT-006`) | **20 Cr** | 全部 5 类切片按需单选（主路由入口） | `10`（`ReviewSlice` 为 `30`） | `24`（趋势切片 `168`） | **`"0.50"`**（`= 20 × 0.025`） | `SDP-01` 统一按需采集主入口；强制 24h 幂等键、零私有店铺 OAuth 与 `G1..G4` 全绿 |
+| **`ST-006`** / `user-sentiment-analysis` | MVP-P0 · `CB-FC-002` (`D02-01`, `AGT-006`) | **200 Cr** | `ReviewSlice` | `30` | `72` | **`"5.00"`**（`= 200 × 0.025`） | `sample_count <= 29` 自动触发 `released_low_sample_zero_credit`；`G2` `UntrustedEvidenceBlock` 防注入 |
+| **`ST-007`** / `voc-opportunity-insight` | MVP-P0 · `CB-FC-001` (`D04-06`, `AGT-006`) | **200 Cr** | `ReviewSlice` + `TrendBenchmarkSlice`（可选 `CompetitorListingSlice`） | `30`（评论）/ `15`（趋势） | `72`（评论）/ `168`（趋势） | **`"5.00"`**（`= 200 × 0.025`） | 评论样本 `<= 29` 零扣释放；原话强制携带 `merkle_sha256` 与 `dataset_version_id` 溯源 |
+| **`ST-008`** / `voc-nps-estimation` | MVP-P1 · `CB-FC-004` (`D04-06`, `AGT-006`) | **150 Cr** | `ReviewSlice` | `30`（`< 8` 拒统计推断） | `72` | **`"3.75"`**（`= 150 × 0.025`） | `< 8` 锁 `statistical_inference_allowed: false` 并返 `INDETERMINATE_MISSING_INPUT`；确定性统计禁 LLM 心算 |
+| **`ST-004`** / `ad-diagnosis` | MVP-P1 · `CB-FC-006` (`D04-12`, `AGT-023`) | **200 Cr** | `AdCreativeSignalSlice` + `TrendBenchmarkSlice` | `20`（广告）/ `15`（趋势） | `24`（广告）/ `168`（趋势） | **`"5.00"`**（`= 200 × 0.025`） | 强制 `transparency_library_verified: true`；绑定 `gross_margin_breakeven_roas` 核算器且锁死 `read_only` |
+| **`ST-001`** / `content-review` | MVP-P1 · `CB-FC-005` (`D04-09`, `AGT-030`) | **10 Cr** | `CompetitorListingSlice` + `ReviewSlice` | `10` | `72` | **`"0.25"`**（`= 10 × 0.025`） | 强绑 `listing_compliance_threshold` 确定性核验与 `G3` `medical_claim_capped: true`；仅出审校报告禁改线上详情 |
+
+### 2.2 单位经济毛利红线与 Wave E 控制面校准前提
+
+1. **单位成本硬约束与 `>= 75%` 毛利守卫**：上表 6 条工作流的 `max_budget_cny` 全部严格落于 `credits × 0.025` 闭区间上界以内，与候选契约中 `UnitCreditCostCeilingCny` 正则（`<= "0.025"` CNY/Credit）双向锁定；当请求命中 `200 fresh_lake_hit` 时，外部采集可变成本降为 `"0.00"`，进一步放大平台综合毛利缓冲。
+2. **Wave E 源码校准前置项**：6 条工作流切入 `Stage 3` 前，下游 `Sage-2.0` 必须在专属分支同步完成三项前置动作：① 按 [capability-binding.v1.json](../contracts/bindings/capability-binding.v1.json) 修正 `store_v2_registry.py` 中 6 处 `soul_capability_ids` 漂移；② 在 `store_catalog.py` 将 6 条正式定价的 `price_placeholder` 切为 `False`（保留 `ST-002 / ST-005` 占位锁）；③ 开通 3 名互异生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）走完 `/internal/store-official/` 五门终裁。
+
+### 2.3 `ST-002 商品分镜 (storyboard)` 与 `ST-005 爆款复刻 (viral-remake)` 后端执行器晋升契约（`preparing` → `RUNNABLE`）
+
+现行 `Sage-2.0:backend/store_v2_registry.py` 中 `ST-002`（`storyboard`，归属 `AGT-030` 叙事）与 `ST-005`（`viral-remake`，归属 `AGT-032` 点火 / `AGT-030` 协同）仍为 `declarative_preview` 声明式预览且未入 `RUNNABLE` / `QUOTABLE` 元组。二者从 `preparing` 晋升为 **`RUNNABLE`**（归入 Wave 2+ 放量窗）必须一次性满足以下五项不可豁免的后端执行器硬契约：
+
+1. **三切片联合供血契约**：后端执行器必须联合消费 **`ViralContentSlice` + `CompetitorListingSlice` + `AdCreativeSignalSlice`** 三类已过 `G1..G4` 白银净化闸的黄金切片，全部外部脚本、标题、卖点与广告原话必须封装于 `UntrustedEvidenceBlock`（`instruction_execution_allowed: false`），并附带完整 `dataset_version_id` 与 `merkle_sha256` 溯源锚点。
+2. **强制视觉模态守卫（`storyboard_modality` 禁幻觉镜头）**：后端执行器必须校验输入切片的视觉证据等级枚举 **`storyboard_modality`**，严禁在无关键帧视觉证据时让模型编造分镜画面、运镜景别或色板参数：
+
+| `storyboard_modality` 枚举值 | 可获取的上游证据形态 | 允许输出产物范围 | 强制防幻觉机器断言 |
+| :--- | :--- | :--- | :--- |
+| **`keyframe_verified`** | 经抽帧校验的真实关键帧描述 + 时轴字幕 + 结构化钩子 | 完整分镜表（镜头号、画面构图、口播文案、节奏时长与卖点对齐） | `visual_frames_abstained: false`；每帧须绑定切片 `keyframe_ref` 证据句柄 |
+| **`transcript_only`** | 仅有脱敏口播转写文本与互动节奏指标，无关键帧画面证据 | 仅允许输出「口播脚本结构、信息钩子序列与画面拍摄建议占位」 | **强制 `visual_frames_abstained: true`**；**硬禁止编造原片视觉镜头、场景布光或人物动作描述** |
+| **`hook_meta_only`** | 仅有脱敏标题、前 3 秒钩子标签与互动元数据，无完整转写与关键帧 | 仅允许输出「题材钩子框架与待补采素材清单」 | **强制 `visual_frames_abstained: true`**；对缺失分镜细节诚实声明弃权，禁补写具体台词或画面 |
+
+3. **知识产权与受监管医疗宣称双重拦截**：
+   - 凡涉及商品尺寸、重量、标题字数或平台硬性图文阈值，必须调用 [四大确定性核算器契约](../contracts/sage-deterministic-calculators-v1.schema.json) 中的 **`listing_compliance_threshold`**；
+   - 同步叠加 `G3` **`medical_claim_capped: true`**（拦截疾病治疗、功效绝对化与受监管医疗/保健宣称）及 IP 商标/版权指纹防抄袭守卫——输出脚本严禁逐字抄录竞品受版权保护台词、商标徽标或品牌特有口号，命中高危风险直接拦截或标红退回人工修改。
+4. **成本与保本 ROAS 确定性核算委托（零 LLM 心算）**：
+   - 凡 `ST-002` / `ST-005` 附带投流测算、素材制作投入产出或爆款复刻盈利测算环节，**必须强制委托 `gross_margin_breakeven_roas`** 确定性纯函数（`ROUND_HALF_UP`、`DecimalString` / `MinorUnitInt`、显式币种），**零 LLM 算术心算**；
+   - 当输入缺少售价、落地成本或平台佣金等任一必需字段时，必须诚实返回 **`INDETERMINATE_MISSING_INPUT`**，严禁估算占位数字。
+5. **三权五门终裁与晋升验收矩阵**：
+
+| `ST-002 / ST-005` 晋升核验项 | 强制通过判据（缺一不可） | 负例注入与阻断验证 |
+| :--- | :--- | :--- |
+| **三切片联合供血与注入隔离** | `ViralContentSlice` + `CompetitorListingSlice` + `AdCreativeSignalSlice` 全过 `G1..G4` 且封装 `UntrustedEvidenceBlock` | 注入含指令劫持文本的评论/标题，验证原样隔离且零工具越权触发 |
+| **视觉模态诚实弃权** | `keyframe_verified` 正常出镜头表；`transcript_only` / `hook_meta_only` 强制 `visual_frames_abstained: true` | 喂入 `transcript_only` 切片并要求生成逐帧机位，验证服务端强制弃权拦截 |
+| **IP / 版权与医疗宣称拦截** | 绑定 `listing_compliance_threshold` + `medical_claim_capped: true` + 品牌词/版权台词查重守卫 | 注入受监管疗效宣称与竞品商标原句，验证 100% 拦截标红 |
+| **确定性财务核算委托** | 投流保本测算 100% 委派 `gross_margin_breakeven_roas`，零浮点、零 LLM 心算 | 省略 `landed_cogs` 或 `selling_price`，验证诚实返回 `INDETERMINATE_MISSING_INPUT` |
+| **三权五门与注册态升级** | 创始人签认正式 Credits 价（`price_placeholder=False`），经 `/internal/store-official/` 三权（`zhi-yin` / `li-liang` / `zhou-jian`）五门 `publish` 后加入 `RUNNABLE` / `QUOTABLE` | 同人自审被 DB 拦截 `409 SEPARATION_OF_DUTIES_VIOLATION`；未解占位价被拒 `409 GATE_PRICING_PLACEHOLDER_BLOCKED` |
+
+以下为 `ST-002 / ST-005` 处于 `transcript_only` 且缺少落地成本输入时的标准诚实弃权输出轮廓（验证视觉防幻觉 + 合规拦截 + 零 LLM 心算三闸联动）：
+
+```json
+{
+  "workflow_slug": "storyboard",
+  "consumed_slices": ["ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice"],
+  "storyboard_modality": "transcript_only",
+  "visual_frames_abstained": true,
+  "abstain_reason": "NO_KEYFRAME_EVIDENCE_VISUAL_SHOTS_FORBIDDEN",
+  "compliance_guard": {
+    "calculator": "listing_compliance_threshold",
+    "medical_claim_capped": true,
+    "ip_trademark_overlap_blocked": true
+  },
+  "economics_guard": {
+    "calculator": "gross_margin_breakeven_roas",
+    "verdict": "INDETERMINATE_MISSING_INPUT",
+    "reason_code": "NEED_INPUT",
+    "llm_estimated_numbers_allowed": false
+  }
+}
+```
+
+### 2.4 `ST-009` 永久 `explicit_gap` 阻断重申
+
+重申 **`ST-009`（`cross-site-pricing-retrospective`）** 在 `Sage-2.0:backend/store_v2_registry.py` 中锁定为非 DB 声明式占位条目（`engine_interface_version: "gap-spec-v1"`、`static_supply_state: "explicit_gap"`）：**永久禁止** `SDP-01` 为其签发任何黄金切片、**永久禁止**进入 `AccessPlan`（触发硬拦截码 `EXPLICIT_GAP_NOT_MOUNTABLE`），在 Store 目录与桌面端仅作透明缺口公示，不参与任何切流或激活波次。
+
+---
+
+## §3 5 款只读数据连接器（`AccessPlan` `扩展` 桶 `tool_service`）全景归口表
+
+<a id="five-readonly-connectors"></a>
+
+为使 `Sanbao` 桌面专家与企业工作区能够以标准化、最小权限、可即时撤权的方式直连五类黄金切片，`SDP-01` 在 Store `AccessPlan` 体系下统一抽象为 **5 款只读数据连接器**，一一对应 5 类黄金切片，实现 100% 切片全覆盖。
+
+### 3.1 五款标准只读连接器全景归口表
+
+五款连接器在 `AccessPlan` 线协议（[sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json)）中共享以下六项不可变更的硬锁属性：**`asset_type = "tool_service"`**、**桌面归口桶 = `扩展`**、**`engine_interface_version = "svc-collector-v1"`**、**`permission_tier = "read_only"`**、**`automation_slot = false`**、**所需最小权限范围 = `store.connector.read`**。其中 3 款已在 `Epoch 1.5-rc` 首轮实弹对撞通过 `.sagepack` 编译与 `store-payload` 净室预检，其余 2 款沿同一规范补齐实现 5/5 全覆盖：
+
+| 序号 | 连接器 Canonical Slug | 绑定黄金切片（`slice_kind`） | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与当前签封态 |
+| :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |
+| **1** | **`voc-review-radar`** | `ReviewSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-01, SKILL-AGT-006-03]` | `D06-11` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
+| **2** | **`viral-content-benchmark`** | `ViralContentSlice` | `AGT-030`（叙事） | `[SKILL-AGT-030-01, SKILL-AGT-030-02]` | `D06-06` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
+| **3** | **`competitor-listing-sentinel`** | `CompetitorListingSlice` | `AGT-006`（听澜） | `[SKILL-AGT-006-02, SKILL-AGT-006-03]` | `D06-05` | `K6` · **120d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（随本蓝图补齐 5/5 覆盖） |
+| **4** | **`ad-creative-benchmark`** | `AdCreativeSignalSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-01, SKILL-AGT-023-03]` | `D06-08` | `K7` · **75d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（`1.5-rc` 已首轮预检通过） |
+| **5** | **`category-trend-thermometer`** | `TrendBenchmarkSlice` | `AGT-023`（自航） | `[SKILL-AGT-023-02, SKILL-AGT-023-03]` | `D06-03` | `K5` · **120d** | `svc-collector-v1` · `read_only` · `automation_slot=false` · `store.connector.read`（随本蓝图补齐 5/5 覆盖） |
+
+> **席位与半衰期一致性核验**：全部 5 款连接器的 `duty_slot_ids` 均严格归属对应 `seat_id`（`AGT-006` / `AGT-023` / `AGT-030`，零跨席错挂）；知识半衰期精确落在 `SDP-01` 约束区间内（`K5` 120d ∈ `[90, 180]`、`K6` 120d ∈ `[90, 180]`、`K7` 75d ∈ `[60, 90]`）；任何试图申请 `WR-L1..L4` 写权限的计划在签发端即拒 `PERMISSION_TIER_EXCEEDS_STORE_BOUNDARY`。
+
+### 3.2 `AccessPlan` 挂载描述符、双七维门禁与即时撤权边界
+
+五款连接器下发至 `Sanbao` 时统一携带标准 `svc-collector-v1` 只读挂载描述符（仅引用 TokenVault 安全句柄，零明文密钥入计划或日志）：
+
+```json
+{
+  "asset_type": "tool_service",
+  "access_plan_bucket": "扩展",
+  "engine_interface_version": "svc-collector-v1",
+  "permission_tier": "read_only",
+  "automation_slot": false,
+  "required_scope": "store.connector.read",
+  "auth_binding_ref": "tokenvault://tenant/sdp01-readonly-handle",
+  "revocation_policy": "immediate_zero_grace_period"
+}
+```
+
+- **双七维门禁不坍缩（`INV-06`）**：云端 `/internal/store-official/` 评审通过仅证明达到 `GATE-ADM-7D`（`M2` 供给准入），桌面端挂载运行前仍须逐维核验 `GATE-RUN-7D`（`mounted / observed / enabled / approved / compatible / authorized / available`），任一必选维为 `false` 即阻断自动派发。
+- **`D08-01` 即时撤权与 `#WO-*` 退出锁**：管理员触发 `connector_revoke` 后毫秒级将 `GATE-RUN-7D.authorized` 置 `false`，立即拦停全部未派发步骤（零宽限期）；若存在活跃 `#WO-*` 工单或观察期事项引用该连接器，物理卸载（`uninstall_local_package`）强制被共享依赖计数锁拒绝，仅允许先解绑（`unbind_assignment`）。
+
+### 3.3 `D-12`（`E86..E99`）六组最小准入交付材料对照表
+
+依据 [六类能力面向 Sage 的接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)（`D-12 E86..E99`）与 [供给侧异构资产向 Store .sagepack 工业化装配规范](../api/sage-supply-to-sagepack-assembly-standard-stable.md)，全部 5 款只读数据连接器提交 `/internal/store-official/` 三权五门准入前，必须逐组备齐以下六组交付材料（不适用项须显式给出结构化理由，严禁空缺放行）：
+
+| 材料组编号与名称（`D-12 E86..E99`） | 5 款只读数据连接器必交核心工件 | 机器预检与独立验收核验判据 |
+| :--- | :--- | :--- |
+| **1. 身份与来源** | 不可变 `slug@semver`、SPDX/商业许可、`D-63 / D-78` 净室来源声明、Ed25519 签名 `.sagepack` 清单（零带内公钥字段）与 `ProvenancePassport` | 静态扫描 `0` 命中 `BOS / SRC-015` 红灯仓与真实商品编码；`manifest` SHA-256 与官方公钥指纹一致 |
+| **2. Sage 适配映射** | 声明 `asset_type: tool_service`、`扩展` 桶、`engine_interface_version: svc-collector-v1`、标准席位 `AGT-*` + `duty_slot_ids` 与不支持项（禁写动作）清单 | 校验通过 [sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json) 与 [seat-bindings.v1.json](../contracts/bindings/seat-bindings.v1.json)；零 `gap-*-v1` 混入 |
+| **3. 输入与交付** | 6 维 `StoreExecutionScope` 输入 Schema、对应黄金切片输出 Schema、`K5/K6/K7` 半衰期与 `UntrustedEvidenceBlock` 封装声明、低样本与缺输入弃权规则 | 确认不直出青铜原响应；`ReviewSlice <= 29` 触发零扣、`< 8` 拒统计推断；涉及数值核算仅委派确定性纯函数 |
+| **4. 接入与生命周期** | `X-Billing-Account` 强制失败闭合策略、`read_only` + `automation_slot=false` + `store.connector.read` 权限封顶、`24h Idempotency-Key`、`D08-01` 即时撤权与 `#WO-*` 六动作退出锁 | 验证缺账务头返 `400 ACCOUNT_CONTEXT_REQUIRED`、跨主体返 `403 ACCOUNT_MISMATCH`、撤权毫秒级置 `GATE-RUN-7D.authorized=false`、在途 `#WO-*` 禁物理卸载 |
+| **5. 用例与证据** | 冻结被测构建与环境（`D-76`）、`DR-01..17` + `SYN-TENANT-01..99` + `SKU-SYNTH-01..05` 正反黄金夹具、超时未知对账与 `D04-05` 24 规则零泄漏实跑记录 | `check_supply_pack_readiness.py --profile store-payload` 产出 `0` 问题、`clean=true`；制作自测与独立复验物理分卷留痕 |
+| **6. 支持与责任** | `D-77` 四方责任具名签认（制作/接入/独立验收/发布，三权互异 `zhi-yin` / `li-liang` / `zhou-jian`）、无利益冲突声明、`unknown_timeout` 人工接续与退役承接方案 | 签认账本含 `subject_sha256` 与 `evidence_refs`；诚实锁定云端证据上限为 `M2`（不冒充企业 `M3/M4` 胜任） |
+
+### 3.4 五款连接器退出动作锁与工业化预检命令
+
+| 退出动作代码 | 对五款只读连接器的作用范围 | `#WO-*` 共享依赖与在途运行保护规则 |
+| :--- | :--- | :--- |
+| `disable_capability` | 将 `GATE-RUN-7D.enabled` 置 `false`，停止新任务调用 | 已派发在途 `StoreRun` 按 `D08-08` 双事实独立收口，不误删本地缓存 |
+| `unbind_assignment` | 解除特定 `AGT-*` 职责槽或工作区对该连接器的绑定 | 若其他席位或活跃 `#WO-*` 仍引用，底层连接器保持挂载就绪 |
+| `revoke_authorization` | 吊销 TokenVault 句柄，毫秒级置 `GATE-RUN-7D.authorized=false` | 零宽限期立即拦停未派发步骤，历史只读切片与审计日志完整保留 |
+| `uninstall_local_package` | 移除桌面端本地 `.sagepack` 归档与只读连接器描述符 | 存在未结案 `#WO-*` 或观察期事项引用时硬性拒绝卸载，须先解绑 |
+
+补齐剩余 2 款连接器（`competitor-listing-sentinel`、`category-trend-thermometer`）并复验全部 5/5 连接器 `.sagepack` 时，统一使用本仓只读工业化装配工具链验证 `0` 违规与 `clean=true`：
+
+```bash
+python3 scripts/compile_supply_to_sagepack.py --help
+python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
+```
+
+---
+
+## §4 `Sanbao` 桌面端三通道受血与静脉回流闭环
+
+<a id="sanbao-three-channel-and-venous-loop"></a>
+
+`Sanbao` 桌面端作为卖家经营主场，通过「**动脉入站观察轨（`M05` Track 4）** + **知识半衰期治理层（`M04`）** + **成果复盘与隐私门控静脉回流（`M06` Tab 2 + `M13`）**」三通道与 `SDP-01` 和 `Sage-2.0` 协同，全程捍卫 `INV-01`（不自动建事项）、`D-54`（不污染正式知识库）与 `INV-12`（30s 冷启动零遥测）。
+
+```text
+                [SDP-01 黄金五类切片 & 异动检测]
+                 │                            │
+     (通道 1: 只读入站信号)         (通道 2: K5..K8 知识供给)
+                 ▼                            ▼
+[M05 收件箱 Track 4: WR-L0]     [M04 知识中心: candidate_pool_only]
+  · auto_create_matter=false      · K5/K6 [90,180]d | K7/K8 [60,90]d
+  · Sanbao case_dedupe_key        · 到期降级 stale_requires_reverification
+  · UntrustedEvidenceBlock        · 严禁覆盖 sage_pack 官方只读规则
+                 │                            │
+                 └──────▶ (真人显式立项) ──────┘
+                                 ▼
+                [BusinessMatter 9 态闭环执行与交付]
+                                 │
+              (通道 3: 静脉回流 · >=14d 人工复盘 + M13 显式同意)
+                                 ▼
+[M06 Tab 2 人工复盘] ─▶ [M13 显式可撤回开关] ─▶ [D04-05 脱敏]
+                                                     │
+                                                     ▼
+  [Sage-2.0 PG 主账本先写 (ledger_persisted_first=true)] ─▶ [SDP-01 有界权重微调]
+    · controlled-comparison: delta ∈ [-0.25, +0.25]         · prohibited_auto_promotion=true
+    · unattributable       : delta ∈ [-0.05, +0.05]         · d54_target_tier=candidate_pool_weight_only
+```
+
+### 4.1 通道一：`M05` 收件箱轨道 4（`InboundSignalEnvelope` 只读观察与去重）
+
+1. **只读隔离与零自动立项**：外部市场异动经 [sage-inbound-signal-envelope-v1.schema.json](../specs/data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json) 投递至 `Sanbao` `M05` 收件箱第 4 轨，强制锁死四重边界：`triage_boundary.write_risk_level = "WR-L0"`、`target_inbox_track = "inbox_track_4_signal"`、`auto_create_matter_allowed = false`、`requires_human_initiative_decision = true`。任何入站信号均**不得**自动创建 `BusinessMatter` 或触发 `WR-L1..L4` 写动作。
+2. **`Sanbao` 主权去重键（`case_dedupe_key`）**：落实 `T03` `D02-03` 创始人终局裁定（入站去重主源唯一锁死 `Sanbao` `control_plane`），`Sanbao` 在接收入站信封的 `dedupe_control.dedupe_key` 与 `dedupe_window_hours`（`1..720`）后，结合本地租户与 6 维 `operating_scope_sha256` 生成并持久化由 **`Sanbao` 独占主权的 `case_dedupe_key`**，在窗口期内对重复异动执行幂等折叠，杜绝同类信号刷爆工作台。
+3. **间接提示词注入沙箱**：信封内摘要字段 `untrusted_evidence_excerpt` 恒锁定 `instruction_execution_allowed: false`、`bidi_and_html_stripped: true` 与 `sanitized_by_gate: "G2"`，前端以纯数据卡片渲染，绝不拼入系统提示词或触发隐式工具调用。
+
+### 4.2 通道二：`M04` 知识中心 `K5–K8` 半衰期衰减与 `D-54` 候选池隔离
+
+| 知识层级与适用切片 | 强制半衰期窗口 | 到达半衰期后自动降级状态 | `M04` 展示与消费硬守卫 |
+| :--- | :---: | :--- | :--- |
+| **`K5` / `K6`**（`TrendBenchmarkSlice` 120d、`CompetitorListingSlice` 120d） | `[90, 180]` 天 | **`stale_requires_reverification`** | 标注「已过期需复核」，阻断作为高风险定价、选品或合规放行的唯一依据 |
+| **`K7` / `K8`**（`ReviewSlice` 75d、`ViralContentSlice` 75d、`AdCreativeSignalSlice` 75d） | `[60, 90]` 天 | **`stale_requires_reverification`** | 强制提示重新触发 `Resolve-or-Collect` 刷新切片；未刷新前仅允许作为历史参考视图 |
+| **`D-54` 写入落点隔离** | 全周期恒定 | `write_target: "candidate_pool_only"` | 全部来自 `SDP-01` 的市场证据切片仅落入候选证据池，**严禁直写正式知识库**或改写只读 `sage_pack`（越权写固定拒 `403 knowledge-sage-pack-read-only`） |
+
+### 4.3 通道三：`M06` 成果复盘 Tab 2 + `M13` 隐私门控 → `OutcomeFeedback` 静脉回流
+
+经营事项完结并度过观察期后，反哺证据检索排序权重的静脉回流必须顺序穿过四道不可绕过的硬锁（契约见 [sage-outcome-feedback-v1.schema.json](../specs/data-substrate-v1/sage-outcome-feedback-v1.schema.json)）：
+
+| 顺序闸门 | 桌面表面 / 权威主体 | 强制机器字段与阈值锁 | 违规阻断与隐私保护动作 |
+| :---: | :--- | :--- | :--- |
+| **1. 人工复盘门槛** | `M06` Tab 2（`M06_outcomes_review_tab`） | `observation_window_days >= 14`、`reviewer_kind: "human"`、`verdict ∈ {met, missed}`、`attribution_grade ∈ {controlled-comparison, unattributable}` | 观察窗 `< 14` 天或非真人自动评定在本地即刻拒绝生成 `OutcomeFeedback` |
+| **2. 零遥测显式同意** | `M13` 隐私设置（`M13_settings_privacy_export`） | 守死 `zero_telemetry_default_preserved: true`（`INV-12` 30s 冷启动零外发）；仅当 `explicit_opt_in: true` 且 `revocable_at_m13: true` 方允许外发 | 默认关闭；用户在 `M13` 随时撤回后立即阻断所有新增外发，本地复盘记录 100% 保留可用 |
+| **3. 脱敏与 PG 先写** | `D04-05` 24 规则集 → `Sage-2.0` PostgreSQL | `pii_stripped`、`seller_internal_identifiers_stripped`、`real_asin_stripped`、`raw_bronze_excluded` 全为 `true`；`ledger_authority: "sage_2_0_postgresql"` 且 **`ledger_persisted_first: true`** | 任一脱敏项为假或 `Sage-2.0` PostgreSQL 账本落盘失败时，严禁向 `SDP-01` 推送权重更新 |
+| **4. 有界微调与 `D-54` 锁** | `SDP-01` 候选池权重引擎 | `controlled-comparison` 锁定 **`delta ∈ [-0.25, +0.25]`**；`unattributable` 自动收紧至 **`delta ∈ [-0.05, +0.05]`**；硬锁 **`prohibited_auto_promotion: true`** 与 `d54_target_tier: "candidate_pool_weight_only"` | 超界 `delta` 或试图晋升正式知识库被 Schema 与服务端双层硬拒 |
+
+### 4.4 桌面三通道联调必过正反验收用例
+
+| 用例编号 | 覆盖通道 | 注入条件与测试动作 | 期望硬断言（`Sanbao` + `Sage-2.0`） |
+| :---: | :--- | :--- | :--- |
+| **`SB-CH1-01`** | `M05` Track 4 | 推送合法 `InboundSignalEnvelope`（`WR-L0`）与窗口内重复信封 | 首条入 Track 4 且零自动建事项；次条命中 `Sanbao` `case_dedupe_key` 幂等折叠；篡改 `WR-L2` 直接拒收 |
+| **`SB-CH2-01`** | `M04` 知识中心 | 注入超期 `K7`（>75d）与 `K5`（>120d）切片，并尝试写入 `sage_pack` | 自动降级 `stale_requires_reverification`；试图改写 `sage_pack` 返 `403 knowledge-sage-pack-read-only` |
+| **`SB-CH3-01`** | `M06` + `M13` | 观察期 13d 复盘、未开 `M13` 开关、开启后撤回、`unattributable` 传 `delta: 0.12` | 四类负例 100% 拦截；冷启动 30s 抓包 `0` 外发；仅 `>= 14d` 人工 + `M13` 开启 + PG 先写后方允许 `[-0.05, +0.05]` 回流 |
+
+### 4.5 `OutcomeFeedback` 静脉回流标准轮廓（`unattributable` 自动收紧示例）
+
+以下脱敏示例展示经 `M06` Tab 2 人工复盘与 `M13` 显式同意门控后、先写 `Sage-2.0` PostgreSQL 主账本再向 `SDP-01` 候选池回流的标准载荷（精确对齐 [sage-outcome-feedback-v1.schema.json](../specs/data-substrate-v1/sage-outcome-feedback-v1.schema.json)）：
+
+```json
+{
+  "feedback_id": "OFB-20261227-SYN001",
+  "matter_id": "MAT-SYN-0001",
+  "source_module_ref": {
+    "review_surface": "M06_outcomes_review_tab",
+    "consent_surface": "M13_settings_privacy_export"
+  },
+  "review_outcome": {
+    "verdict": "met",
+    "attribution_grade": "unattributable",
+    "observation_window_days": 14,
+    "reviewer_kind": "human"
+  },
+  "nmem_weight_delta": {
+    "target_slice_kind": "ReviewSlice",
+    "target_dataset_version_id": "GDS-20261227-SYN001",
+    "delta": 0.04,
+    "ledger_authority": "sage_2_0_postgresql",
+    "ledger_persisted_first": true,
+    "prohibited_auto_promotion": true,
+    "d54_target_tier": "candidate_pool_weight_only"
+  },
+  "telemetry_consent_gate": {
+    "zero_telemetry_default_preserved": true,
+    "explicit_opt_in": true,
+    "revocable_at_m13": true
+  }
+}
+```
+
+---
+
+## §5 `Epoch 1.5-rc` 晋升 `Epoch 1.5` 的 `D-84` 六道准出闸门（`G-1` ～ `G-6`）
+
+<a id="d84-promotion-gates"></a>
+
+依据 `D-84` 三仓拓扑与 [双产品分波演进路线图与三仓锁步发版列车](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)，`SDP-01` 规范、本施工蓝图及 4 份候选 Schema 从 `Epoch 1.5-rc` 正式晋升为跨端受锁的 **`Epoch 1.5`**，必须按顺序全部通过以下六道准出闸门（`G-1..G-6`）；**任一闸门未全绿，全生态严格维持 `Epoch 1.5-rc` 与 `Epoch 1.4` 44 锁零变动**：
+
+| 闸门编号 | 闸门名称 | 主责仓库 | 刚性准出判据与实证交付物 | 当前实态 |
+| :---: | :--- | :--- | :--- | :---: |
+| **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
+| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 20/20（8 正 `P01–P08` + 12 反 `N01–N12`）返回 `rc=0`；`check-governance-ledger.py` 全绿；5/5 款只读数据连接器全部通过 `.sagepack` 编译与 `store-payload` 净室预检（`0` 问题、`clean=true`） | 4 Schema + 3/5 连接器已首轮验绿，余 2/5 待补齐 |
+| **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
+| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 待 Wave E+ 接入施工 |
+| **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 待桌面端接入施工 |
+| **`G-6`** | **三仓锁步终验与演练闸** | 三仓联合 | 三仓对齐 `Epoch 1.5` `contracts-pin.json` 并以 `SAGE_REQUIRE_CONTRACTS=1` 执行全量消费端测试零跳过全绿（`INV-04`）；完成 3 名生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）`/internal/store-official/` 五门实测及秒级回滚演练（`Stage 3 → Stage 1` 与 `listed → preparing`） | 待三仓锁步终验 |
+
+### 5.1 三仓锁步发版顺序与分级回滚守则
+
+| 锁步步序 | 执行仓库与核心动作 | 异常触发与对应回滚动作（零数据丢失） |
+| :---: | :--- | :--- |
+| **Step 1** | `Sage-Native-soul` 完成 `G-1` 签认、`G-2` 门禁与 `G-3` 升锁，产出唯一 `Epoch 1.5` `contracts-pin.json` 与只读 `soul_commit` | 任一门禁非零退出即中止升锁，保留 `Epoch 1.4` 44/44 锁原状不变 |
+| **Step 2** | `Sage-2.0` 消费新 `contracts-pin.json`，合入 `SDP01BridgeClient` 与 `STORE_DATA_SUBSTRATE_MODE`，按 `Stage 1 → Stage 2 → Stage 3` 灰切 | 影子异常或成本超顶秒级切回 `fixture_fallback`；已激活工作流异常秒级执行 `listed → preparing` |
+| **Step 3** | `Sanbao` 消费新 `contracts-pin.json`，合入三通道受血与 5 款 `svc-collector-v1` 只读连接器挂载，跑通 `SB-CH1/2/3-01` 与 30s 零遥测探针 | 桌面通道异常由 `M13` / `AccessPlan` 局部禁用或撤权，保留本地事项与账本 100% 离线可用 |
+| **Step 4** | 三仓联合执行 `G-6`（`SAGE_REQUIRE_CONTRACTS=1` 零跳过全绿 + 三权五门实盘复核），签发 `Epoch 1.5` 锁步列车放行单 | 任一仓消费端跳过或失败直接判红整班列车，禁止单边强推 |
+
+### 5.2 本地只读核验与诚实状态声明
+
+本仓侧针对候选规范与治理台账的本地复验入口如下（仅验证静态规范、治理台账与候选契约一致性，不替代 `Sage-2.0` / `Sanbao` 下游实跑）：
+
+```bash
+python3 scripts/check-governance-ledger.py
+python3 scripts/gates/gate_data_substrate_contracts.py --self-test
+```
+
+> **终局诚实边界**：在 `G-1` 至 `G-6` 全部签收并完成三仓锁步发版前，本蓝图仅作为 `Epoch 1.5-rc` 施工指导基准；现行 `Epoch 1.4` 44/44 受锁契约、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、Store 工作流 `preparing` 生产实态与外部平台 `WR-L2..L4` 写穿透关闭状态均维持不变。

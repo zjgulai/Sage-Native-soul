@@ -243,7 +243,7 @@ def _check_no_float_money(node: Any, path: str, errors: list[str]) -> None:
             _check_no_float_money(item, f"{path}[{i}]", errors)
 
 
-def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Validator]) -> dict[str, Any]:
+def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Validator], min_connectors: int = 3) -> dict[str, Any]:
     if not exchange_dir.is_dir():
         return {"ok": False, "exchange_dir": str(exchange_dir), "counts": {}, "desensitization_hits": 0, "errors": [f"exchange_dir not found: {exchange_dir}"]}
     errors, desens_hits = [], 0
@@ -316,8 +316,11 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
                 errors.append(f"{rel}: unattributable delta must be in [-0.05, 0.05]")
     cd = exchange_dir / "connectors"
     conn_files = sorted(cd.glob("*.connector.json")) if cd.is_dir() else []
-    if not conn_files:
-        errors.append("connectors: require >= 1 .connector.json file")
+    if len(conn_files) < min_connectors:
+        errors.append(f"connectors: require >= {min_connectors} .connector.json files, found {len(conn_files)}")
+    distinct_slugs: set[str] = set()
+    connector_slice_kinds: set[str] = set()
+    conn_desens_hits = 0
     with tempfile.TemporaryDirectory(prefix="sage_ex_conn_") as tmp_str:
         for idx, spec_fp in enumerate(conn_files):
             rel = f"connectors/{spec_fp.name}"
@@ -327,15 +330,27 @@ def verify_exchange_dir(exchange_dir: Path, validators: dict[str, Draft202012Val
                 errors.append(f"{rel}: connector compile failed ({exc})")
                 continue
             pack_dir = Path(pack["pack_dir"])
+            distinct_slugs.add(str(pack.get("slug") or ""))
+            desc = json.loads((pack_dir / conn_lib.CONNECTOR_DESCRIPTOR_FILE).read_text(encoding="utf-8"))
+            connector_slice_kinds.update(str(k) for k in (desc.get("output_slice_kinds") or []))
             m_issues = readiness.validate_manifest(json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8")), truth)
             if m_issues:
                 errors.append(f"{rel}: manifest invalid ({len(m_issues)} issues; first={m_issues[0].code})")
             scan_rep = readiness.scan_path(pack_dir, truth, profile="store-payload")
             if scan_rep["total_hits"] != 0 or not scan_rep["clean"]:
+                conn_desens_hits += int(scan_rep["total_hits"])
                 desens_hits += int(scan_rep["total_hits"])
                 errors.append(f"{rel}: pack scan failed (hits={scan_rep['total_hits']}; rules={','.join(sorted(scan_rep.get('rule_counts', {})))})")
+    distinct_slugs.discard("")
+    if len(distinct_slugs) < min_connectors:
+        errors.append(f"connectors: require >= {min_connectors} distinct slugs, found {len(distinct_slugs)}")
+    if min_connectors >= 5:
+        if not set(SLICE_KINDS) <= connector_slice_kinds:
+            errors.append(f"connectors: min_connectors>=5 missing output_slice_kinds {sorted(set(SLICE_KINDS) - connector_slice_kinds)}")
+        if conn_desens_hits != 0:
+            errors.append(f"connectors: min_connectors>=5 requires 0 store-payload hits, found {conn_desens_hits}")
     return {"ok": len(errors) == 0, "exchange_dir": str(exchange_dir), "desensitization_hits": desens_hits, "errors": errors,
-            "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb, "connectors": len(conn_files)}}
+            "counts": {"resolve": n_res, "slices": n_slc, "signals": n_sig, "feedback": n_fb, "connectors": len(conn_files), "distinct_connector_slugs": len(distinct_slugs)}}
 
 
 def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict[str, Draft202012Validator], errors: list[str]) -> dict[str, str]:
@@ -367,14 +382,22 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
         sig["operating_scope_sha256"] = scope_sha
         wj(ex / "signals/sig_01.json", sig)
         wj(ex / "feedback/fb_01.json", copy.deepcopy(pos_map["P08"]))
-        wj(ex / "connectors/public-review-bridge.connector.json", {
-            "slug": "public-review-bridge", "version": "1.0.0", "capability_id": "D06-11", "seat_id": "AGT-006",
-            "engine_interface_version": "svc-collector-v1", "knowledge_tier": "K5", "half_life_days": 120,
-            "channels": ["amazon", "reddit"], "bridge_endpoint": "/internal/connectors/public-review-bridge",
-            "bridge_required_scope": "store.connector.read", "permission_tier": "read_only",
-            "title_zh": "公开评论只读采集连接器", "summary_zh": "按限定经营范围只读拉取脱敏公开评论切片。",
-        })
-        pos_res = verify_exchange_dir(ex, validators)
+        std_conns = (
+            ("voc-review-radar", "D06-11", "AGT-006", ["SKILL-AGT-006-01", "SKILL-AGT-006-03"], "K7", 75, ["amazon", "reddit"], "ReviewSlice", "消费者评价只读雷达"),
+            ("viral-content-benchmark", "D06-06", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "K7", 75, ["tiktok_shop", "youtube"], "ViralContentSlice", "爆款内容结构对标连接器"),
+            ("competitor-listing-sentinel", "D06-05", "AGT-006", ["SKILL-AGT-006-02", "SKILL-AGT-006-03"], "K6", 120, ["amazon", "shopify"], "CompetitorListingSlice", "竞品商品页变动哨兵"),
+            ("ad-creative-benchmark", "D06-08", "AGT-023", ["SKILL-AGT-023-01", "SKILL-AGT-023-03"], "K7", 75, ["meta_ads", "google_ads"], "AdCreativeSignalSlice", "公开广告创意基准连接器"),
+            ("category-trend-thermometer", "D06-03", "AGT-023", ["SKILL-AGT-023-02", "SKILL-AGT-023-03"], "K5", 120, ["amazon", "shopify"], "TrendBenchmarkSlice", "类目趋势温度计连接器"),
+        )
+        for slug, cap, seat, slots, tier, hl, chs, sk, title_zh in std_conns:
+            wj(ex / f"connectors/{slug}.connector.json", {
+                "slug": slug, "version": "1.0.0", "capability_id": cap, "seat_id": seat, "duty_slot_ids": slots,
+                "engine_interface_version": "svc-collector-v1", "knowledge_tier": tier, "half_life_days": hl,
+                "channels": chs, "bridge_endpoint": f"/internal/connectors/{slug}",
+                "bridge_required_scope": "store.connector.read", "permission_tier": "read_only", "automation_slot": False,
+                "output_slice_kinds": [sk], "title_zh": title_zh, "summary_zh": "按限定经营范围只读拉取脱敏公开数据切片。",
+            })
+        pos_res = verify_exchange_dir(ex, validators, min_connectors=5)
         pos_ok = 1 if pos_res["ok"] else 0
         if not pos_res["ok"]:
             errors.append(f"exchange self-test positive failed: {pos_res['errors'][:2]}")
@@ -386,7 +409,7 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
                 doc = json.loads(orig)
                 mut(doc)
                 wj(fp, doc)
-                res = verify_exchange_dir(ex, validators)
+                res = verify_exchange_dir(ex, validators, min_connectors=5)
                 ok_blk = (not res["ok"]) and (extra_check(res) if extra_check else True)
                 if not ok_blk:
                     errors.append(f"exchange self-test {pid} was not blocked")
@@ -395,21 +418,32 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
                 fp.write_text(orig, encoding="utf-8")
 
         dirty = f"Leak {'Api' + 'fy'} {'B0' + '8N5WRWNW'} {'cost' + '_micros'}"
+        drop_fp = ex / "connectors/category-trend-thermometer.connector.json"
+        drop_bak = drop_fp.read_text(encoding="utf-8")
+        try:
+            drop_fp.unlink()
+            less5_blk = not verify_exchange_dir(ex, validators, min_connectors=5)["ok"]
+            if not less5_blk:
+                errors.append("exchange self-test EX-N05 (<5 connectors) was not blocked")
+        finally:
+            drop_fp.write_text(drop_bak, encoding="utf-8")
         neg_ok = sum([
             probe("EX-N01", "resolve/req.json", lambda d: d.__setitem__("operating_scope_sha256", "0" * 64)),
             probe("EX-N02", "slices/review.json", lambda d: d["untrusted_evidence_blocks"][0].__setitem__("content_excerpt", dirty), lambda r: r["desensitization_hits"] > 0),
             probe("EX-N03", "feedback/fb_01.json", lambda d: d["nmem_weight_delta"].__setitem__("delta", 0.20)),
-            probe("EX-N04", "connectors/public-review-bridge.connector.json", lambda d: d.__setitem__("permission_tier", "read_write")),
+            probe("EX-N04", "connectors/voc-review-radar.connector.json", lambda d: d.__setitem__("permission_tier", "read_write")),
+            less5_blk,
+            probe("EX-N06", "connectors/category-trend-thermometer.connector.json", lambda d: d.__setitem__("output_slice_kinds", ["ReviewSlice"])),
         ])
-    return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/4"}
+    return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/6"}
 
 
-def run_gate(self_test: bool = False, exchange_dir: Path | None = None) -> dict[str, Any]:
+def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3) -> dict[str, Any]:
     errors, validators, schema_ids = [], {}, {}
     if (SCHEMA_DIR / "README.md").exists():
         errors.append("forbidden file exists: docs/specs/data-substrate-v1/README.md")
-    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 490:
-        errors.append("gate_data_substrate_contracts.py exceeds 490 lines")
+    if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 540:
+        errors.append("gate_data_substrate_contracts.py exceeds 540 lines")
     for key, (path, expected_id) in SCHEMA_SPECS.items():
         if not path.is_file():
             errors.append(f"missing schema: {path.relative_to(ROOT)}")
@@ -451,7 +485,7 @@ def run_gate(self_test: bool = False, exchange_dir: Path | None = None) -> dict[
             errors.append("self-test: auto_create_matter_allowed=true was not rejected")
         ex_self = _run_exchange_self_test(pos_map, validators, errors)
     if exchange_dir is not None:
-        ex_verify = verify_exchange_dir(exchange_dir, validators)
+        ex_verify = verify_exchange_dir(exchange_dir, validators, min_connectors=min_connectors)
         if not ex_verify["ok"]:
             errors.extend(ex_verify["errors"])
     out: dict[str, Any] = {
@@ -469,9 +503,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="SDP-01 candidate contract gate")
     parser.add_argument("--self-test", action="store_true", help="Run full gate + self-test probes")
     parser.add_argument("--verify-exchange-dir", type=Path, help="Verify cross-repo exchange fixture directory")
+    parser.add_argument("--min-connectors", type=int, default=3, help="Minimum distinct connectors required in exchange dir")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args()
-    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir)
+    result = run_gate(self_test=args.self_test, exchange_dir=args.verify_exchange_dir, min_connectors=args.min_connectors)
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

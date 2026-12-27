@@ -17,7 +17,7 @@ from urllib.request import Request, urlopen
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path: sys.path.insert(0, str(SCRIPT_DIR))
-from portal_lib import server_hardening as _sh  # noqa: E402
+from portal_lib import sdp_sandbox_runner as _sdp_sbx, server_hardening as _sh  # noqa: E402
 MAX_PRECHECK_BODY_BYTES, DEFAULT_SEARCH_LIMIT, MAX_SEARCH_LIMIT = 262_144, 30, 100
 DOCS_SUBDIRS = frozenset({
     "api", "architecture", "contracts", "decisions", "governance",
@@ -513,12 +513,15 @@ class PortalHandler(BaseHTTPRequestHandler):
             return self._err(code, msg, headers={"Connection": "close"} if close_conn else None)
         assert payload is not None
         mode, profile, content = payload.get("mode"), payload.get("profile", "store-payload"), payload.get("content")
-        if mode not in ("text", "manifest") or profile not in ("store-payload", "upstream-repo") or not isinstance(content, str):
-            return self._err(HTTPStatus.BAD_REQUEST, "expected mode in (text, manifest), valid profile, and string content")
+        if mode not in ("text", "manifest", "sdp01-contract") or profile not in ("store-payload", "upstream-repo") or not isinstance(content, str):
+            return self._err(HTTPStatus.BAD_REQUEST, "expected mode in (text, manifest, sdp01-contract), valid profile, and string content")
         if not self.server.sandbox_sem.acquire(blocking=False):
             return self._err(HTTPStatus.TOO_MANY_REQUESTS, "sandbox concurrency limit reached")
         try:
-            res = self.server.sandbox.precheck_text(content, profile) if mode == "text" else self.server.sandbox.precheck_manifest(content, profile)
+            if mode == "sdp01-contract":
+                res = _sdp_sbx.run_sdp01_precheck(self.server.cfg.root, content, str(payload.get("subkind") or payload.get("subtype") or "auto"), profile)
+            else:
+                res = self.server.sandbox.precheck_text(content, profile) if mode == "text" else self.server.sandbox.precheck_manifest(content, profile)
             return self._json(HTTPStatus.OK, res)
         except ValueError as exc:
             return self._err(HTTPStatus.BAD_REQUEST, f"invalid manifest JSON: {exc}")

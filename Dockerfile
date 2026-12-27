@@ -22,17 +22,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN useradd -r -u 10001 -M -d /nonexistent -s /usr/sbin/nologin sageportal \
-    && mkdir -p /app/var
+RUN python3 -m pip install --no-cache-dir --disable-pip-version-check "jsonschema>=4.23,<5" \
+    && useradd -r -u 10001 -M -d /nonexistent -s /usr/sbin/nologin sageportal \
+    && mkdir -p /app/var /app/scripts/gates
 
 COPY --from=builder /app/CONSTITUTION.md /app/CONTEXT.md /app/README.md /app/AGENTS.md /app/LICENSE ./
 COPY --from=builder /app/docs ./docs
-COPY --from=builder /app/scripts/serve_soul_portal.py /app/scripts/check_supply_pack_readiness.py /app/scripts/sagepack_connector_lib.py ./scripts/
+COPY --from=builder /app/scripts/serve_soul_portal.py /app/scripts/check_supply_pack_readiness.py /app/scripts/compile_supply_to_sagepack.py /app/scripts/sagepack_connector_lib.py ./scripts/
+COPY --from=builder /app/scripts/gates/gate_data_substrate_contracts.py ./scripts/gates/
 COPY --from=builder /app/scripts/portal_lib ./scripts/portal_lib
 COPY --from=builder --chown=10001:10001 --chmod=0444 /tmp/soul_portal.sqlite3 /app/var/soul_portal.sqlite3
 
 RUN test ! -e /app/drafts && test -f /app/var/soul_portal.sqlite3 \
-    && python3 -c "import pathlib,sys; sys.path.insert(0,'/app/scripts'); import serve_soul_portal as s; cfg=s.PortalConfig.from_root(pathlib.Path('/app')); s.PortalStore(cfg).warmup(); s.SandboxService(cfg)._ensure_loaded()"
+    && python3 -c "import copy,json,pathlib,sys; sys.path.insert(0,'/app/scripts'); import serve_soul_portal as s; from portal_lib import sdp_sandbox_runner as r; root=pathlib.Path('/app'); cfg=s.PortalConfig.from_root(root); s.PortalStore(cfg).warmup(); s.SandboxService(cfg)._ensure_loaded(); b=r._load_bundle(root); pm={k:d for k,_,d in b.gate._build_positive_samples()}; sha=b.conn_lib.compute_operating_scope_sha256(pm['P06']['operating_scope']); slc={**copy.deepcopy(pm['P06']),'operating_scope_sha256':sha}; stl={**copy.deepcopy(pm['P04']),'operating_scope_sha256':sha,'sample_count':18,'quota_settlement_state':'settled_full','settled_credits':20}; con={'slug':'voc-review-radar','version':'1.0.0','capability_id':'D06-11','seat_id':'AGT-006','duty_slot_ids':['SKILL-AGT-006-01','SKILL-AGT-006-03'],'engine_interface_version':'svc-collector-v1','knowledge_tier':'K7','half_life_days':75,'channels':['amazon','reddit'],'bridge_endpoint':'/internal/connectors/voc-review-radar','bridge_required_scope':'store.connector.read','permission_tier':'read_only','automation_slot':False,'output_slice_kinds':['ReviewSlice'],'title_zh':'消费者评价只读雷达','summary_zh':'按限定经营范围只读拉取脱敏公开评价切片。'}; r1=r.run_sdp01_precheck(root,json.dumps(slc)); r2=r.run_sdp01_precheck(root,json.dumps(stl)); r3=r.run_sdp01_precheck(root,json.dumps(con)); assert r1['ok'] is True and r2['ok'] is False and r3['ok'] is True, (r1,r2,r3)"
 
 USER 10001:10001
 

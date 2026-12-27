@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import http.client
 import json
 import os
@@ -210,7 +211,7 @@ def read_precheck_payload(
         return (None, (400, "invalid UTF-8 JSON body", False))
     if not isinstance(payload, dict):
         return (None, (400, "request JSON must be an object", False))
-    if payload.get("mode") == "manifest" and isinstance(payload.get("content"), str):
+    if payload.get("mode") in ("manifest", "sdp01-contract") and isinstance(payload.get("content"), str):
         if not check_json_depth(payload["content"], cfg.max_json_depth):
             return (None, (400, f"manifest JSON nesting exceeds max depth {cfg.max_json_depth}", False))
     return (payload, None)
@@ -408,5 +409,63 @@ def run_hardening_self_tests(
             fr = conn.getresponse()
             fr.read()
             expect(fr.status == 403, f"hardening fail-closed {label} -> {fr.status}")
+
+        from portal_lib import sdp_sandbox_runner as sdp_sbx  # noqa: PLC0415
+
+        bundle = sdp_sbx._load_bundle(cfg.root)
+        pos_map = {pid: doc for pid, _, doc in bundle.gate._build_positive_samples()}
+        scope_sha = bundle.conn_lib.compute_operating_scope_sha256(pos_map["P06"]["operating_scope"])
+
+        def post_sdp(doc: dict[str, Any], subkind: str = "auto") -> tuple[int, str, dict[str, Any]]:
+            body = json.dumps({
+                "mode": "sdp01-contract", "profile": "store-payload", "subkind": subkind,
+                "content": json.dumps(doc, ensure_ascii=False),
+            }, ensure_ascii=False).encode("utf-8")
+            conn.request("POST", "/api/v1/sandbox/precheck", body=body, headers={"Content-Type": "application/json", "Content-Length": str(len(body))})
+            resp = conn.getresponse()
+            raw = resp.read().decode("utf-8")
+            return resp.status, raw, (json.loads(raw) if resp.status == 200 else {})
+
+        slc_ok = {**copy.deepcopy(pos_map["P06"]), "operating_scope_sha256": scope_sha}
+        st1, _, d1 = post_sdp(slc_ok, "auto")
+        expect(st1 == 200 and d1.get("detected_kind") == "slice" and d1.get("ok") is True and d1.get("verdict") == "PASS",
+               f"hardening sdp01-1 golden slice -> {st1} kind={d1.get('detected_kind')} verdict={d1.get('verdict')}")
+
+        stl_bad = {**copy.deepcopy(pos_map["P04"]), "operating_scope_sha256": scope_sha, "sample_count": 18, "quota_settlement_state": "settled_full", "settled_credits": 20}
+        st2, _, d2 = post_sdp(stl_bad, "auto")
+        expect(st2 == 200 and d2.get("detected_kind") == "resolve" and d2.get("ok") is False and d2.get("verdict") == "FAIL" and len(d2.get("schema_errors") or []) >= 1,
+               f"hardening sdp01-2 low-sample settled_full -> {st2} kind={d2.get('detected_kind')} errs={len(d2.get('schema_errors') or [])}")
+
+        sig_ok = {**copy.deepcopy(pos_map["P07"]), "operating_scope_sha256": scope_sha}
+        st3, _, d3 = post_sdp(sig_ok, "signal")
+        expect(st3 == 200 and d3.get("ok") is True and d3.get("verdict") == "PASS",
+               f"hardening sdp01-3 golden signal -> {st3} verdict={d3.get('verdict')}")
+
+        conn_ok = {
+            "slug": "voc-review-radar", "version": "1.0.0", "capability_id": "D06-11", "seat_id": "AGT-006",
+            "duty_slot_ids": ["SKILL-AGT-006-01", "SKILL-AGT-006-03"], "engine_interface_version": "svc-collector-v1",
+            "knowledge_tier": "K7", "half_life_days": 75, "channels": ["amazon", "reddit"],
+            "bridge_endpoint": "/internal/connectors/voc-review-radar", "bridge_required_scope": "store.connector.read",
+            "permission_tier": "read_only", "automation_slot": False, "output_slice_kinds": ["ReviewSlice"],
+            "title_zh": "消费者评价只读雷达", "summary_zh": "按限定经营范围只读拉取脱敏公开评价切片。",
+        }
+        st4, _, d4 = post_sdp(conn_ok, "auto")
+        expect(st4 == 200 and d4.get("detected_kind") == "connector" and d4.get("ok") is True and d4.get("verdict") == "PASS",
+               f"hardening sdp01-4 valid connector -> {st4} kind={d4.get('detected_kind')} verdict={d4.get('verdict')}")
+
+        tok_asin, tok_vendor1, tok_micros = "B0" + "8N5WRWNW", "Api" + "fy", "cost" + "_micros"
+        slc_dirty = copy.deepcopy(slc_ok)
+        slc_dirty["untrusted_evidence_blocks"][0]["content_excerpt"] = f"Sample {tok_asin} from {tok_vendor1} {tok_micros}"
+        st5, raw5, d5 = post_sdp(slc_dirty, "auto")
+        no_leak5 = all(t not in raw5 for t in (tok_asin, tok_vendor1, tok_micros))
+        expect(st5 == 200 and d5.get("ok") is False and d5.get("verdict") == "FAIL" and d5.get("redacted") is True and len(d5.get("sanitization_hits") or []) >= 3 and no_leak5,
+               f"hardening sdp01-5 dirty slice -> {st5} hits={len(d5.get('sanitization_hits') or [])} no_leak={no_leak5}")
+
+        tok_home, tok_vendor2 = "/" + "Users/demo/secret.txt", "Tik" + "Hub"
+        conn_rogue = {**copy.deepcopy(conn_ok), "permission_tier": "read_write", "summary_zh": f"rogue {tok_vendor2} path {tok_home}"}
+        st6, raw6, d6 = post_sdp(conn_rogue, "auto")
+        no_leak6 = all(t not in raw6 for t in (tok_home, tok_vendor2))
+        expect(st6 == 200 and d6.get("ok") is False and d6.get("verdict") == "FAIL" and d6.get("redacted") is True and len(d6.get("schema_errors") or []) >= 1 and len(d6.get("sanitization_hits") or []) >= 2 and no_leak6,
+               f"hardening sdp01-6 rogue connector -> {st6} errs={len(d6.get('schema_errors') or [])} hits={len(d6.get('sanitization_hits') or [])} no_leak={no_leak6}")
     finally:
         conn.close()

@@ -390,13 +390,17 @@
         return { ok: false, offline: true, path: rel, error: '静态同源读取异常：' + String((err && err.message) || err) };
       }
     }
-    async runPrecheck(mode, profile, content) {
+    async runPrecheck(mode, profile, content, extra) {
       await this.init();
       if (!this.isLive()) throw new Error('offline');
+      const body = Object.assign(
+        { mode: String(mode || 'manifest'), profile: String(profile || 'store-payload'), content: String(content || '') },
+        extra && typeof extra === 'object' ? extra : {},
+      );
       const res = await fetchWithTimeout(apiUrl('sandbox/precheck'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ mode: String(mode || 'manifest'), profile: String(profile || 'store-payload'), content: String(content || '') }),
+        body: JSON.stringify(body),
       }, DEFAULT_TIMEOUT_MS);
       const data = await res.json();
       if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
