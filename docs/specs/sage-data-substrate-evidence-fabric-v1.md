@@ -329,13 +329,13 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 | `M04` 基准知识包（`知识中心` / `.sagepack`） | `2/2` | `viral-mechanism-saturation-benchmark`（`AGT-030`/`D06-06`/`K6` 135d）与 `crossborder-voc-taxonomy-baseline`（`AGT-006`/`D06-06`/`K5` 135d）；统一 `knowledge_base` + `sage-pack-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
 | 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；`--verify-downstream-consumers` 只读核验 `Sage-Native-soul` / `Sage-2.0` / `Sanbao` 三仓 `44/44` `contracts-pin.json`（SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
 
-### 7.1 2026-12-27 跨云生产 `Stage 2: sdp01_shadow_verify` 通电验收基线
+### 7.1 跨云生产切流实绩：2026-12-27 `Stage 2` → 2026-12-28 方案 A `Stage 3: sdp01_live_primary`
 
-| 生产基线维 | 2026-12-27 实测锁定态 | 安全与诚实边界 |
-| :--- | :--- | :--- |
-| **控制面与数据面版本** | `Sage-2.0` 生产零停机上线 **`a2144145`**（`PG16 22/22 PASS`） × `SDP-01` PG16 Alembic **`202612270071`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
-| **跨云单域 443 隧道** | `Sage-2.0 Control Plane -> egress:3128 -> TLS 1.3 (300s HMAC-SHA256) -> SDP-01 Runtime Data Plane` | 未授权外网 `403` 硬阻断；青铜层永不出湖 |
-| **运行态与黄金池 RTT** | **`Stage 2: sdp01_shadow_verify`** · 跨云黄金池缓存命中与 Merkle 重放验真 RTT **`101–113 ms`**（约 `~102 ms`） | 异步旁路影子验真（`fail-open`），可随时秒级回退 `Stage 1` |
-| **公网货架与实扣隔离** | 公网 `/api/store/v1/catalog` 正式挂载 **32 项资产**（含 `ST-026..032` 7 款净室数据连接器与基准知识包，诚实处于 `preparing` 态，`0` 脱敏泄漏） | Gunicorn 运行态 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣） |
+| 生产基线维 | 2026-12-27 `Stage 2` 影子基线 | 2026-12-28 方案 A `Stage 3` 生产主供血实绩 | 安全与诚实边界 |
+| :--- | :--- | :--- | :--- |
+| **控制面与数据面版本** | `Sage-2.0` **`a2144145`** × `SDP-01` Alembic **`202612270071`** | `Sage-2.0` **`8225efbb`** 正式切入 **`Stage 3: sdp01_live_primary`** × `SDP-01` 数据底座 **`fb074879`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
+| **5/5 真实 `L3` 共享黄金池** | 跨云黄金池缓存命中与 Merkle 重放验真 RTT `101–113 ms` | 从生产 PG16 物理 `498 MB` / `458,621` 行存量真矿提炼 **5/5 类 `L3_live_single` 共享黄金切片（958 块）**：`ReviewSlice` 200、`ViralContentSlice` 200、`CompetitorListingSlice` 200、`AdCreativeSignalSlice` 158、`TrendBenchmarkSlice` 200（`is_synthetic=false`，零真实 ASIN，零 `DR-*` 伪造），上线 Tier-1 精确目标 → Tier-2 `shared_sanitized_catalog` 零费用基准池路由 | 青铜层永不出湖；硬锁 `seller_private_oauth_used=false` |
+| **跨云实测与低样本复验** | 异步旁路影子验真（`fail-open`），单域 443 隧道未授权外网 `403` | 6 条 MVP 工作流（`ST-001/003/004/006/007/008`）与 `ST-002/005` 合成包在生产默认路径跨云 `egress:3128` **100% 命中 `L3_live_single`（`HTTP 200 · 成本 0.000000 CNY`）**；`DR-06` 显式低样本（18 条 `<= 29`）精准触发 **`released_low_sample_zero_credit`** 零扣释放 | 保持默认 `lake_cache_only` 零外采费用保护，支持秒级回退 `Stage 1` |
+| **货架挂载与实扣隔离** | 公网 `/api/store/v1/catalog` 挂载 32 项（含 `ST-026..032` `preparing`） | 方案 C 首批 **13 款待上架资产**（6 MVP 工作流 + `ST-026..032` 7 制品）待 `/internal/store-official/` 三权五门激活为 `listed`；`ST-002/005` 维持 `preparing`，`ST-009` 永久 `explicit_gap` | Gunicorn 恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣） |
 
-> **阶段边界诚实声明**：本次 `v4` 37 份交付文件及 `2026-12-27` 跨云生产 `Stage 2: sdp01_shadow_verify` 通电验收基线全绿，确认数据面跨云影子专线与公网 32 项货架（含 `ST-026..032`）已就位，但仍处于 **`Epoch 1.5-rc` 候选与影子验真态**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，不构成 `Stage 3` 主切流、真钱实扣或 `M3/M4` 已胜任证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
+> **阶段边界诚实声明**：`2026-12-28` 方案 A 已达成 **`Stage 3: sdp01_live_primary`** 5/5 真实 `L3_live_single` 共享黄金池生产主供血与 6 条 MVP 工作流零成本命中实绩，但全生态仍严守 **`Epoch 1.5-rc` 候选边界**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，`ST-002/005` 维持 `preparing`，13 款货架资产待三权五门签认激活，绝不构成真钱实扣或 `M3/M4` 已胜任证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
