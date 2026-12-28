@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: sdp01-store-sanbao-activation-blueprint
 status: candidate
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 owner: self
 source: human+ai
 ---
@@ -176,7 +176,7 @@ source: human+ai
 
 ### 2.3 `ST-002 商品分镜 (storyboard)` 与 `ST-005 爆款复刻 (viral-remake)` 后端执行器晋升契约（`preparing` → `RUNNABLE`）
 
-现行 `Sage-2.0:backend/store_v2_registry.py` 中 `ST-002`（`storyboard`，归属 `AGT-030` 叙事）与 `ST-005`（`viral-remake`，归属 `AGT-032` 点火 / `AGT-030` 协同）仍为 `declarative_preview` 声明式预览且未入 `RUNNABLE` / `QUOTABLE` 元组。二者从 `preparing` 晋升为 **`RUNNABLE`**（归入 Wave 2+ 放量窗）必须一次性满足以下五项不可豁免的后端执行器硬契约：
+现行 `Sage-2.0:backend/store_v2_registry.py` 中 `ST-002`（`storyboard`，归属 `AGT-030` 叙事）与 `ST-005`（`viral-remake`，归属 `AGT-032` 点火 / `AGT-030` 协同）仍为 `declarative_preview` 声明式预览且未入 `RUNNABLE` / `QUOTABLE` 元组（2026-12-28 创始人已于下述 [§3.4](#wave-m-pricing-addendum) 增补核定二者正式单价 `300 Credits / 次` 并解除占位锁，当前仍待 Wave M-3 生产三权五门翻牌上架）。二者从 `preparing` 晋升为 **`RUNNABLE`**（归入 Wave 2+ 放量窗）必须一次性满足以下五项不可豁免的后端执行器硬契约：
 
 1. **三切片联合供血契约**：后端执行器必须联合消费 **`ViralContentSlice` + `CompetitorListingSlice` + `AdCreativeSignalSlice`** 三类已过 `G1..G4` 白银净化闸的黄金切片，全部外部脚本、标题、卖点与广告原话必须封装于 `UntrustedEvidenceBlock`（`instruction_execution_allowed: false`），并附带完整 `dataset_version_id` 与 `merkle_sha256` 溯源锚点。
 2. **强制视觉模态守卫（`storyboard_modality` 禁幻觉镜头）**：后端执行器必须经 `WorkflowEvidenceBundleResponse`（`bundle_id: WEB-YYYYMMDD-W*`，严守 `max_budget_cny <= quoted_credits * 0.025` 与 `actual_total_cost_cny <= max_budget_cny`）并配合 `SliceReplayProofResponse`（`RG-01..07` 零外网重放证明）校验输入切片的视觉证据等级枚举 **`storyboard_modality`**（`["multimodal_frames", "transcript_grounded", "caption_only", "not_applicable"]`），凡 `storyboard_modality != "multimodal_frames"` 均由 Schema 强制锁死 `visual_frames_abstained: true`，严禁在无关键帧视觉证据时让模型编造分镜画面、运镜景别或色板参数：
@@ -331,7 +331,25 @@ source: human+ai
 
 - **2026-12-28 生产三权五门已激活上架（`listed / runnable · Sage-2.0 d72aec0b · LIVE_CHARGE=False`）与诚实边界硬约束**：13 款商业资产（均 `price_placeholder=false`）已由 3 名互异生产 `is_staff`（**职音**提报 ≠ **李梁**独立复核 ≠ **周健**终裁）在 `/internal/store-official/` 逐项走完五门终裁，公网 `/api/store/v1/catalog` 32 项分布实测 **`17 runnable / 9 preparing / 6 explicit_gap`**（`ST-002/005` 诚实保留 `preparing`、`ST-009` 永久 `explicit_gap`、`0` 敏感词泄漏）；激活为 `listed` 仅代表 `GATE-ADM-7D` 云端准入（`M2`），全程仍硬锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**、`automation_slot = false` 与 `WR-L2..L4` 外部写关闭。
 
-### 3.4 五款连接器退出动作锁与工业化预检命令
+### 3.4 Wave M 创始人增补定价签认条款（2026-12-28）
+
+<a id="wave-m-pricing-addendum"></a>
+
+依据创始人 `2026-12-28` 书面拍板，本增补条款在保持 [docs/contracts/](../contracts/README.md) 44 份 `Epoch 1.4` 受锁契约与 [2026-12-25 历史签认单 `§1–§5`](../governance/supply-admission-founder-signoff-2026-12-25.md) 零字节改动的前提下，正式解除 `ST-002` 与 `ST-005` 的占位价锁，作为 Wave M-3 生产三权五门翻牌上架的唯一治理定价依据：
+
+| Store 编号 / Canonical Slug | 正式核定 Credits（解占位锁） | 单次成本红线（`UD-29 <= ¥0.025/Cr`） | 引擎接口 | 主责席位与协同职责槽归口 | 绑定能力与数据底座能力 | 当前诚实状态 |
+| :--- | :---: | :---: | :---: | :--- | :---: | :--- |
+| **`ST-002`** / `storyboard`（商品分镜） | **`300 Credits / 次`**（`price_placeholder = False`） | **`<= ¥7.50`** | `mcp-v1` | 主责 **`AGT-030`**（`SKILL-AGT-030-01..03`） | `D04-09` + 数据底座 `D06-06` | **已获创始人 300 Cr 正式定价签认，待 Wave M-3 生产三权五门翻牌上架** |
+| **`ST-005`** / `viral-remake`（爆款复刻） | **`300 Credits / 次`**（`price_placeholder = False`） | **`<= ¥7.50`** | `mcp-v1` | 主责业务席 **`AGT-032`**（属 24 确认槽外席位，严禁为该席位虚构未登记职责槽编码；协同挂载 `AGT-030` `SKILL-AGT-030-01/02` 与 `AGT-023` `SKILL-AGT-023-01`） | `D04-09` + 数据底座 `D06-06 / D06-08` | **已获创始人 300 Cr 正式定价签认，待 Wave M-3 生产三权五门翻牌上架** |
+
+**Wave M 上架前置三道不可豁免护栏**：
+1. **产物防幻觉、合规拦截与净室尾注**：`storyboard-kit.md` 与 `viral-remake-kit.md` 必须强制输出 `visual_frames_abstained` 防画面幻觉声明、版权/医疗宣称拦截结论及 `GDS-*` / `merkle_sha256` 审计尾注，并全量通过 `D04-05` 24 条卖家脱敏规则零泄漏核验。
+2. **`ST-005` 低样本独立穿透零扣**：`ST-005` 消费三切片中凡 `ReviewSlice` 实得 `sample_count <= 29`，必须独立穿透触发 `released_low_sample_zero_credit`（零扣 `300 Cr`，严禁部分或全额扣减）。
+3. **全局隔离锁与治理遗留项保留**：生产持续锁死 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`（零真钱实扣）、`ST-009` 永久维持 `explicit_gap` 禁止签入 `AccessPlan`，治理台账 §八中的 `STORE-16 / XREPO-06 / SOUL-26 / SOUL-27` 保持原位留存不予销项。
+
+> **Wave M-2B 诚实边界声明**：`ST-002 / ST-005` 当前处于「**已获创始人 300 Cr 正式定价签认与研发加固态，待 Wave M-3 生产开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1` 并由既有三权（提报 ≠ 复核 ≠ 终裁）正式翻牌上架**」；在生产实盘翻牌前，绝不提前宣称已上架，门户仍诚实保持 `13 项已上架`。
+
+### 3.5 五款连接器退出动作锁与工业化预检命令
 
 | 退出动作代码 | 对五款只读连接器的作用范围 | `#WO-*` 共享依赖与在途运行保护规则 |
 | :--- | :--- | :--- |

@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: supply-admission-founder-signoff
 status: stable
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-29
 owner: self
 source: human+ai
 ---
@@ -184,3 +184,11 @@ source: human+ai
 2. **下游 Wave E 执行交接**：下游 `Sage-2.0` 依据本签认单在专属分支执行 6 条 `RUNNABLE` 工作流正式定价更新（`200/200/20/150/10/200`，`price_placeholder=False`）、`soul_capability_ids` 校准、`assert_supply_activation_enabled()` 接线，并在切流前开通及验真 3 个互异实名生产 `is_staff` 账号后经 `/internal/store-official/` 三权五门逐条激活。
 3. **上游脱敏与净室交接**：`repos-for-sageos`、`lightweight_ontology` 与 `voc-workbench` 各自按 `T01`、`T02`、`T03`、`T04` 裁定执行脱敏清洗、源锁重建、无许可词典剥离与分波施工，完成后经只读预检器复扫验真。
 4. **诚实追溯铁律**：本文件与 [raci-roster.yaml](raci-roster.yaml)、[sage-dev-10-platform-ledger-stable.md](../workflows/sage-dev-10-platform-ledger-stable.md) 一同受 `scripts/check-governance-ledger.py` 与 `GATE_8` 守护；任何后续状态变更（如生产 3 账号开通验真、6 条工作流 `listed` 激活、Wave 2+ 候选包准入）必须附带可复验一手证据后方可更新台账。
+
+---
+
+## 6. 2026-12-28 Wave M 增补批注指针
+
+- **历史正文零改动声明**：本签认单 `§1–§5`（含 `§2.1` 月底 `6+2` 核定总表）保持 `2026-12-25` 原始签认文本零字符变动。
+- **Wave M 增补定价拍板**：创始人已于 `2026-12-28` 书面核定 `ST-002 (storyboard)` 与 `ST-005 (viral-remake)` 正式单价均为 `300 Credits / 次`（解除 `price_placeholder` 占位锁，单次成本红线 `<= ¥7.50`，沿用 `mcp-v1`），完整席位归口、三道护栏与签认细则详见 [SDP-01 能力激活与三态切流施工蓝图 §3.4](../integration/sdp01-store-sanbao-activation-blueprint-v1.md#wave-m-pricing-addendum)。
+- **诚实边界**：`ST-002 / ST-005` 当前状态为「已获创始人 300 Cr 正式定价签认，待 Wave M-3 生产三权五门翻牌上架」；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED` 仍恒锁 `False`，`ST-009` 永久维持 `explicit_gap`。

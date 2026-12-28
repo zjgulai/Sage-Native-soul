@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: mvp-store-workflows-assembly-dossier
 status: stable
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-29
 owner: self
 source: human+ai
 ---
@@ -52,6 +52,9 @@ source: human+ai
 
 1. **`ST-002`（`storyboard`）与 `ST-005`（`viral-remake`）延至 Wave 2+**：在 `Sage-2.0:backend/store_v2_registry.py`（L259–L271、L308–L320）中二者的 `interface_l4` 均为 `'declarative_preview'`，且 `versions` 仍为 `('1.0.0', '1.1.0', 'mcp-v1')` 与 `('1.0.0', '1.0.0', 'mcp-v1')`，未进入 `store_runs.py` L30 `RUNNABLE` 元组（`QUOTABLE` 亦不含二者），同时在 [capability-binding.v1.json](../contracts/bindings/capability-binding.v1.json) 中未绑入 `D-85` 首链。强行切 `listed` 会在报价/执行阶段直接触发 `RUNNABLE` 拦截，因此月底诚实锁回 `preparing`。
 2. **`ST-009`（`cross-site-pricing-retrospective`）永久阻断签发**：在 `store_v2_registry.py` L381–L397 以 `_declarative_entry` 声明，`interface_l4='gap_placeholder'`、`engine_interface_version='gap-spec-v1'`、`static_supply_state='explicit_gap'`，不在 DB `StoreWorkflow` 表内；[sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json) 硬禁止 `gap-*-v1` 进入 `AccessPlan`，只作透明缺口公示。
+
+> **2026-12-28 Wave M 演进指针**：创始人已增补核定 `ST-002`（`storyboard`）与 `ST-005`（`viral-remake`）正式定价为 `300 Credits / 次`（`price_placeholder = False`，单次成本红线 `<= ¥7.50`，沿用 `mcp-v1`），详见 [SDP-01 能力激活与三态切流施工蓝图 §3.4](sdp01-store-sanbao-activation-blueprint-v1.md#wave-m-pricing-addendum)。
+> 本历史档案 `§1.1–§1.3` 保持月底 `6+2` 封版快照不变；`ST-002 / ST-005` 当前状态为「已获创始人 300 Cr 正式定价签认，待 Wave M-3 生产三权五门翻牌上架」，`ST-009` 永久保持 `explicit_gap`。
 
 ### 1.4 月底封版四项不可突破宪法红线与五桶挂载拓扑
 
