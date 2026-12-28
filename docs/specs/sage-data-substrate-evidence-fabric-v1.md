@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: data-substrate-evidence-fabric
 status: candidate
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 owner: self
 source: human+ai
 ---
@@ -329,13 +329,13 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 | `M04` 基准知识包（`知识中心` / `.sagepack`） | `2/2` | `viral-mechanism-saturation-benchmark`（`AGT-030`/`D06-06`/`K6` 135d）与 `crossborder-voc-taxonomy-baseline`（`AGT-006`/`D06-06`/`K5` 135d）；统一 `knowledge_base` + `sage-pack-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
 | 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；`--verify-downstream-consumers` 只读核验 `Sage-Native-soul` / `Sage-2.0` / `Sanbao` 三仓 `44/44` `contracts-pin.json`（SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
 
-### 7.1 跨云生产切流实绩：2026-12-27 `Stage 2` → 2026-12-28 方案 A `Stage 3: sdp01_live_primary`
+### 7.1 跨云生产切流与方案 C 13 项上架实绩：2026-12-27 `Stage 2` → 2026-12-28 `Stage 3` 主供血与 13 款商业资产上架
 
-| 生产基线维 | 2026-12-27 `Stage 2` 影子基线 | 2026-12-28 方案 A `Stage 3` 生产主供血实绩 | 安全与诚实边界 |
+| 生产基线维 | 2026-12-27 `Stage 2` 影子基线 | 2026-12-28 `Stage 3` 主供血与方案 C 13 项上架实绩 | 安全与诚实边界 |
 | :--- | :--- | :--- | :--- |
-| **控制面与数据面版本** | `Sage-2.0` **`a2144145`** × `SDP-01` Alembic **`202612270071`** | `Sage-2.0` **`8225efbb`** 正式切入 **`Stage 3: sdp01_live_primary`** × `SDP-01` 数据底座 **`fb074879`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
+| **控制面与数据面版本** | `Sage-2.0` **`a2144145`** × `SDP-01` Alembic **`202612270071`** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`** 并于 **`d72aec0b`** 激活方案 C 13 项商业资产 × `SDP-01` 数据底座 **`fb074879`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
 | **5/5 真实 `L3` 共享黄金池** | 跨云黄金池缓存命中与 Merkle 重放验真 RTT `101–113 ms` | 从生产 PG16 物理 `498 MB` / `458,621` 行存量真矿提炼 **5/5 类 `L3_live_single` 共享黄金切片（958 块）**：`ReviewSlice` 200、`ViralContentSlice` 200、`CompetitorListingSlice` 200、`AdCreativeSignalSlice` 158、`TrendBenchmarkSlice` 200（`is_synthetic=false`，零真实 ASIN，零 `DR-*` 伪造），上线 Tier-1 精确目标 → Tier-2 `shared_sanitized_catalog` 零费用基准池路由 | 青铜层永不出湖；硬锁 `seller_private_oauth_used=false` |
 | **跨云实测与低样本复验** | 异步旁路影子验真（`fail-open`），单域 443 隧道未授权外网 `403` | 6 条 MVP 工作流（`ST-001/003/004/006/007/008`）与 `ST-002/005` 合成包在生产默认路径跨云 `egress:3128` **100% 命中 `L3_live_single`（`HTTP 200 · 成本 0.000000 CNY`）**；`DR-06` 显式低样本（18 条 `<= 29`）精准触发 **`released_low_sample_zero_credit`** 零扣释放 | 保持默认 `lake_cache_only` 零外采费用保护，支持秒级回退 `Stage 1` |
-| **货架挂载与实扣隔离** | 公网 `/api/store/v1/catalog` 挂载 32 项（含 `ST-026..032` `preparing`） | 方案 C 首批 **13 款待上架资产**（6 MVP 工作流 + `ST-026..032` 7 制品）待 `/internal/store-official/` 三权五门激活为 `listed`；`ST-002/005` 维持 `preparing`，`ST-009` 永久 `explicit_gap` | Gunicorn 恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣） |
+| **货架上架与实扣隔离** | 公网 `/api/store/v1/catalog` 挂载 32 项（含 `ST-026..032` `preparing`） | 方案 C 首批 **13 款商业资产**（6 MVP 工作流 `ST-001/003/004/006/007/008` + `ST-026..032` 5 款只读扩展连接器 + 2 款 `M04` 基准知识包）已于 `2026-12-28`（`Sage-2.0 d72aec0b`）经三权五门正式激活上架（`listed / runnable`，`price_placeholder=false`）；公网 32 项实测分布 **`17 runnable / 9 preparing / 6 explicit_gap`**（`0` 敏感词泄漏），`ST-002/005` 诚实保留 `preparing`，`ST-009` 永久 `explicit_gap` | Gunicorn 恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣；仅代表云端 `M2` 准入，非 `M3/M4`） |
 
-> **阶段边界诚实声明**：`2026-12-28` 方案 A 已达成 **`Stage 3: sdp01_live_primary`** 5/5 真实 `L3_live_single` 共享黄金池生产主供血与 6 条 MVP 工作流零成本命中实绩，但全生态仍严守 **`Epoch 1.5-rc` 候选边界**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，`ST-002/005` 维持 `preparing`，13 款货架资产待三权五门签认激活，绝不构成真钱实扣或 `M3/M4` 已胜任证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
+> **阶段边界诚实声明**：`2026-12-28` 已达成 **`Stage 3: sdp01_live_primary`** 5/5 真实 `L3_live_single` 共享黄金池（958 块）生产主供血与方案 C 首批 **13 款商业资产**（6 MVP 工作流 + `ST-026..032` 7 制品，`Sage-2.0 d72aec0b`，公网 32 项 `17 runnable / 9 preparing / 6 explicit_gap`）三权五门正式上架实绩，但全生态仍严守 **`Epoch 1.5-rc` 候选边界**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，`ST-002/005` 诚实保留 `preparing`、`ST-009` 永久 `explicit_gap`，`WR-L2..L4` 外部写穿透关闭，绝不构成真钱实扣或 `M3/M4` 已胜任证据）；`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。

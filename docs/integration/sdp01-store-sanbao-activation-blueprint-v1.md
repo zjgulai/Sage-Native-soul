@@ -136,16 +136,16 @@ source: human+ai
 
 1. **北向 `Epoch 1.4` 零改动直享**：`Sanbao` 桌面端凭现有 `Epoch 1.4` 底座——**`/mcp/v1` 11 工具协议**、`AccessPlan` 中文五桶通用挂载器（**`扩展: svc-collector-v1`** / **`知识中心: sage-pack-v1`**）、**Ed25519 公钥环**与 **44/44 契约锁**——**零代码改动**即可消费云端 `SDP-01` 活水与 **`ST-026..032`（`SSL-26..32`）** 7 款净室签名制品。
 2. **异步非阻塞客户端演进轨**：`M05` Track 4 入站信封 UI、`M04` 半衰期衰减 UI 与 `M06/M13` 静脉回流表单统一转入 **`DECOUPLED_CLIENT_TRACK`** 非阻塞异步客户端演进轨，按桌面发版节奏独立交付，不再阻塞云端先行切流。
-3. **`Sage-2.0` 受血闭环与生产切流证据**：`Sage-2.0` 经 `de5a6347` 落地 `SDP01BridgeClient` 与 7 款净室制品、`2026-12-27` 在 `a2144145`（`PG16 22/22 PASS`）完成 `Stage 2` 影子通电，并于 **`2026-12-28`** 在提交 **`8225efbb`** 正式切入 **`Stage 3: sdp01_live_primary`** 生产主供血（`cloud_transfusion_ready = true`）。
+3. **`Sage-2.0` 受血闭环与生产切流证据**：`Sage-2.0` 经 `de5a6347` 落地 `SDP01BridgeClient` 与 7 款净室制品、`2026-12-27` 在 `a2144145`（`PG16 22/22 PASS`）完成 `Stage 2` 影子通电，并于 **`2026-12-28`** 在提交 **`8225efbb`** 正式切入 **`Stage 3: sdp01_live_primary`** 生产主供血（`cloud_transfusion_ready = true`），同日于 **`d72aec0b`** 经三权五门完成方案 C 首批 13 款商业资产正式激活上架（`listed / runnable`）。
 
-### 1.7 2026-12-28 双云生产 `Stage 3: sdp01_live_primary` 主供血验收实绩
+### 1.7 2026-12-28 双云生产 `Stage 3: sdp01_live_primary` 主供血与方案 C 13 项上架验收实绩
 
-| 生产切流核验项 | 2026-12-28 `Stage 3` 实测锁定态 | 诚实边界与安全守卫 |
+| 生产切流核验项 | 2026-12-28 `Stage 3` 与方案 C 实测锁定态 | 诚实边界与安全守卫 |
 | :--- | :--- | :--- |
-| **控制面与数据面版本** | `Sage-2.0` 提交 **`8225efbb`** 正式切入 **`Stage 3: sdp01_live_primary`** × `SDP-01` 数据底座 **`fb074879`**（PG16 Alembic `202612270071`） | `docs/contracts/` 44/44 `Epoch 1.4` 受锁契约零字节改动；保留秒级回退 `Stage 1` 逃生阀 |
+| **控制面与数据面版本** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`** 并于 **`d72aec0b`** 完成方案 C 13 项上架 × `SDP-01` 数据底座 **`fb074879`**（PG16 Alembic `202612270071`） | `docs/contracts/` 44/44 `Epoch 1.4` 受锁契约零字节改动；保留秒级回退 `Stage 1` 逃生阀 |
 | **5/5 真实 `L3` 黄金池** | 从生产 PG16 物理 `498 MB` / `458,621` 行存量真矿提炼 **5/5 类 `L3_live_single` 共享黄金切片（958 块）**：`ReviewSlice` 200、`ViralContentSlice` 200、`CompetitorListingSlice` 200、`AdCreativeSignalSlice` 158、`TrendBenchmarkSlice` 200（`is_synthetic=false`，零真实 ASIN，零 `DR-*` 伪造），上线 Tier-1 精确目标 → Tier-2 `shared_sanitized_catalog` 零费用基准池路由 | 青铜层永不出湖；硬锁 `seller_private_oauth_used=false`；跨云单域 `443` 隧道（`egress:3128` + `300s HMAC-SHA256`）未授权外网 `403` 阻断 |
-| **默认路径真血与低样本** | 6 条 MVP 工作流（`ST-001/003/004/006/007/008`）与 `ST-002/005` 合成包在生产默认路径跨云 `egress:3128` **100% 命中 `L3_live_single`（`HTTP 200 · 成本 0.000000 CNY`）**；`DR-06` 显式低样本（18 条 `<= 29`）精准触发 **`released_low_sample_zero_credit`** 零扣释放 | 默认锁定 `lake_cache_only` 零外采费用保护；`ST-002/005` 仍诚实维持 `preparing` |
-| **公网货架与实扣隔离** | `/api/store/v1/catalog` 挂载 **32 项资产**，其中方案 C 首批 **13 款商业货架资产**（6 MVP 工作流 + `ST-026..032` 7 制品）就绪待 `/internal/store-official/` 三权五门签认激活为 `listed` | Gunicorn 运行态恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣，不构成真钱实扣或 `M3/M4` 已胜任证据） |
+| **默认路径真血与低样本** | 6 条 MVP 工作流（`ST-001/003/004/006/007/008`）与 `ST-002/005` 合成包在生产默认路径跨云 `egress:3128` **100% 命中 `L3_live_single`（`HTTP 200 · 成本 0.000000 CNY`）**；`DR-06` 显式低样本（18 条 `<= 29`）精准触发 **`released_low_sample_zero_credit`** 零扣释放 | 默认锁定 `lake_cache_only` 零外采费用保护；`ST-002/005` 诚实保留 `preparing` |
+| **公网货架与实扣隔离** | 公网 `/api/store/v1/catalog`（`Sage-2.0 d72aec0b`）实测 **32 项资产**分布为 **`17 runnable / 9 preparing / 6 explicit_gap`**（`0` 敏感词泄漏）；方案 C 首批 **13 款商业货架资产**（6 MVP 工作流 + `ST-026..032` 7 制品）已于 `2026-12-28` 经三权五门正式激活上架（`listed / runnable`，`price_placeholder=false`），`ST-002/005` 诚实保留 `preparing`、`ST-009` 永久 `explicit_gap` | Gunicorn 运行态恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣；仅代表 `GATE-ADM-7D` 云端 `M2` 准入，不构成真钱实扣或 `M3/M4` 已胜任证据） |
 
 ---
 
@@ -295,9 +295,9 @@ source: human+ai
 - **双七维门禁不坍缩（`INV-06`）**：云端 `/internal/store-official/` 评审通过仅证明达到 `GATE-ADM-7D`（`M2` 供给准入），桌面端挂载运行前仍须逐维核验 `GATE-RUN-7D`（`mounted / observed / enabled / approved / compatible / authorized / available`），任一必选维为 `false` 即阻断自动派发。
 - **`D08-01` 即时撤权与 `#WO-*` 退出锁**：管理员触发 `connector_revoke` 后毫秒级将 `GATE-RUN-7D.authorized` 置 `false`，立即拦停全部未派发步骤（零宽限期）；若存在活跃 `#WO-*` 工单或观察期事项引用该连接器，物理卸载（`uninstall_local_package`）强制被共享依赖计数锁拒绝，仅允许先解绑（`unbind_assignment`）。
 
-### 3.3 方案 C 首批 13 款上架资产（6 MVP 工作流 + ST-026..032 7 制品）D-12 六组材料与三权五门签认核对矩阵
+### 3.3 方案 C 首批 13 款上架资产（6 MVP 工作流 + ST-026..032 7 制品）D-12 六组材料与三权五门签认实绩矩阵
 
-依据 [六类能力面向 Sage 的接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)（`D-12 E86..E99`）与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)，方案 C 拟经 `/internal/store-official/` 三权五门（**职音** `submitted_by` ≠ **李梁** `verified_by` ≠ **周健** `decided_by`）从 `preparing` 激活为 `listed` 的 **13 款商业货架资产**，须先逐组备齐以下六组 `D-12` 最小准入交付材料（不适用项须给结构化理由，严禁空缺放行）：
+依据 [六类能力面向 Sage 的接入与验收标准](../api/sage-standard-six-type-access-and-acceptance-stable.md)（`D-12 E86..E99`）与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)，方案 C 首批 **13 款商业货架资产**（6 MVP 工作流 + `ST-026..032` 7 制品）已备齐以下六组 `D-12` 最小准入交付材料，并于 **`2026-12-28` 生产三权五门已激活上架（`listed / runnable · Sage-2.0 d72aec0b · LIVE_CHARGE=False`）**（**职音** `submitted_by` ≠ **李梁** `verified_by` ≠ **周健** `decided_by`）；公网 `/api/store/v1/catalog` 实测 **32 项货架分布为 `17 runnable / 9 preparing / 6 explicit_gap`**（`0` 敏感词泄漏）：
 
 | `D-12` 材料组 | 13 款资产统一必交核心工件 | 机器预检与独立验收核验判据 |
 | :--- | :--- | :--- |
@@ -308,27 +308,27 @@ source: human+ai
 | **5. 用例与证据** | `D-76` 冻结构建、`Stage 3` 跨云 `L3_live_single` 实测 / `DR-01..17` 正反夹具、`D04-05` 24 规则零泄漏实跑记录 | `check_supply_pack_readiness.py --profile store-payload` `0` 命中 `clean=true`；制作自测与独立复验分卷 |
 | **6. 支持与责任** | `D-77` 四方责任具名签认（三权互异 `zhi-yin` / `li-liang` / `zhou-jian`）、无利益冲突声明、`unknown_timeout` 接续方案 | 签认含 `subject_sha256` 与 `evidence_refs`；诚实锁定云端证据上限 `M2`（非企业 `M3/M4`） |
 
-#### 方案 C 13 款资产逐项签认核对与豁免阻断矩阵
+#### 方案 C 13 款资产逐项签认实绩与对照组状态矩阵（`2026-12-28 · Sage-2.0 d72aec0b`）
 
-| # | Store 编号 / Canonical Slug | 归口桶 | `seat_id` / `capability_id` | 正式定价 / 只读扩展契约属性 | 已验 `L3` 真血实测或 `.sagepack` 脱敏预检证据（`D-12` 组 1–6 核对） | 方案 C 状态动作 |
+| # | Store 编号 / Canonical Slug | 归口桶 | `seat_id` / `capability_id` | 正式定价 / 只读扩展契约属性 | 已验 `L3` 真血实测或 `.sagepack` 脱敏预检证据（`D-12` 组 1–6 核对） | 2026-12-28 生产状态 |
 | :---: | :--- | :---: | :---: | :--- | :--- | :---: |
-| 1 | `ST-001` / `content-review` | `工作流` | `AGT-030` / `D04-09` | **10 Cr**（`<= ¥0.25`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `G3` 医疗封顶与合规核算 | `preparing -> listed` |
-| 2 | `ST-003` / `data-collect` | `工作流` | `AGT-006` / `D06-11` | **20 Cr**（`<= ¥0.50`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ 5/5 类 958 块黄金池全齐套 | `preparing -> listed` |
-| 3 | `ST-004` / `ad-diagnosis` | `工作流` | `AGT-023` / `D04-12` | **200 Cr**（`<= ¥5.00`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ 透明库主权与保本 ROAS 核算 | `preparing -> listed` |
-| 4 | `ST-006` / `user-sentiment-analysis` | `工作流` | `AGT-006` / `D02-01` | **200 Cr**（`<= ¥5.00`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `DR-06` 18 条零扣释放复验通过 | `preparing -> listed` |
-| 5 | `ST-007` / `voc-opportunity-insight` | `工作流` | `AGT-006` / `D04-06` | **200 Cr**（`<= ¥5.00`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `Review/Trend` 200+200 块真矿 | `preparing -> listed` |
-| 6 | `ST-008` / `voc-nps-estimation` | `工作流` | `AGT-006` / `D04-06` | **150 Cr**（`<= ¥3.75`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `< 8` 拒统计推断与低样本零扣 | `preparing -> listed` |
-| 7 | `ST-026` / `voc-review-radar` | `扩展` | `AGT-006` / `D06-11` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `ReviewSlice` 200 块 `L3_live_single` | `preparing -> listed` |
-| 8 | `ST-027` / `viral-content-benchmark` | `扩展` | `AGT-030` / `D06-06` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `ViralContentSlice` 200 块 `L3_live_single` | `preparing -> listed` |
-| 9 | `ST-028` / `ad-creative-benchmark` | `扩展` | `AGT-023` / `D06-08` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `AdCreativeSignalSlice` 158 块 `L3_live_single` | `preparing -> listed` |
-| 10 | `ST-029` / `competitor-listing-sentinel` | `扩展` | `AGT-030` / `D04-09` | `tool_service` · `svc-collector-v1` · `read_only` · `K6` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `CompetitorListingSlice` 200 块 `L3_live_single` | `preparing -> listed` |
-| 11 | `ST-030` / `category-trend-thermometer` | `扩展` | `AGT-006` / `D04-06` | `tool_service` · `svc-collector-v1` · `read_only` · `K5` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `TrendBenchmarkSlice` 200 块 `L3_live_single` | `preparing -> listed` |
-| 12 | `ST-031` / `viral-mechanism-saturation-benchmark` | `知识中心` | `AGT-030` / `D06-06` | `knowledge_base` · `sage-pack-v1` · `read_only` · `K6` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + `D-54 candidate_pool_only` 隔离锁 | `preparing -> listed` |
-| 13 | `ST-032` / `crossborder-voc-taxonomy-baseline` | `知识中心` | `AGT-006` / `D06-06` | `knowledge_base` · `sage-pack-v1` · `read_only` · `K5` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + `D-54 candidate_pool_only` 隔离锁 | `preparing -> listed` |
-| 豁免 | `ST-002` / `storyboard` · `ST-005` / `viral-remake` | `工作流` | `AGT-030` / `AGT-032` | 声明式预览 · 保持 `price_placeholder=True` | 合成包跨云已命中 `L3_live_single`（`200 · 0.000000 CNY`），但未签正式价且待 Wave 2+ 后端执行器晋升 | **维持 `preparing`** |
+| 1 | `ST-001` / `content-review` | `工作流` | `AGT-030` / `D04-09` | **10 Cr**（`<= ¥0.25` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `G3` 医疗封顶与合规核算 | **已激活上架 (`listed / runnable`)** |
+| 2 | `ST-003` / `data-collect` | `工作流` | `AGT-006` / `D06-11` | **20 Cr**（`<= ¥0.50` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ 5/5 类 958 块黄金池全齐套 | **已激活上架 (`listed / runnable`)** |
+| 3 | `ST-004` / `ad-diagnosis` | `工作流` | `AGT-023` / `D04-12` | **200 Cr**（`<= ¥5.00` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ 透明库主权与保本 ROAS 核算 | **已激活上架 (`listed / runnable`)** |
+| 4 | `ST-006` / `user-sentiment-analysis` | `工作流` | `AGT-006` / `D02-01` | **200 Cr**（`<= ¥5.00` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `DR-06` 18 条零扣释放复验通过 | **已激活上架 (`listed / runnable`)** |
+| 5 | `ST-007` / `voc-opportunity-insight` | `工作流` | `AGT-006` / `D04-06` | **200 Cr**（`<= ¥5.00` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `Review/Trend` 200+200 块真矿 | **已激活上架 (`listed / runnable`)** |
+| 6 | `ST-008` / `voc-nps-estimation` | `工作流` | `AGT-006` / `D04-06` | **150 Cr**（`<= ¥3.75` · `price_placeholder=false`）· `read_only` | `Stage 3` 跨云默认路径命中 `L3_live_single`（`200 · 0.000000 CNY`）+ `< 8` 拒统计推断与低样本零扣 | **已激活上架 (`listed / runnable`)** |
+| 7 | `ST-026` / `voc-review-radar` | `扩展` | `AGT-006` / `D06-11` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `ReviewSlice` 200 块 `L3_live_single` | **已激活上架 (`listed / runnable`)** |
+| 8 | `ST-027` / `viral-content-benchmark` | `扩展` | `AGT-030` / `D06-06` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `ViralContentSlice` 200 块 `L3_live_single` | **已激活上架 (`listed / runnable`)** |
+| 9 | `ST-028` / `ad-creative-benchmark` | `扩展` | `AGT-023` / `D06-08` | `tool_service` · `svc-collector-v1` · `read_only` · `K7` 75d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `AdCreativeSignalSlice` 158 块 `L3_live_single` | **已激活上架 (`listed / runnable`)** |
+| 10 | `ST-029` / `competitor-listing-sentinel` | `扩展` | `AGT-030` / `D04-09` | `tool_service` · `svc-collector-v1` · `read_only` · `K6` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `CompetitorListingSlice` 200 块 `L3_live_single` | **已激活上架 (`listed / runnable`)** |
+| 11 | `ST-030` / `category-trend-thermometer` | `扩展` | `AGT-006` / `D04-06` | `tool_service` · `svc-collector-v1` · `read_only` · `K5` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + 黄金池 `TrendBenchmarkSlice` 200 块 `L3_live_single` | **已激活上架 (`listed / runnable`)** |
+| 12 | `ST-031` / `viral-mechanism-saturation-benchmark` | `知识中心` | `AGT-030` / `D06-06` | `knowledge_base` · `sage-pack-v1` · `read_only` · `K6` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + `D-54 candidate_pool_only` 隔离锁 | **已激活上架 (`listed / runnable`)** |
+| 13 | `ST-032` / `crossborder-voc-taxonomy-baseline` | `知识中心` | `AGT-006` / `D06-06` | `knowledge_base` · `sage-pack-v1` · `read_only` · `K5` 135d | `.sagepack` `store-payload` 脱敏 `0` 命中 `clean=true` + `D-54 candidate_pool_only` 隔离锁 | **已激活上架 (`listed / runnable`)** |
+| 对照 | `ST-002` / `storyboard` · `ST-005` / `viral-remake` | `工作流` | `AGT-030` / `AGT-032` | 声明式预览 · 保持 `price_placeholder=True` | 合成包跨云已命中 `L3_live_single`（`200 · 0.000000 CNY`），但未签正式价且待 Wave 2+ 后端执行器晋升 | **诚实保留 `preparing`** |
 | 阻断 | `ST-009` / `cross-site-pricing-retrospective` | 无（缺口） | 未签发 / `explicit_gap` | `gap-spec-v1` · 永久禁签入 `AccessPlan` | 双层 Fail-Closed 拒止（Schema 剔除 + `HTTP 422` + `EXPLICIT_GAP_NOT_MOUNTABLE`） | **永久 `explicit_gap`** |
 
-- **三权五门与诚实边界硬约束**：13 款资产须由 3 名互异生产 `is_staff` 账号（**职音**提报 ≠ **李梁**独立复核 ≠ **周健**终裁）在 `/internal/store-official/` 逐项走完五门终裁，任一同人自审由 DB 拦为 `409 SEPARATION_OF_DUTIES_VIOLATION`；激活为 `listed` 仅代表 `GATE-ADM-7D` 云端准入（`M2`），全程仍硬锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**、`automation_slot = false` 与 `WR-L2..L4` 外部写关闭。
+- **2026-12-28 生产三权五门已激活上架（`listed / runnable · Sage-2.0 d72aec0b · LIVE_CHARGE=False`）与诚实边界硬约束**：13 款商业资产（均 `price_placeholder=false`）已由 3 名互异生产 `is_staff`（**职音**提报 ≠ **李梁**独立复核 ≠ **周健**终裁）在 `/internal/store-official/` 逐项走完五门终裁，公网 `/api/store/v1/catalog` 32 项分布实测 **`17 runnable / 9 preparing / 6 explicit_gap`**（`ST-002/005` 诚实保留 `preparing`、`ST-009` 永久 `explicit_gap`、`0` 敏感词泄漏）；激活为 `listed` 仅代表 `GATE-ADM-7D` 云端准入（`M2`），全程仍硬锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**、`automation_slot = false` 与 `WR-L2..L4` 外部写关闭。
 
 ### 3.4 五款连接器退出动作锁与工业化预检命令
 
@@ -459,7 +459,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 | **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
 | **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-downstream-consumers` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）；跨四仓只读核验通过且 `check-governance-ledger.py` 全绿 | 已验证（`v4` 37 文件 + 跨四仓只读核验 PASS） |
 | **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
-| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产已切入 **`Stage 3: sdp01_live_primary`**（`8225efbb` × `fb074879` · 5/5 真实 `L3` 958 块黄金池 · 6 MVP 零成本命中 · `DR-06` 18 条零扣释放复验通过 · `LIVE_CHARGE=False`）；方案 C 13 项待三权五门激活 |
+| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产已切入 **`Stage 3: sdp01_live_primary`**（`8225efbb` × `fb074879` · 5/5 真实 `L3` 958 块黄金池 · 6 MVP 零成本命中 · `DR-06` 18 条零扣释放复验通过 · `LIVE_CHARGE=False`），方案 C 首批 13 项于 **`d72aec0b`** 经三权五门激活上架（公网 32 项 `17 runnable / 9 preparing / 6 explicit_gap`，`ST-002/005` 保留 `preparing`，`ST-009` 永久 `explicit_gap`） |
 | **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 北向 `Epoch 1.4` **`2/2 WIRED`** 零改动直享云端活水与 7 款制品；三通道原生 UI 演进转入 **`DECOUPLED_CLIENT_TRACK`**（非阻塞异步轨） |
 | **`G-6`** | **三仓锁步终验与演练闸** | 三仓联合 | 三仓对齐 `Epoch 1.5` `contracts-pin.json` 并以 `SAGE_REQUIRE_CONTRACTS=1` 执行全量消费端测试零跳过全绿（`INV-04`）；完成 3 名生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）`/internal/store-official/` 五门实测及秒级回滚演练（`Stage 3 → Stage 1` 与 `listed → preparing`） | 待三仓锁步终验 |
 
@@ -482,4 +482,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-down
 python3 scripts/check-governance-ledger.py
 ```
 
-> **终局诚实边界**：在 `G-1` 至 `G-6` 全部签收并完成三仓锁步发版前，本蓝图仅作为 `Epoch 1.5-rc` 施工指导基准；现行 `Epoch 1.4` 44/44 受锁契约、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、Store 工作流 `preparing` 生产实态与外部平台 `WR-L2..L4` 写穿透关闭状态均维持不变。
+> **终局诚实边界**：在 `G-1` 至 `G-6` 全部签收并完成三仓锁步发版前，本蓝图仅作为 `Epoch 1.5-rc` 施工指导基准；现行 `Epoch 1.4` 44/44 受锁契约、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、对照组未激活态（`ST-002/005` 等 9 项 `preparing` 与 `ST-009` 等 6 项 `explicit_gap`）及外部平台 `WR-L2..L4` 写穿透关闭状态均维持不变。

@@ -116,8 +116,8 @@ def _check_spec_md() -> list[str]:
     for item in req_fm:
         if item not in fm_block:
             errors.append(f"{SPEC_MD.name}: missing frontmatter line {item!r}")
-    if not re.search(r"^updated:\s*2026-12-2[67]$", fm_block, re.M):
-        errors.append(f"{SPEC_MD.name}: updated must be 2026-12-26 or 2026-12-27")
+    if not re.search(r"^updated:\s*2026-12-2[678]$", fm_block, re.M):
+        errors.append(f"{SPEC_MD.name}: updated must be 2026-12-26..28")
     for sk in SLICE_KINDS:
         if sk not in text:
             errors.append(f"{SPEC_MD.name}: missing SliceKind literal {sk}")
