@@ -250,7 +250,7 @@ def attach_and_index_sdp_fabric(
     spec_meta, bp_meta, schemas = _load_spec_meta(root), _load_blueprint_meta(root), _load_candidate_schemas(root)
     schema_paths = [s["path"] for s in schemas]
 
-    status_summary = "Stage 3 主供血 · 首批 13 项三权五门已上架（6 MVP + ST-026..032 · 5/5 真实 L3 · LIVE_CHARGE=False）"
+    status_summary = "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False"
     panorama["sdp01_dual_loop"] = {
         "id": "SDP-01", "title": "SDP-01 双循环数据血脉：动脉五类切片供血 × 静脉 M06 复盘回流",
         "status_summary": status_summary, "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
@@ -338,9 +338,9 @@ def attach_and_index_sdp_fabric(
     dual_track_status: dict[str, Any] = {
         "headline": status_summary,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (fb074879 · 5/5 真实 L3 黄金切片 958 块 · 零真实 ASIN) 3/3 + Store V2 (d72aec0b · Stage 3 主供血 · 首批 13 项三权五门已上架 · 公网 32 项 17 runnable / 9 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (1a23efb6 · 5/5 纯净 L3 黄金切片 1306 块 · 0 条 L2 · 零真实 ASIN) 3/3 + Store V2 (d72aec0b · Stage 3 纯净双 L3 主供血 · 13 项已上架 · ST-007 delivered · TLS 自动续期至 2027-03-28 · 公网 32 项 17 runnable / 9 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
-        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "d72aec0b", "substrate_commit": "fb074879", "gold_slices_live": 958, "gold_slice_kinds": "5/5", "plan_c_listed_assets": 13, "catalog_total": 32, "catalog_runnable": 17, "catalog_preparing": 9, "catalog_explicit_gap": 6, "live_charge_enabled": False},
+        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "d72aec0b", "substrate_commit": "1a23efb6", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 13, "catalog_total": 32, "catalog_runnable": 17, "catalog_preparing": 9, "catalog_explicit_gap": 6, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
         "desktop_detail": "Sanbao 凭 Epoch 1.4 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
@@ -488,9 +488,9 @@ def verify_sdp_fabric_assets(
         assert isinstance(dt, dict) and dt.get("cloud_core_wired") == "12/12" and dt.get("cloud_transfusion_ready") is True
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
         st3 = dt.get("production_stage3") or {}
-        assert "Stage 3 主供血 · 首批 13 项三权五门已上架" in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
-        assert st3.get("store_commit") == "d72aec0b" and st3.get("plan_c_listed_assets") == 13 and st3.get("catalog_runnable") == 17
-    assert "Stage 3 主供血 · 首批 13 项三权五门已上架" in str(p11_lin.get("status_badge") or "")
+        assert "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False" in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
+        assert st3.get("store_commit") == "d72aec0b" and st3.get("substrate_commit") == "1a23efb6" and st3.get("plan_c_listed_assets") == 13 and st3.get("catalog_runnable") == 17
+    assert "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False" in str(p11_lin.get("status_badge") or "")
     all_art = [*(p11_lin.get("standard_connectors_5") or []), *(p11_lin.get("standard_knowledge_packs_2") or [])]
     assert [a.get("store_ticket_code") for a in all_art] == exp_tickets
     assert [a.get("store_slice_code") for a in all_art] == [f"SSL-{i}" for i in range(26, 33)]
