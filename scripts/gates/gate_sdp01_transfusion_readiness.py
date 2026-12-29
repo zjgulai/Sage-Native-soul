@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gate 16: SDP-01 transfusion readiness auditor & Epoch 1.5 dry-run promoter."""
+"""Gate 16: SDP-01 transfusion readiness auditor & Contract Epoch 1.5 (48/26) formal verifier."""
 from __future__ import annotations
 
 import argparse, ast, copy, hashlib, json, os, re, shutil, sys, tempfile, time  # noqa: E401
@@ -15,6 +15,13 @@ import check_supply_pack_readiness as readiness, compile_supply_to_sagepack as c
 import gate_data_substrate_contracts as g15, sagepack_connector_lib as conn_lib  # noqa: E401,E402
 
 EXPECTED_EPOCH14_PIN_SHA256 = "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+EXPECTED_EPOCH15_PIN_SHA256 = "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
+PROMOTED_EPOCH15_SCHEMAS = (
+    "docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json",
+    "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json",
+    "docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json",
+    "docs/contracts/schemas/sage-outcome-feedback-v1.schema.json",
+)
 FORBIDDEN_SDK_PKG = "data_" + "intelligence_hub"
 DRAFT_2020_12 = "https://json-schema.org/draft/2020-12/schema"
 SPECS_PFX, CONTRACTS_PFX = "urn:sage:specs:data-substrate:", "urn:sage:contracts:data-substrate:"
@@ -74,7 +81,7 @@ def _validate_sandbox_schemas(sb_root: Path, pin: dict[str, Any]) -> tuple[int, 
     seen_ids: dict[str, str] = {}
     for row in srows:
         rel, fp = str(row.get("file") or ""), sb_root / str(row.get("file") or "")
-        if not fp.is_file(): errors.append(f"{rel}: missing in sandbox"); continue
+        if not fp.is_file(): errors.append(f"{rel}: missing on disk"); continue
         try: _, doc = _load_obj(fp)
         except Exception as exc: errors.append(f"{rel}: invalid JSON ({exc})"); continue
         if doc.get("$schema") != DRAFT_2020_12: errors.append(f"{rel}: $schema must be Draft 2020-12")
@@ -89,55 +96,51 @@ def _validate_sandbox_schemas(sb_root: Path, pin: dict[str, Any]) -> tuple[int, 
 
 
 def dry_run_epoch15(root: Path) -> dict[str, Any]:
+    """Graduated formal Epoch 1.5 (48 contracts / 26 schemas) real-pin verifier (retains --dry-run-epoch15 CLI)."""
     pin_fp = root / "docs" / "contracts" / "contracts-pin.json"
     real_raw, real_pin = _load_obj(pin_fp)
-    errors = [] if _sha(real_raw) == EXPECTED_EPOCH14_PIN_SHA256 else [f"real pin sha256 mismatch: {_sha(real_raw)}"]
-    if real_pin.get("contract_epoch") != "1.4" or len(real_pin.get("contracts") or []) != 44:
-        errors.append("real contracts-pin.json must be epoch 1.4 with 44 entries")
-    p_pin_sha = p_tree_sha = ""
-    promoted, pos_passed, schema_count, sb_path = [], 0, 0, None
-    with tempfile.TemporaryDirectory(prefix="sage_epoch15_dryrun_") as td:
-        sb_path = Path(td)
-        sb_pin = sb_path / "docs/contracts/contracts-pin.json"
-        sb_pin.parent.mkdir(parents=True, exist_ok=True); sb_pin.write_bytes(real_raw)
-        existing: set[str] = set()
-        for row in real_pin.get("contracts", []):
-            rel = str(row["file"]); existing.add(rel)
-            data, dst = (root / rel).read_bytes(), sb_path / rel
-            if _sha(data) != row["sha256"]: errors.append(f"{rel}: Epoch 1.4 sha256 mismatch")
-            dst.parent.mkdir(parents=True, exist_ok=True); dst.write_bytes(data)
-        p_pin = {**copy.deepcopy(real_pin), "contract_epoch": "1.5"}
-        validators: dict[str, Draft202012Validator] = {}
-        for key, (src, _) in sorted(g15.SCHEMA_SPECS.items(), key=lambda kv: kv[1][0].name):
-            _, doc = _load_obj(src)
-            sid = str(doc.get("$id") or "")
-            if not sid.startswith(SPECS_PFX) or doc.get("contract_version") != "1.5-rc":
-                errors.append(f"{src.name}: unexpected $id/contract_version"); continue
-            doc["$id"], doc["contract_version"] = CONTRACTS_PFX + sid[len(SPECS_PFX):], "1.5"
-            rel = f"docs/contracts/schemas/{src.name}"
-            if rel in existing or (sb_path / rel).exists(): errors.append(f"{rel}: collides with existing contract"); continue
-            raw_out, dst = _dump(doc), sb_path / rel
-            dst.parent.mkdir(parents=True, exist_ok=True); dst.write_bytes(raw_out)
-            p_pin["contracts"].append({"file": rel, "kind": "schema", "contract_version": "1.5", "sha256": _sha(raw_out)})
-            validators[key] = Draft202012Validator(doc, format_checker=FormatChecker())
-            promoted.append(rel)
-        schema_count, s_errs = _validate_sandbox_schemas(sb_path, p_pin); errors.extend(s_errs)
-        for pid, key, sample in g15._build_positive_samples():
-            val = validators.get(key)
-            perrs = ([e.message for e in val.iter_errors(sample)] + g15.validate_semantic_invariants(key, sample)) if val else [f"missing validator {key}"]
-            if perrs: errors.append(f"{pid} ({key}): {perrs[0]}")
-            else: pos_passed += 1
-        pin_out = _dump(p_pin); sb_pin.write_bytes(pin_out); p_pin_sha = _sha(pin_out)
-        p_tree_sha = _sha("\n".join(f"{r['file']}:{r['sha256']}" for r in sorted(p_pin["contracts"], key=lambda x: x["file"])).encode("utf-8"))
-    cleaned, post_sha = sb_path is not None and not sb_path.exists(), _sha(pin_fp.read_bytes())
+    real_sha = _sha(real_raw)
+    errors = [] if real_sha == EXPECTED_EPOCH15_PIN_SHA256 else [f"real Epoch 1.5 pin sha256 mismatch: {real_sha}"]
+    if set(real_pin.keys()) != {"pin_format", "contract_epoch", "compatibility_matrix_ref", "generated_at", "contracts"}:
+        errors.append(f"contracts-pin.json top-level keys drift: {sorted(real_pin.keys())}")
+    rows = list(real_pin.get("contracts") or [])
+    if real_pin.get("contract_epoch") != "1.5" or len(rows) != 48:
+        errors.append("real contracts-pin.json must be epoch 1.5 with 48 entries")
+    if (root / "docs/specs/data-substrate-v1").exists():
+        errors.append("legacy docs/specs/data-substrate-v1 must not exist after Epoch 1.5 promotion")
+    for row in rows:
+        rel, fp = str(row.get("file") or ""), root / str(row.get("file") or "")
+        if not fp.is_file() or _sha(fp.read_bytes()) != row.get("sha256"):
+            errors.append(f"{rel}: pinned sha256 mismatch on disk")
+    tail_files = tuple(str(r.get("file") or "") for r in rows[44:48])
+    if tail_files != PROMOTED_EPOCH15_SCHEMAS or any(r.get("kind") != "schema" or r.get("contract_version") != "1.5" for r in rows[44:48]):
+        errors.append(f"contracts-pin.json [44..47] must lock the 4 promoted v1.5 schemas, got {tail_files}")
+    validators: dict[str, Draft202012Validator] = {}
+    for key, (src, expected_id) in sorted(g15.SCHEMA_SPECS.items(), key=lambda kv: kv[1][0].name):
+        if not src.is_file():
+            errors.append(f"{src.name}: missing promoted schema"); continue
+        raw_txt = src.read_text(encoding="utf-8")
+        if "1.5-rc" in raw_txt or SPECS_PFX in raw_txt:
+            errors.append(f"{src.name}: residual 1.5-rc or specs URN")
+        _, doc = _load_obj(src)
+        if doc.get("$id") != expected_id or doc.get("contract_version") != "1.5":
+            errors.append(f"{src.name}: unexpected $id/contract_version")
+        validators[key] = Draft202012Validator(doc, format_checker=FormatChecker())
+    schema_count, s_errs = _validate_sandbox_schemas(root, real_pin); errors.extend(s_errs)
+    pos_passed = 0
+    for pid, key, sample in g15._build_positive_samples():
+        val = validators.get(key)
+        perrs = ([e.message for e in val.iter_errors(sample)] + g15.validate_semantic_invariants(key, sample)) if val else [f"missing validator {key}"]
+        if perrs: errors.append(f"{pid} ({key}): {perrs[0]}")
+        else: pos_passed += 1
     real_count = sum(1 for fp in (root / "docs/contracts").rglob("*") if fp.is_file() and fp.name not in ("README.md", "contracts-pin.json"))
-    if not cleaned: errors.append("sandbox temp directory was not cleaned up")
-    if post_sha != EXPECTED_EPOCH14_PIN_SHA256: errors.append(f"real pin modified after dry-run: {post_sha}")
-    if real_count != 44: errors.append(f"real docs/contracts file count={real_count}, expected 44")
-    return {"ok": not errors, "real_epoch14_pin_sha256": post_sha, "real_contracts_file_count": real_count, "sandbox_cleaned": cleaned,
-            "contract_count": 44 + len(promoted), "schema_count": schema_count, "promoted_schemas": promoted,
-            "positive_probes_passed": f"{pos_passed}/11", "prospective_epoch15_pin_sha256": p_pin_sha,
-            "prospective_epoch15_tree_sha256": p_tree_sha, "errors": errors}
+    if real_count != 48: errors.append(f"real docs/contracts file count={real_count}, expected 48")
+    tree_sha = _sha("\n".join(f"{r['file']}:{r['sha256']}" for r in sorted(rows, key=lambda x: str(x.get("file")))).encode("utf-8")) if rows else ""
+    return {"ok": not errors, "mode": "formal_epoch15_verified", "real_epoch15_pin_sha256": real_sha,
+            "real_contracts_file_count": real_count, "sandbox_cleaned": True, "contract_count": len(rows),
+            "schema_count": schema_count, "promoted_schemas": list(PROMOTED_EPOCH15_SCHEMAS),
+            "positive_probes_passed": f"{pos_passed}/11", "prospective_epoch15_pin_sha256": real_sha,
+            "prospective_epoch15_tree_sha256": tree_sha, "errors": errors}
 
 
 def _discover_pack_dirs(packs_root: Path) -> list[Path]:
@@ -300,26 +303,39 @@ def _has_file(base: Path, name: str) -> bool:
         if name in files: return True
     return False
 
-def _pin_sync(repo_dir: Path, soul_sha: str, soul_map: dict[str, str], fail: str = "DRIFT_ERROR") -> tuple[str, str]:
+def _row_eq(c: dict[str, Any], s: dict[str, Any]) -> bool:
+    return all(c.get(k) == s.get(k) for k in ("file", "kind", "contract_version", "sha256")) and ("schema_ref" not in c or c.get("schema_ref") == s.get("schema_ref"))
+
+def _pin_sync(repo_dir: Path, root: Path, soul_sha: str, soul_rows: list[dict[str, Any]], fail: str = "DRIFT_ERROR", allow_epoch14_subset: bool = False) -> tuple[str, str]:
     pp = repo_dir / "contracts-pin.json"
     if not pp.is_file(): return fail, "missing contracts-pin.json"
-    try: _, pin = _load_obj(pp); pmap = {str(e["file"]): str(e["sha256"]) for e in pin.get("contracts", [])}
+    try: _, pin = _load_obj(pp); c_rows = list(pin.get("contracts") or [])
     except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError) as exc: return fail, f"invalid contracts-pin.json ({exc})"
-    ok = pin.get("contract_epoch") == "1.4" and pin.get("pin_state") == "pinned" and pin.get("soul_pin_sha256") == soul_sha and len(pin.get("contracts", [])) == 44 and pmap == soul_map
-    return ("WIRED", "44/44 epoch 1.4 pinned") if ok else (fail, "pin drift vs Soul 44/44 epoch 1.4")
+    c_files, s_files = {str(e.get("file")) for e in c_rows}, {str(e["file"]) for e in soul_rows}
+    has_mirror = (repo_dir / "docs/contracts").is_dir()
+    disk_ok = len(c_files) == len(c_rows) and all((root / r["file"]).is_file() and _sha((root / r["file"]).read_bytes()) == r.get("sha256") and (not has_mirror or ((repo_dir / r["file"]).is_file() and _sha((repo_dir / r["file"]).read_bytes()) == r.get("sha256"))) for r in c_rows if isinstance(r.get("file"), str))
+    if pin.get("pin_format", "sage-contracts-pin-v1.1") != "sage-contracts-pin-v1.1" or pin.get("pin_state") != "pinned" or not disk_ok:
+        return fail, "pin header or disk SHA-256 verification failed"
+    if pin.get("contract_epoch") == "1.5" and pin.get("soul_pin_sha256") == soul_sha and len(c_rows) == len(soul_rows) == 48 and all(_row_eq(c_rows[i], soul_rows[i]) for i in range(48)):
+        return ("WIRED", "48/48 epoch 1.5 pinned")
+    if allow_epoch14_subset and len(soul_rows) == 48 and pin.get("contract_epoch") == "1.4" and len(c_rows) == 44 and pin.get("consumer") in (None, "Sage", "Sanbao") and pin.get("soul_pin_sha256") == EXPECTED_EPOCH14_PIN_SHA256 and tuple(sorted(s_files - c_files)) == PROMOTED_EPOCH15_SCHEMAS and not (c_files - s_files) and all(_row_eq(c_rows[i], soul_rows[i]) for i in range(44)):
+        return ("EPOCH14_SUBSET_TRANSITION_WINDOW", "44/44 epoch 1.4 subset transition window verified")
+    return (fail, "pin drift vs Soul 48/48 epoch 1.5")
 
-def _is_rc_schema(fp: Path) -> bool:
-    try: return fp.is_file() and _load_obj(fp)[1].get("contract_version") == "1.5-rc"
+def _is_promoted_schema(fp: Path, expected_id: str) -> bool:
+    try:
+        _, doc = _load_obj(fp)
+        return doc.get("contract_version") == "1.5" and doc.get("$id") == expected_id
     except (OSError, UnicodeDecodeError, ValueError): return False
 
 def audit_consumers(root: Path, hub_root: Path | None = None) -> dict[str, Any]:
     hub, cloud_checks, desk_checks = (hub_root if hub_root is not None else root.parent), [], []
     cadd = lambda repo, cid, ok, dt, fail="PENDING_BT2": cloud_checks.append({"repo": repo, "check": cid, "status": "WIRED" if ok else fail, "detail": dt})
     dadd = lambda cid, ok, dt, fail="DECOUPLED_CLIENT_TRACK": desk_checks.append({"repo": "Sage", "check": cid, "status": "WIRED" if ok else fail, "detail": dt})
-    try: soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json"); soul_sha, soul_map = _sha(soul_raw), {str(e["file"]): str(e["sha256"]) for e in soul_pin.get("contracts", [])}
-    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError): soul_sha, soul_pin, soul_map = "", {}, {}
-    cadd("Sage-Native-soul", "epoch14_contracts_pin_44", soul_sha == EXPECTED_EPOCH14_PIN_SHA256 and soul_pin.get("contract_epoch") == "1.4" and len(soul_map) == 44, f"entries={len(soul_map)}", "DRIFT_ERROR")
-    cadd("Sage-Native-soul", "sdp01_candidate_schemas_4", all(_is_rc_schema(p) for p, _ in g15.SCHEMA_SPECS.values()), f"schemas={len(g15.SCHEMA_SPECS)}", "DRIFT_ERROR")
+    try: soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json"); soul_sha, soul_rows = _sha(soul_raw), list(soul_pin.get("contracts", []))
+    except (OSError, UnicodeDecodeError, ValueError, KeyError, TypeError): soul_sha, soul_pin, soul_rows = "", {}, []
+    cadd("Sage-Native-soul", "epoch15_contracts_pin_48", soul_sha == EXPECTED_EPOCH15_PIN_SHA256 and soul_pin.get("contract_epoch") == "1.5" and len(soul_rows) == 48, f"entries={len(soul_rows)}", "DRIFT_ERROR")
+    cadd("Sage-Native-soul", "sdp01_promoted_schemas_4", not (root / "docs/specs/data-substrate-v1").exists() and all(_is_promoted_schema(p, uid) for p, uid in g15.SCHEMA_SPECS.values()), f"schemas={len(g15.SCHEMA_SPECS)}", "DRIFT_ERROR")
     cadd("Sage-Native-soul", "sagepack_7_roster_toolchain", hasattr(conn_lib, "compile_from_connector_spec") and hasattr(conn_lib, "compile_from_knowledge_spec") and len(g15.EXPECTED_SUPPLY_ROSTER) == 7, f"roster={len(g15.EXPECTED_SUPPLY_ROSTER)}", "DRIFT_ERROR")
     da, s2 = hub / "data_achieve", hub / "Sage-2.0"
     if da.is_dir():
@@ -332,7 +348,7 @@ def audit_consumers(root: Path, hub_root: Path | None = None) -> dict[str, Any]:
     else:
         for cid in ("sage_bridge_v1_router", "standalone_bridge_client_sdk", "supply_7_specs"): cadd("data_achieve", cid, False, "repo absent")
     if s2.is_dir():
-        st, dt = _pin_sync(s2, soul_sha, soul_map); cloud_checks.append({"repo": "Sage-2.0", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
+        st, dt = _pin_sync(s2, root, soul_sha, soul_rows, allow_epoch14_subset=False); cloud_checks.append({"repo": "Sage-2.0", "check": "epoch15_contracts_pin_sync", "status": st, "detail": dt})
         rt, be, m_ex = _safe_read(s2 / "backend/store_v2_registry.py") or "", s2 / "backend", frozenset({".py", ".json", ".yaml", ".yml"})
         gm = re.search(r"['\"]" + re.escape(g15.FORBIDDEN_GAP_WORKFLOW_SLUG) + r"['\"].*?trace_meta=_trace\('" + "S" + r"T-009',", rt, re.S)
         pack_toks = (*g15.EXPECTED_SUPPLY_ROSTER, *(f"ST-{i:03d}" for i in range(26, 33)))
@@ -342,10 +358,10 @@ def audit_consumers(root: Path, hub_root: Path | None = None) -> dict[str, Any]:
         cadd("Sage-2.0", "storerun_low_sample_zero_credit", _scan_dir(be, frozenset({".py"}), ("released_low_sample_zero_credit",)), "released_low_sample_zero_credit")
         cadd("Sage-2.0", "store_7_supply_packs_mounted", _scan_dir(be, m_ex, pack_toks) or _scan_dir(s2 / "configs", m_ex, pack_toks), "ST-026..032 (7 supply roster slugs)")
     else:
-        for cid in ("epoch14_contracts_pin_sync", "store_v2_registry_types_and_st009_guard", "sdp01_bridge_client_vendored", "substrate_3mode_executor_routing", "storerun_low_sample_zero_credit", "store_7_supply_packs_mounted"): cadd("Sage-2.0", cid, False, "repo absent")
+        for cid in ("epoch15_contracts_pin_sync", "store_v2_registry_types_and_st009_guard", "sdp01_bridge_client_vendored", "substrate_3mode_executor_routing", "storerun_low_sample_zero_credit", "store_7_supply_packs_mounted"): cadd("Sage-2.0", cid, False, "repo absent")
     sb = hub / "Sage" if (hub / "Sage").is_dir() else hub / "Sanbao"
     if sb.is_dir():
-        st, dt = _pin_sync(sb, soul_sha, soul_map, fail="NORTHBOUND_COMPAT_PENDING"); desk_checks.append({"repo": "Sage", "check": "epoch14_contracts_pin_sync", "status": st, "detail": dt})
+        st, dt = _pin_sync(sb, root, soul_sha, soul_rows, fail="NORTHBOUND_COMPAT_PENDING", allow_epoch14_subset=True); desk_checks.append({"repo": "Sage", "check": "epoch14_subset_or_epoch15_pin_sync", "status": st, "detail": dt})
         parts_sb = [_safe_read(sb / r) for r in ("apps/sage-shell/src/domain/access-plan-contracts.ts", "apps/sage-shell/src/main/commerce/desktop-store-access-plan-validation.ts", "apps/sage-shell/test/store-v2-access-plan-t02.spec.ts")]
         dadd("access_plan_5bucket_tokens", all(p is not None for p in parts_sb) and all(t in "\n".join(p or "" for p in parts_sb) for t in g15.DOWNSTREAM_TOKENS), "5-bucket AccessPlan tokens", "NORTHBOUND_COMPAT_PENDING")
         ssrc, ts = sb / "apps/sage-shell/src", frozenset({".ts", ".tsx"})
@@ -353,13 +369,14 @@ def audit_consumers(root: Path, hub_root: Path | None = None) -> dict[str, Any]:
         dadd("m04_half_life_decay_governance", _scan_dir(ssrc, ts, ("stale_requires_reverification",)), "stale_requires_reverification")
         dadd("m06_m13_outcome_feedback_venous_loop", _scan_dir(ssrc, ts, ("OutcomeFeedback", "observation_window_days"), mode="any"), "OutcomeFeedback / observation_window_days")
     else:
-        for cid in ("epoch14_contracts_pin_sync", "access_plan_5bucket_tokens"): dadd(cid, False, "repo absent", "NORTHBOUND_COMPAT_PENDING")
+        for cid in ("epoch14_subset_or_epoch15_pin_sync", "access_plan_5bucket_tokens"): dadd(cid, False, "repo absent", "NORTHBOUND_COMPAT_PENDING")
         for cid in ("m05_track4_inbound_signal_envelope", "m04_half_life_decay_governance", "m06_m13_outcome_feedback_venous_loop"): dadd(cid, False, "repo absent")
     cw, cd = sum(1 for c in cloud_checks if c["status"] == "WIRED"), sum(1 for c in cloud_checks if c["status"] == "DRIFT_ERROR")
     cw_s, c_ready, all_checks = f"{cw}/{len(cloud_checks)}", (len(cloud_checks) == 12 and cw == 12 and cd == 0), [*cloud_checks, *desk_checks]
-    compat_w, dec_cnt = sum(1 for c in desk_checks[:2] if c["status"] == "WIRED"), sum(1 for c in desk_checks if c["status"] == "DECOUPLED_CLIENT_TRACK")
+    compat_w = sum(1 for c in desk_checks[:2] if c["status"] in ("WIRED", "EPOCH14_SUBSET_TRANSITION_WINDOW"))
+    dec_cnt = sum(1 for c in desk_checks if c["status"] == "DECOUPLED_CLIENT_TRACK")
     return {"ok": (cd == 0 and c_ready) if (da.is_dir() or s2.is_dir()) else (cd == 0), "cloud_transfusion_ready": c_ready, "cloud_core_wired": cw_s,
-            "desktop_track_status": "DECOUPLED", "wired_count": sum(1 for c in all_checks if c["status"] == "WIRED"), "decoupled_client_count": dec_cnt, "drift_error_count": cd,
+            "desktop_track_status": "DECOUPLED", "wired_count": sum(1 for c in all_checks if c["status"] in ("WIRED", "EPOCH14_SUBSET_TRANSITION_WINDOW")), "decoupled_client_count": dec_cnt, "drift_error_count": cd,
             "cloud_core_loop": {"track": "cloud_core_loop", "blocking": True, "wired": cw_s, "wired_count": cw, "total_count": len(cloud_checks), "drift_error_count": cd, "ready": c_ready, "checks": cloud_checks},
             "desktop_northbound_track": {"track": "desktop_northbound_track", "blocking": False, "status": "DECOUPLED", "northbound_compat_wired": f"{compat_w}/2", "decoupled_client_count": dec_cnt, "checks": desk_checks}, "checks": all_checks}
 
@@ -386,16 +403,28 @@ def _build_selftest_handoff(base: Path, root: Path) -> Path:
     return hdir
 
 
-def _build_dual_track_sandbox(hub: Path, root: Path) -> Path:
+def _build_dual_track_sandbox(hub: Path, root: Path, valid_sage_subset: bool = False) -> Path:
     soul_raw, soul_pin = _load_obj(root / "docs/contracts/contracts-pin.json"); pkg = f"data_achieve/apps/api/src/{FORBIDDEN_SDK_PKG}"
+    sub_rows = [{k: r[k] for k in ("file", "kind", "contract_version", "sha256")} for r in soul_pin["contracts"][:44]]
+    sage_pin = _dump({"pin_format": "sage-contracts-pin-v1.1", "contract_epoch": "1.4", "consumer": "Sage", "pin_state": "pinned", "soul_pin_sha256": EXPECTED_EPOCH14_PIN_SHA256, "contracts": sub_rows}) if valid_sage_subset else b"{corrupt"
+    tok_blob = " ".join(g15.DOWNSTREAM_TOKENS).encode("utf-8")
     files: dict[str, bytes] = {
         f"{pkg}/api/routes/sage_bridge.py": b"", f"{pkg}/clients/{SDK_NAME}": b"",
         **{f"data_achieve/configs/sage-bridge/connectors/{s}.connector.json": b"{}" for s in g15.EXPECTED_CONNECTOR_ROSTER},
         **{f"data_achieve/configs/sage-bridge/knowledge-packs/{s}.knowledge.json": b"{}" for s in g15.EXPECTED_KNOWLEDGE_ROSTER},
-        "Sage-2.0/contracts-pin.json": _dump({"contract_epoch": "1.4", "pin_state": "pinned", "soul_pin_sha256": _sha(soul_raw), "contracts": soul_pin["contracts"]}),
+        "Sage-2.0/contracts-pin.json": _dump({"pin_format": "sage-contracts-pin-v1.1", "contract_epoch": "1.5", "pin_state": "pinned", "soul_pin_sha256": _sha(soul_raw), "contracts": soul_pin["contracts"]}),
         "Sage-2.0/backend/store_v2_registry.py": ("tool_service knowledge_base svc-collector-v1 sage-pack-v1 扩展 '" + g15.FORBIDDEN_GAP_WORKFLOW_SLUG + "' static_supply_state='explicit_gap' 'gap-spec-v1' trace_meta=_trace('ST-009',").encode("utf-8"),
         f"Sage-2.0/backend/{SDK_NAME}": b"", "Sage-2.0/backend/sdp01_supply_packs.py": " ".join(("STORE_DATA_SUBSTRATE_MODE", "sdp01_live_primary", "released_low_sample_zero_credit", *g15.EXPECTED_SUPPLY_ROSTER, *(f"ST-{i:03d}" for i in range(26, 33)))).encode("utf-8"),
-        "Sage/contracts-pin.json": b"{corrupt", "Sage/apps/sage-shell/src/dirty.ts": b"\xff\xfe\x00dirty",
+        "Sage/contracts-pin.json": sage_pin,
+        **(
+            {
+                "Sage/apps/sage-shell/src/domain/access-plan-contracts.ts": tok_blob,
+                "Sage/apps/sage-shell/src/main/commerce/desktop-store-access-plan-validation.ts": tok_blob,
+                "Sage/apps/sage-shell/test/store-v2-access-plan-t02.spec.ts": tok_blob,
+            }
+            if valid_sage_subset
+            else {"Sage/apps/sage-shell/src/dirty.ts": b"\xff\xfe\x00dirty"}
+        ),
     }
     for rel, raw in files.items(): fp = hub / rel; fp.parent.mkdir(parents=True, exist_ok=True); fp.write_bytes(raw)
     return hub
@@ -406,13 +435,14 @@ def run_self_test(root: Path) -> dict[str, Any]:
     rec = lambda pid, kind, ok, dt: probes.append({"id": pid, "kind": kind, "passed": bool(ok), "detail": dt})
     with tempfile.TemporaryDirectory(prefix="sage_g16_selftest_") as td:
         base = Path(td); hdir = _build_selftest_handoff(base, root)
-        p1, p2, p3 = verify_handoff_dir(hdir, root), dry_run_epoch15(root), audit_consumers(root)
+        hub_p3 = _build_dual_track_sandbox(base / "hub_p3", root, valid_sage_subset=True)
+        p1, p2, p3 = verify_handoff_dir(hdir, root), dry_run_epoch15(root), audit_consumers(root, hub_root=hub_p3)
         dmap = {c["check"]: c["status"] for c in p3["desktop_northbound_track"]["checks"]}
         d_keys = ("m05_track4_inbound_signal_envelope", "m04_half_life_decay_governance", "m06_m13_outcome_feedback_venous_loop")
-        p3_ok = p3["ok"] and p3["cloud_core_wired"] == "12/12" and p3["cloud_transfusion_ready"] is True and p3["drift_error_count"] == 0 and p3["desktop_northbound_track"]["northbound_compat_wired"] == "2/2" and all(dmap.get(k) == "DECOUPLED_CLIENT_TRACK" for k in d_keys)
+        p3_ok = p3["ok"] and p3["cloud_core_wired"] == "12/12" and p3["cloud_transfusion_ready"] is True and p3["drift_error_count"] == 0 and dmap.get("epoch14_subset_or_epoch15_pin_sync") == "EPOCH14_SUBSET_TRANSITION_WINDOW" and p3["desktop_northbound_track"]["northbound_compat_wired"] == "2/2" and all(dmap.get(k) == "DECOUPLED_CLIENT_TRACK" for k in d_keys)
         rec("P1_VALID_HANDOFF_7PACKS_AND_SDK", "positive", p1["ok"], f"packs={p1['pack_count']} hits={p1['scan_hits']}")
-        rec("P2_EPOCH15_SANDBOX_PROMOTION", "positive", p2["ok"] and p2["contract_count"] == 48 and p2["schema_count"] == 26 and p2["positive_probes_passed"] == "11/11", f"contracts={p2['contract_count']} schemas={p2['schema_count']} pos={p2['positive_probes_passed']}")
-        rec("P3_DUAL_TRACK_CLOUD_12OF12_READY", "positive", p3_ok, f"cloud={p3['cloud_core_wired']} compat={p3['desktop_northbound_track']['northbound_compat_wired']} drift={p3['drift_error_count']}")
+        rec("P2_EPOCH15_FORMAL_PIN_VERIFICATION", "positive", p2["ok"] and p2["contract_count"] == 48 and p2["schema_count"] == 26 and p2["positive_probes_passed"] == "11/11", f"contracts={p2['contract_count']} schemas={p2['schema_count']} pos={p2['positive_probes_passed']}")
+        rec("P3_DUAL_TRACK_CLOUD_12OF12_AND_SANBAO_SUBSET", "positive", p3_ok, f"cloud={p3['cloud_core_wired']} compat={p3['desktop_northbound_track']['northbound_compat_wired']} drift={p3['drift_error_count']}")
         sb_n1, (_, pin), fc = base / "sb_n1", _load_obj(root / "docs/contracts/contracts-pin.json"), []
         for i in range(48):
             rel, fp = f"docs/contracts/schemas/s{i:02d}.json", sb_n1 / f"docs/contracts/schemas/s{i:02d}.json"
@@ -446,16 +476,24 @@ def run_self_test(root: Path) -> dict[str, Any]:
             sdk_fp.write_bytes(bad_sdk); _, hdoc = _load_obj(hm_fp); hdoc["sdp01_bridge_client_sha256"] = _sha(bad_sdk); hm_fp.write_bytes(_dump(hdoc))
             n6 = verify_handoff_dir(hdir, root); rec("N6_SDK_INTERNAL_IMPORT_COUPLING", "negative", not n6["ok"] and any("disallowed import" in e for e in n6["errors"]), f"errs={len(n6['errors'])}")
         finally: sdk_fp.write_bytes(sdk_orig); hm_fp.write_bytes(hm_orig)
-        sb_hub = _build_dual_track_sandbox(base / "hub_n7", root); n7a = audit_consumers(root, hub_root=sb_hub)
-        s2p = sb_hub / "Sage-2.0/contracts-pin.json"; _, sp_doc = _load_obj(s2p); sp_doc["soul_pin_sha256"] = "0" * 64; s2p.write_bytes(_dump(sp_doc))
+        sb_hub = _build_dual_track_sandbox(base / "hub_n7", root, valid_sage_subset=False); n7a = audit_consumers(root, hub_root=sb_hub)
+        # Store (Sage-2.0) MUST reject Epoch 1.4 44/44 subset pin (strictly role-gated to Sage/desktop!)
+        (sb_hub / "Sage-2.0/contracts-pin.json").write_bytes((hub_p3 / "Sage/contracts-pin.json").read_bytes())
         n7b = audit_consumers(root, hub_root=sb_hub)
-        rec("N7_DUAL_TRACK_ISOLATION_GUARD", "negative", n7a["cloud_transfusion_ready"] is True and n7a["ok"] is True and n7b["cloud_transfusion_ready"] is False and n7b["ok"] is False, f"dirty_sage_ok={n7a['ok']} drifted_s2_ok={n7b['ok']}")
+        # 1-byte tamper in Sage 44/44 subset pin MUST immediately lose EPOCH14_SUBSET_TRANSITION_WINDOW
+        _, sage_sub_doc = _load_obj(hub_p3 / "Sage/contracts-pin.json")
+        orig_h = sage_sub_doc["contracts"][0]["sha256"]
+        sage_sub_doc["contracts"][0]["sha256"] = ("b" if orig_h[0] == "a" else "a") + orig_h[1:]
+        (hub_p3 / "Sage/contracts-pin.json").write_bytes(_dump(sage_sub_doc))
+        n7c = audit_consumers(root, hub_root=hub_p3)
+        n7c_sage_st = {c["check"]: c["status"] for c in n7c["desktop_northbound_track"]["checks"]}.get("epoch14_subset_or_epoch15_pin_sync")
+        rec("N7_DUAL_TRACK_AND_SUBSET_ROLE_TAMPER_GUARD", "negative", n7a["cloud_transfusion_ready"] is True and n7a["ok"] is True and n7b["cloud_transfusion_ready"] is False and n7b["ok"] is False and n7c_sage_st == "NORTHBOUND_COMPAT_PENDING", f"dirty_sage_ok={n7a['ok']} store_subset_ok={n7b['ok']} tampered_sage={n7c_sage_st}")
     pos, neg = [p for p in probes if p["kind"] == "positive"], [p for p in probes if p["kind"] == "negative"]
     return {"ok": all(p["passed"] for p in probes), "positive": f"{sum(p['passed'] for p in pos)}/{len(pos)}", "negative_blocked": f"{sum(p['passed'] for p in neg)}/{len(neg)}", "probes": probes}
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Gate 16: SDP-01 transfusion readiness & Epoch 1.5 dry-run")
+    ap = argparse.ArgumentParser(description="Gate 16: SDP-01 transfusion readiness & Epoch 1.5 verifier")
     for flag in ("--self-test", "--dry-run-epoch15", "--audit-consumers"): ap.add_argument(flag, action="store_true")
     ap.add_argument("--verify-handoff-dir", type=Path); ap.add_argument("--wait-seconds", type=int, default=0)
     ap.add_argument("--json", action="store_true", dest="as_json")

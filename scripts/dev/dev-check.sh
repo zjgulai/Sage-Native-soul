@@ -38,16 +38,20 @@ if ! node "$SOUL_ROOT/scripts/check-contracts.mjs"; then
   FAIL=1
 fi
 
-for repo_path in "$SOUL_ROOT" "$DESKTOP_REPO" "$STORE_REPO"; do
+for entry in "soul:$SOUL_ROOT" "desktop:$DESKTOP_REPO" "store:$STORE_REPO"; do
+  role="${entry%%:*}"
+  repo_path="${entry#*:}"
   repo_name="$(basename "$repo_path")"
-  if [[ "$repo_path" == "$SOUL_ROOT" ]]; then
+  if [[ "$role" == "soul" ]]; then
     PIN="$SOUL_ROOT/docs/contracts/contracts-pin.json"
+    ROLE_ARGS=()
   else
     PIN="$repo_path/contracts-pin.json"
+    ROLE_ARGS=(--consumer-role "$role")
   fi
   if [[ -f "$PIN" ]]; then
     echo "== pin: $repo_name =="
-    if ! node "$SOUL_ROOT/scripts/dev/verify-pin.mjs" "$PIN" "$SOUL_ROOT"; then
+    if ! node "$SOUL_ROOT/scripts/dev/verify-pin.mjs" "$PIN" "$SOUL_ROOT" "${ROLE_ARGS[@]}"; then
       FAIL=1
     fi
   else

@@ -73,7 +73,7 @@ def _load_bundle(root: Path) -> _RunnerBundle:
         contracts = compiler.load_compiler_contracts(resolved)
         truth = contracts.truth
         micros_rx = next(r.regex for r in truth.d04_05_rules if r.rule_id == "RULE-INTERNAL-COST-MICROS")
-        schema_dir = resolved / "docs" / "specs" / "data-substrate-v1"
+        schema_dir = resolved / "docs" / "contracts" / "schemas"
         validators, schema_ids = {}, {}
         for kind, fname in SCHEMA_FILES.items():
             data = json.loads((schema_dir / fname).read_text(encoding="utf-8"))

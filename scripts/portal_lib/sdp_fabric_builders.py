@@ -9,7 +9,7 @@ from .extractors import portal_href_for, sanitize_text
 
 _SPEC_REL = "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
 _BLUEPRINT_REL = "docs/integration/sdp01-store-sanbao-activation-blueprint-v1.md"
-_SCHEMA_DIR_REL = "docs/specs/data-substrate-v1"
+_SCHEMA_DIR_REL = "docs/contracts/schemas"
 _STATUS_SUMMARY = "8/8 工作流全线就绪 · 15 项已上架（Stage 3 纯净 L3 主供血 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False）"
 _LINK_BUCKETS = ("decisions", "capabilities", "experts", "duty_slots", "contracts", "workflows", "code_anchors")
 _VALID_CORPUS_TYPES = frozenset({"decision", "glossary", "capability", "expert", "contract", "workflow", "doc"})
@@ -17,15 +17,16 @@ _URL_SCHEME_RE = re.compile(r"https?://", re.I)
 _BAD_UI_RE = re.compile(r"(?:grad" + r"ient\(|opa" + r"city)", re.I)
 
 _FALLBACK_SCHEMAS: tuple[tuple[str, str, str, str], ...] = (
-    ("docs/specs/data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json", "urn:sage:specs:data-substrate:resolve-or-collect:v1",
+    ("docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json", "urn:sage:contracts:data-substrate:resolve-or-collect:v1",
      "Resolve-or-Collect 鲜度调度与 7×7 双事实结算契约", "定义 200 同步命中 / 202 异步受理、24h 幂等键与 7×7 停跑/结算闭表。"),
-    ("docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", "urn:sage:specs:data-substrate:gold-dataset-slice:v1",
+    ("docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", "urn:sage:contracts:data-substrate:gold-dataset-slice:v1",
      "黄金五类标准数据集切片与溯源护照契约", "锁死五类切片枚举、UntrustedEvidenceBlock、ProvenancePassport 与 G1..G4 净化声明。"),
-    ("docs/specs/data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json", "urn:sage:specs:data-substrate:inbound-signal-envelope:v1",
+    ("docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json", "urn:sage:contracts:data-substrate:inbound-signal-envelope:v1",
      "入站信号信封与 WR-L0 人工立项分诊契约", "硬锁 WR-L0、inbox_track_4_signal 与禁止自动创建经营事项边界。"),
-    ("docs/specs/data-substrate-v1/sage-outcome-feedback-v1.schema.json", "urn:sage:specs:data-substrate:outcome-feedback:v1",
+    ("docs/contracts/schemas/sage-outcome-feedback-v1.schema.json", "urn:sage:contracts:data-substrate:outcome-feedback:v1",
      "静脉结果复盘与有界权重回流契约", "绑定 M06 Tab 2 复盘、M13 显式同意开关与 [-0.25,+0.25] 有界权重回流。"),
 )
+_SDP_SCHEMA_NAMES: tuple[str, ...] = tuple(Path(p).name for p, *_ in _FALLBACK_SCHEMAS)
 
 _ARTERY_ROWS: tuple[tuple[str, str, str, str, list[str], list[str], str], ...] = (
     ("ReviewSlice", "消费者评论证据切片", "upstream_social_provider", "样本<=29 触发零扣，样本<8 拒出统计推断并封顶医疗宣称", ["ST-003", "ST-006", "ST-007", "ST-008"], ["AGT-006", "AGT-044"], "72h 鲜度缓存"),
@@ -40,42 +41,42 @@ _SDP_GLOSSARY: tuple[tuple[str, str, str, str, str, list[str], list[str]], ...] 
      "坐镇 1F 受控执行与数据平面，向上支撑 2F 13 条价值流与 3F SVC-06/SVC-08，用青铜不出湖、白银四闸与黄金五类切片统一公域证据供血。",
      "误区：把 SDP-01 误认为控制面新增服务或独立计费库；控制面维持 SVC-01..SVC-08 封顶不变，商业账本唯一锁死 Sage-2.0 PostgreSQL。",
      _SPEC_REL, ["D-54", "D-68", "D-70", "D-84", "D-88"], ["D02-01", "D04-06", "D06-01", "D08-08"]),
-    ("Epoch 1.5-rc", "数据底座候选协议纪元 v1.5-rc",
-     "位于 docs/specs/data-substrate-v1/ 的四份 Draft 2020-12 候选契约，现阶段不改 Epoch 1.4 44 锁，须经 D-84 三仓锁步评审后晋升。",
-     "注意：Epoch 1.5-rc 属于设计候选阶段而非已冻结生产锁，严禁私自改写 docs/contracts/contracts-pin.json 44 份现有受锁契约。",
-     _SPEC_REL, ["D-68", "D-84", "D-88"], ["D10-01"]),
+    ("Epoch 1.5", "数据底座正式受锁协议纪元 v1.5",
+     "四份 SDP-01 数据底座 Draft 2020-12 机器契约已正式晋升至 docs/contracts/schemas/ 并纳入 contracts-pin.json（48 份受锁契约 / 26 份 Schema）；桌面端 Sanbao 依 D-84 处于 Epoch 1.4 (44/44) 子集过渡窗口。",
+     "注意：已晋升为 Epoch 1.5 受锁契约（48 锁 / 26 份 Schema），既有 44 份受锁契约保持零字节改动，严禁私自篡改任何受锁 Schema。",
+     "docs/contracts/contracts-pin.json", ["D-68", "D-84", "D-88"], ["D10-01"]),
     ("Resolve-or-Collect", "鲜度感知先查后采调度协议",
      "先按六维经营范围与鲜度 TTL 命中黄金切片缓存（200 同步），未命中再经 egress:3128 异步受理采集（202 + 24h 幂等键），单点成本压在 <= ¥0.025/Cr。",
      "误区：把每次任务都当成冷采集直连外网或忽略低样本免扣规则；缓存命中可显著降本，且 ReviewSlice <= 29 须触发零扣保护。",
-     "docs/specs/data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json", ["D-70", "D-85", "D-88"], ["D08-08", "D09-03"]),
+     "docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json", ["D-70", "D-85", "D-88"], ["D08-08", "D09-03"]),
     ("UntrustedEvidenceBlock", "外部不可信证据隔离块",
      "白银第二闸 G2 将外部公域文本剥离 HTML、控制符与 Unicode BiDi 字符后封装的数据容器，硬锁 instruction_execution_allowed=false 防提示词注入。",
      "注意：外部网页或评论文本天然可能夹带提示词注入载荷，绝不能跳过 UntrustedEvidenceBlock 封装直接拼进系统提示词执行。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-87", "D-88"], ["D04-05"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-87", "D-88"], ["D04-05"]),
     ("ProvenancePassport", "公域数据溯源与主权护照",
      "随每份黄金切片签发的来源护照，记录证据等级（L2/L3/L4）、Merkle 摘要、青铜不出湖声明与零卖家私有店铺 OAuth 断言。",
      "误区：把卖家私有店铺 OAuth 凭据写入公域采集数据面；ProvenancePassport 强制校验 seller_private_oauth_used=false 且青铜原报文不出湖。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-63", "D-88"], ["D09-01"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-63", "D-88"], ["D09-01"]),
     ("ReviewSlice", "消费者评论黄金证据切片",
      "承载公域评论痛点、星级与情绪样本的标准黄金切片，支撑 ST-003/006/007/008；样本 <= 29 自动零扣，样本 < 8 拒出统计推断。",
      "注意：ReviewSlice 样本量 <= 29 时严禁全额或部分扣费，必须结算为 released_low_sample_zero_credit 且避免输出医疗宣称。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D04-06", "D02-01"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D04-06", "D02-01"]),
     ("ViralContentSlice", "社媒爆款内容黄金切片",
      "供给脱敏短视频脚本结构、节奏与钩子特征，联合多类 L3 黄金切片支撑已过三权五门正式上架的 ST-002 商品分镜与 ST-005 爆款复刻（300 Credits/次）。",
      "误区：在未采多模态关键帧（visual_frames_abstained=true）时凭文本脑补视觉镜头，或把已上架标价误当真钱实扣（LIVE_CHARGE=False）。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D06-01"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D06-01"]),
     ("CompetitorListingSlice", "竞品商品页结构黄金切片",
      "结构化提取公域竞品标题、五点卖点、图文槽位与规格特征的标准切片，全部商品编码经脱敏映射为合成编号 SKU-SYNTH-01..05。",
      "注意：CompetitorListingSlice 严禁夹带真实商品 ASIN 或卖家私域后台数据，并须经 G1/G2 擦除与防注入清洗后方可交付。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-63", "D-87"], ["D04-05", "D02-02"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-63", "D-87"], ["D04-05", "D02-02"]),
     ("AdCreativeSignalSlice", "广告透明库创意信号切片",
      "采自公开广告透明库的素材形式、文案诉求与投放周期信号切片，面向 ST-004 广告诊断提供 WR-L0 只读参照依据。",
      "误区：拿到广告创意信号后自动调价或改预算；AdCreativeSignalSlice 与入站分诊均硬锁 WR-L0 只读，高危写穿透默认保持关闭。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-87", "D-88"], ["D06-02"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-87", "D-88"], ["D06-02"]),
     ("TrendBenchmarkSlice", "类目趋势与基准指标黄金切片",
      "汇总类目季节走势、价格带分布与需求热度基准的黄金切片，绑定六维 OperatingScope 摘要与 K5/K6 [90,180] 天半衰期硬锁。",
      "注意：TrendBenchmarkSlice 不可跨市场或跨类目无边界外推，超期未刷新 expires_at 须自动降权并提示人工复核。",
-     "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-88"], ["D02-03", "D09-02"]),
+     "docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json", ["D-54", "D-88"], ["D02-03", "D09-02"]),
 )
 
 _CORE_SDP_KEYS = tuple(row[0] for row in _SDP_GLOSSARY)
@@ -181,11 +182,11 @@ def _load_blueprint_meta(root: Path) -> dict[str, Any]:
 
 def _load_candidate_schemas(root: Path) -> list[dict[str, Any]]:
     schema_dir = root / _SCHEMA_DIR_REL
-    found = sorted(schema_dir.glob("sage-*.schema.json")) if schema_dir.is_dir() else []
+    found = [schema_dir / name for name in _SDP_SCHEMA_NAMES if (schema_dir / name).is_file()] if schema_dir.is_dir() else []
     fb_map = {p: (sid, t, d) for p, sid, t, d in _FALLBACK_SCHEMAS}
     if not found:
         return [{"path": p, "name": Path(p).name, "schema_id": _clean(sid), "title": _clean(t), "description": _clean(d),
-                 "contract_version": "1.5-rc", "required_count": 0, "property_count": 0, "defs_count": 0,
+                 "contract_version": "1.5", "required_count": 0, "property_count": 0, "defs_count": 0,
                  "one_of_count": 0, "size_bytes": 0, "line_count": 0, "sha256": "", "sha256_16": "pending",
                  "sha256_short": "pending", "on_disk": False, "deeplink_hash": f"#seat-catalog/l3?doc={p}",
                  "portal_href": portal_href_for(p)} for p, sid, t, d in _FALLBACK_SCHEMAS]
@@ -202,8 +203,8 @@ def _load_candidate_schemas(root: Path) -> list[dict[str, Any]]:
         out.append({
             "path": rel, "name": fp.name, "schema_id": _clean(obj.get("$id") or (fb[0] if fb else rel)),
             "title": _clean(obj.get("title") or (fb[1] if fb else fp.name)),
-            "description": _clean(obj.get("description") or (fb[2] if fb else "Epoch 1.5-rc 候选数据底座 Schema")),
-            "contract_version": _clean(obj.get("contract_version") or "1.5-rc"),
+            "description": _clean(obj.get("description") or (fb[2] if fb else "Epoch 1.5 数据底座受锁 Schema")),
+            "contract_version": _clean(obj.get("contract_version") or "1.5"),
             "required_count": len(req), "property_count": len(props),
             "defs_count": len(defs), "one_of_count": len(one_of),
             "size_bytes": len(raw), "line_count": len(text.splitlines()),
@@ -245,7 +246,7 @@ def attach_and_index_sdp_fabric(
 
     panorama["sdp01_dual_loop"] = {
         "id": "SDP-01", "title": "SDP-01 双循环数据血脉：动脉五类切片供血 × 静脉 M06 复盘回流",
-        "status_summary": _STATUS_SUMMARY, "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
+        "status_summary": _STATUS_SUMMARY, "candidate_epoch": "1.5", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
         "vein_loop": {
             "review_surface": "M06 成果 Tab 2 (M06_outcomes_review_tab)",
             "consent_surface": "M13 账号与设置显式同意 (M13_settings_privacy_export)",
@@ -334,13 +335,13 @@ def attach_and_index_sdp_fabric(
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
         "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "4b68e104", "substrate_commit": "1a23efb6", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 32, "catalog_runnable": 19, "catalog_preparing": 7, "catalog_explicit_gap": 6, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
-        "desktop_detail": "Sanbao 凭 Epoch 1.4 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
+        "desktop_detail": "Sanbao 处于 D-84 Epoch 1.4 (44/44) 子集过渡窗口（EPOCH14_SUBSET_TRANSITION_WINDOW），凭 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
     panorama["p03_roadmap"]["sdp01_dual_track"] = dict(dual_track_status)
     rd_workbench["p10_gateway"]["sdp01_zone5_extension"]["dual_track_status"] = dict(dual_track_status)
 
     rd_workbench["p11_lineage"] = {
-        "id": "SDP-01", "candidate_epoch": "1.5-rc", "status_badge": _STATUS_SUMMARY, "dual_track_status": dict(dual_track_status),
+        "id": "SDP-01", "candidate_epoch": "1.5", "status_badge": _STATUS_SUMMARY, "dual_track_status": dict(dual_track_status),
         "spec_meta": spec_meta, "blueprint_meta": bp_meta, "sdp01_candidate_schemas": schemas,
         "standard_connectors_5": _standard_connectors_5(), "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
         "connector_spec": {
@@ -353,13 +354,7 @@ def attach_and_index_sdp_fabric(
         },
     }
 
-    catalog_index["p15_reader_tree"]["candidate_schemas"] = [
-        {"path": sc["path"], "portal_href": sc["portal_href"], "name": sc["name"], "title": sc["title"],
-         "kind": "candidate_schema", "badge": "1.5-rc 候选", "sub_group": "Epoch 1.5-rc 候选数据底座 Schema",
-         "line_count": sc["line_count"], "size_bytes": sc["size_bytes"], "sha256_16": sc["sha256_16"],
-         "updated": "2026-12-26", "lineage_id": sc["path"]}
-        for sc in schemas
-    ]
+    catalog_index["p15_reader_tree"]["candidate_schemas"] = []
 
     lineage, corpus = catalog_index["lineage"], catalog_index["search_corpus"]
     seen_corpus = {(r["entity_type"], r["entity_id"]) for r in corpus}
@@ -381,7 +376,7 @@ def attach_and_index_sdp_fabric(
             nd["assets"][0] = "ST-001..008 全部 listed + ST-026..032 7 制品（ST-009 Gap）"
     for lk in panorama["sankey"]["links"]:
         if lk["source"] == "sage_native_soul" and lk["target"] == "sage_store_v2":
-            lk["label"] = "44 契约锁 + 8/8 工作流与 7 制品蓝图"
+            lk["label"] = f"{bundle['pin']['count']} 契约锁 + 8/8 工作流与 7 制品蓝图"
     wf_8 = {w["id"]: w for w in pm_studio["store_workflows"] if w["id"] != "ST-009"}
     wf_pit = _clean("注意：当前按次真实扣费开关锁定 LIVE_CHARGE=False，公开标价与上架试跑均处于零实扣保护态，严禁误认为已开启真钱扣费或外部店铺写穿透。")
     for wid, w in wf_8.items():
@@ -403,25 +398,30 @@ def attach_and_index_sdp_fabric(
                            "body": _clean(body), "tags": _clean(tags), "path": path, "url_hash": url_hash})
 
     for code, title, plain, pitfall, doc_path, decs, caps in _SDP_GLOSSARY:
-        _ensure_lineage(lineage, code, "sdp_fabric", f"{code} {title}", "SDP-01 · Epoch 1.5-rc", doc_path)
+        _ensure_lineage(lineage, code, "sdp_fabric", f"{code} {title}", "SDP-01 · Epoch 1.5", doc_path)
         _bi_link(lineage, code, "decisions", decs, "capabilities")
         _bi_link(lineage, code, "capabilities", caps, "capabilities")
         _bi_link(lineage, code, "contracts", ["docs/contracts/contracts-pin.json", *schema_paths], "capabilities")
         _bi_link(lineage, code, "experts", ["AGT-006", "AGT-023", "AGT-030"], "code_anchors")
         _bi_link(lineage, code, "workflows", ["ST-003", "ST-007", "ST-002", "ST-005"], "contracts")
         _bi_link(lineage, code, "code_anchors", ["M06", "M13", "SVC-06", "SVC-08", "egress-proxy-3128"])
-        add_corpus("glossary", code, f"{code} {title}", "SDP-01 · Epoch 1.5-rc", f"{plain} {pitfall}", f"glossary sdp01 epoch-1.5-rc {code}", doc_path, f"#panorama/{code}")
+        add_corpus("glossary", code, f"{code} {title}", "SDP-01 · Epoch 1.5", f"{plain} {pitfall}", f"glossary sdp01 epoch-1.5 {code}", doc_path, f"#panorama/{code}")
         entry = {"code": code, "title": _clean(title), "plain": _clean(plain), "pitfall": _clean(pitfall), "lineage_id": code, "doc_path": doc_path}
         glossary[code] = core[code] = entry
 
-    _ensure_lineage(lineage, _SPEC_REL, "doc", spec_meta["title"], "SDP-01 · Epoch 1.5-rc 工程规范", _SPEC_REL)
+    _ensure_lineage(lineage, _SPEC_REL, "doc", spec_meta["title"], "SDP-01 · Epoch 1.5 工程规范", _SPEC_REL)
     lineage[_SPEC_REL]["doc_path"] = _SPEC_REL
+    corpus_by_contract = {r["entity_id"]: r for r in corpus if r["entity_type"] == "contract"}
     for sc in schemas:
         sp = sc["path"]
-        _ensure_lineage(lineage, sp, "sdp_schema", sc["name"], f"Epoch 1.5-rc · {sc['schema_id']}", sp)
+        _ensure_lineage(lineage, sp, "contract", sc["name"], f"Epoch 1.5 · {sc['schema_id']}", sp)
         _bi_link(lineage, sp, "code_anchors", ["egress-proxy-3128", "SVC-06", "SVC-08"])
-        add_corpus("doc", sp, sc["name"], f"Epoch 1.5-rc 候选 Schema · {sc['schema_id']}", f"{sc['title']}：{sc['description']}", f"doc schema sdp01 epoch-1.5-rc {sc['name']}", sp, "#catalog/l3")
-        pit = f"注意：{sc['name']} 属于 Epoch 1.5-rc 候选数据底座 Schema，须经 D-84 三仓锁步评审后才可晋升，严禁改动现有 Epoch 1.4 44 锁。"
+        if sp in corpus_by_contract:
+            corpus_by_contract[sp]["body"] = _clean(f"{corpus_by_contract[sp]['body']} {sc['title']}：{sc['description']}")
+            corpus_by_contract[sp]["tags"] = _clean(f"{corpus_by_contract[sp]['tags']} sdp01 epoch-1.5 {sc['name']}")
+        else:
+            add_corpus("contract", sp, sc["name"], f"Epoch 1.5 受锁 Schema · {sc['schema_id']}", f"{sc['title']}：{sc['description']}", f"contract schema sdp01 epoch-1.5 {sc['name']}", sp, "#catalog/l3")
+        pit = f"注意：{sc['name']} 已正式晋升为 Epoch 1.5 受锁数据底座 Schema（纳入 48 份受锁契约 / 26 份 Schema），既有 44 份受锁契约保持零字节改动，严禁单边篡改。"
         glossary[sp] = {"code": sp, "title": sc["title"], "plain": sc["description"], "pitfall": _clean(pit), "lineage_id": sp, "doc_path": sp}
 
     _bi_link(lineage, _SPEC_REL, "contracts", schema_paths, "contracts")
@@ -429,7 +429,7 @@ def attach_and_index_sdp_fabric(
     _bi_link(lineage, "SDP-01", "experts", ["AGT-006", "AGT-046", "AGT-047"], "code_anchors")
     _bi_link(lineage, "SDP-01", "code_anchors", ["M06", "M13"], "code_anchors")
     for nid in (_SPEC_REL, *schema_paths):
-        _bi_link(lineage, nid, "contracts", ["SDP-01", "Epoch 1.5-rc", "docs/contracts/contracts-pin.json"], "contracts")
+        _bi_link(lineage, nid, "contracts", ["SDP-01", "Epoch 1.5", "docs/contracts/contracts-pin.json"], "contracts")
         _bi_link(lineage, nid, "capabilities", ["D06-04", "D06-11", "D02-01"], "contracts")
         _bi_link(lineage, nid, "experts", ["AGT-006", "AGT-046", "AGT-047"], "contracts")
         _bi_link(lineage, nid, "code_anchors", ["M06", "M13"], "contracts")
@@ -439,11 +439,11 @@ def attach_and_index_sdp_fabric(
     lineage[_BLUEPRINT_REL]["doc_path"] = _BLUEPRINT_REL
     add_corpus("doc", _BLUEPRINT_REL, bp_meta["title"], "SDP-01 · 能力激活、ST-002/005 解锁与 5 款只读扩展连接器施工蓝图",
                "覆盖 Sage-2.0 三态无损切流、Store 6+2 工作流活水激活、5 款只读连接器归口与 Sanbao 三通道受血回流。",
-               "doc integration sdp01 blueprint connector store sanbao epoch-1.5-rc", _BLUEPRINT_REL, "#catalog/l3")
+               "doc integration sdp01 blueprint connector store sanbao epoch-1.5", _BLUEPRINT_REL, "#catalog/l3")
     glossary[_BLUEPRINT_REL] = {"code": _BLUEPRINT_REL, "title": _clean(bp_meta["title"]), "lineage_id": _BLUEPRINT_REL, "doc_path": _BLUEPRINT_REL,
         "plain": _clean("定义 SDP-01 面向 Sage-2.0 Store 与 Sanbao 的三态无损切流、6+2 工作流活水激活、5 款只读连接器归口与 Epoch 1.5 六道准出闸门。"),
-        "pitfall": _clean("注意：本施工蓝图处于 candidate 候选态，切流激活前须保持 STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False 且不得改动 Epoch 1.4 44 锁。")}
-    _bi_link(lineage, _BLUEPRINT_REL, "contracts", ["SDP-01", "Epoch 1.5-rc", _SPEC_REL, "docs/contracts/contracts-pin.json", *schema_paths], "contracts")
+        "pitfall": _clean("注意：切流激活与跨端运行须保持 STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False，既有 44 份受锁契约零字节改动，Sanbao 遵循 D-84 子集过渡窗。")}
+    _bi_link(lineage, _BLUEPRINT_REL, "contracts", ["SDP-01", "Epoch 1.5", _SPEC_REL, "docs/contracts/contracts-pin.json", *schema_paths], "contracts")
     _bi_link(lineage, _BLUEPRINT_REL, "decisions", ["D-12", "D-54", "D-68", "D-70", "D-84", "D-85", "D-87", "D-88"], "contracts")
     _bi_link(lineage, _BLUEPRINT_REL, "workflows", ["ST-001", "ST-002", "ST-003", "ST-004", "ST-005", "ST-006", "ST-007", "ST-008", "ST-009"], "contracts")
     _bi_link(lineage, _BLUEPRINT_REL, "code_anchors", ["M04", "M05", "M06", "M13", "SVC-06", "SVC-08"], "contracts")
@@ -495,7 +495,7 @@ def verify_sdp_fabric_assets(
     assert len(rd["p10_gateway"]["zones"]) == 4 and len(z5.get("silver_gates", [])) == 4 and len(z5.get("candidate_schemas", [])) == 4
 
     p11_schemas = p11_lin.get("sdp01_candidate_schemas") or []
-    assert len(p11_schemas) == 4 and p11_lin.get("id") == "SDP-01" and p11_lin.get("candidate_epoch") == "1.5-rc"
+    assert len(p11_schemas) == 4 and p11_lin.get("id") == "SDP-01" and p11_lin.get("candidate_epoch") == "1.5"
     assert (p11_lin.get("connector_spec") or {}).get("engine_interface_version") == "svc-collector-v1"
     assert (p11_lin.get("blueprint_meta") or {}).get("path") == _BLUEPRINT_REL
     assert [c.get("slug") for c in (p11_lin.get("standard_connectors_5") or [])] == list(_CONNECTOR_SLUGS_5)
@@ -521,7 +521,7 @@ def verify_sdp_fabric_assets(
         assert sc.get("on_disk") is True and int(sc.get("defs_count", 0)) >= 5 and int(sc.get("size_bytes", 0)) > 0
         assert bool(re.fullmatch(r"[0-9a-f]{64}", str(sc.get("sha256", "")))), f"invalid sha256 for {sc.get('path')}"
     nd = cat["counts"]["docs"]
-    assert len(p15.get("candidate_schemas", [])) == 4 and nd >= 41 and p15.get("total_docs") == nd and p15.get("total_contracts") == 44 and p15.get("total_files") == nd + 44
+    assert p15.get("candidate_schemas") == [] and nd >= 41 and p15.get("total_docs") == nd and p15.get("total_contracts") == 48 and p15.get("total_files") == nd + 48
 
     lineage, glossary, core = cat["lineage"], cat["plain_glossary"], pano.get("plain_glossary_core", {})
     assert cat["plain_glossary_count"] == len(glossary)
@@ -530,7 +530,7 @@ def verify_sdp_fabric_assets(
     for sp in schema_paths:
         assert sp in lineage[_SPEC_REL]["links"]["contracts"] and _SPEC_REL in lineage[sp]["links"]["contracts"]
     for nid in (_SPEC_REL, *schema_paths):
-        for tgt in ("SDP-01", "Epoch 1.5-rc", "docs/contracts/contracts-pin.json"):
+        for tgt in ("SDP-01", "Epoch 1.5", "docs/contracts/contracts-pin.json"):
             assert tgt in lineage[nid]["links"]["contracts"] and nid in lineage[tgt]["links"]["contracts"]
         for cap in ("D06-04", "D06-11", "D02-01"):
             assert cap in lineage[nid]["links"]["capabilities"] and nid in lineage[cap]["links"]["contracts"]
@@ -562,7 +562,7 @@ def verify_sdp_fabric_assets(
         assert key in lineage and key in glossary, f"missing SDP-01 index key: {key}"
         pit = str(glossary[key].get("pitfall", ""))
         assert ("误区：" in pit or "注意：" in pit) and len(pit) >= 25, f"invalid SDP-01 pitfall for {key}: {pit!r}"
-        assert str(glossary[key].get("doc_path", "")).startswith(("docs/specs/", "docs/integration/")), f"missing doc_path for {key}"
+        assert str(glossary[key].get("doc_path", "")).startswith(("docs/specs/", "docs/integration/", "docs/contracts/")), f"missing doc_path for {key}"
     for key in _CORE_SDP_KEYS:
         assert key in core, f"missing SDP-01 core glossary key: {key}"
     assert all(r["entity_type"] in _VALID_CORPUS_TYPES for r in cat["search_corpus"])

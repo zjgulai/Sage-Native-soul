@@ -26,6 +26,7 @@ import {
 import { runSchemaBaselineChecks, runRegistryAndPinChecks } from './contracts/registry-schema-checks.mjs'
 import { runRuntimeProtocolChecks } from './contracts/runtime-protocol-checks.mjs'
 import { runEpoch14ContractChecks } from './contracts/epoch14-checks.mjs'
+import { runEpoch15ContractChecks } from './contracts/epoch15-checks.mjs'
 import { runSelfTestProbes } from './contracts/self-test-probes.mjs'
 
 export {
@@ -76,6 +77,7 @@ const ctx = {
 runSchemaBaselineChecks(ctx)
 runRuntimeProtocolChecks(ctx)
 runEpoch14ContractChecks(ctx)
+runEpoch15ContractChecks(ctx)
 runRegistryAndPinChecks(ctx)
 
 if (SELF_TEST) {

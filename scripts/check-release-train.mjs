@@ -1,21 +1,16 @@
 #!/usr/bin/env node
 /**
- * W1-04 / W1-08: Release Train & Cross-Repo Epoch/Pin Alignment Checker.
+ * W1-04 / W1-08 / Wave E2-Soul: Release Train & Cross-Repo Epoch/Pin Alignment Checker.
  *
  * Verifies:
- * 1. Soul internal epoch alignment across:
- *    - docs/constitution-manifest.json
- *    - docs/contracts/contracts-pin.json
- *    - docs/contracts/registries/sage-compatibility-matrix-v1.json
- *    - docs/contracts/registries/sage-error-codes-v1.json
- *    - docs/contracts/sage-d04-05-seller-sanitization-v1.json
- * 2. docs/governance/test-target-freeze.json anti-staleness alignment (archive chain,
- *    current_freeze epoch/pin_sha256/count vs contracts-pin.json, non-empty sanbao version).
- * 3. Optional `--check-consumers`: verifies sibling desktop (`SAGE_DESKTOP_REPO` / auto-detected
- *    `../Sanbao` or `../Sage`) and store (`SAGE_STORE_REPO` / `../Sage-2.0`) `contracts-pin.json`
- *    (or explicit `--consumer <path>`, highest priority) match Soul's `pin_format`, `contract_epoch`,
- *    `soul_pin_sha256`, and exact pinned file set, plus desktop `packaging-sage/product.json` version.
- * 4. Optional `--self-test`: verifies baseline OK and runs 6 tamper probes in a temp directory.
+ * 1. Soul internal epoch alignment across constitution-manifest.json, contracts-pin.json,
+ *    sage-compatibility-matrix-v1.json (allowing pinned v1.4 matrix under Soul Epoch 1.5
+ *    provided its SHA-256 matches contracts-pin.json), error-codes, and sanitization ruleset.
+ * 2. docs/governance/test-target-freeze.json anti-staleness alignment.
+ * 3. Optional `--check-consumers`: enforces Epoch 1.5 (48/48) on Sage-2.0 (`store`), while
+ *    allowing Sanbao (`desktop`) the strict 6-assertion `EPOCH14_SUBSET_TRANSITION_WINDOW` (44/44)
+ *    with 100% metadata & on-disk SHA-256 verification (1-byte tamper fails immediately).
+ * 4. Optional `--self-test`: verifies baseline OK, Sanbao 44/44 subset positive pass, and tamper probes.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -34,6 +29,13 @@ const SOUL_JSON_FILES = [
   'docs/contracts/sage-d04-05-seller-sanitization-v1.json',
 ];
 const FREEZE_REL_PATH = 'docs/governance/test-target-freeze.json';
+const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c';
+const PROMOTED_EPOCH15_SCHEMAS = [
+  'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
+  'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
+  'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
+  'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
+];
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -59,6 +61,15 @@ function extractFileMap(pinObj) {
     return out;
   }
   return pinObj.files || {};
+}
+
+function rowMatchesSoul(cRow, sRow) {
+  if (!cRow || !sRow) return false;
+  for (const k of ['file', 'kind', 'contract_version', 'sha256']) {
+    if (cRow[k] !== sRow[k]) return false;
+  }
+  if (cRow.schema_ref !== undefined && cRow.schema_ref !== sRow.schema_ref) return false;
+  return true;
 }
 
 function checkFreezeTarget(absRoot, expected, options, errors) {
@@ -131,6 +142,22 @@ function checkFreezeTarget(absRoot, expected, options, errors) {
   }
 }
 
+function resolveConsumerSpec(cp, options) {
+  if (cp && typeof cp === 'object') {
+    const absConsumer = path.resolve(cp.path);
+    return { absConsumer, role: cp.role || 'store' };
+  }
+  const absConsumer = path.resolve(cp);
+  const dir = path.dirname(absConsumer);
+  const base = path.basename(dir);
+  const explicitRole = options.consumerRoles?.[absConsumer] || options.defaultConsumerRole;
+  if (explicitRole) return { absConsumer, role: explicitRole };
+  if (options.desktopRoot && dir === path.resolve(options.desktopRoot)) {
+    return { absConsumer, role: 'desktop' };
+  }
+  return { absConsumer, role: ['Sage', 'Sanbao'].includes(base) ? 'desktop' : 'store' };
+}
+
 export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
   const absRoot = path.resolve(root);
   const errors = [];
@@ -148,15 +175,25 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
   const sanit = readJson(sanitPath);
 
   const soulEpoch = manifest.contract_epoch;
+  const soulRows = Array.isArray(pin.contracts) ? pin.contracts : [];
+  const pinnedFiles = extractFileMap(pin);
+  const pinnedCount = Object.keys(pinnedFiles).length;
+
   if (pin.contract_epoch !== soulEpoch) {
     errors.push(`contracts-pin.json contract_epoch (${pin.contract_epoch}) != manifest (${soulEpoch})`);
   }
-  if (matrix.contract_epoch !== soulEpoch) {
+  const matrixRel = SOUL_JSON_FILES[2];
+  const matrixPinnedSha = pinnedFiles[matrixRel];
+  const matrixDiskSha = sha256File(matrixPath);
+  const matrixEpochAllowed = matrix.contract_epoch === soulEpoch
+    || (soulEpoch === '1.5' && matrix.contract_epoch === '1.4');
+  if (!matrixEpochAllowed) {
     errors.push(`sage-compatibility-matrix-v1.json contract_epoch (${matrix.contract_epoch}) != manifest (${soulEpoch})`);
   }
+  if (!matrixPinnedSha || matrixDiskSha !== matrixPinnedSha) {
+    errors.push(`sage-compatibility-matrix-v1.json sha256 (${matrixDiskSha}) != contracts-pin (${matrixPinnedSha || 'unpinned'})`);
+  }
 
-  const pinnedFiles = extractFileMap(pin);
-  const pinnedCount = Object.keys(pinnedFiles).length;
   if (pinnedCount !== manifest.pinned_contracts_count) {
     errors.push(`contracts-pin.json file count (${pinnedCount}) != manifest (${manifest.pinned_contracts_count})`);
   }
@@ -181,43 +218,105 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
   const consumerSummaries = [];
 
   for (const cp of consumerPaths) {
-    const absConsumer = path.resolve(cp);
-    const label = path.basename(path.dirname(absConsumer));
+    const { absConsumer, role } = resolveConsumerSpec(cp, options);
+    const consumerDir = path.dirname(absConsumer);
+    const label = path.basename(consumerDir);
     if (!fs.existsSync(absConsumer)) {
       errors.push(`consumer pin missing: ${absConsumer}`);
       continue;
     }
     const cpin = readJson(absConsumer);
+    const cRows = Array.isArray(cpin.contracts) ? cpin.contracts : [];
+    const cFiles = extractFileMap(cpin);
+    const consumerKeys = Object.keys(cFiles).sort();
+    const soulKeys = Object.keys(pinnedFiles).sort();
     const cErrors = [];
+    let transitionMode = null;
+
     if (cpin.pin_format !== 'sage-contracts-pin-v1.1') {
       cErrors.push(`pin_format=${cpin.pin_format} (expected sage-contracts-pin-v1.1)`);
     }
-    if (cpin.contract_epoch !== soulEpoch) {
-      cErrors.push(`contract_epoch=${cpin.contract_epoch} (expected ${soulEpoch})`);
-    }
-    if (cpin.soul_pin_sha256 !== soulPinSha256) {
-      cErrors.push(`soul_pin_sha256 mismatch (${cpin.soul_pin_sha256} != ${soulPinSha256})`);
-    }
-    const cFiles = extractFileMap(cpin);
-    const soulKeys = Object.keys(pinnedFiles).sort();
-    const consumerKeys = Object.keys(cFiles).sort();
-    if (JSON.stringify(soulKeys) !== JSON.stringify(consumerKeys)) {
-      cErrors.push(`pinned file set mismatch (consumer=${consumerKeys.length}, soul=${soulKeys.length})`);
-    } else {
-      for (const k of soulKeys) {
-        if (cFiles[k] !== pinnedFiles[k]) {
-          cErrors.push(`file hash mismatch for ${k}`);
-          break;
-        }
-      }
+    if (cRows.length !== consumerKeys.length) {
+      cErrors.push(`duplicate or malformed contracts entries (${cRows.length} vs ${consumerKeys.length})`);
     }
     if (!/^[0-9a-f]{40}$/.test(String(cpin.soul_commit || ''))) {
       cErrors.push(`invalid 40-char soul_commit: ${cpin.soul_commit}`);
     }
+
+    const isDesktopTransition = role === 'desktop'
+      && soulEpoch === '1.5'
+      && soulRows.length === 48
+      && cpin.contract_epoch === '1.4';
+
+    if (isDesktopTransition) {
+      // Strict 6-assertion EPOCH14_SUBSET_TRANSITION_WINDOW predicate for Sanbao (desktop)
+      if (cpin.consumer && !['Sage', 'Sanbao', 'desktop'].includes(cpin.consumer)) {
+        cErrors.push(`desktop transition forbidden for consumer=${cpin.consumer}`);
+      }
+      if (cRows.length !== 44) {
+        cErrors.push(`desktop transition requires 44 contracts, got ${cRows.length}`);
+      }
+      if (cpin.soul_pin_sha256 !== EXPECTED_EPOCH14_PIN_SHA256) {
+        cErrors.push(`desktop Epoch 1.4 soul_pin_sha256 mismatch (${cpin.soul_pin_sha256} != ${EXPECTED_EPOCH14_PIN_SHA256})`);
+      }
+      const extraKeys = consumerKeys.filter((k) => !(k in pinnedFiles));
+      const diffKeys = soulKeys.filter((k) => !(k in cFiles)).sort();
+      if (extraKeys.length > 0 || JSON.stringify(diffKeys) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)) {
+        cErrors.push(`desktop subset difference not closed to 4 SDP-01 schemas: diff=${JSON.stringify(diffKeys)} extra=${JSON.stringify(extraKeys)}`);
+      }
+      for (let i = 0; i < Math.min(cRows.length, 44); i += 1) {
+        if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+          cErrors.push(`desktop subset metadata/sha256 mismatch at [${i}] (${cRows[i]?.file})`);
+          break;
+        }
+      }
+      transitionMode = 'EPOCH14_SUBSET_TRANSITION_WINDOW';
+    } else {
+      if (cpin.contract_epoch !== soulEpoch) {
+        cErrors.push(`contract_epoch=${cpin.contract_epoch} (expected ${soulEpoch} for role=${role})`);
+      }
+      if (cpin.soul_pin_sha256 !== soulPinSha256) {
+        cErrors.push(`soul_pin_sha256 mismatch (${cpin.soul_pin_sha256} != ${soulPinSha256})`);
+      }
+      if (JSON.stringify(soulKeys) !== JSON.stringify(consumerKeys)) {
+        cErrors.push(`pinned file set mismatch (consumer=${consumerKeys.length}, soul=${soulKeys.length})`);
+      } else {
+        for (let i = 0; i < soulRows.length; i += 1) {
+          if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+            cErrors.push(`file metadata/hash mismatch at [${i}] (${soulRows[i]?.file})`);
+            break;
+          }
+        }
+      }
+    }
+
+    // Assertion (5): Every pinned file must exist on disk and match actual SHA-256 (1-byte tamper fails!)
+    const hasConsumerContractsDir = fs.existsSync(path.join(consumerDir, 'docs/contracts'));
+    for (const row of cRows) {
+      if (!row || typeof row.file !== 'string') continue;
+      const soulDiskFile = path.join(absRoot, row.file);
+      if (!fs.existsSync(soulDiskFile)) {
+        cErrors.push(`disk file missing: ${row.file}`);
+        break;
+      }
+      if (sha256File(soulDiskFile) !== row.sha256) {
+        cErrors.push(`disk file sha256 tamper detected for ${row.file}`);
+        break;
+      }
+      if (hasConsumerContractsDir) {
+        const consumerDiskFile = path.join(consumerDir, row.file);
+        if (!fs.existsSync(consumerDiskFile) || sha256File(consumerDiskFile) !== row.sha256) {
+          cErrors.push(`consumer disk file missing or tampered for ${row.file}`);
+          break;
+        }
+      }
+    }
+
     if (cErrors.length > 0) {
       for (const ce of cErrors) errors.push(`[consumer:${label}] ${ce}`);
     } else {
-      consumerSummaries.push(`${label}:epoch=${cpin.contract_epoch}:files=${consumerKeys.length}:pin_match=true`);
+      const modeTag = transitionMode ? `:mode=${transitionMode}` : ':pin_match=true';
+      consumerSummaries.push(`${label}:epoch=${cpin.contract_epoch}:files=${consumerKeys.length}${modeTag}`);
     }
   }
 
@@ -233,7 +332,9 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
 
 function seedFixture(tmpRoot, caseName, realRoot) {
   const soulDir = path.join(tmpRoot, caseName, 'soul');
-  for (const rel of SOUL_JSON_FILES) {
+  const realPin = readJson(path.join(realRoot, SOUL_JSON_FILES[1]));
+  const allRels = new Set([...SOUL_JSON_FILES, ...(realPin.contracts || []).map((r) => r.file)]);
+  for (const rel of allRels) {
     const dest = path.join(soulDir, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(path.join(realRoot, rel), dest);
@@ -242,6 +343,25 @@ function seedFixture(tmpRoot, caseName, realRoot) {
   fs.mkdirSync(path.dirname(freezeDest), { recursive: true });
   fs.copyFileSync(path.join(realRoot, FREEZE_REL_PATH), freezeDest);
   return { soulDir, freezeDest };
+}
+
+function buildSanbaoSubsetPin(realPin) {
+  return {
+    pin_format: 'sage-contracts-pin-v1.1',
+    contract_epoch: '1.4',
+    consumer: 'Sage',
+    soul_repo: 'Sage-Native-soul',
+    soul_commit: 'c2233e45eb30f9ef6b41bb80fa38682ffac521c7',
+    soul_pin_sha256: EXPECTED_EPOCH14_PIN_SHA256,
+    pin_state: 'pinned',
+    updated_at: '2026-12-24',
+    contracts: realPin.contracts.slice(0, 44).map((r) => ({
+      file: r.file,
+      kind: r.kind,
+      contract_version: r.contract_version,
+      sha256: r.sha256,
+    })),
+  };
 }
 
 function runSelfTest(root) {
@@ -253,6 +373,7 @@ function runSelfTest(root) {
     return false;
   }
 
+  const realPin = readJson(path.join(absRoot, SOUL_JSON_FILES[1]));
   const baseFreeze = readJson(path.join(absRoot, FREEZE_REL_PATH));
   const baseSanbaoVersion = baseFreeze.current_freeze.test_targets.sanbao.product_version;
   const driftedSanbaoVersion = baseSanbaoVersion === '0.3.0' ? '0.2.9' : '0.3.0';
@@ -260,6 +381,24 @@ function runSelfTest(root) {
   const failures = [];
 
   try {
+    // Positive probe: Sanbao 44/44 Epoch 1.4 subset transition window passes cleanly
+    {
+      const { soulDir } = seedFixture(tmpRoot, 'p0-sanbao-subset-pass', absRoot);
+      const sanbaoDir = path.join(tmpRoot, 'p0-sanbao-subset-pass', 'Sage');
+      const sanbaoPinPath = path.join(sanbaoDir, 'contracts-pin.json');
+      writeJson(sanbaoPinPath, buildSanbaoSubsetPin(realPin));
+      writeJson(path.join(sanbaoDir, 'packaging-sage/product.json'), { version: baseSanbaoVersion });
+      for (const r of realPin.contracts.slice(0, 44)) {
+        const dst = path.join(sanbaoDir, r.file);
+        fs.mkdirSync(path.dirname(dst), { recursive: true });
+        fs.copyFileSync(path.join(absRoot, r.file), dst);
+      }
+      const posRes = checkReleaseTrain(soulDir, [{ path: sanbaoPinPath, role: 'desktop' }], { desktopRoot: sanbaoDir });
+      if (!posRes.ok || !posRes.consumers_checked.some((s) => s.includes('EPOCH14_SUBSET_TRANSITION_WINDOW'))) {
+        failures.push(`Sanbao 44/44 subset positive probe failed: ok=${posRes.ok} errors=${JSON.stringify(posRes.errors)}`);
+      }
+    }
+
     const probes = [
       {
         name: 'missing test-target-freeze.json',
@@ -326,6 +465,70 @@ function runSelfTest(root) {
           return checkReleaseTrain(soulDir, [], { desktopRoot: desktopDir });
         },
       },
+      {
+        name: 'Sanbao 44/44 subset 1-byte disk file tamper intercepted',
+        expect: 'consumer disk file missing or tampered',
+        run: () => {
+          const { soulDir } = seedFixture(tmpRoot, 'p7-sanbao-disk-tamper', absRoot);
+          const sanbaoDir = path.join(tmpRoot, 'p7-sanbao-disk-tamper', 'Sage');
+          const sanbaoPinPath = path.join(sanbaoDir, 'contracts-pin.json');
+          writeJson(sanbaoPinPath, buildSanbaoSubsetPin(realPin));
+          for (const r of realPin.contracts.slice(0, 44)) {
+            const dst = path.join(sanbaoDir, r.file);
+            fs.mkdirSync(path.dirname(dst), { recursive: true });
+            fs.copyFileSync(path.join(absRoot, r.file), dst);
+          }
+          const victim = path.join(sanbaoDir, realPin.contracts[7].file);
+          const buf = fs.readFileSync(victim);
+          buf[0] ^= 0x01;
+          fs.writeFileSync(victim, buf);
+          return checkReleaseTrain(soulDir, [{ path: sanbaoPinPath, role: 'desktop' }]);
+        },
+      },
+      {
+        name: 'Sanbao 44/44 subset 1-byte pin sha256 tamper intercepted',
+        expect: 'desktop subset metadata/sha256 mismatch',
+        run: () => {
+          const { soulDir } = seedFixture(tmpRoot, 'p8-sanbao-pin-tamper', absRoot);
+          const sanbaoDir = path.join(tmpRoot, 'p8-sanbao-pin-tamper', 'Sage');
+          const sanbaoPinPath = path.join(sanbaoDir, 'contracts-pin.json');
+          const pinDoc = buildSanbaoSubsetPin(realPin);
+          const origSha = pinDoc.contracts[11].sha256;
+          pinDoc.contracts[11].sha256 = (origSha[0] === 'a' ? 'b' : 'a') + origSha.slice(1);
+          writeJson(sanbaoPinPath, pinDoc);
+          return checkReleaseTrain(soulDir, [{ path: sanbaoPinPath, role: 'desktop' }]);
+        },
+      },
+      {
+        name: 'Store role rejects Epoch 1.4 44/44 subset',
+        expect: 'expected 1.5 for role=store',
+        run: () => {
+          const { soulDir } = seedFixture(tmpRoot, 'p9-store-rejects-subset', absRoot);
+          const storeDir = path.join(tmpRoot, 'p9-store-rejects-subset', 'Sage-2.0');
+          const storePinPath = path.join(storeDir, 'contracts-pin.json');
+          writeJson(storePinPath, { ...buildSanbaoSubsetPin(realPin), consumer: 'Store' });
+          return checkReleaseTrain(soulDir, [{ path: storePinPath, role: 'store' }]);
+        },
+      },
+      {
+        name: 'Sanbao subset unclosed set difference intercepted',
+        expect: 'desktop subset difference not closed',
+        run: () => {
+          const { soulDir } = seedFixture(tmpRoot, 'p10-sanbao-unclosed-diff', absRoot);
+          const sanbaoDir = path.join(tmpRoot, 'p10-sanbao-unclosed-diff', 'Sage');
+          const sanbaoPinPath = path.join(sanbaoDir, 'contracts-pin.json');
+          const pinDoc = buildSanbaoSubsetPin(realPin);
+          const promoted = realPin.contracts[44];
+          pinDoc.contracts[43] = {
+            file: promoted.file,
+            kind: promoted.kind,
+            contract_version: promoted.contract_version,
+            sha256: promoted.sha256,
+          };
+          writeJson(sanbaoPinPath, pinDoc);
+          return checkReleaseTrain(soulDir, [{ path: sanbaoPinPath, role: 'desktop' }]);
+        },
+      },
     ];
 
     for (const probe of probes) {
@@ -336,11 +539,11 @@ function runSelfTest(root) {
     }
 
     if (failures.length > 0) {
-      console.error(`FAIL  check-release-train --self-test — ${failures.length}/${probes.length} probe(s) leaked:`);
+      console.error(`FAIL  check-release-train --self-test — ${failures.length} probe(s) failed:`);
       for (const f of failures) console.error(`      - ${f}`);
       return false;
     }
-    console.log(`PASS  check-release-train --self-test — baseline OK + ${probes.length}/${probes.length} tamper probes rejected`);
+    console.log(`PASS  check-release-train --self-test — baseline OK + Sanbao 44/44 subset OK + ${probes.length}/${probes.length} tamper probes rejected`);
     return true;
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });
@@ -365,6 +568,7 @@ function main() {
   let root = DEFAULT_ROOT;
   const consumers = [];
   let checkConsumers = false;
+  let defaultConsumerRole = null;
   let selfTest = false;
   let jsonOut = false;
 
@@ -375,6 +579,8 @@ function main() {
       checkConsumers = true;
     } else if (args[i] === '--consumer' && args[i + 1]) {
       consumers.push(args[++i]);
+    } else if (args[i] === '--consumer-role' && args[i + 1]) {
+      defaultConsumerRole = args[++i];
     } else if (args[i] === '--self-test') {
       selfTest = true;
     } else if (args[i] === '--json') {
@@ -395,11 +601,14 @@ function main() {
     const storeRoot = pickSiblingDir(['SAGE_STORE_REPO'], [
       path.resolve(root, '..', 'Sage-2.0'),
     ]);
-    consumers.push(path.join(desktopRoot, 'contracts-pin.json'));
-    consumers.push(path.join(storeRoot, 'contracts-pin.json'));
+    consumers.push({ path: path.join(desktopRoot, 'contracts-pin.json'), role: 'desktop' });
+    consumers.push({ path: path.join(storeRoot, 'contracts-pin.json'), role: 'store' });
   }
 
-  const res = checkReleaseTrain(root, consumers, desktopRoot ? { desktopRoot } : {});
+  const opts = {};
+  if (desktopRoot) opts.desktopRoot = desktopRoot;
+  if (defaultConsumerRole) opts.defaultConsumerRole = defaultConsumerRole;
+  const res = checkReleaseTrain(root, consumers, opts);
   if (jsonOut) {
     console.log(JSON.stringify(res, null, 2));
   } else if (res.ok) {

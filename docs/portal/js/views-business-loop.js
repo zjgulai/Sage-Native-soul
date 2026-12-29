@@ -66,12 +66,12 @@
   function renderVersionClarityBanner(hostEl, vcData, appApi) {
     if (!hostEl) return null;
     const vc = vcData && typeof vcData === 'object' ? vcData : {};
-    const epoch = String(vc.contract_epoch || '1.4');
-    const pinned = Number(vc.pinned_contracts_count) || 44;
-    const pinShort = String(vc.pin_sha256_short || (vc.pin_sha256 ? String(vc.pin_sha256).slice(0, 8) : 'ea160fd2'));
+    const epoch = String(vc.contract_epoch || '1.5');
+    const pinned = Number(vc.pinned_contracts_count) || 48;
+    const pinShort = String(vc.pin_sha256_short || (vc.pin_sha256 ? String(vc.pin_sha256).slice(0, 8) : 'f897a7b8'));
     const track = String(vc.release_train_track || 'v0.3.1 → v0.3.2 → v0.3.3/v0.3.4+');
     const anchor = String(vc.soul_seal_anchor || 'v0.3.1 GA 契约封典 → v0.3.4 GA 同源封典');
-    const freezeId = String(vc.current_freeze_id || 'FREEZE-D76-v0.3.4-20261226');
+    const freezeId = String(vc.current_freeze_id || 'FREEZE-D76-epoch1.5-20261229');
     const refs = arr(vc.decision_refs).length ? arr(vc.decision_refs) : ['D-68', 'D-84', 'D-88'];
     const headline = String(vc.headline || '跨端协议封典基线锁定与三仓发版列车口径说明');
     const summary = String(vc.plain_summary || (

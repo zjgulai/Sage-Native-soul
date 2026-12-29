@@ -318,7 +318,7 @@ def build_p15_reader_tree(root: Path, bundle: dict[str, Any]) -> dict[str, Any]:
             fm = _parse_fm(text)
             title, updated, heads = fm.get("title", name), fm.get("updated", ""), [m.group(1).strip() for m in re.finditer(r"(?m)^#{1,3}\s+(.+)$", text)][:12]
         buckets["Layer 2"].append({"path": ct["file"], "portal_href": portal_href_for(ct["file"]), "name": name, "title": title, "kind": "contract", "sub_group": ct["kind"], "line_count": len(text.splitlines()), "size_bytes": len(raw_b), "sha256_16": ct["sha256_16"], "updated": updated, "frontmatter": fm, "headings": heads, "lineage_id": ct["file"]})
-    meta = (("Layer 1", "Layer 1 · 工程宪法与权威裁决", "宪法总纲、106 术语闭表、入口指南与 D-87/D-88 增量"), ("Layer 2", "Layer 2 · Epoch v1.4 受锁机器契约", "44 份 SHA-256 锁定 Schema / 注册表 / 绑定 / 夹具"), ("Layer 3", "Layer 3 · 工程规范、治理台账与集成档案", "NFR、RACI、验收矩阵、装配规范与施工档案"), ("Layer 4", "Layer 4 · 正式 PRD 与全景架构审计", "PRD 总纲、模块详案、决策主册与六仓 MECE 审计"))
+    meta = (("Layer 1", "Layer 1 · 工程宪法与权威裁决", "宪法总纲、106 术语闭表、入口指南与 D-87/D-88 增量"), ("Layer 2", f"Layer 2 · Epoch v{bundle['pin']['contract_epoch']} 受锁机器契约", f"{len(ct_list)} 份 SHA-256 锁定 Schema / 注册表 / 绑定 / 夹具"), ("Layer 3", "Layer 3 · 工程规范、治理台账与集成档案", "NFR、RACI、验收矩阵、装配规范与施工档案"), ("Layer 4", "Layer 4 · 正式 PRD 与全景架构审计", "PRD 总纲、模块详案、决策主册与六仓 MECE 审计"))
     return {"total_docs": len(doc_by_path), "total_contracts": len(ct_list), "total_files": len(doc_by_path) + len(ct_list), "layers": [{"id": lid, "title": t, "subtitle": st, "docs": buckets[lid]} for lid, t, st in meta]}
 
 
@@ -413,7 +413,7 @@ def augment_wave_s3_lineage(lineage: dict[str, dict[str, Any]], bundle: dict[str
 
 def build_p13_galaxy(bundle: dict[str, Any], lineage: dict[str, dict[str, Any]]) -> dict[str, Any]:
     counts = {"decision": len(bundle["decisions"]), "glossary": len(bundle["glossary"]), "capability": len(bundle["caps_info"]["capabilities"]), "expert": len(bundle["experts"]), "contract": bundle["pin"]["count"], "workflow": len(bundle["supply"]["store_workflows"]) + len(bundle["supply"]["l0_workflows"]), "doc": len(bundle["docs"])}
-    specs = (("decision", "权威决策", "#0A7CFF", "#003E8A", "86 历史主册 + D-87/D-88"), ("glossary", "标准术语", "#533AFD", "#2E1A9E", "CONTEXT.md 闭表消歧"), ("capability", "MECE 能力", "#00A86B", "#00613E", "10 域 36 子模块 P0/P1/P2"), ("expert", "专家席位", "#D97706", "#8A4A00", "3 MGT + 50 AGT 不可变"), ("contract", "受锁契约", "#E11D48", "#8F0E2E", "Epoch v1.4 SHA-256 锁定"), ("workflow", "工作流资产", "#0284C7", "#075985", "9 Store + 41 L0 归口"), ("doc", "正式文档", "#475569", "#1E293B", "四层宪法与治理规范"))
+    specs = (("decision", "权威决策", "#0A7CFF", "#003E8A", "86 历史主册 + D-87/D-88"), ("glossary", "标准术语", "#533AFD", "#2E1A9E", "CONTEXT.md 闭表消歧"), ("capability", "MECE 能力", "#00A86B", "#00613E", "10 域 36 子模块 P0/P1/P2"), ("expert", "专家席位", "#D97706", "#8A4A00", "3 MGT + 50 AGT 不可变"), ("contract", "受锁契约", "#E11D48", "#8F0E2E", f"Epoch v{bundle['pin']['contract_epoch']} SHA-256 锁定"), ("workflow", "工作流资产", "#0284C7", "#075985", "9 Store + 41 L0 归口"), ("doc", "正式文档", "#475569", "#1E293B", "四层宪法与治理规范"))
     valid, bmap, pair_cnt = {c for c, *_ in specs}, {"decisions": "decision", "capabilities": "capability", "experts": "expert", "contracts": "contract", "workflows": "workflow"}, Counter()
     for node in lineage.values():
         st = node.get("entity_type")
@@ -443,9 +443,9 @@ def verify_rd_vault_contracts(rd: dict[str, Any], cat: dict[str, Any], arch: dic
     assert mi["total_tools"] == 11 and mi["enabled_tools"] == 10 and mi["stub_tools"] == ["sage_provide_input"] and len(mi["tools"]) == 11
     assert len(p12["clusters_5"]) == 5 and len(p12["offline_rules"]["d04_05_patterns"]) == 24 and "http" not in p12["golden_manifest"]["io_and_calculators"]["json_schema_dialect"]
     p13, p14, p15 = cat["p13_galaxy"], cat["p14_disambiguation"], cat["p15_reader_tree"]
-    assert (exp_n := 449 + cat["counts"]["docs"]) >= 488 and p13["total_items"] == exp_n and len(p13["clusters"]) == 7 and sum(c["count"] for c in p13["clusters"]) == exp_n and len(p13["cross_edges"]) >= 6
+    assert (exp_n := 453 + cat["counts"]["docs"]) >= 494 and p13["total_items"] == exp_n and len(p13["clusters"]) == 7 and sum(c["count"] for c in p13["clusters"]) == exp_n and len(p13["cross_edges"]) >= 6
     assert len(p14["pairs_5"]) == 5 and [p["count"] for p in p14["evolution_phases_5"]] == [24, 24, 13, 23, 4] and len(p14["decisions_digest"]) == 88
-    assert (nd := cat["counts"]["docs"]) >= 39 and p15["total_docs"] == nd and p15["total_contracts"] == 44 and p15["total_files"] == nd + 44 and sum(len(l["docs"]) for l in p15["layers"]) == nd + 44
+    assert (nd := cat["counts"]["docs"]) >= 41 and p15["total_docs"] == nd and p15["total_contracts"] == 48 and p15["total_files"] == nd + 48 and sum(len(l["docs"]) for l in p15["layers"]) == nd + 48
     lin = cat["lineage"]
     for eid in ("BUNDLE-COLD-01", "BUNDLE-COLD-02", "BUNDLE-COLD-03", "CON-01", "CON-08", "D01", "D10", "SCN-001", "SCN-020", "UD-29", "purchase-2026-12", "R01", "R10", "R1", "R4", "sage_search", "sage_provide_input", "RULE-CLEANROOM-RED-SOURCE", "gross_margin_breakeven_roas", "ZONE-1", "sanbao-app-host"):
         assert eid in lin, f"missing Wave S3 lineage id: {eid}"

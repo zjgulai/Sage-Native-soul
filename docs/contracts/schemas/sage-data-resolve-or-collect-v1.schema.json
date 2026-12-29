@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sage:specs:data-substrate:resolve-or-collect:v1",
+  "$id": "urn:sage:contracts:data-substrate:resolve-or-collect:v1",
   "title": "SDP-01 Resolve-or-Collect 与 StoreRun 7x7 结算闭表候选契约 v1",
-  "description": "定义 SDP-01 鲜度感知按需采集协议（请求 / 200 同步命中 / 202 异步受理）与 StoreRunDataSettlementRecord（6 维 StoreExecutionScope、tenant_id vs billing_account_id 隔离、NonNegativeDecimalString 金额与 7x7 run_stop_state x quota_settlement_state 闭表）。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
-  "contract_version": "1.5-rc",
+  "description": "定义 SDP-01 鲜度感知按需采集协议（请求 / 200 同步命中 / 202 异步受理）与 StoreRunDataSettlementRecord（6 维 StoreExecutionScope、tenant_id vs billing_account_id 隔离、NonNegativeDecimalString 金额与 7x7 run_stop_state x quota_settlement_state 闭表）。",
+  "contract_version": "1.5",
   "oneOf": [
     { "$ref": "#/$defs/ResolveOrCollectRequest" },
     { "$ref": "#/$defs/ResolveOrCollectSyncHitResponse" },

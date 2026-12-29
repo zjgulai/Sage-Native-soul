@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
-  "freeze_id": "FREEZE-D76-v0.3.4-20261226",
-  "updated_at": "2026-12-26",
+  "freeze_id": "FREEZE-D76-epoch1.5-20261229",
+  "updated_at": "2026-12-29",
   "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
   "budget_cap_cny": 0,
   "real_customer_data_allowed": false,
@@ -32,13 +32,13 @@
     "independent_verifier": "person:li-liang"
   },
   "current_freeze": {
-    "freeze_id": "FREEZE-D76-v0.3.4-20261226",
-    "frozen_at": "2026-12-26",
+    "freeze_id": "FREEZE-D76-epoch1.5-20261229",
+    "frozen_at": "2026-12-29",
     "status": "verified_frozen",
-    "contract_epoch": "1.4",
+    "contract_epoch": "1.5",
     "pin_format": "sage-contracts-pin-v1.1",
-    "pinned_contracts_count": 44,
-    "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c",
+    "pinned_contracts_count": 48,
+    "pin_sha256": "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a",
     "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
     "budget_cap_cny": 0,
     "real_customer_data_allowed": false,
@@ -47,16 +47,21 @@
         "repo": "zjgulai/Sage-Native-soul",
         "product_version": "0.3.4",
         "release_tag": "v0.3.4",
-        "contract_epoch": "1.4",
+        "contract_epoch": "1.5",
         "pin_format": "sage-contracts-pin-v1.1",
-        "pinned_contracts_count": 44,
-        "soul_commit": "c2233e45eb30f9ef6b41bb80fa38682ffac521c7",
-        "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+        "pinned_contracts_count": 48,
+        "soul_commit": "47f5a248b5715339ef0bb35e7dc1d613e74a05ba",
+        "pin_sha256": "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
       },
       "sanbao": {
         "repo": "zjgulai/Sanbao",
+        "target_role": "sanbao_desktop",
         "product_version": "0.3.4",
         "release_tag": "v0.3.4",
+        "contract_epoch": "1.4",
+        "pinned_contracts_count": 44,
+        "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c",
+        "contract_transition_window": "EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)",
         "baseline_commit": "3962d729aac5da18c40d8df0b4cf74d89f3f172a",
         "build_commit": "1cf9eb784b837ffd1b3e6060cd5fbf3b2ef756e7",
         "artifact": "Sage-0.3.4-arm64.dmg",
@@ -76,8 +81,8 @@
         "baseline_commit": "a851c566503c8c1b4182675b8e805ef0de9e41da"
       }
     },
-    "previous_freeze_id": "FREEZE-D76-epoch1.4-20261226",
-    "note": "历史 3 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226）已完整归档于 historical_freezes；current_freeze 对齐 Wave V2 三仓同源 v0.3.4 GA 基线（Epoch 1.4 / 44 锁、Sanbao v0.3.4 双公证制品、Sage-2.0 v0.3.4）。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
+    "previous_freeze_id": "FREEZE-D76-v0.3.4-20261226",
+    "note": "历史 4 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226、FREEZE-D76-v0.3.4-20261226）已完整归档于 historical_freezes；current_freeze 对齐 Contract Epoch 1.5（48 锁 / 26 份 Schema），桌面端 sanbao（sanbao_desktop）按 D-84 处于 EPOCH14_SUBSET_TRANSITION_WINDOW (44/44) 子集兼容过渡窗口。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
   },
   "historical_freezes": [
     {
@@ -184,6 +189,55 @@
       },
       "previous_freeze_id": "FREEZE-D76-v0.3.0-20261223",
       "note": "历史冻结记录 FREEZE-D76-20261221（Epoch 1.2 / 0.2.11）与 FREEZE-D76-v0.3.0-20261223（Epoch 1.3 / v0.3.0）完整归档于 historical_freezes；current_freeze 对齐当前三仓已发布最新基线（Epoch 1.4 / 44 锁、Sanbao v0.3.2 双公证制品、Sage-2.0 v0.3.3），待下一波 Wave V2 三仓同打 v0.3.4 时随版本同步升至 v0.3.4。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
+    },
+    {
+      "freeze_id": "FREEZE-D76-v0.3.4-20261226",
+      "frozen_at": "2026-12-26",
+      "status": "superseded",
+      "superseded_by": "FREEZE-D76-epoch1.5-20261229",
+      "contract_epoch": "1.4",
+      "pin_format": "sage-contracts-pin-v1.1",
+      "pinned_contracts_count": 44,
+      "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c",
+      "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
+      "budget_cap_cny": 0,
+      "real_customer_data_allowed": false,
+      "test_targets": {
+        "soul": {
+          "repo": "zjgulai/Sage-Native-soul",
+          "product_version": "0.3.4",
+          "release_tag": "v0.3.4",
+          "contract_epoch": "1.4",
+          "pin_format": "sage-contracts-pin-v1.1",
+          "pinned_contracts_count": 44,
+          "soul_commit": "c2233e45eb30f9ef6b41bb80fa38682ffac521c7",
+          "pin_sha256": "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+        },
+        "sanbao": {
+          "repo": "zjgulai/Sanbao",
+          "product_version": "0.3.4",
+          "release_tag": "v0.3.4",
+          "baseline_commit": "3962d729aac5da18c40d8df0b4cf74d89f3f172a",
+          "build_commit": "1cf9eb784b837ffd1b3e6060cd5fbf3b2ef756e7",
+          "artifact": "Sage-0.3.4-arm64.dmg",
+          "artifact_bytes": 454188063,
+          "artifact_sha256": "57caa54aad7efafc55aaac9dc5f41788404833e3a974f254813f72056e4cc48c",
+          "zip_artifact": "Sage-0.3.4-mac.zip",
+          "zip_artifact_bytes": 324722068,
+          "zip_artifact_sha256": "a57267ffb4512fec7216571118ad0fde7c1267f4f23ba9af01df15b8b9aace63",
+          "app_tree_sha256": "4333f147c69422293da66f386e7d22b8fcfa91151666e24dcbcadbed0bab0eef",
+          "app_notarization_submission_id": "adb7ddf5-489f-44e5-ab40-25638da3416e",
+          "dmg_notarization_submission_id": "06fc5d91-ed75-411e-a12f-8c890fb4bce9"
+        },
+        "sage_store": {
+          "repo": "zjgulai/Sage-2.0",
+          "product_version": "0.3.4",
+          "release_tag": "v0.3.4",
+          "baseline_commit": "a851c566503c8c1b4182675b8e805ef0de9e41da"
+        }
+      },
+      "previous_freeze_id": "FREEZE-D76-epoch1.4-20261226",
+      "note": "历史 3 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226）已完整归档于 historical_freezes；current_freeze 对齐 Wave V2 三仓同源 v0.3.4 GA 基线（Epoch 1.4 / 44 锁、Sanbao v0.3.4 双公证制品、Sage-2.0 v0.3.4）。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
     }
   ]
 }

@@ -74,7 +74,7 @@
       ]),
       h('div', { className: 'chip-group' }, [
         lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi),
-        lChip('Epoch 1.5-rc', 'Epoch 1.5-rc', 'pill pill-warn mono', appApi),
+        lChip('Epoch 1.5', 'Epoch 1.5', 'pill pill-green mono', appApi),
         lChip('Resolve-or-Collect', 'Resolve-or-Collect', 'pill pill-green mono', appApi),
       ]),
     ]));
@@ -325,7 +325,7 @@
     const north = h('div', { 'data-track': 'desktop_northbound_track', style: slot('#EAF1FF', '12px 14px', 'display:flex;flex-direction:column;gap:6px;') }, [
       h('div', { className: 'stack-item-head' }, [
         h('strong', { style: 'font-size:12.5px;color:#0D253D;', text: '北向 desktop_northbound_track（桌面解耦演进轨）' }),
-        h('span', { className: 'pill pill-info mono', text: 'Epoch 1.4 ' + (dt.desktop_northbound_wired || '2/2') + ' WIRED · ' + (dt.desktop_track_mode || 'DECOUPLED_CLIENT_TRACK') }),
+        h('span', { className: 'pill pill-info mono', text: 'D-84 Epoch 1.4 (44/44) 过渡窗 · ' + (dt.desktop_northbound_wired || '2/2') + ' WIRED · ' + (dt.desktop_track_mode || 'DECOUPLED_CLIENT_TRACK') }),
       ]),
       h('p', { style: 'margin:0;font-size:12px;color:#3B526B;line-height:1.5;', text: dt.desktop_detail || '' }),
     ]);
@@ -343,7 +343,7 @@
       h('div', { className: 'card-head' }, [
         h('div', null, [
           h('h3', { id: 'p03-sdp-dual-track-heading', className: 'card-title', text: 'SDP-01 南北向双轨解耦与云端先行激活态' }),
-          h('p', { className: 'card-desc', text: '南向云端数据闭环独立达成 12/12 就绪并先行验收；北向桌面端凭 Epoch 1.4 协议零改动直享云端活水与 7 款制品。' }),
+          h('p', { className: 'card-desc', text: '南向云端数据闭环独立达成 12/12 就绪并对齐 Epoch 1.5（48/48）；北向桌面端处于 D-84 Epoch 1.4（44/44）子集过渡窗，零改动直享云端活水与 7 款制品。' }),
         ]),
         h('div', { className: 'chip-group' }, [
           lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi),
@@ -368,7 +368,7 @@
       ]),
       h('div', { className: 'chip-group' }, [
         lChip('SDP-01', 'ZONE-5 · SDP-01', 'pill pill-info mono', appApi),
-        lChip('Epoch 1.5-rc', '4 份候选 Schema', 'pill pill-warn mono', appApi),
+        lChip('Epoch 1.5', '4 份受锁 Schema', 'pill pill-green mono', appApi),
       ]),
     ]));
     const dtBanner = buildDualTrackBanner(z5.dual_track_status, appApi);
@@ -422,12 +422,12 @@
     });
 
     card.appendChild(h('div', { className: 'svg-stage', 'aria-label': 'Zone 4 到 Zone 5 SDP-01 白银净化闸拓扑图' }, [svg]));
-    card.appendChild(h('div', { className: 'inspector-block-label', style: 'margin-top:14px;', text: 'Epoch 1.5-rc 候选数据底座 Schema 清单（独立候选区，不改动 Epoch 1.4 44 锁）' }));
+    card.appendChild(h('div', { className: 'inspector-block-label', style: 'margin-top:14px;', text: 'Epoch 1.5 数据底座受锁 Schema 清单（已晋升 docs/contracts/schemas/ · 纳入 48 锁 / 26 份 Schema）' }));
     card.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;' }, arr(z5.candidate_schemas).map(function (sc) {
       return h('div', { style: slot('#F6F9FC', '11px 13px', 'display:flex;flex-direction:column;gap:6px;') }, [
         h('div', { className: 'stack-item-head' }, [
           lChip(sc.path, trunc(sc.name || sc.path, 30), 'pill pill-info mono', appApi),
-          h('span', { className: sc.on_disk ? 'pill pill-green mono' : 'pill pill-warn mono', text: sc.on_disk ? ('v' + (sc.contract_version || '1.5-rc')) : '待落盘' }),
+          h('span', { className: sc.on_disk ? 'pill pill-green mono' : 'pill pill-warn mono', text: sc.on_disk ? ('v' + (sc.contract_version || '1.5')) : '待落盘' }),
         ]),
         h('strong', { style: 'font-size:12.5px;color:#0D253D;', text: sc.title || '' }),
         h('span', { className: 'muted-note', style: 'font-size:11.5px;line-height:1.45;', text: trunc(sc.description || '', 64) }),
@@ -449,11 +449,11 @@
     const card = h('article', { id: 'p11-sdp-fabric-card', className: 'float-card section-card', 'aria-labelledby': 'p11-sdp-fabric-heading' });
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
-        h('h3', { id: 'p11-sdp-fabric-heading', className: 'card-title', text: 'Epoch 1.5-rc 数据底座四大候选机器契约与只读连接器规范卡' }),
-        h('p', { className: 'card-desc', text: '集中呈现 SDP-01 候选区四份机器契约元数据、SHA-256 指纹与只读扩展桶连接器映射；点击即可直达三栏阅读器精读原文，对 Epoch 1.4 44/44 受锁契约零改动。' }),
+        h('h3', { id: 'p11-sdp-fabric-heading', className: 'card-title', text: 'Epoch 1.5 数据底座四大受锁机器契约与只读连接器规范卡' }),
+        h('p', { className: 'card-desc', text: '集中呈现 SDP-01 已晋升入锁的四份机器契约元数据、SHA-256 指纹与只读扩展桶连接器映射；点击即可直达三栏阅读器精读原文，既有 44 份受锁契约保持零字节改动（总计 48 份受锁契约 / 26 份 Schema）。' }),
       ]),
       h('div', { className: 'chip-group' }, [
-        h('span', { className: 'pill pill-green', text: p11Lin.status_badge || '云端闭环 12/12 就绪 (ST-026..032) · 北向 Epoch 1.4 解耦直享 · 44 锁零改动' }),
+        h('span', { className: 'pill pill-green', text: p11Lin.status_badge || '云端闭环 12/12 就绪 (ST-026..032) · Epoch 1.5 (48/48) · Sanbao 44/44 过渡窗' }),
         lChip('SDP-01', 'SDP-01', 'pill pill-info mono', appApi),
         openSchemaLink('docs/specs/sage-data-substrate-evidence-fabric-v1.md', '精读 SDP-01 规范 →', appApi),
       ]),
@@ -468,7 +468,7 @@
       return h('div', { style: slot('#F6F9FC', '13px 14px', 'display:flex;flex-direction:column;gap:8px;') }, [
         h('div', { className: 'stack-item-head' }, [
           lChip(sc.path, sc.name || sc.path, 'pill pill-info mono', appApi),
-          h('span', { className: 'pill pill-warn mono', text: '1.5-rc 候选' }),
+          h('span', { className: 'pill pill-green mono', text: 'Epoch 1.5 已入锁' }),
         ]),
         h('strong', { style: 'font-size:13.5px;color:#0D253D;', text: sc.title || '' }),
         sc.schema_id ? h('div', { className: 'muted-note mono', style: 'font-size:11.5px;word-break:break-all;', text: sc.schema_id }) : null,

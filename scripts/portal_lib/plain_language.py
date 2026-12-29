@@ -56,8 +56,10 @@ _M_ROWS: tuple[tuple[str, str, str, str], ...] = (
 _ENG_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     ("GATE-ADM-7D", "商城上架七项准入检查", "能力包进入商城或组织目录前必过的七项治理审核（来源许可、签名锁、安全边界、独立验收、租户授权、依赖就绪、版本有效）。", "把「商城已通过准入」误以为「用户桌面端马上就能自动跑起来」。", "glossary:供给准入七维门禁（GATE-ADM-7D）"),
     ("GATE-RUN-7D", "客户端运行前七项环境检查", "能力包安装到客户端后的七盏实时独立绿灯（已挂载/已观测/已启用/已准入/兼容/已授权/可用），缺一必选灯即锁停。", "把七盏灯压缩成一个「已就绪」按钮，掩盖授权或兼容缺失。", "glossary:运行就绪七维门禁（GATE-RUN-7D）"),
-    ("Epoch 1.4", "跨端接口标准 v1.4", "灵魂仓、云端商城与客户端三方同步遵守的现行接口版本，由 44 份防篡改协议文件与统一 SHA-256 指纹锁死。", "只升级单个仓库的协议字段而不同步刷新三端指纹锁。", "docs/contracts/contracts-pin.json"),
-    ("Epoch v1.4", "跨端接口标准 v1.4", "灵魂仓、云端商城与客户端三方同步遵守的现行接口版本，锁定 44 份机器契约零漂移。", "把历史旧纪元接口混入 v1.4 运行环境导致版本拒签。", "docs/contracts/contracts-pin.json"),
+    ("Epoch 1.5", "跨端接口标准 v1.5", "灵魂仓与云端商城现行锁定的跨端协议版本（48 份受锁契约 / 26 份 Schema），桌面端 Sanbao 按 D-84 处于 Epoch 1.4 (44/44) 子集过渡窗口。", "注意：既有 44 份受锁契约保持零字节改动，严禁绕过 SHA-256 指纹锁单边修改字段。", "docs/contracts/contracts-pin.json"),
+    ("Epoch v1.5", "跨端接口标准 v1.5", "现行受锁跨端协议版本（48 份机器契约 / 26 份 Schema，防篡改指纹一致），支撑 SDP-01 四大底座契约正式入锁。", "误区：私自改动既有 44 份受锁契约或将子集过渡窗误当永久免同步。", "docs/contracts/contracts-pin.json"),
+    ("Epoch 1.4", "跨端接口标准 v1.4（桌面端过渡子集）", "历史封口契约纪元（44 份防篡改协议文件）；当前桌面端 Sanbao 按 D-84 处于 Epoch 1.4 (44/44) 子集过渡窗口。", "注意：子集过渡期严禁对 44 份受锁文件做任何单字节篡改，到期前须完成锁步升级。", "docs/contracts/contracts-pin.json"),
+    ("Epoch v1.4", "跨端接口标准 v1.4（桌面端过渡子集）", "历史封口契约版本（锁定 44 份机器契约零漂移），作为 Epoch 1.5 首波 44 份协议的严格不可变子集。", "把历史旧纪元未受控接口混入现行运行环境导致版本拒签。", "docs/contracts/contracts-pin.json"),
     ("R-Wave-2", "当前发布波次（首发核心链路就绪）", "已完成契约锁齐备、商城基础链路与客户端壳层验证，正处于三人分权上架前的实扣保护阶段。", "把当前推进阶段误报为「已全面开放真钱按次实扣与自动改店」。", "D-88"),
     ("WR-L2..L4", "外部店铺高风险自动写权限（当前关闭）", "指系统直接修改外部店铺预算、商品价、上架状态等高风险写操作；当前阶段全部保持关闭，仅开放只读分析。", "误以为连上店铺只读分析后，AI 就会自动去改广告预算或改商品价。", "INV-09"),
     ("WR-L0..L4", "外部写操作五级风险梯度", "从 WR-L0 纯只读到 WR-L4 边界内自动执行的五级控制阶梯，未受控平行写入口自动封顶 WR-L1。", "将外部写权限梯度与管理审批决策权（MDT-L0..L4）混为一谈。", "INV-09"),
@@ -177,7 +179,7 @@ CORE_GLOSSARY_KEYS: tuple[str, ...] = (
     "GATE-ADM-7D", "GATE-RUN-7D",
     *(f"RG-0{i}" for i in range(1, 8)),
     *(f"RT-0{i}" for i in range(1, 6)),
-    "Epoch 1.4", "Epoch v1.4", "R-Wave-2", "WR-L2..L4", "WR-L0..L4", "MDT-L0..L4",
+    "Epoch 1.5", "Epoch v1.5", "Epoch 1.4", "Epoch v1.4", "R-Wave-2", "WR-L2..L4", "WR-L0..L4", "MDT-L0..L4",
     "SoD", "is_staff", "CTM", "trace_status", "evidence_status", "StoreRun",
     "Idempotency-Key", "#WO-*", "INDETERMINATE_MISSING_INPUT", "AccessPlan",
     "AccessReceipt", ".sagepack", "DEV-10", "UD-29", "purchase-2026-12",
@@ -363,8 +365,10 @@ def enrich_shards_plain_language(
     p2_cnt = sum(1 for c in caps if c["priority"] == "P2")
     mgt_cnt = sum(1 for e in bundle["experts"] if e["id"].startswith("MGT-"))
     agt_cnt = sum(1 for e in bundle["experts"] if e["id"].startswith("AGT-"))
-    epoch = panorama.get("contract_epoch", "1.4")
+    epoch = panorama.get("contract_epoch", "1.5")
     pin_short = str(panorama.get("soul_pin_sha256", ""))[:16]
+    c_cnt = bundle["pin"]["count"]
+    schema_cnt = sum(1 for ct in bundle["pin"]["contracts"] if ct["kind"] == "schema")
 
     card_copy: dict[str, tuple[str, str, list[str]]] = {
         "decisions": (
@@ -389,8 +393,8 @@ def enrich_shards_plain_language(
         ),
         "contracts": (
             "跨端同步接口协议",
-            f"跨端标准 v{epoch} · 三端防篡改指纹零漂移",
-            [f"协议指纹锁：{pin_short}...", "含 22 份结构规范 / 131 条错误码 / 24 条脱敏规则", "11 个云端工具接口（10 个已启用 + 1 个预留空桩）"],
+            f"跨端标准 v{epoch} · 防篡改指纹零漂移",
+            [f"协议指纹锁：{pin_short}...", f"含 {schema_cnt} 份 Schema / 131 条错误码 / 24 条脱敏规则", "11 个云端工具接口（10 个已启用 + 1 个预留空桩）"],
         ),
         "gates": (
             "自动化质检与安全门禁",
@@ -415,7 +419,7 @@ def enrich_shards_plain_language(
         ),
         "guide-rd": (
             "接口协议与本地预检沙盒",
-            "核查 44 份跨端同步协议、131 条错误码、11 个工具接口、4 大精确核算器与 24 条脱敏规则，并在沙盒实测合规预检。",
+            f"核查 {c_cnt} 份跨端同步协议、131 条错误码、11 个工具接口、4 大精确核算器与 24 条脱敏规则，并在沙盒实测合规预检。",
         ),
     }
     for guide in panorama.get("role_guides", []):

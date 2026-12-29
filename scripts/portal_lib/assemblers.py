@@ -225,7 +225,7 @@ def _build_search_corpus(bundle: dict[str, Any]) -> list[dict[str, Any]]:
             "title": Path(ct["file"]).name,
             "subtitle": f"{ct['kind']} · v{ct['contract_version']}",
             "body": f"受锁契约 {ct['file']}，类型 {ct['kind']}，版本 {ct['contract_version']}，SHA-256 {ct['sha256']}",
-            "tags": f"contract {ct['kind']} epoch-1.4",
+            "tags": f"contract {ct['kind']} epoch-{bundle['pin']['contract_epoch']}",
             "path": ct["file"],
             "url_hash": f"#rd/{Path(ct['file']).name}",
         })
@@ -347,7 +347,7 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
                 "sub": f"Epoch v{contract_epoch} · SHA-256 零漂移",
                 "badge": soul_pin_sha[:8],
                 "target_seat": "rd",
-                "details": [f"contracts-pin.json: {soul_pin_sha[:16]}...", f"22 Schema / 131 错误码 / 24 D04-05 规则", "11 MCP 工具（10 启用 + 1 stub）"],
+                "details": [f"contracts-pin.json: {soul_pin_sha[:16]}...", f"{by_kind.get('schema', 26)} 份 Schema / 131 错误码 / 24 D04-05 规则", "11 MCP 工具（10 启用 + 1 stub）"],
             },
             {
                 "id": "gates",
@@ -368,7 +368,7 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
         "role_guides": [
             {"id": "guide-pm", "role": "产品经理", "target_seat": "pm", "title": "供给上架与排期作战台", "summary": "查看 ST-001..009 正式 Credits 定价、L0 41 条工作流分波归口、53 席与三权槽位实名边界。", "metrics": [f"{len(sw)} 条 Store 工作流", f"{len(lw)} 条 L0 归口", f"{len(bundle['supply']['l1_candidates'])} 个 L1 候选包"]},
             {"id": "guide-architect", "role": "架构师", "target_seat": "architect", "title": "宪法不变量与血缘图谱", "summary": "穿透 12 条不变量、88 项裁决、10 域 36 子模块 108 能力、DEV-10 DAG 与跨实体血缘关系。", "metrics": ["12 不变量", f"{entity_counts['decisions']} 裁决", "16 节点 / 25 边 DAG"]},
-            {"id": "guide-rd", "role": "研发工程师", "target_seat": "rd", "title": "契约锁与脱敏预检沙盒", "summary": "核查 44 份契约锁、131 错误码、11 MCP 工具、4 核算器、24 规则并在沙盒实测 .sagepack 预检。", "metrics": [f"{pin['count']} 契约锁", f"{len(bundle['error_codes'])} 错误码", f"{len(bundle['mcp_tools'])} MCP 工具"]},
+            {"id": "guide-rd", "role": "研发工程师", "target_seat": "rd", "title": "契约锁与脱敏预检沙盒", "summary": f"核查 {pin['count']} 份契约锁、131 错误码、11 MCP 工具、4 核算器、24 规则并在沙盒实测 .sagepack 预检。", "metrics": [f"{pin['count']} 契约锁", f"{len(bundle['error_codes'])} 错误码", f"{len(bundle['mcp_tools'])} MCP 工具"]},
         ],
         "p02_house": story["p02_house"],
         "p03_roadmap": story["p03_roadmap"],
@@ -556,7 +556,7 @@ def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: boo
         "experts": len(pm["experts"]) == 53,
         "experts_split": (pm["summary"]["experts_mgt"], pm["summary"]["experts_agt"]) == (3, 50),
         "duty_slots": len(pm["duty_slots"]) == 24,
-        "contracts": rd["contracts_pin"]["count"] == 44,
+        "contracts": rd["contracts_pin"]["count"] == 48,
         "error_codes": len(rd["error_codes"]) == 131,
         "mcp_tools": len(rd["mcp_tools"]) == 11,
         "calculators": len(rd["calculators"]) == 4,

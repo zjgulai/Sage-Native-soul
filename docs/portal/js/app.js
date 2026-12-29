@@ -279,7 +279,7 @@
     (Array.isArray(cards) ? cards : []).forEach(function (c, idx) {
       const cardId = String(c.id || ('card-' + idx));
       const badgeTxt = String(c.badge || '');
-      const badgeCls = /绿|PASS|锁|D-01|ea160fd2/.test(badgeTxt) ? 'pill pill-green' : 'pill pill-info';
+      const badgeCls = /绿|PASS|锁|D-01|^[0-9a-f]{8}$/.test(badgeTxt) ? 'pill pill-green' : 'pill pill-info';
       const btn = h('button', { type: 'button', className: 'float-card telemetry-card', role: 'listitem', 'data-telemetry-id': cardId, 'aria-expanded': 'false' }, [
         h('div', { className: 'telemetry-top' }, [h('span', { className: 'telemetry-label', text: c.label || '' }), badgeTxt ? h('span', { className: badgeCls, text: badgeTxt }) : null]),
         h('div', { className: 'telemetry-value', text: c.value !== undefined ? String(c.value) : '—' }),
@@ -324,9 +324,9 @@
     return runSeatLoad('panorama', async function () {
       const data = await client.getPanorama();
       state.panoData = data; ingestGlossary(data.plain_glossary_core);
-      const epoch = data.contract_epoch || '1.4'; const pin = String(data.soul_pin_sha256 || '');
-      const cCount = data.entity_counts ? data.entity_counts.contracts : 44; const waveCode = data.active_wave || 'R-Wave-2';
-      if ($('hero-epoch-badge')) $('hero-epoch-badge').textContent = '跨端接口标准 v' + epoch + '（三端 ' + cCount + ' 份协议同步锁定）';
+      const epoch = data.contract_epoch || '1.5'; const pin = String(data.soul_pin_sha256 || '');
+      const cCount = data.entity_counts ? data.entity_counts.contracts : 48; const waveCode = data.active_wave || 'R-Wave-2';
+      if ($('hero-epoch-badge')) $('hero-epoch-badge').textContent = '跨端接口标准 v' + epoch + '（' + cCount + ' 份协议同步锁定）';
       if ($('hero-wave-badge')) $('hero-wave-badge').textContent = '当前阶段：首发核心链路已就绪（商业实扣保护中）';
       if ($('anchor-epoch')) $('anchor-epoch').textContent = epoch;
       if ($('anchor-pin')) $('anchor-pin').textContent = pin ? pin.slice(0, 16) + '…' : '未提供';

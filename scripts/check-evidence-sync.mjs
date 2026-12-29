@@ -158,6 +158,109 @@ const soulPinPath = join(SOUL_ROOT, 'docs/contracts/contracts-pin.json')
 const soulPinRaw = readFileSync(soulPinPath)
 const soulPin = JSON.parse(soulPinRaw.toString('utf8'))
 const soulPinSha256 = createHash('sha256').update(soulPinRaw).digest('hex')
+const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c'
+const PROMOTED_EPOCH15_SCHEMAS = [
+  'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
+  'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
+  'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
+  'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
+]
+
+function sha256Bytes(buf) {
+  return createHash('sha256').update(buf).digest('hex')
+}
+
+function rowMatchesSoul(cRow, sRow) {
+  if (!cRow || !sRow) return false
+  for (const k of ['file', 'kind', 'contract_version', 'sha256']) {
+    if (cRow[k] !== sRow[k]) return false
+  }
+  if (cRow.schema_ref !== undefined && cRow.schema_ref !== sRow.schema_ref) return false
+  return true
+}
+
+export function evaluateConsumerPin(label, role, cpin, soulRootDir = SOUL_ROOT, repoRoot = null) {
+  const errs = []
+  const soulRows = Array.isArray(soulPin.contracts) ? soulPin.contracts : []
+  const cRows = Array.isArray(cpin?.contracts) ? cpin.contracts : []
+  if (cpin?.pin_format !== soulPin.pin_format) {
+    errs.push(`[${label}] pin_format mismatch: ${cpin?.pin_format} != ${soulPin.pin_format}`)
+  }
+  if (cpin?.pin_state !== 'pinned') {
+    errs.push(`[${label}] pin_state=${cpin?.pin_state} (expected pinned)`)
+  }
+  const cFiles = new Set(cRows.map((r) => r?.file).filter(Boolean))
+  if (cFiles.size !== cRows.length) {
+    errs.push(`[${label}] duplicate or invalid file entries in contracts-pin.json`)
+  }
+  const soulFiles = new Set(soulRows.map((r) => r.file))
+  const isDesktopTransition = role === 'desktop'
+    && soulPin.contract_epoch === '1.5'
+    && soulRows.length === 48
+    && cpin?.contract_epoch === '1.4'
+
+  if (isDesktopTransition) {
+    if (cpin.consumer && !['Sage', 'Sanbao', 'desktop'].includes(cpin.consumer)) {
+      errs.push(`[${label}] desktop subset transition forbidden for consumer=${cpin.consumer}`)
+    }
+    if (cRows.length !== 44) {
+      errs.push(`[${label}] desktop subset transition requires 44 entries, got ${cRows.length}`)
+    }
+    if (cpin.soul_pin_sha256 !== EXPECTED_EPOCH14_PIN_SHA256) {
+      errs.push(`[${label}] desktop Epoch 1.4 soul_pin_sha256 mismatch: ${cpin.soul_pin_sha256} != ${EXPECTED_EPOCH14_PIN_SHA256}`)
+    }
+    const extra = [...cFiles].filter((f) => !soulFiles.has(f))
+    const diff = [...soulFiles].filter((f) => !cFiles.has(f)).sort()
+    if (extra.length > 0 || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)) {
+      errs.push(`[${label}] desktop subset difference not closed to 4 SDP-01 schemas: diff=${JSON.stringify(diff)} extra=${JSON.stringify(extra)}`)
+    }
+    for (let i = 0; i < Math.min(cRows.length, 44); i += 1) {
+      if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+        errs.push(`[${label}] desktop subset metadata/sha256 mismatch at [${i}] (${cRows[i]?.file})`)
+        break
+      }
+    }
+  } else {
+    if (cpin?.contract_epoch !== soulPin.contract_epoch) {
+      errs.push(`[${label}] contract_epoch mismatch: ${cpin?.contract_epoch} != ${soulPin.contract_epoch}`)
+    }
+    if (cpin?.soul_pin_sha256 !== soulPinSha256) {
+      errs.push(`[${label}] soul_pin_sha256 mismatch: ${cpin?.soul_pin_sha256} != ${soulPinSha256}`)
+    }
+    if (cRows.length !== soulRows.length) {
+      errs.push(`[${label}] pinned count mismatch: ${cRows.length} != ${soulRows.length}`)
+    } else {
+      for (let i = 0; i < soulRows.length; i += 1) {
+        if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+          errs.push(`[${label}] entry metadata/sha256 mismatch at [${i}] (${soulRows[i]?.file})`)
+          break
+        }
+      }
+    }
+  }
+
+  const checkMirror = Boolean(repoRoot && existsSync(join(repoRoot, 'docs/contracts')))
+  for (const row of cRows) {
+    if (!row?.file) continue
+    const diskPath = join(soulRootDir, row.file)
+    if (!existsSync(diskPath)) {
+      errs.push(`[${label}] missing contract file on disk: ${row.file}`)
+      break
+    }
+    if (sha256Bytes(readFileSync(diskPath)) !== row.sha256) {
+      errs.push(`[${label}] disk SHA-256 mismatch for ${row.file}`)
+      break
+    }
+    if (checkMirror) {
+      const mirrorPath = join(repoRoot, row.file)
+      if (!existsSync(mirrorPath) || sha256Bytes(readFileSync(mirrorPath)) !== row.sha256) {
+        errs.push(`[${label}] consumer disk SHA-256 mismatch for ${row.file}`)
+        break
+      }
+    }
+  }
+  return errs
+}
 
 let failed = 0
 
@@ -300,11 +403,38 @@ if (selfTest) {
   } finally {
     rmSync(td, { recursive: true, force: true })
   }
-  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1; ${gateProbes.length}/${gateProbes.length} gate-report negative probes rejected; ${cardProbes.length}/${cardProbes.length} signed-card negative probes rejected`)
+  const subsetPin = {
+    pin_format: soulPin.pin_format,
+    contract_epoch: '1.4',
+    consumer: 'Sage',
+    pin_state: 'pinned',
+    soul_pin_sha256: EXPECTED_EPOCH14_PIN_SHA256,
+    contracts: soulPin.contracts.slice(0, 44).map((r) => ({
+      file: r.file,
+      kind: r.kind,
+      contract_version: r.contract_version,
+      sha256: r.sha256,
+    })),
+  }
+  if (evaluateConsumerPin('Sanbao', 'desktop', subsetPin).length !== 0) {
+    console.error('FAIL self-test: valid Sanbao 44/44 subset transition pin rejected')
+    process.exit(1)
+  }
+  if (evaluateConsumerPin('Sage-2.0', 'store', { ...subsetPin, consumer: 'Store' }).length === 0) {
+    console.error('FAIL self-test: store role falsely accepted Epoch 1.4 44/44 subset')
+    process.exit(1)
+  }
+  const tamperedSubset = structuredClone(subsetPin)
+  tamperedSubset.contracts[3].sha256 = (tamperedSubset.contracts[3].sha256[0] === 'a' ? 'b' : 'a') + tamperedSubset.contracts[3].sha256.slice(1)
+  if (evaluateConsumerPin('Sanbao', 'desktop', tamperedSubset).length === 0) {
+    console.error('FAIL self-test: 1-byte tampered Sanbao 44/44 subset was not blocked')
+    process.exit(1)
+  }
+  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1; Sanbao 44/44 subset + tamper/role probes OK; ${gateProbes.length}/${gateProbes.length} gate-report negative probes rejected; ${cardProbes.length}/${cardProbes.length} signed-card negative probes rejected`)
   process.exit(0)
 }
 
-function checkConsumerPin(label, repoRoot) {
+function checkConsumerPin(label, repoRoot, role) {
   const pinPath = join(repoRoot, 'contracts-pin.json')
   if (!existsSync(pinPath)) {
     console.error(`[${label}] missing contracts-pin.json at ${pinPath}`)
@@ -312,16 +442,8 @@ function checkConsumerPin(label, repoRoot) {
     return
   }
   const cpin = JSON.parse(readFileSync(pinPath, 'utf8'))
-  if (cpin.pin_format !== soulPin.pin_format) {
-    console.error(`[${label}] pin_format mismatch: ${cpin.pin_format} != ${soulPin.pin_format}`)
-    failed += 1
-  }
-  if (cpin.contract_epoch !== soulPin.contract_epoch) {
-    console.error(`[${label}] contract_epoch mismatch: ${cpin.contract_epoch} != ${soulPin.contract_epoch}`)
-    failed += 1
-  }
-  if (cpin.soul_pin_sha256 !== soulPinSha256) {
-    console.error(`[${label}] soul_pin_sha256 mismatch: ${cpin.soul_pin_sha256} != ${soulPinSha256}`)
+  for (const err of evaluateConsumerPin(label, role, cpin, SOUL_ROOT, repoRoot)) {
+    console.error(err)
     failed += 1
   }
 }
@@ -390,7 +512,7 @@ for (const card of REQUIRED_SIGNED_CARDS) {
     failed += 1
   }
 }
-checkConsumerPin('Sanbao', SAGE)
+checkConsumerPin('Sanbao', SAGE, 'desktop')
 
 // 2. Check Sage-2.0 (Store) pin & gate evidence
 const STORE = pickRepoDir(arg('--store-repo'), ['SAGE_STORE_REPO'], [
@@ -401,7 +523,7 @@ if (!existsSync(STORE)) {
   console.error(`Store repo not found: ${STORE}`)
   failed += 1
 } else {
-  checkConsumerPin('Sage-2.0', STORE)
+  checkConsumerPin('Sage-2.0', STORE, 'store')
   const gateReportPath = join(STORE, 'tmp/gate-result.json')
   const storeHead = gitHead(STORE)
   const rawReport = existsSync(gateReportPath) ? readFileSync(gateReportPath, 'utf8') : null

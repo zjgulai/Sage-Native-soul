@@ -18,16 +18,17 @@ import check_supply_pack_readiness as readiness  # noqa: E402
 import compile_supply_to_sagepack as compiler  # noqa: E402
 import sagepack_connector_lib as conn_lib  # noqa: E402
 
-SPEC_MD = ROOT / "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
-SCHEMA_DIR = ROOT / "docs/specs/data-substrate-v1"
-SELF_PATH = Path(__file__).resolve()
+SPEC_MD, SELF_PATH = ROOT / "docs/specs/sage-data-substrate-evidence-fabric-v1.md", Path(__file__).resolve()
+SCHEMA_DIR, OLD_SPEC_SCHEMA_DIR = ROOT / "docs/contracts/schemas", ROOT / "docs/specs/data-substrate-v1"
+EPOCH14_PIN_SHA256 = "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
 
 SCHEMA_SPECS = {
-    "resolve": (SCHEMA_DIR / "sage-data-resolve-or-collect-v1.schema.json", "urn:sage:specs:data-substrate:resolve-or-collect:v1"),
-    "gold": (SCHEMA_DIR / "sage-gold-dataset-slice-v1.schema.json", "urn:sage:specs:data-substrate:gold-dataset-slice:v1"),
-    "inbound": (SCHEMA_DIR / "sage-inbound-signal-envelope-v1.schema.json", "urn:sage:specs:data-substrate:inbound-signal-envelope:v1"),
-    "outcome": (SCHEMA_DIR / "sage-outcome-feedback-v1.schema.json", "urn:sage:specs:data-substrate:outcome-feedback:v1"),
+    "resolve": (SCHEMA_DIR / "sage-data-resolve-or-collect-v1.schema.json", "urn:sage:contracts:data-substrate:resolve-or-collect:v1"),
+    "gold": (SCHEMA_DIR / "sage-gold-dataset-slice-v1.schema.json", "urn:sage:contracts:data-substrate:gold-dataset-slice:v1"),
+    "inbound": (SCHEMA_DIR / "sage-inbound-signal-envelope-v1.schema.json", "urn:sage:contracts:data-substrate:inbound-signal-envelope:v1"),
+    "outcome": (SCHEMA_DIR / "sage-outcome-feedback-v1.schema.json", "urn:sage:contracts:data-substrate:outcome-feedback:v1"),
 }
+PROMOTED_SCHEMA_RELS = tuple(sorted(f"docs/contracts/schemas/{p.name}" for p, _ in SCHEMA_SPECS.values()))
 SLICE_KINDS = ("ReviewSlice", "ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice", "TrendBenchmarkSlice")
 LOGICAL_WORKFLOW_PROFILES = ("voc_opportunity_chain", "content_compliance_audit", "ad_creative_diagnosis", "product_storyboard_pack", "viral_remake_pack")
 OFFICIAL_STORE_WORKFLOW_SLUGS = ("content-review", "storyboard", "data-collect", "ad-diagnosis", "viral-remake", "user-sentiment-analysis", "voc-opportunity-insight", "voc-nps-estimation")
@@ -110,17 +111,13 @@ def _check_spec_md() -> list[str]:
     req_fm = (
         "title: Sage Native AgenticOS｜SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1",
         "doc_type: spec", "module: sage-native-soul", "topic: data-substrate-evidence-fabric",
-        "status: candidate", "created: 2026-12-26", "owner: self", "source: human+ai",
+        "created: 2026-12-26", "owner: self", "source: human+ai",
     )
     fm_block = "\n".join(lines[:15])
-    for item in req_fm:
-        if item not in fm_block:
-            errors.append(f"{SPEC_MD.name}: missing frontmatter line {item!r}")
-    if not re.search(r"^updated:\s*202[67]-\d{2}-\d{2}$", fm_block, re.M):
-        errors.append(f"{SPEC_MD.name}: updated must be ISO date in 2026/2027")
-    for sk in SLICE_KINDS:
-        if sk not in text:
-            errors.append(f"{SPEC_MD.name}: missing SliceKind literal {sk}")
+    errors.extend(f"{SPEC_MD.name}: missing frontmatter line {item!r}" for item in req_fm if item not in fm_block)
+    if not re.search(r"^status:\s*(?:stable|candidate)$", fm_block, re.M): errors.append(f"{SPEC_MD.name}: status must be stable or candidate")
+    if not re.search(r"^updated:\s*202[67]-\d{2}-\d{2}$", fm_block, re.M): errors.append(f"{SPEC_MD.name}: updated must be ISO date in 2026/2027")
+    errors.extend(f"{SPEC_MD.name}: missing SliceKind literal {sk}" for sk in SLICE_KINDS if sk not in text)
 
     in_fence, expected_cols = False, None
     for idx, line in enumerate(lines, start=1):
@@ -504,24 +501,36 @@ def _run_exchange_self_test(pos_map: dict[str, dict[str, Any]], validators: dict
     return {"positive": f"{pos_ok}/1", "negative_blocked": f"{neg_ok}/{len(neg_probes)}"}
 
 
+def _verify_consumer_pin(label: str, repo_dir: Path, soul_sha: str, soul_rows: list[dict[str, Any]], allow_subset: bool, errs: list[str]) -> str:
+    ppath = repo_dir / "contracts-pin.json"
+    if not ppath.is_file(): errs.append(f"{label}: missing contracts-pin.json"); return "MISSING"
+    pin = json.loads(ppath.read_text(encoding="utf-8"))
+    c_rows = pin.get("contracts") if isinstance(pin.get("contracts"), list) else []
+    c_files, s_files, has_mirror = {str(e.get("file")) for e in c_rows}, {str(e["file"]) for e in soul_rows}, (repo_dir / "docs/contracts").is_dir()
+    row_eq = lambda c, s: all(c.get(k) == s.get(k) for k in ("file", "kind", "contract_version", "sha256")) and ("schema_ref" not in c or c.get("schema_ref") == s.get("schema_ref"))
+    disk_ok = len(c_files) == len(c_rows) and all((ROOT / r["file"]).is_file() and hashlib.sha256((ROOT / r["file"]).read_bytes()).hexdigest() == r.get("sha256") and (not has_mirror or ((repo_dir / r["file"]).is_file() and hashlib.sha256((repo_dir / r["file"]).read_bytes()).hexdigest() == r.get("sha256"))) for r in c_rows if isinstance(r.get("file"), str))
+    if pin.get("pin_format") != "sage-contracts-pin-v1.1" or pin.get("pin_state") != "pinned" or not disk_ok:
+        errs.append(f"{label}: contracts-pin.json header or disk SHA-256 verification failed"); return "DRIFT"
+    if allow_subset and len(soul_rows) == 48 and pin.get("contract_epoch") == "1.4":
+        ok_sub = pin.get("consumer") in (None, "Sage", "Sanbao") and pin.get("soul_pin_sha256") == EPOCH14_PIN_SHA256 and len(c_rows) == 44 and tuple(sorted(s_files - c_files)) == PROMOTED_SCHEMA_RELS and not (c_files - s_files) and all(row_eq(c_rows[i], soul_rows[i]) for i in range(44))
+        if not ok_sub: errs.append(f"{label}: Epoch 1.4 44/44 subset transition window assertion failed")
+        return "EPOCH14_SUBSET_TRANSITION_WINDOW" if ok_sub else "DRIFT"
+    ok_full = pin.get("contract_epoch") == "1.5" and pin.get("soul_pin_sha256") == soul_sha and len(c_rows) == len(soul_rows) == 48 and all(row_eq(c_rows[i], soul_rows[i]) for i in range(48))
+    if not ok_full: errs.append(f"{label}: contracts-pin.json drift against soul 48/48 epoch 1.5")
+    return "EPOCH15_FULL_48" if ok_full else "DRIFT"
+
+
 def verify_downstream_consumers(validators: dict[str, Draft202012Validator]) -> dict[str, Any]:
     hub = ROOT.parent
     s2, sb = hub / "Sage-2.0", hub / "Sage" if (hub / "Sage").is_dir() else hub / "Sanbao"
-    if not s2.is_dir() or not sb.is_dir():
-        return {"ok": True, "skipped": True, "reason": "sibling repos absent"}
-    errs: list[str] = []
-    soul_raw = (ROOT / "docs/contracts/contracts-pin.json").read_bytes()
+    if not s2.is_dir() or not sb.is_dir(): return {"ok": True, "skipped": True, "reason": "sibling repos absent"}
+    errs, soul_raw = [], (ROOT / "docs/contracts/contracts-pin.json").read_bytes()
     soul_sha, soul_pin = hashlib.sha256(soul_raw).hexdigest(), json.loads(soul_raw.decode("utf-8"))
-    soul_map = {str(e["file"]): str(e["sha256"]) for e in soul_pin.get("contracts", [])}
-    if soul_pin.get("contract_epoch") != "1.4" or len(soul_pin.get("contracts", [])) != 44 or len(soul_map) != 44:
-        errs.append("soul contracts-pin.json must be epoch 1.4 with 44 entries")
-    for label, ppath in (("Sage-2.0", s2 / "contracts-pin.json"), ("Sage", sb / "contracts-pin.json")):
-        if not ppath.is_file():
-            errs.append(f"{label}: missing contracts-pin.json"); continue
-        pin = json.loads(ppath.read_text(encoding="utf-8"))
-        pmap = {str(e["file"]): str(e["sha256"]) for e in pin.get("contracts", [])}
-        if pin.get("contract_epoch") != "1.4" or pin.get("pin_state") != "pinned" or pin.get("soul_pin_sha256") != soul_sha or len(pin.get("contracts", [])) != 44 or pmap != soul_map:
-            errs.append(f"{label}: contracts-pin.json drift against soul 44/44 epoch 1.4")
+    soul_rows = list(soul_pin.get("contracts", []))
+    soul_map = {str(e["file"]): str(e["sha256"]) for e in soul_rows}
+    if soul_pin.get("contract_epoch") != "1.5" or len(soul_rows) != 48 or len(soul_map) != 48:
+        errs.append("soul contracts-pin.json must be epoch 1.5 with 48 entries")
+    pin_modes = {"Sage-2.0": _verify_consumer_pin("Sage-2.0", s2, soul_sha, soul_rows, False, errs), "Sage": _verify_consumer_pin("Sage", sb, soul_sha, soul_rows, True, errs)}
     compat = json.loads((ROOT / "docs/contracts/registries/sage-compatibility-matrix-v1.json").read_text(encoding="utf-8"))
     cmap = {str(r["interface_id"]): list(r.get("asset_kinds", [])) for r in compat.get("engine_interface_registry", [])}
     if cmap.get("svc-collector-v1") != ["tool_service"] or cmap.get("sage-pack-v1") != ["knowledge_base"]:
@@ -554,30 +563,27 @@ def verify_downstream_consumers(validators: dict[str, Draft202012Validator]) -> 
     miss_sb = [t for t in DOWNSTREAM_TOKENS if t not in sb_text]
     if any(not (sb / r).is_file() for r in sb_rels) or miss_sb:
         errs.append(f"Sage desktop consumer missing files or tokens: {miss_sb}")
-    return {"ok": len(errs) == 0, "skipped": False, "soul_pin_sha256": soul_sha, "contracts_count": len(soul_map), "store_catalog_slugs": sorted(parsed_keys.get("DETAILS", set())), "desktop_tokens_verified": len(DOWNSTREAM_TOKENS) - len(miss_sb), "errors": errs}
+    return {"ok": len(errs) == 0, "skipped": False, "soul_pin_sha256": soul_sha, "contracts_count": len(soul_map), "consumer_pin_modes": pin_modes, "store_catalog_slugs": sorted(parsed_keys.get("DETAILS", set())), "desktop_tokens_verified": len(DOWNSTREAM_TOKENS) - len(miss_sb), "errors": errs}
 
 
 def run_gate(self_test: bool = False, exchange_dir: Path | None = None, min_connectors: int = 3, min_knowledge_packs: int = 0, verify_downstream: bool = False) -> dict[str, Any]:
     errors, validators, schema_ids = [], {}, {}
-    if (SCHEMA_DIR / "README.md").exists():
-        errors.append("forbidden file exists: docs/specs/data-substrate-v1/README.md")
+    if OLD_SPEC_SCHEMA_DIR.exists():
+        errors.append("legacy directory exists: docs/specs/data-substrate-v1")
     if len(SELF_PATH.read_text(encoding="utf-8").splitlines()) >= 685:
         errors.append("gate_data_substrate_contracts.py exceeds 685 lines")
     for key, (path, expected_id) in SCHEMA_SPECS.items():
         if not path.is_file():
-            errors.append(f"missing schema: {path.relative_to(ROOT)}")
-            continue
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if len(lines) >= 450:
-            errors.append(f"{path.name}: line count {len(lines)} >= 450")
-        data = json.loads("\n".join(lines))
+            errors.append(f"missing schema: {path.relative_to(ROOT)}"); continue
+        raw_s = path.read_text(encoding="utf-8")
+        lines = raw_s.splitlines()
+        if len(lines) >= 450: errors.append(f"{path.name}: line count {len(lines)} >= 450")
+        if "1.5-rc" in raw_s or "urn:sage:specs:data-substrate:" in raw_s: errors.append(f"{path.name}: residual 1.5-rc or specs URN")
+        data = json.loads(raw_s)
         Draft202012Validator.check_schema(data)
-        if data.get("$schema") != "https://json-schema.org/draft/2020-12/schema":
-            errors.append(f"{path.name}: wrong $schema")
-        if data.get("$id") != expected_id:
-            errors.append(f"{path.name}: $id={data.get('$id')!r} != {expected_id!r}")
-        if data.get("contract_version") != "1.5-rc":
-            errors.append(f"{path.name}: contract_version must be '1.5-rc'")
+        if data.get("$schema") != "https://json-schema.org/draft/2020-12/schema": errors.append(f"{path.name}: wrong $schema")
+        if data.get("$id") != expected_id: errors.append(f"{path.name}: $id={data.get('$id')!r} != {expected_id!r}")
+        if data.get("contract_version") != "1.5": errors.append(f"{path.name}: contract_version must be '1.5'")
         _walk_schema(data, path.name, errors)
         validators[key], schema_ids[key] = Draft202012Validator(data, format_checker=FormatChecker()), expected_id
     errors.extend(_check_spec_md())

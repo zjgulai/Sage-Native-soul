@@ -5,18 +5,18 @@ module: integration
 topic: cross-product-contracts
 status: stable
 created: 2026-12-18
-updated: 2026-12-26
+updated: 2026-12-29
 owner: self
 source: human+ai
 ---
 
 # 跨产品契约之家
 
-[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68)、[D-87](../decisions/D-87-constitution-unification.md) 与 [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) 裁定：`Sage.app`（`Sanbao`）、`Sage Store`（`Sage-2.0`）与灵魂仓（`Sage-Native-soul`）之间的跨产品机器契约，唯一真源在本目录。当前契约纪元：**`Epoch v1.4`**（`sage-contracts-pin-v1.1`，44 份受锁文件）。散文标准、ADR 与产品仓实现代码仅作背景或消费端实现；发生冲突时一律以本目录的 JSON Schema、注册表、规则集、目录基线与黄金测试夹具为准。
+[D-68](../architecture/sage-decisions-native-agenticos-stable.md#d-68)、[D-84](../architecture/sage-decisions-native-agenticos-stable.md#d-84)、[D-87](../decisions/D-87-constitution-unification.md) 与 [D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md) 裁定：`Sage.app`（`Sanbao`）、`Sage Store`（`Sage-2.0`）与灵魂仓（`Sage-Native-soul`）之间的跨产品机器契约，唯一真源在本目录。当前契约纪元：**`Epoch v1.5`**（`sage-contracts-pin-v1.1`，**48 份**受锁文件，含 **26 份 Schema**，`contracts-pin.json` SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`；既有 `[0..43]` 44 份 `Epoch 1.4` 契约保持 0 字节改动，`Sage-2.0` 锁步消费 `48/48`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗）。散文标准、ADR 与产品仓实现代码仅作背景或消费端实现；发生冲突时一律以本目录的 JSON Schema、注册表、规则集、目录基线与黄金测试夹具为准。
 
 本目录只冻结跨端接口形状、状态机枚举、身份与账务上下文策略、确定性核算 I/O、卖家脱敏规则、商业定价与兼容矩阵、五段机器追溯总账及全域错误码闭表，不构成生产运行证据，也不授予修改下游产品源码、生产发布或执行真实外部经营动作的权限。
 
-## 文件清单（44 份受锁契约文件 + 契约锁清单）
+## 文件清单（48 份受锁契约文件 + 契约锁清单）
 
 | 文件 | 类型 | 内容与决策锚点 | 状态 |
 |---|---|---|---|
@@ -64,29 +64,33 @@ source: human+ai
 | `schemas/sage-mcp-tools-v1.schema.json` | Schema | `registries/sage-mcp-tools-v1.json` 之 Draft 2020-12 Schema：11 个真实 MCP 工具名、入参摘要、JSON-RPC 错误 envelope、长任务/幂等语义与 `sage_provide_input` stub 标记（XREPO-17） | stable, v1.4 |
 | `schemas/sage-deeplink-uri-v1.schema.json` | Schema | 精简深链契约：仅合法 `sage://store/access-plan?code=<plan_code>`、RFC3986 编码、总长 ≤256 字符、显式禁止 `sage://workflows/*` 等未知路由且失败无副作用（XREPO-11） | stable, v1.4 |
 | `schemas/sage-ingress-routing-contract-v1.schema.json` | Schema | 部署无关入站路由契约：主机类与路径/方法（含 `/mcp/v1` 尾斜杠与 `OPTIONS`）、`/.well-known/oauth-protected-resource*` 放行、Authorization 透传/剥离边界、访问日志 `sage_no_query` 去 query 与缓存头策略（XREPO-09） | stable, v1.4 |
-| `contracts-pin.json` | Pin | 全部 44 份契约文件的版本、`schema_ref` 与精确 SHA-256 锁清单（`sage-contracts-pin-v1.1` / `Epoch 1.4`）；`Sage` 与 `Sage-2.0` 仓根各持一份同步 pin | stable, 清单 |
+| `schemas/sage-data-resolve-or-collect-v1.schema.json` | Schema | `SDP-01` 鲜度感知按需采集协议（请求 / `200 fresh_lake_hit` / `202` 异步受理 + 24h 幂等键）、`StoreRunDataSettlementRecord`（`7×7` `run_stop_state × quota_settlement_state` 闭表、`ReviewSlice <= 29` 低样本零扣、`unknown_timeout` 待对账、`NonNegativeDecimalString` 禁浮点）、`SliceReplayProofResponse`（`RG-01..07`）与 `WorkflowEvidenceBundleResponse`（13 封闭轮廓 + `storyboard_modality` 防幻觉守卫）；`$id: urn:sage:contracts:data-substrate:resolve-or-collect:v1` | stable, v1.5 |
+| `schemas/sage-gold-dataset-slice-v1.schema.json` | Schema | `SDP-01` 青铜不出湖 → 白银四道净化闸（`G1..G4`）→ 黄金五类标准切片（`ReviewSlice` / `ViralContentSlice` / `CompetitorListingSlice` / `AdCreativeSignalSlice` / `TrendBenchmarkSlice`）契约：锁定 `dataset_version_id`、`merkle_sha256`、`UntrustedEvidenceBlock` 防注入、`ProvenancePassport`（零卖家私有店铺 OAuth）、`K5..K8` 半衰期与 `L2..L4` 租户隔离；`$id: urn:sage:contracts:data-substrate:gold-dataset-slice:v1` | stable, v1.5 |
+| `schemas/sage-inbound-signal-envelope-v1.schema.json` | Schema | `SDP-01` 向 `Sanbao` `M05` 收件箱轨道 4 推送的外部观察信号信封契约：硬锁 `WR-L0`、`inbox_track_4_signal`、`auto_create_matter_allowed: false`、`requires_human_initiative_decision: true` 与 `UntrustedEvidenceBlock` 摘要防注入隔离（捍卫 `INV-01` / `INV-09`）；`$id: urn:sage:contracts:data-substrate:inbound-signal-envelope:v1` | stable, v1.5 |
+| `schemas/sage-outcome-feedback-v1.schema.json` | Schema | `M06` 成果 Tab 2 人工复盘（`>= 14` 天）经 `M13` 显式可撤回遥测同意门控（`INV-12` 30s 冷启动零遥测）、`D04-05` 脱敏清单与 `Sage-2.0` PostgreSQL 主账本先行落盘（`ledger_persisted_first: true`）后，向 `SDP-01` 候选池回流有界权重微调（`[-0.25,+0.25]` / `unattributable [-0.05,+0.05]`，`prohibited_auto_promotion: true` 守卫 `D-54`）；`$id: urn:sage:contracts:data-substrate:outcome-feedback:v1` | stable, v1.5 |
+| `contracts-pin.json` | Pin | 全部 48 份契约文件（含 26 份 Schema）的版本、`schema_ref` 与精确 SHA-256 锁清单（`sage-contracts-pin-v1.1` / `Epoch 1.5`，SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`）；`Sage-2.0` 仓根持 `48/48` 同步 pin，`Sage`（`Sanbao`）仓根在 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗内持 `[0..43]` 精确子集 pin | stable, 清单 |
 
-可执行校验器：`scripts/check-contracts.mjs`（模块化编排于 `scripts/contracts/*.mjs`，含 Epoch 1.4 新增跨界契约校验与 `--self-test` 内存篡改反向自测）与 `scripts/dev/dev-check.sh`。接口 owner：Sage 侧周健、Store 侧平台接口主责（依 `D-87.4` 与独立验收人李梁严格拆离，见 [raci-roster.yaml](../governance/raci-roster.yaml)）。
+可执行校验器：`scripts/check-contracts.mjs`（模块化编排于 `scripts/contracts/*.mjs`，含 Epoch 1.4 跨界契约校验、Epoch 1.5 `SDP-01` 数据底座 4 Schema 校验与 `--self-test` 9/9 内存篡改反向自测）与 `scripts/dev/dev-check.sh`。接口 owner：Sage 侧周健、Store 侧平台接口主责（依 `D-87.4` 与独立验收人李梁严格拆离，见 [raci-roster.yaml](../governance/raci-roster.yaml)）。
 
 ## 版本与向后兼容承诺
 
 - 文件名中的 `v1` 是主版本。已发布的 `v1` / `v1.1` 文件仅采用**「保留既有文件名与必填形状 + 原位修补冲突枚举 + 加法扩展可选字段/新分组/新契约文件」**策略；破坏性变更必须另立 `v2`。
 - `SchemaVersion.const`（`"1.0"`）与 `contract_version` 是消费端版本锚点；两端 consumer test 显式校验所 pin 的版本与 `contracts-pin.json` SHA-256，严禁浮动读取未锁版本。
-- **两级版本层级区分**：文件级 `contract_version` / `SchemaVersion`（如 `1.0` / `1.2` / `1.3` / `1.4` / `2.0`）描述单份 Schema 形状版本，`contracts-pin.json` 的 `contract_epoch`（现行 `1.4`）标识三仓共同锁定的纪元基线；二者不可混写。
-- **Epoch 1.4 兼容窗口（D-88.5 / XREPO-18）**：`MIN_DESKTOP_VERSION=(0,2,11)` 与 `MIN_CONTRACT_EPOCH=(1,1)` 维持至 `2027-01-31` 自动热更新过渡期结束；治理写 scope 旧回退于 `2027-03-21` 日落。
+- **两级版本层级区分**：文件级 `contract_version` / `SchemaVersion`（如 `1.0` / `1.2` / `1.3` / `1.4` / `1.5` / `2.0`）描述单份 Schema 形状版本，`contracts-pin.json` 的 `contract_epoch`（现行 `1.5`）标识灵魂仓与云端锁定的纪元基线；二者不可混写。
+- **Epoch 1.4 / 1.5 兼容窗口与 `D-84` `Sanbao` 子集过渡窗（D-84 / D-88.5 / XREPO-18）**：`MIN_DESKTOP_VERSION=(0,2,11)` 与 `MIN_CONTRACT_EPOCH=(1,1)` 维持至 `2027-01-31` 自动热更新过渡期结束；治理写 scope 旧回退于 `2027-03-21` 日落；`Epoch 1.5` 升锁期间，`Sage-2.0`（`store`）强制消费 `Epoch 1.5 (48/48)` 全集锁，桌面端 `Sanbao`（`desktop`）适用角色门控的 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集断言（校验 `[0..43]` 44 份元数据与磁盘字节 SHA-256 100% 相等、闭集差集严格为 4 份 `SDP-01` Schema，1 字节篡改立即阻断）。
 
 ## 下游双仓（`Sage-2.0` & `Sanbao`）契约锁同步迁移指南
 
-本次 Epoch 1.4 升级严格遵循**既有消费单测零破坏（Zero-Breakage）**设计；下游双仓按 `Wave H3` 刷新 `contracts-pin.json`（`soul_commit` / `soul_pin_sha256` / `contract_epoch: 1.4` / 44 份清单）后的精确对齐点如下：
+本次 `Contract Epoch 1.5` 升级严格遵循**既有 44 份契约 0 字节改动与消费单测零破坏（Zero-Breakage）**设计；`Sage-2.0` 刷新 `contracts-pin.json` 至 `contract_epoch: "1.5"`（`soul_pin_sha256: f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a` / 48 份清单），`Sanbao` 在 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗内保持 `[0..43]` 44 份精确子集锁（待三通道原生 UI 合入后升级 `48/48`）：
 
-### 1. `contracts-pin.json` 清单历史迁移沿革（14 → 18 → 36 → 44 份受锁文件；2026-12-18 Stage 3 历史迁移记录）
+### 1. `contracts-pin.json` 清单历史迁移沿革（14 → 18 → 36 → 44 → 48 份受锁文件；2026-12-18 Stage 3 历史迁移记录）
 
-> **历史迁移与现行基线说明**：本小节保留 2026-12-18 Stage 3（Epoch v1.1）从 14 份扩至 18 份的历史迁移记录；其后 Epoch v1.2 与 Epoch v1.3 扩展至 36 份，Epoch v1.4（D-88）继续加法扩展至现行 **44 份**受锁契约（新增 5 份跨界协议契约含 MCP Schema+Registry、`sage-capability-binding-v2.schema.json`、`sage-error-codes-v1.schema.json`，并原位升级身份注销与 AccessPlan/Receipt/OperatingScope 簇）。全仓统一以现行 44 份与 `Epoch 1.4` 为基线。
+> **历史迁移与现行基线说明**：本小节保留 2026-12-18 Stage 3（Epoch v1.1）从 14 份扩至 18 份的历史迁移记录；其后 Epoch v1.2 与 Epoch v1.3 扩展至 36 份，Epoch v1.4（D-88）加法扩展至 44 份受锁契约；2026-12-29 **`Epoch v1.5`** 在保持既有 `[0..43]` 44 份文件 **0 字节改动**的前提下，将 4 份 `SDP-01` 数据底座与双循环证据织网 Schema 正式晋升入库，扩展至现行 **48 份**受锁契约（含 **26 份 Schema**）。全仓统一以现行 **48 份**（`26 份 Schema`）与 `Contract Epoch 1.5` 为基线。
 
-- **既有 14 份路径 100% 保留**：
+- **既有 14 份路径 100% 保留**（历史迁移记录）：
   - 未改动哈希（2 份）：`sage-store-registration-access-v1.examples.json`、`sage-store-registration-access-v1.validation.json`。
   - 原位加法增强并更新 SHA-256（12 份）：`sage-store-registration-access-v1.schema.json`、`sage-desktop-bearer-v1.schema.json`、`fixtures/desktop-bearer/contract.fixtures.json`、`sage-matter-event-replay-v1.schema.json`、`fixtures/matter-event-replay/contract.fixtures.json`、`sage-access-plan-v1.schema.json`、`fixtures/access-plan/contract.fixtures.json`、`sage-access-receipt-v1.schema.json`、`fixtures/access-receipt/contract.fixtures.json`、`bindings/capability-binding.v1.json`、`bindings/seat-bindings.v1.json`、`desktop-identity-provisioning-v1.md`。
-- **Epoch 1.4 新增受锁契约文件（8 份）**：
+- **Epoch 1.4 新增受锁契约文件（8 份，`[36..43]` 在 Epoch 1.5 保持 0 字节改动）**：
   - `docs/contracts/registries/sage-error-codes-v1.schema.json`（`1.4`）
   - `docs/contracts/registries/sage-mcp-tools-v1.json`（`1.4`）
   - `docs/contracts/schemas/sage-artifact-bundle-v1.schema.json`（`1.4`）
@@ -95,6 +99,11 @@ source: human+ai
   - `docs/contracts/schemas/sage-desktop-update-feed-v1.schema.json`（`1.4`）
   - `docs/contracts/schemas/sage-ingress-routing-contract-v1.schema.json`（`1.4`）
   - `docs/contracts/schemas/sage-mcp-tools-v1.schema.json`（`1.4`）
+- **Epoch 1.5 新增晋升受锁契约文件（4 份 `SDP-01` 数据底座 Schema，`[44..47]`，总计 26 份 Schema / 48 份受锁契约）**：
+  - `docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json`（`1.5`，`3120f13d2b052bd4f11656a419b05b084d970848a4ecd85a459e8166706a45e5`）
+  - `docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json`（`1.5`，`c21b1c29b7a1f773c3eef47618fb4c7b700f33552d7162ec36ceaa8d39fd4288`）
+  - `docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json`（`1.5`，`30919c08ec0a05f5f0ccc0bd5e906ad289e16be8a435ce4e92c68c6f377fee5c`）
+  - `docs/contracts/schemas/sage-outcome-feedback-v1.schema.json`（`1.5`，`ba8e5b7d5b2b93a3c4d1ba5d9d7aff20454648ab3419f3216b241a7143184b02`）
 
 ### 2. `Sage-2.0`（`feat/contracts-matter-replay-tests:backend/desktop_contract_tests.py`）兼容性与增量接入点
 
@@ -102,7 +111,7 @@ source: human+ai
   - `DesktopBearerContractTests`（历史迁移记录；现行 Epoch 1.4 下实测 Bearer `contract_version` 为 `"1.2"`）：`contract_version` 保持 `"1.1"`（Stage 3 历史）；新增读端点 `store-accounts` 对应已上线的 `/api/desktop/store/accounts`，在 Django `resolve()` 中直接命中 `desktop_store.store_api`；新增 `refusal_envelopes`（`ACCOUNT_CONTEXT_REQUIRED`、`PROVISIONING_RATE_LIMITED`、`ACCOUNT_MISMATCH`）完全符合 `classify()` 信封断言。
   - `AccessPlanContractTests` & `AccessReceiptContractTests`：`PlanState`、`PlanKind`、`ReceiptOverallState`、`ItemState` 枚举集合与 `StoreAccessPlan` / `StoreAccessReceipt` 模型 choices 保持精确相等；`pull-partial-blocked` 携带精确 Canonical JSON `payload_sha256`（含 `seat_id` 的唯一 wire digest）。
   - `FirstChainBindingContractTests`：`seat-bindings.v1.json` 保留 `seats` 首链 3 席与 `store_seat_ref` 内部兼容桥接字段，新增顶层 `cold_start_bundles` 与 `deprecated_sunset_date` 不影响既有 9 槽与目录顺序断言。
-- **Wave 3 代码实现增量待办**：① 更新仓根 `contracts-pin.json` 至 Epoch 1.4；② 按 `D-69 / D-70 / D-88.3` 在 `desktop_auth.py` 与 `desktop_billing.py` 落地标准 `phone_number_verified`、永久 `account_deleted` 墓碑及 `429 PROVISIONING_RATE_LIMITED` / `400 ACCOUNT_CONTEXT_REQUIRED`；③ 在 `store_v2_serializers.py` 直接读取 `sage-d04-05-seller-sanitization-v1.json` 执行卖家公开响应剥离，并消费 `sage-error-codes-v1.json` 的 `seller_title` / `seller_guidance`；④ 按 `sage-access-plan-v1` / `sage-access-receipt-v1` 对齐唯一 `wire_payload_sha256`（含 `seat_id`）与 `host_key_id` / `host_signature` 验证态。
+- **Epoch 1.4 / 1.5 云端同步与接入点**：① `Sage-2.0` 更新仓根 `contracts-pin.json` 至 `Contract Epoch 1.5`（`48/48`、`soul_pin_sha256: f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`），通过 `SDP01BridgeClient` 与 `STORE_DATA_SUBSTRATE_MODE` 消费 4 份 `SDP-01` 数据底座 Schema 并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`；② 按 `D-69 / D-70 / D-88.3` 在 `desktop_auth.py` 与 `desktop_billing.py` 落地标准 `phone_number_verified`、永久 `account_deleted` 墓碑及 `429 PROVISIONING_RATE_LIMITED` / `400 ACCOUNT_CONTEXT_REQUIRED`；③ 在 `store_v2_serializers.py` 直接读取 `sage-d04-05-seller-sanitization-v1.json` 执行卖家公开响应剥离，并消费 `sage-error-codes-v1.json` 的 `seller_title` / `seller_guidance`；④ 按 `sage-access-plan-v1` / `sage-access-receipt-v1` 对齐唯一 `wire_payload_sha256`（含 `seat_id`）与 `host_key_id` / `host_signature` 验证态。
 
 ### 3. `Sanbao`（`feat/contracts-d86-access-plan-tests` & `feat/contracts-matter-replay-tests`）兼容性与增量接入点
 
@@ -110,7 +119,7 @@ source: human+ai
   - `desktop-bearer-contract.spec.ts`：`store-accounts` 读样例标记 `"grammar": "desktop-bearer"`，自动跳过本地 `cloud-commerce` URLSearchParams 语法器同时满足 `coveredRead` 全端点覆盖断言。
   - `access-plan-contract.spec.ts`：`pull-partial-blocked` 的 `expires_at`（`2026-12-19T08:10:00Z`）晚于测试基准时间 `2026-12-18T08:30:00Z`，`payload_sha256` 与 `canonicalJson(payload)` 字节级一致，分项 `sanbao_bucket` 兼容现行 `ITEM_BUCKETS`，`verifyAndParsePulledAccessPlan`、`validateAccessReceiptReportRequest` 与 `parseDesktopAccessReceiptReportResponse` 全部原样通过。
   - `matter-event-replay-contract.spec.ts`：顶层 `event_types` 保持本机 15 类 `BusinessMatterEvent` 精确集合不变，新增的双层 9 治理事件与 `RG-01～RG-07` 黄金流通过 `governance_event_types`、`$defs.GateReplayBundle` 与 `rg_gate_bundles` 加法承载。
-- **Wave 3 代码实现增量待办**：① 更新仓根 `contracts-pin.json` 至 Epoch 1.4；② 按 `sage-operating-scope-v1` / `sage-access-plan-v1` 移除 `account_label` 幽灵读取、按 `StoreExecutionScope` 重算 canonical scope digest，并在 `desktop-store-access-plan.ts` 保持 5 桶（含 `automation_slot`）与唯一 `wire_payload_sha256`；③ 按 `sage-access-receipt-v1` 上报 `host_key_id` / `host_signature` 与 4 态验证结果；④ 接入 `sage-artifact-bundle-v1`（编译期内置 Ed25519 公钥环，移除响应体 `pinnedPublicKeyPem` 读取）、`sage-desktop-update-feed-v1`（最多 3 跳 SSRF 重验）、`sage-mcp-tools-v1`（真实 11 工具子集断言）与 `sage-deeplink-uri-v1`（仅 `sage://store/access-plan?code=<plan_code>`）；⑤ 按 `sage-d04-05-seller-sanitization-v1.json` 的 `severity` 区分 `hard_block` 与 `ui_warning`，并同步 `rg_gate_bundles`、四大确定性核算器契约。
+- **Epoch 1.4 基线与 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗接入点**：① `Sanbao` 在 `Epoch 1.5` 升锁过渡期内适用 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容窗口（仓根 `contracts-pin.json` 保持 `Epoch 1.4` 44/44 与灵魂仓 `[0..43]` 100% 字节级一致，待 `M04/M05/M06-M13` 原生三通道在 `DECOUPLED_CLIENT_TRACK` 合入后同步升至 `Epoch 1.5` `48/48`）；② 按 `sage-operating-scope-v1` / `sage-access-plan-v1` 移除 `account_label` 幽灵读取、按 `StoreExecutionScope` 重算 canonical scope digest，并在 `desktop-store-access-plan.ts` 保持 5 桶（含 `automation_slot`）与唯一 `wire_payload_sha256`；③ 按 `sage-access-receipt-v1` 上报 `host_key_id` / `host_signature` 与 4 态验证结果；④ 接入 `sage-artifact-bundle-v1`（编译期内置 Ed25519 公钥环，移除响应体 `pinnedPublicKeyPem` 读取）、`sage-desktop-update-feed-v1`（最多 3 跳 SSRF 重验）、`sage-mcp-tools-v1`（真实 11 工具子集断言）与 `sage-deeplink-uri-v1`（仅 `sage://store/access-plan?code=<plan_code>`）；⑤ 按 `sage-d04-05-seller-sanitization-v1.json` 的 `severity` 区分 `hard_block` 与 `ui_warning`，并同步 `rg_gate_bundles`、四大确定性核算器契约。
 
 ## 108 项能力三套证据态口径维度消歧（SOUL-24）
 

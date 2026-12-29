@@ -3,7 +3,7 @@ title: Sage Native AgenticOS｜SDP-01 面向 Sage-2.0 Store 与 Sanbao 能力激
 doc_type: integration
 module: sage-native-soul
 topic: sdp01-store-sanbao-activation-blueprint
-status: candidate
+status: stable
 created: 2026-12-27
 updated: 2026-12-29
 owner: self
@@ -12,7 +12,7 @@ source: human+ai
 
 # SDP-01 面向 Sage-2.0 Store 与 Sanbao 能力激活与三态切流施工蓝图 v1
 
-> **候选施工蓝图与宪法边界声明（`Epoch 1.5-rc`）**：本蓝图归属 `Sage-Native-soul` 跨仓整合施工层，承接 [CONSTITUTION.md](../../CONSTITUTION.md)（`INV-01..12`）、[106 项标准术语](../../CONTEXT.md)、`D-01..D-88`（[D-87](../decisions/D-87-constitution-unification.md)、[D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)）、[SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1](../specs/sage-data-substrate-evidence-fabric-v1.md)、[月底发版 MVP 6+2 施工档案](./mvp-store-workflows-assembly-dossier-2026-12-25.md) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)。本蓝图当前处于 **`Epoch 1.5-rc` 候选施工设计态**，对 [docs/contracts/](../contracts/README.md) 现行 44 份 `Epoch 1.4` 受锁契约保持**零字节改动**（[contracts-pin.json](../contracts/contracts-pin.json) 不变），维持 `SVC-01..SVC-08`、`M01..M13`、`3+50` 专家与 108 项能力基线零膨胀，严守 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁，且**绝不构成生产实扣、在线切流或 `M3/M4` 已胜任的运行证据**。
+> **正式施工蓝图与宪法边界声明（`Contract Epoch 1.5`）**：本蓝图归属 `Sage-Native-soul` 跨仓整合施工层，承接 [CONSTITUTION.md](../../CONSTITUTION.md)（`INV-01..12`）、[106 项标准术语](../../CONTEXT.md)、`D-01..D-88`（[D-87](../decisions/D-87-constitution-unification.md)、[D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)）、[SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1](../specs/sage-data-substrate-evidence-fabric-v1.md)、[月底发版 MVP 6+2 施工档案](./mvp-store-workflows-assembly-dossier-2026-12-25.md) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)。配套 4 份 `SDP-01` Schema 已正式晋升至 [docs/contracts/schemas/](../contracts/README.md)（`$id` `urn:sage:contracts:data-substrate:*`、`contract_version: "1.5"`），[contracts-pin.json](../contracts/contracts-pin.json)（SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`）升级为 **`Contract Epoch 1.5`（48 份受锁契约 / 26 份 Schema）**，既有 `[0..43]` 44 份 `Epoch 1.4` 受锁契约保持**零字节改动**；`Sage-2.0`（`Store`）锁步消费 `Epoch 1.5 (48/48)`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗，维持 `SVC-01..SVC-08`、`M01..M13`、`3+50` 专家与 108 项能力基线零膨胀，严守 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁，且**绝不构成真钱实扣、外部写穿透或企业 `M3/M4` 已胜任的运行证据**。
 
 ---
 
@@ -42,7 +42,7 @@ source: human+ai
 | **服务间 Bearer 凭据** | `Authorization: Bearer dih_<key_id>.<secret>` | 凭据前缀固定 `dih_` 并按 `key_id` 支持双活轮换；缺失或格式错误返回 `401`，凭据原文严禁写入日志、审计表或前端响应 | [桌面 Bearer 契约](../contracts/sage-desktop-bearer-v1.schema.json) |
 | **HMAC 报文双向签名** | `X-Sage-Bridge-Signature: sha256=<hex>` + `X-Sage-Bridge-Timestamp: <unix_epoch_seconds>` | 跨仓标准规范签名载荷严格为 `f"{timestamp}.".encode("utf-8") + raw_body_bytes`（无请求体 `GET` 严格为 `f"{timestamp}."`），服务端以常量时间比对（constant-time verification）校验 HMAC-SHA256；验签失败立即丢弃并记安全审计事件 | `INV-03` · `D-68` |
 | **300 秒防重放窗** | `X-Sage-Bridge-Timestamp: <unix_epoch_seconds>` | 服务端强制核验 `abs(now - timestamp) <= 300` 秒防重放窗；超窗报文直接拒收，且同 `(key_id, signature)` 在 300s 内防重复回放 | `INV-09` · 安全防重放边界 |
-| **24 小时幂等锁** | `Idempotency-Key`（配 `idempotency_window_hours: 24`） | 同一 `(tenant_id, billing_account_id, idempotency_key)` 在 24h 内且 `operating_scope_sha256` 一致时复用原响应或原 `store_run_id`；键同而范围摘要异返回 `409 IDEMPOTENCY_CONFLICT` | [Resolve-or-Collect Schema](../specs/data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json) |
+| **24 小时幂等锁** | `Idempotency-Key`（配 `idempotency_window_hours: 24`） | 同一 `(tenant_id, billing_account_id, idempotency_key)` 在 24h 内且 `operating_scope_sha256` 一致时复用原响应或原 `store_run_id`；键同而范围摘要异返回 `409 IDEMPOTENCY_CONFLICT` | [Resolve-or-Collect Schema](../contracts/schemas/sage-data-resolve-or-collect-v1.schema.json) |
 | **账务主体双隔离** | `tenant_id` × `billing_account_id`（`X-Billing-Account`） | 治理租户与计费主体双 UUID 强制分列，缺 `X-Billing-Account` 返 `400 ACCOUNT_CONTEXT_REQUIRED`，跨主体越权返 `403 ACCOUNT_MISMATCH` | `D-70` · [六类接入标准](../api/sage-standard-six-type-access-and-acceptance-stable.md) |
 
 ### 1.2 `SDP01BridgeClient` 核心端点契约与超时失败闭合表
@@ -96,7 +96,7 @@ source: human+ai
 | 环境变量名 | 合法值域 / 格式约束 | 默认安全值 | 运维与审计红线 |
 | :--- | :--- | :--- | :--- |
 | `STORE_DATA_SUBSTRATE_MODE` | `fixture_fallback` / `sdp01_shadow_verify` / `sdp01_live_primary` | `fixture_fallback` | 严禁跳级直切；非枚举值启动即 fail-closed 回落 `fixture_fallback` |
-| `STORE_WORKFLOW_LIVE_CHARGE_ENABLED` | 布尔常量 | `False` | `Epoch 1.5-rc` 至 Wave 4 财税与写穿透闭环前恒锁 `False` |
+| `STORE_WORKFLOW_LIVE_CHARGE_ENABLED` | 布尔常量 | `False` | `Contract Epoch 1.5` 至 Wave 4 财税与写穿透闭环前恒锁 `False` |
 | `SAGE_STORE_EGRESS_HOSTS` | 单一数据面标准域名（仅 `443` 端口） | 空（默认禁外联） | 须与出站代理 `egress:3128` 白名单一致，严禁配置通配符或裸 IP |
 | `SDP01_BRIDGE_BEARER_TOKEN` | `dih_<key_id>.<secret>` 密文注入句柄 | 空（Stage 1 无需） | 仅允许核验变量存在性与长度，严禁在日志、审计或响应中回显明文 |
 | `SDP01_BRIDGE_HMAC_SECRET` | `>= 32` 字节随机签名密钥句柄 | 空（Stage 1 无需） | 仅由 `SDP01BridgeClient` 内存签名使用，支持按 `key_id` 双轨零停机轮换 |
@@ -132,9 +132,9 @@ source: human+ai
 | 审计轨 | 阻塞属性 | 覆盖仓库与检查项构成 | 当前实测态 | 架构与发版解耦语义 |
 | :--- | :---: | :--- | :---: | :--- |
 | **南向数据平面闭环（`cloud_core_loop`）** | `blocking: true` | `Sage-Native-soul` 3 项 + `SDP-01` 数据底座 3 项 + `Sage-2.0` 6 项 = **12 项** | **`12/12 WIRED`**（`cloud_transfusion_ready = true`） | 任一契约漂移或供血挂载缺失立即阻断放行；三仓对齐即可先行完成云端激活 |
-| **北向桌面客户端解耦轨（`desktop_northbound_track`）** | `blocking: false` | `Sanbao ↔ Sage-2.0` `Epoch 1.4` 兼容底座 2 项 + 原生客户端演进 3 项 = **5 项** | **`2/2 WIRED`** + **3 项 `DECOUPLED_CLIENT_TRACK`** | 北向兼容暂态失配记 `NORTHBOUND_COMPAT_PENDING`、三通道体验演进记 `DECOUPLED_CLIENT_TRACK`，均**不记 `DRIFT_ERROR` 且不阻塞云端** |
+| **北向桌面客户端解耦轨（`desktop_northbound_track`）** | `blocking: false` | `Sanbao ↔ Sage-2.0` `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 兼容底座 2 项 + 原生客户端演进 3 项 = **5 项** | **`2/2 WIRED`** + **3 项 `DECOUPLED_CLIENT_TRACK`** | `Sanbao` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集过渡窗（1 字节篡改即阻断），三通道体验演进记 `DECOUPLED_CLIENT_TRACK`，**不记 `DRIFT_ERROR` 且不阻塞云端** |
 
-1. **北向 `Epoch 1.4` 零改动直享**：`Sanbao` 桌面端凭现有 `Epoch 1.4` 底座——**`/mcp/v1` 11 工具协议**、`AccessPlan` 中文五桶通用挂载器（**`扩展: svc-collector-v1`** / **`知识中心: sage-pack-v1`**）、**Ed25519 公钥环**与 **44/44 契约锁**——**零代码改动**即可消费云端 `SDP-01` 活水与 **`ST-026..032`（`SSL-26..32`）** 7 款净室签名制品。
+1. **北向 `D-84` 子集过渡窗零改动直享**：`Sanbao` 桌面端在 `D-84` **`EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`** 严格子集兼容过渡窗内凭现有 `Epoch 1.4`（`[0..43]` 44/44）底座——**`/mcp/v1` 11 工具协议**、`AccessPlan` 中文五桶通用挂载器（**`扩展: svc-collector-v1`** / **`知识中心: sage-pack-v1`**）、**Ed25519 公钥环**与 **44/44 精确子集锁**——**零代码改动**即可消费云端 `SDP-01` 活水与 **`ST-026..032`（`SSL-26..32`）** 7 款净室签名制品。
 2. **异步非阻塞客户端演进轨**：`M05` Track 4 入站信封 UI、`M04` 半衰期衰减 UI 与 `M06/M13` 静脉回流表单统一转入 **`DECOUPLED_CLIENT_TRACK`** 非阻塞异步客户端演进轨，按桌面发版节奏独立交付，不再阻塞云端先行切流。
 3. **`Sage-2.0` 受血闭环与生产切流证据**：`Sage-2.0` 经 `de5a6347` 落地 `SDP01BridgeClient` 与 7 款净室制品、`2026-12-27` 在 `a2144145`（`PG16 22/22 PASS`）完成 `Stage 2` 影子通电、`2026-12-28` 在 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`** 生产主供血（`cloud_transfusion_ready = true`）并于 **`d72aec0b`** 激活首批 13 款资产，进而于 **`2026-12-29` Wave M-3** 在提交 **`4b68e104`** 开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1` 完成 `ST-002 / ST-005`（各 `300 Cr`）生产正式翻牌（**`8/8` Store 工作流 + `7` 款 `ST-026..032` = `15` 项三权五门已上架 · 公网 `19 runnable / 7 preparing / 6 explicit_gap` · `LIVE_CHARGE=False`**）。
 
@@ -142,11 +142,11 @@ source: human+ai
 
 | 生产切流核验项 | 2026-12-28 `Stage 3` / 方案 B 与 2026-12-29 Wave M-3 实测锁定态 | 诚实边界与安全守卫 |
 | :--- | :--- | :--- |
-| **控制面与数据面版本** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`**、**`d72aec0b`** 完成首批 13 项上架，并于 **`2026-12-29` Wave M-3** 升级至 **`4b68e104`**（开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`）完成 **15 项商业资产**全量上架 × `SDP-01` 数据底座锁定 **`1a23efb6`**（PG16 Alembic `202612270071`） | `docs/contracts/` 44/44 `Epoch 1.4` 受锁契约零字节改动；保留秒级回退 `Stage 1` 逃生阀 |
+| **控制面与数据面版本** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`**、**`d72aec0b`** 完成首批 13 项上架，并于 **`2026-12-29` Wave M-3** 升级至 **`4b68e104`**（开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`）完成 **15 项商业资产**全量上架 × `SDP-01` 数据底座锁定 **`1a23efb6`**（PG16 Alembic `202612270071`） | 灵魂仓晋升 `Contract Epoch 1.5`（**48 份受锁契约 / 26 份 Schema**），既有 `[0..43]` 44/44 `Epoch 1.4` 受锁契约零字节改动；保留秒级回退 `Stage 1` 逃生阀 |
 | **5/5 纯净 `L3` 黄金池与除根** | Wave B-1B（**`1a23efb6`**）在 `live_controlled` 对 Tier-1 精确查询、Tier-2 共享目录及 `workflow_composer` 实施 SQL + Python 双层排斥 `is_synthetic=true` / `dr_id IS NOT NULL` / `L2_fixture_local`，改用 SQL 层级 `L4 > L3` + `captured_at DESC` 排序并收紧预热失败跳过落盘；生产 PG16 已清空合成残留，保持纯净 **5/5 `L3_live_single`（1,306 块、`0` 条 `L2`）**：`ReviewSlice 290` / `TrendBenchmarkSlice 200` / `ViralContentSlice 458` / `CompetitorListingSlice 200` / `AdCreativeSignalSlice 158`（`is_synthetic=false`，零真实 ASIN） | 青铜层永不出湖；硬锁 `seller_private_oauth_used=false`；跨云单域 `443` 隧道（`egress:3128` + `300s HMAC-SHA256`）未授权外网 `403` 阻断 |
 | **多切片真血与 `ST-007 / 002 / 005` 复验** | Wave B-1A（**`d72aec0b`**）默认 `Stage 3` 路径无痕实测 **`ST-007 (voc-opportunity-insight)` 达成 `delivered`**（双 `L3_live_single`：`ReviewSlice 290` + `TrendBenchmarkSlice 200`，`estimated_cost_cny="0.000000"`）；Wave M-3（**`4b68e104`**，`STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`）实测 **`ST-002 (storyboard)`**（`300 Cr`、`<= ¥7.50`、`price_placeholder=False`）命中双 `L3_live_single`（`ViralContentSlice` + `CompetitorListingSlice`）并强锁 `visual_frames_abstained` 防幻觉守卫，**`ST-005 (viral-remake)`**（`300 Cr`、`<= ¥7.50`、`price_placeholder=False`）命中三 `L3_live_single`（`ViralContentSlice` + `AdCreativeSignalSlice` + `ReviewSlice`）并通过 `DR-06` 300Cr 低样本 **`released_low_sample_zero_credit`** 零扣穿透复验 | 默认锁定 `lake_cache_only` 零外采费用保护；`ST-009` 永久维持 `explicit_gap` 拒止 |
 | **公网货架与实扣隔离** | `2026-12-29` Wave M-3 生产正式翻牌完成（`Sage-2.0 4b68e104`）：**`8/8` Store 工作流（`ST-001..008`）+ `7` 款 `ST-026..032` = `15` 项商业货架资产**均经三权五门（`zhi-yin` ≠ `li-liang` ≠ `zhou-jian`）正式激活上架（`listed / runnable`，`price_placeholder=false`）；公网 `/api/store/v1/catalog` 实测 **32 项资产**分布为 **`19 runnable / 7 preparing / 6 explicit_gap`**（`15` 项三权五门资产 + `4` 项既有 `runnable` = `19`，`0` 敏感词泄漏），`ST-009` 永久 `explicit_gap` | Gunicorn 运行态恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（`LIVE_CHARGE=False` 零真钱实扣；仅代表 `GATE-ADM-7D` 云端 `M2` 准入，不构成真钱实扣或 `M3/M4` 已胜任证据） |
-| **方案 B 网关 TLS 自动续期闭环** | `sagegogo.com` + `www.sagegogo.com` 双 SAN Let's Encrypt ECDSA (`YE1`) 证书已以 HTTP-01 webroot 签发（有效期 `2026-12-28` 至 **`2027-03-28`**），通过原位覆写保 inode + `HUP` 热重载同步至上游容器网关（全容器零重启、宿主机 Nginx 零中断、`store.sagegogo.com` `proxy_ssl_verify` 反代验通），并落地自动续期部署钩子通过 `certbot renew --dry-run` 模拟演练 | 全容器零重启、宿主机 Nginx 零中断；严守净室边界，不触碰 `docs/contracts/` 44/44 锁 |
+| **方案 B 网关 TLS 自动续期闭环** | `sagegogo.com` + `www.sagegogo.com` 双 SAN Let's Encrypt ECDSA (`YE1`) 证书已以 HTTP-01 webroot 签发（有效期 `2026-12-28` 至 **`2027-03-28`**），通过原位覆写保 inode + `HUP` 热重载同步至上游容器网关（全容器零重启、宿主机 Nginx 零中断、`store.sagegogo.com` `proxy_ssl_verify` 反代验通），并落地自动续期部署钩子通过 `certbot renew --dry-run` 模拟演练 | 全容器零重启、宿主机 Nginx 零中断；严守净室边界，既有 `[0..43]` 44/44 `Epoch 1.4` 受锁契约零字节改动 |
 
 ---
 
@@ -171,7 +171,7 @@ source: human+ai
 
 ### 2.2 单位经济毛利红线与 Wave E 控制面校准前提
 
-1. **单位成本硬约束与 `>= 75%` 毛利守卫**：上表 6 条工作流的 `max_budget_cny` 全部严格落于 `credits × 0.025` 闭区间上界以内，与候选契约中 `UnitCreditCostCeilingCny` 正则（`<= "0.025"` CNY/Credit）双向锁定；当请求命中 `200 fresh_lake_hit` 时，外部采集可变成本降为 `"0.00"`，进一步放大平台综合毛利缓冲。
+1. **单位成本硬约束与 `>= 75%` 毛利守卫**：上表 6 条工作流的 `max_budget_cny` 全部严格落于 `credits × 0.025` 闭区间上界以内，与受锁契约中 `UnitCreditCostCeilingCny` 正则（`<= "0.025"` CNY/Credit）双向锁定；当请求命中 `200 fresh_lake_hit` 时，外部采集可变成本降为 `"0.00"`，进一步放大平台综合毛利缓冲。
 2. **Wave E 源码校准前置项**：6 条工作流切入 `Stage 3` 前，下游 `Sage-2.0` 必须在专属分支同步完成三项前置动作：① 按 [capability-binding.v1.json](../contracts/bindings/capability-binding.v1.json) 修正 `store_v2_registry.py` 中 6 处 `soul_capability_ids` 漂移；② 在 `store_catalog.py` 将 6 条正式定价的 `price_placeholder` 切为 `False`（保留 `ST-002 / ST-005` 占位锁）；③ 开通 3 名互异生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）走完 `/internal/store-official/` 五门终裁。
 
 ### 2.3 `ST-002 商品分镜 (storyboard)` 与 `ST-005 爆款复刻 (viral-remake)` 后端执行器晋升契约（`preparing` → `RUNNABLE`）
@@ -255,7 +255,7 @@ source: human+ai
 
 ### 3.1 五款标准只读连接器全景归口表
 
-五款连接器在 `AccessPlan` 线协议（[sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json)）中共享以下六项不可变更的硬锁属性：**`asset_type = "tool_service"`**、**桌面归口桶 = `扩展`**、**`engine_interface_version = "svc-collector-v1"`**、**`permission_tier = "read_only"`**、**`automation_slot = false`**、**所需最小权限范围 = `store.connector.read`**。其中 3 款已在 `Epoch 1.5-rc` 首轮实弹对撞通过 `.sagepack` 编译与 `store-payload` 净室预检，其余 2 款沿同一规范补齐实现 5/5 全覆盖：
+五款连接器在 `AccessPlan` 线协议（[sage-access-plan-v1.schema.json](../contracts/sage-access-plan-v1.schema.json)）中共享以下六项不可变更的硬锁属性：**`asset_type = "tool_service"`**、**桌面归口桶 = `扩展`**、**`engine_interface_version = "svc-collector-v1"`**、**`permission_tier = "read_only"`**、**`automation_slot = false`**、**所需最小权限范围 = `store.connector.read`**。全部 5 款连接器均已通过 `.sagepack` 编译与 `store-payload` 净室预检并完成 `5/5` 全覆盖挂载：
 
 | 序号 | Store 编号 / 切片码 | 连接器 Canonical Slug | 绑定黄金切片（`slice_kind`） | 归属标准席位（`seat_id`） | 绑定职责槽（`duty_slot_ids`） | 归口能力 ID | 知识层级与半衰期 | 固定契约锁与当前签封态 |
 | :---: | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :--- |
@@ -336,7 +336,7 @@ source: human+ai
 
 <a id="wave-m-pricing-addendum"></a>
 
-依据创始人 `2026-12-28` 书面拍板，本增补条款在保持 [docs/contracts/](../contracts/README.md) 44 份 `Epoch 1.4` 受锁契约与 [2026-12-25 历史签认单 `§1–§5`](../governance/supply-admission-founder-signoff-2026-12-25.md) 零字节改动的前提下，正式解除 `ST-002` 与 `ST-005` 的占位价锁，作为 Wave M-3 生产三权五门翻牌上架的唯一治理定价依据：
+依据创始人 `2026-12-28` 书面拍板，本增补条款在保持 [docs/contracts/](../contracts/README.md) 既有 `[0..43]` 44 份 `Epoch 1.4` 受锁契约与 [2026-12-25 历史签认单 `§1–§5`](../governance/supply-admission-founder-signoff-2026-12-25.md) 零字节改动的前提下，正式解除 `ST-002` 与 `ST-005` 的占位价锁，作为 Wave M-3 生产三权五门翻牌上架的唯一治理定价依据：
 
 | Store 编号 / Canonical Slug | 正式核定 Credits（解占位锁） | 单次成本红线（`UD-29 <= ¥0.025/Cr`） | 引擎接口 | 主责席位与协同职责槽归口 | 绑定能力与数据底座能力 | 当前诚实状态 |
 | :--- | :---: | :---: | :---: | :--- | :---: | :--- |
@@ -400,7 +400,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 ### 4.1 通道一：`M05` 收件箱轨道 4（`InboundSignalEnvelope` 只读观察与去重）
 
-1. **只读隔离与零自动立项**：外部市场异动经 [sage-inbound-signal-envelope-v1.schema.json](../specs/data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json) 投递至 `Sanbao` `M05` 收件箱第 4 轨，强制锁死四重边界：`triage_boundary.write_risk_level = "WR-L0"`、`target_inbox_track = "inbox_track_4_signal"`、`auto_create_matter_allowed = false`、`requires_human_initiative_decision = true`。任何入站信号均**不得**自动创建 `BusinessMatter` 或触发 `WR-L1..L4` 写动作。
+1. **只读隔离与零自动立项**：外部市场异动经 [sage-inbound-signal-envelope-v1.schema.json](../contracts/schemas/sage-inbound-signal-envelope-v1.schema.json) 投递至 `Sanbao` `M05` 收件箱第 4 轨，强制锁死四重边界：`triage_boundary.write_risk_level = "WR-L0"`、`target_inbox_track = "inbox_track_4_signal"`、`auto_create_matter_allowed = false`、`requires_human_initiative_decision = true`。任何入站信号均**不得**自动创建 `BusinessMatter` 或触发 `WR-L1..L4` 写动作。
 2. **`Sanbao` 主权去重键（`case_dedupe_key`）**：落实 `T03` `D02-03` 创始人终局裁定（入站去重主源唯一锁死 `Sanbao` `control_plane`），`Sanbao` 在接收入站信封的 `dedupe_control.dedupe_key` 与 `dedupe_window_hours`（`1..720`）后，结合本地租户与 6 维 `operating_scope_sha256` 生成并持久化由 **`Sanbao` 独占主权的 `case_dedupe_key`**，在窗口期内对重复异动执行幂等折叠，杜绝同类信号刷爆工作台。
 3. **间接提示词注入沙箱**：信封内摘要字段 `untrusted_evidence_excerpt` 恒锁定 `instruction_execution_allowed: false`、`bidi_and_html_stripped: true` 与 `sanitized_by_gate: "G2"`，前端以纯数据卡片渲染，绝不拼入系统提示词或触发隐式工具调用。
 
@@ -414,7 +414,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 ### 4.3 通道三：`M06` 成果复盘 Tab 2 + `M13` 隐私门控 → `OutcomeFeedback` 静脉回流
 
-经营事项完结并度过观察期后，反哺证据检索排序权重的静脉回流必须顺序穿过四道不可绕过的硬锁（契约见 [sage-outcome-feedback-v1.schema.json](../specs/data-substrate-v1/sage-outcome-feedback-v1.schema.json)）：
+经营事项完结并度过观察期后，反哺证据检索排序权重的静脉回流必须顺序穿过四道不可绕过的硬锁（契约见 [sage-outcome-feedback-v1.schema.json](../contracts/schemas/sage-outcome-feedback-v1.schema.json)）：
 
 | 顺序闸门 | 桌面表面 / 权威主体 | 强制机器字段与阈值锁 | 违规阻断与隐私保护动作 |
 | :---: | :--- | :--- | :--- |
@@ -433,7 +433,7 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 ### 4.5 `OutcomeFeedback` 静脉回流标准轮廓（`unattributable` 自动收紧示例）
 
-以下脱敏示例展示经 `M06` Tab 2 人工复盘与 `M13` 显式同意门控后、先写 `Sage-2.0` PostgreSQL 主账本再向 `SDP-01` 候选池回流的标准载荷（精确对齐 [sage-outcome-feedback-v1.schema.json](../specs/data-substrate-v1/sage-outcome-feedback-v1.schema.json)）：
+以下脱敏示例展示经 `M06` Tab 2 人工复盘与 `M13` 显式同意门控后、先写 `Sage-2.0` PostgreSQL 主账本再向 `SDP-01` 候选池回流的标准载荷（精确对齐 [sage-outcome-feedback-v1.schema.json](../contracts/schemas/sage-outcome-feedback-v1.schema.json)）：
 
 ```json
 {
@@ -468,33 +468,33 @@ python3 scripts/check_supply_pack_readiness.py --profile store-payload --help
 
 ---
 
-## §5 `Epoch 1.5-rc` 晋升 `Epoch 1.5` 的 `D-84` 六道准出闸门（`G-1` ～ `G-6`）
+## §5 `Contract Epoch 1.5` 正式晋升与 `D-84` 六道准出闸门（`G-1` ～ `G-6`）
 
 <a id="d84-promotion-gates"></a>
 
-依据 `D-84` 三仓拓扑与 [双产品分波演进路线图与三仓锁步发版列车](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)，`SDP-01` 规范、本施工蓝图及 4 份候选 Schema 从 `Epoch 1.5-rc` 正式晋升为跨端受锁的 **`Epoch 1.5`**，必须按顺序全部通过以下六道准出闸门（`G-1..G-6`）；**任一闸门未全绿，全生态严格维持 `Epoch 1.5-rc` 与 `Epoch 1.4` 44 锁零变动**：
+依据 `D-84` 三仓拓扑与 [双产品分波演进路线图与三仓锁步发版列车](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)，`SDP-01` 规范、本施工蓝图及 4 份数据底座 Schema 已于 `2026-12-29` 正式晋升为跨端受锁的 **`Contract Epoch 1.5`（48 份受锁契约 / 26 份 Schema）**，并在严格守住既有 `[0..43]` 44 份 `Epoch 1.4` 契约零字节改动的前提下为 `Sanbao` 设立受 6 项机器断言守护的 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗口：
 
 | 闸门编号 | 闸门名称 | 主责仓库 | 刚性准出判据与实证交付物 | 当前实态 |
 | :---: | :--- | :--- | :--- | :---: |
-| **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 创始人书面签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单，保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | 待创始人签认 |
-| **`G-2`** | **候选契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-downstream-consumers` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）；跨四仓只读核验通过且 `check-governance-ledger.py` 全绿 | 已验证（`v4` 37 文件 + 跨四仓只读核验 PASS） |
-| **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 `docs/specs/data-substrate-v1/` 4 份候选 Schema 与共享夹具正式迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`，同时经回归验证既有 44 份 `Epoch 1.4` 契约零破坏、向后兼容 | 待 `G-1/G-2` 闭环后执行 |
-| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产已切入 **`Stage 3: sdp01_live_primary`**（`2026-12-29` Wave M-3 控制面 **`4b68e104`**、`STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1` × 数据底座 **`1a23efb6`** · 纯净 5/5 `L3_live_single` 1,306 块 / `0` 条 `L2` · `ST-007` 双 `L3` `delivered` `0.000000 CNY`、`ST-002` 双 `L3` + `visual_frames_abstained`、`ST-005` 三 `L3` + `DR-06` 300Cr 低样本 `released_low_sample_zero_credit` 零扣穿透复验通过 · `LIVE_CHARGE=False`），**15 项商业资产**（`8/8` Store 工作流 + `7` 款 `ST-026..032`）三权五门已激活上架（公网 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**，`ST-009` 永久 `explicit_gap`），方案 B `sagegogo.com` + `www.sagegogo.com` ECDSA (`YE1`) TLS 零停机自动续期至 **`2027-03-28`** 且 `certbot renew --dry-run` 演练通过 |
-| **`G-5`** | **桌面三通道与零遥测闸** | `Sanbao` | 落地 `M05` Track 4（`WR-L0`、`case_dedupe_key`、`auto_create_matter_allowed=false`、`UntrustedEvidenceBlock`）、`M04` `K5–K8` 过期降级 `stale_requires_reverification`、`M06` Tab 2 + `M13` 可撤回同意开关；实跑通过 30s 冷启动零遥测与 `D04-05` 24 规则零泄漏探针 | 北向 `Epoch 1.4` **`2/2 WIRED`** 零改动直享云端活水与 7 款制品；三通道原生 UI 演进转入 **`DECOUPLED_CLIENT_TRACK`**（非阻塞异步轨） |
-| **`G-6`** | **三仓锁步终验与演练闸** | 三仓联合 | 三仓对齐 `Epoch 1.5` `contracts-pin.json` 并以 `SAGE_REQUIRE_CONTRACTS=1` 执行全量消费端测试零跳过全绿（`INV-04`）；完成 3 名生产 `is_staff`（`zhi-yin` / `li-liang` / `zhou-jian`）`/internal/store-official/` 五门实测及秒级回滚演练（`Stage 3 → Stage 1` 与 `listed → preparing`） | 待三仓锁步终验 |
+| **`G-1`** | **宪法签认与基线冻结闸** | `Sage-Native-soul` | 正式签认 `SDP-01` 双循环规范、本激活蓝图、`7×7` 结算语义、`ST-002/005` 模态守卫及 `M13` 遥测同意边界；同步刷新 [CONSTITUTION.md](../../CONSTITUTION.md) 与 [constitution-manifest.json](../constitution-manifest.json)（`contract_epoch: "1.5"`、`48` 份受锁契约 / `26` 份 Schema），保持 `SVC-01..08` / `M01..M13` / `D-01..D-88` 零膨胀 | **已完成（`2026-12-29`）** |
+| **`G-2`** | **正式契约与净室全绿闸** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test` 26/26（11 正 `P01–P11` + 15 反 `N01–N15`）与 `check-contracts.mjs --self-test`（`48 pinned files verified` + `9/9 tamper probes intercepted`）全绿返回 `rc=0`；`EXPECTED_SUPPLY_ROSTER` 锁定 7 件 `.sagepack`（5 连接器 + 2 基准知识包）全部通过 `store-payload` 净室预检（`0` 命中、`clean=true`）且 `check-governance-ledger.py` 全绿 | **已验证（`Epoch 1.5`）** |
+| **`G-3`** | **契约迁入与纪元升锁闸** | `Sage-Native-soul` | 将 4 份 `SDP-01` Schema 正式迁入 [docs/contracts/schemas/](../contracts/README.md)（`$id` 统一为 `urn:sage:contracts:data-substrate:*`、`contract_version: "1.5"`，原候选 Schema 子目录物理移除），重算 [contracts-pin.json](../contracts/contracts-pin.json) 升级为 `Epoch 1.5`（`48/48`），既有 `[0..43]` 44 份 `Epoch 1.4` 契约零字节改动、100% 向后兼容 | **已晋升（`48/48`）** |
+| **`G-4`** | **控制面受血与三态切流闸** | `Sage-2.0` | 落地 `SDP01BridgeClient`（`egress:3128` 单域 443 白名单 + Bearer + HMAC + 300s 防重放 + 24h 幂等）、`STORE_DATA_SUBSTRATE_MODE` 三态切换与 `Stage 2` 影子对比全绿、PG `7×7` 结算与 `ReviewSlice <= 29` 零扣回归通过，锁步消费 `Epoch 1.5 (48/48)` 并保持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产已切入 **`Stage 3: sdp01_live_primary`**（`2026-12-29` Wave M-3 控制面 **`4b68e104`**、`STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1` × 数据底座 **`1a23efb6`** · 纯净 5/5 `L3_live_single` 1,306 块 / `0` 条 `L2` · `ST-007` 双 `L3` `delivered` `0.000000 CNY`、`ST-002` 双 `L3` + `visual_frames_abstained`、`ST-005` 三 `L3` + `DR-06` 300Cr 低样本 `released_low_sample_zero_credit` 零扣穿透复验通过 · `LIVE_CHARGE=False`），**15 项商业资产**（`8/8` Store 工作流 + `7` 款 `ST-026..032`）三权五门已激活上架（公网 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**，`ST-009` 永久 `explicit_gap`），方案 B `sagegogo.com` + `www.sagegogo.com` ECDSA (`YE1`) TLS 零停机自动续期至 **`2027-03-28`** 且 `certbot renew --dry-run` 演练通过；控制面锁步对齐 **`Epoch 1.5 (48/48)`** |
+| **`G-5`** | **桌面 `D-84` 过渡窗与三通道闸** | `Sanbao` | 按 `D-84` 处于 **`EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`** 严格子集兼容过渡窗（校验 `[0..43]` 44 份元数据与磁盘字节 SHA-256 100% 相等、闭集差集严格为 4 份 `SDP-01` Schema，1 字节篡改即阻断）；后续按桌面发版节奏落地 `M05` Track 4、`M04` `K5–K8` 过期降级与 `M06` Tab 2 + `M13` 可撤回同意开关并通过 30s 冷启动零遥测探针 | **`EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`** 北向 **`2/2 WIRED`** 零改动直享云端活水与 7 款制品；三通道原生 UI 演进位于 **`DECOUPLED_CLIENT_TRACK`**（非阻塞异步轨） |
+| **`G-6`** | **跨仓锁步门禁与回滚演练闸** | 三仓联合 | `Sage-2.0` 强制消费 `Epoch 1.5 (48/48)` 全集锁，`Sanbao` 经 6 项角色门控断言执行 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集核验，全量消费端测试以 `SAGE_REQUIRE_CONTRACTS=1` 零跳过全绿（`INV-04`），并保留秒级回滚能力（`Stage 3 → Stage 1` 与 `listed → preparing`） | **跨仓门禁已固化** |
 
 ### 5.1 三仓锁步发版顺序与分级回滚守则
 
 | 锁步步序 | 执行仓库与核心动作 | 异常触发与对应回滚动作（零数据丢失） |
 | :---: | :--- | :--- |
-| **Step 1** | `Sage-Native-soul` 完成 `G-1` 签认、`G-2` 门禁与 `G-3` 升锁，产出唯一 `Epoch 1.5` `contracts-pin.json` 与只读 `soul_commit` | 任一门禁非零退出即中止升锁，保留 `Epoch 1.4` 44/44 锁原状不变 |
-| **Step 2** | `Sage-2.0` 消费新 `contracts-pin.json`，合入 `SDP01BridgeClient` 与 `STORE_DATA_SUBSTRATE_MODE`，按 `Stage 1 → Stage 2 → Stage 3` 灰切 | 影子异常或成本超顶秒级切回 `fixture_fallback`；已激活工作流异常秒级执行 `listed → preparing` |
-| **Step 3** | `Sanbao` 消费新 `contracts-pin.json`，合入三通道受血与 5 款 `svc-collector-v1` 只读连接器挂载，跑通 `SB-CH1/2/3-01` 与 30s 零遥测探针 | 桌面通道异常由 `M13` / `AccessPlan` 局部禁用或撤权，保留本地事项与账本 100% 离线可用 |
-| **Step 4** | 三仓联合执行 `G-6`（`SAGE_REQUIRE_CONTRACTS=1` 零跳过全绿 + 三权五门实盘复核），签发 `Epoch 1.5` 锁步列车放行单 | 任一仓消费端跳过或失败直接判红整班列车，禁止单边强推 |
+| **Step 1** | `Sage-Native-soul` 完成 `G-1` 签认、`G-2` 门禁与 `G-3` 升锁，产出唯一 `Epoch 1.5` `contracts-pin.json`（`48/48 pinned`、`26` 份 Schema）与只读 `soul_commit` | 任一门禁非零退出即中止升锁；既有 `[0..43]` 44/44 `Epoch 1.4` 契约保持 0 字节改动 |
+| **Step 2** | `Sage-2.0` 锁步消费 `Epoch 1.5 (48/48)` `contracts-pin.json`，依托 `SDP01BridgeClient` 与 `STORE_DATA_SUBSTRATE_MODE` 持续运行 `Stage 3: sdp01_live_primary` | 影子异常或成本超顶秒级切回 `fixture_fallback`；已激活工作流异常秒级执行 `listed → preparing` |
+| **Step 3** | `Sanbao` 在 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗内保持 `[0..43]` 44/44 精确子集锁零改动直享云端活水与 7 款制品；待客户端三通道受血合入后升级 `48/48` 并跑通 `SB-CH1/2/3-01` 与 30s 零遥测探针 | 桌面通道异常由 `M13` / `AccessPlan` 局部禁用或撤权，保留本地事项与账本 100% 离线可用 |
+| **Step 4** | 三仓按角色门控执行 `G-6`（`Sage-2.0` `48/48` + `Sanbao` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`、`SAGE_REQUIRE_CONTRACTS=1` 零跳过全绿），守卫 `Epoch 1.5` 列车放行边界 | 任一仓消费端跳过、1 字节哈希篡改或失败直接判红整班列车，禁止单边强推 |
 
 ### 5.2 本地只读核验与诚实状态声明
 
-本仓侧针对候选规范、南北向双轨受血门禁（`cloud_core_loop 12/12 WIRED` 与 `desktop_northbound_track DECOUPLED_CLIENT_TRACK`）与治理台账的本地复验入口如下（验证静态规范、治理台账、候选契约与四仓只读接线态，不替代生产双机切流或 `Sanbao` 三通道 UI 实跑）：
+本仓侧针对正式晋升的 `Contract Epoch 1.5`（`48 份受锁契约` / `26 份 Schema`）、南北向双轨受血门禁（`cloud_core_loop 12/12 WIRED` 与 `desktop_northbound_track` `EPOCH14_SUBSET_TRANSITION_WINDOW` / `DECOUPLED_CLIENT_TRACK`）与治理台账的本地复验入口如下（验证静态规范、治理台账、受锁契约与跨仓只读接线态，不替代生产双机切流或 `Sanbao` 三通道 UI 实跑）：
 
 ```bash
 python3 scripts/gates/gate_sdp01_transfusion_readiness.py --self-test --dry-run-epoch15 --audit-consumers --json
@@ -502,4 +502,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-down
 python3 scripts/check-governance-ledger.py
 ```
 
-> **终局诚实边界**：尽管控制面 **`Sage-2.0 4b68e104`** 已完成 Wave M-3 **15 项商业资产**（`8/8` Store 工作流 + `7` 款 `ST-026..032`）三权五门正式上架（公网 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**），在 `G-1` 至 `G-6` 全部签收并完成三仓锁步发版前，本蓝图仍作为 `Epoch 1.5-rc` 施工指导基准；现行 `Epoch 1.4` 44/44 受锁契约、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、未激活对照组（其余 7 项 `preparing` 及 `ST-009` 永久 `explicit_gap` 等 6 项缺口）与外部平台 `WR-L2..L4` 写穿透关闭状态均维持不变。
+> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.5`（48 份受锁契约 / 26 份 Schema，既有 `[0..43]` 44 份 `Epoch 1.4` 契约零字节改动）**，控制面 **`Sage-2.0 4b68e104`** 已完成 Wave M-3 **15 项商业资产**（`8/8` Store 工作流 + `7` 款 `ST-026..032`）三权五门正式上架（公网 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**）并锁步消费 `Epoch 1.5 (48/48)`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、未激活对照组（其余 7 项 `preparing` 及 `ST-009` 永久 `explicit_gap` 等 6 项缺口）与外部平台 `WR-L2..L4` 写穿透关闭状态不变。

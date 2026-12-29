@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: reading-guide
 status: stable
 created: 2026-12-14
-updated: 2026-12-25
+updated: 2026-12-29
 owner: self
 source: human+ai
 ---
@@ -37,7 +37,7 @@ source: human+ai
 - **[标准经营术语表（106 项）](CONTEXT.md)**：统一产品、设计、研发与经营语言（**106 项**已澄清术语，含 `GATE-ADM-7D` / `GATE-RUN-7D` 双七维门禁与双层胜任台账消歧边界）。
 - **[UD/GAP 统一追踪、口头补签与净室治理台账](docs/architecture/sage-governance-ud-gap-signoff-ledger-stable.md)**：内化追踪 `UD-01～UD-30`、`GAP-01～GAP-20`、`D-67` 三份口头签认补签门禁（截止 `2026-12-25`；4 包已于 `2026-12-22` 由李梁完成书面独立复验闭环，`0 oral-relayed`）与 `D-78 / D-63` Clean-Room 净室扫描状态。
 - **[双产品分波演进路线图、三仓锁步发版列车与兼容矩阵](docs/architecture/sage-roadmap-release-train-and-compatibility-stable.md)**：定义 Wave 1～Wave 4 硬准入/准出门禁（含商业计费与受控写解封五项前置铁律）、三仓锁步发版列车 SOP 与分级回滚矩阵，以及 `Soul Contract Epoch × Store API × Sage.app × 资产引擎语义版本` 跨端兼容判定准则。
-- **[跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)**：D-68 / D-87 / D-88 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **44 份**契约文件（`Epoch v1.4`）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/AccessReceipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线、桌面静默建档 Schema 及 `Epoch 1.4` 新增 5 份跨界协议契约，共享 fixture 由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 读取；三仓均已对齐 `Contract Epoch 1.4`（`44/44 pinned`，`contracts-pin.json` SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）。
+- **[跨端机器契约与 SHA-256 锁（`docs/contracts/`）](docs/contracts/README.md)**：D-68 / D-87 / D-88 裁定的跨产品契约唯一真源，由 [contracts-pin.json](docs/contracts/contracts-pin.json) 锁定全部 **48 份**契约文件（`Epoch v1.5`，含 **26 份 Schema**）的 SHA-256；覆盖 Store 注册/访问 v1、桌面 Bearer v1.2、事项与 `RG-01～07 / RT-01～05` 双层重放、合一版 `AccessPlan/AccessReceipt`、商业定价与兼容矩阵、131 全域错误码、四大跨境确定性核算器、24 条 `D04-05` 卖家禁用标识符机器规则集、五段机器追溯总账、4 份结构化目录基线、桌面静默建档 Schema、`Epoch 1.4` 5 份跨界协议契约及 `Epoch 1.5` 正式晋升的 4 份 `SDP-01` 数据底座与双循环证据织网 Schema（`sage-data-resolve-or-collect-v1`、`sage-gold-dataset-slice-v1`、`sage-inbound-signal-envelope-v1`、`sage-outcome-feedback-v1`），共享 fixture 由 `Sanbao` 与 `Sage-2.0` 两端 consumer test 读取；灵魂仓已签发 `Contract Epoch 1.5`（`48/48 pinned`，`26 份 Schema`，`contracts-pin.json` SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`，既有 `[0..43]` 44 份 `Epoch 1.4` 契约零字节改动），`Sage-2.0` 锁步消费 `Epoch 1.5 (48/48)`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗。
 - **[GitHub 全仓 → Sage 生态贡献指针（114 卡历史快照→110/133 仓外源池演进）](docs/integration/sage-repo-contribution-pointer-stable.md)**：六仓基线（D-61）之外的仓统称**外源候选池**，只作候选供给、不改 108 项能力与证据态计数；三层口径（六仓基线 / 外源池 / 三仓拓扑）与逐仓结论见[非六仓外源池的分层口径](docs/integration/sage-repo-contribution-pointer-stable.md#source-pool-tier)，`sage_workflow` 等已收录仓的入池与晋升前置同节载明。
 - **[供给层 → Store V2 全链路整合审计与月底发版清零台账（2026-12-25）](docs/integration/supply-to-store-integration-audit-2026-12-25.md)**：对账五端主辅轴拓扑（`L0→L3`）、138→133 仓源漂移与脱敏扫描、L0/L1→`.sagepack`/D-12 阻抗矩阵、8 条 Store `preparing` 工作流 × D-85 首链 × 10 个 CONDITIONAL 包 × 32 YAML / 9 MAS 匹配及月底封版硬阻塞清零矩阵。
 - **[月底发版 MVP 标准工作流（6+2 分级）与上游供给装配施工档案（2026-12-25）](docs/integration/mvp-store-workflows-assembly-dossier-2026-12-25.md)**：承接供给→Store 整合审计的月底发版执行施工单，明确 8 条 Store `preparing` 工作流的 6+2 分级准入范围、上游异构供给装配映射与发版前硬阻塞收口口径。

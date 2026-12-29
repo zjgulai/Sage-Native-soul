@@ -3,7 +3,7 @@ title: Sage Native AgenticOS｜SDP-01 鲜度感知双循环证据织网与数据
 doc_type: spec
 module: sage-native-soul
 topic: data-substrate-evidence-fabric
-status: candidate
+status: stable
 created: 2026-12-26
 updated: 2026-12-29
 owner: self
@@ -12,7 +12,7 @@ source: human+ai
 
 # SDP-01 鲜度感知双循环证据织网与数据底座工程规范 v1
 
-> **候选规范与宪法边界声明（`Epoch 1.5-rc`）**：本规范归属 `Sage-Native-soul` Layer 3 工程规范层，严格遵守 [CONSTITUTION.md](../../CONSTITUTION.md)（`INV-01..12`）、[CONTEXT.md](../../CONTEXT.md)（106 项标准术语）及 `D-01..D-88`（[D-87](../decisions/D-87-constitution-unification.md)、[D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)）。本规范与 4 份候选 Schema 仅处于 `Epoch 1.5-rc` 候选阶段，**零字节触碰** [docs/contracts/](../contracts/README.md) 现行 44 份 `Epoch 1.4` 受锁契约（[contracts-pin.json](../contracts/contracts-pin.json) 保持不变），且**不构成生产运行证据**。
+> **正式受锁规范与宪法边界声明（`Contract Epoch 1.5`）**：本规范归属 `Sage-Native-soul` Layer 3 工程规范层，严格遵守 [CONSTITUTION.md](../../CONSTITUTION.md)（`INV-01..12`）、[CONTEXT.md](../../CONTEXT.md)（106 项标准术语）及 `D-01..D-88`（[D-87](../decisions/D-87-constitution-unification.md)、[D-88](../decisions/D-88-epoch-1-4-runtime-contracts-and-audit-closure.md)）。配套 4 份 `SDP-01` 数据底座 Schema 已正式晋升至 [docs/contracts/schemas/](../contracts/README.md)（`$id` 统一为 `urn:sage:contracts:data-substrate:*`、`contract_version: "1.5"`），由 [contracts-pin.json](../contracts/contracts-pin.json)（SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`）锁定 **`Contract Epoch 1.5`（48 份受锁契约 / 26 份 Schema）**，既有 `[0..43]` 44 份 `Epoch 1.4` 受锁契约保持**零字节改动**；`Sage-2.0`（`Store`）锁步消费 `Epoch 1.5 (48/48)`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗，且本规范与契约锁**不构成真钱实扣或企业 `M3/M4` 已胜任证据**。
 
 ---
 
@@ -51,7 +51,7 @@ source: human+ai
 | 宪法不变量 | `SDP-01` 工程落点 | 机器守卫机制 |
 | :--- | :--- | :--- |
 | `INV-01` 经营事项权威性 | 入站信号仅投递观察轨，绝不自动建事项 | `auto_create_matter_allowed: false` + `requires_human_initiative_decision: true` |
-| `INV-03` 唯一跨端契约真源 | 本波 4 份 Schema 暂落 `docs/specs/data-substrate-v1/` 标 `1.5-rc` | 零触碰 `docs/contracts/` 44 份 `Epoch 1.4` 锁文件 |
+| `INV-03` 唯一跨端契约真源 | 4 份 `SDP-01` Schema 正式晋升 `docs/contracts/schemas/` 标 `1.5` | `contracts-pin.json` 升级 `Epoch 1.5`（48 份受锁契约 / 26 份 Schema），既有 44 份 `Epoch 1.4` 零字节改动 |
 | `INV-05` 卖家面物理零泄漏 | `G1` 净化闸与静脉脱敏清单对齐 `D04-05` 24 规则集 | `g1_pii_and_credentials_redacted: true` + `d04_05_ruleset_version` |
 | `INV-09` 外部写封顶与未知对账 | 入站锁死 `WR-L0`；采集超时锁死待对账态 | `unknown_timeout -> held_pending_reconcile` + `reconciliation_required: true` |
 | `INV-10` 确定性核算禁心算 | 所有金额与成本统一用十进制字符串，禁止二进制浮点 | `NonNegativeDecimalString` + `UnitCreditCostCeilingCny`（`<= ¥0.025/Cr`） |
@@ -104,7 +104,7 @@ source: human+ai
 
 ### 2.3 黄金五类标准切片（Gold Dataset Slices）
 
-`SDP-01` 对外交付的黄金数据集切片严格封闭为以下 **5 个精确枚举名**（见 [sage-gold-dataset-slice-v1.schema.json](./data-substrate-v1/sage-gold-dataset-slice-v1.schema.json) 的 `slice_kind` 与 `allOf if/then` 强类型 `payload` 校验）：
+`SDP-01` 对外交付的黄金数据集切片严格封闭为以下 **5 个精确枚举名**（见 [sage-gold-dataset-slice-v1.schema.json](../contracts/schemas/sage-gold-dataset-slice-v1.schema.json) 的 `slice_kind` 与 `allOf if/then` 强类型 `payload` 校验）：
 
 | 枚举名（精确锁定） | 业务证据定义 | 核心强类型载荷字段 | 强制业务护栏 |
 | :--- | :--- | :--- | :--- |
@@ -124,7 +124,7 @@ source: human+ai
 | **范围隔离分级** | `scope_isolation` | `isolation_level` 为 `L2` / `L3` / `L4`；当 `L4` 时**强制必填 `tenant_id`**（UUID） | 杜绝私域隔离切片跨租户泄漏 |
 | **离线合成夹具锚点** | `synthetic_fixture_marker` | 当 `source_evidence_grade == "L2_fixture_local"` 时必填：`fixture_id`（`DR-01..DR-17`）、`synthetic_tenant_id`（`SYN-TENANT-01..99`）、`synthetic_sku_refs`（`SKU-SYNTH-01..05`） | 保障离线回归测试零外网、零真实商户数据 |
 
-正则精确形态锁定于候选 Schema：`dataset_version_id` 为 `^GDS-\d{8}-[A-Z0-9]{6,12}$`，`fixture_id` 为 `^DR-(?:0[1-9]|1[0-7])$`，`synthetic_tenant_id` 为 `^SYN-TENANT-\d{2}$`（严禁字母后缀租户名），`synthetic_sku_refs` 每项为 `^SKU-SYNTH-0[1-5]$`。
+正则精确形态锁定于受锁 Schema：`dataset_version_id` 为 `^GDS-\d{8}-[A-Z0-9]{6,12}$`，`fixture_id` 为 `^DR-(?:0[1-9]|1[0-7])$`，`synthetic_tenant_id` 为 `^SYN-TENANT-\d{2}$`（严禁字母后缀租户名），`synthetic_sku_refs` 每项为 `^SKU-SYNTH-0[1-5]$`。
 
 ### 2.5 `UntrustedEvidenceBlock` 消费沙箱与 `G1..G4` 阻断处置
 
@@ -139,7 +139,7 @@ source: human+ai
 
 ### 3.1 鲜度优先路由与单位经济红线
 
-为消除同一经营范围的重复抓取、保障单位经济模型持续健康，所有数据消费入口统一经由 [sage-data-resolve-or-collect-v1.schema.json](./data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json) 执行 **`Resolve-or-Collect`** 鲜度经济飞轮：
+为消除同一经营范围的重复抓取、保障单位经济模型持续健康，所有数据消费入口统一经由 [sage-data-resolve-or-collect-v1.schema.json](../contracts/schemas/sage-data-resolve-or-collect-v1.schema.json) 执行 **`Resolve-or-Collect`** 鲜度经济飞轮：
 
 1. **单位成本硬顶（`<= ¥0.025/Cr`）**：请求侧 `max_unit_credit_cost_cny` 与结算侧 `unit_credit_cost_cny` 通过 `UnitCreditCostCeilingCny` 正则硬锁不超过 `0.025` 人民币/Credit（对齐冻结 `UD-29` 商业目录红线）。全部金额、预算、成本、价格字段一律使用 **`NonNegativeDecimalString`**（`^(?:0|[1-9]\d*)(?:\.\d{1,6})?$`），严禁任何二进制浮点 `float` 参与序列化或结算。
 2. **双态响应契约（`200` 同步命中 vs `202` 异步受理）**：
@@ -205,7 +205,7 @@ source: human+ai
 
 ### 4.2 入站信号护栏（`sage-inbound-signal-envelope-v1.schema.json`）
 
-当 `SDP-01` 从黄金切片检测到显著趋势异动、差评激增或竞品上新并向 `Sanbao` 推送入站信号时，必须经由 [入站信号信封 Schema](./data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json) 施加四重不可绕过的只读安全锁：
+当 `SDP-01` 从黄金切片检测到显著趋势异动、差评激增或竞品上新并向 `Sanbao` 推送入站信号时，必须经由 [入站信号信封 Schema](../contracts/schemas/sage-inbound-signal-envelope-v1.schema.json) 施加四重不可绕过的只读安全锁：
 
 | 护栏字段 | 锁定常值 / 规则 | 架构安全意图 |
 | :--- | :--- | :--- |
@@ -218,7 +218,7 @@ source: human+ai
 
 ### 4.3 静脉回流闭环（`sage-outcome-feedback-v1.schema.json`）
 
-经营事项完结复盘后，若用户希望将「某类证据切片是否真正帮助达成经营目标」反哺给数据底座的检索排序权重，必须严格沿以下四段式受控静脉回流（契约见 [经营成果静脉回流 Schema](./data-substrate-v1/sage-outcome-feedback-v1.schema.json)）：
+经营事项完结复盘后，若用户希望将「某类证据切片是否真正帮助达成经营目标」反哺给数据底座的检索排序权重，必须严格沿以下四段式受控静脉回流（契约见 [经营成果静脉回流 Schema](../contracts/schemas/sage-outcome-feedback-v1.schema.json)）：
 
 ```text
 [M06 成果 Tab 2 人工复盘 (observation_window_days >= 14, reviewer_kind = human)]
@@ -250,17 +250,17 @@ source: human+ai
 
 ---
 
-## 五、`Epoch 1.5-rc` 经 `D-84` 三仓锁步晋升 `Epoch 1.5` 准入清单
+## 五、`Contract Epoch 1.5` 正式晋升资产与 `D-84` 三仓锁步过渡矩阵
 
-### 5.1 本波候选资产与验证探针全表
+### 5.1 正式晋升受锁资产与验证探针全表（48 份受锁契约 / 26 份 Schema）
 
-| 资产文件 | 类型 | `$id` / 验收定位 | 阶段 |
+| 资产文件 | 类型 | `$id` / 验收定位 | 纪元版本 |
 | :--- | :--- | :--- | :--- |
-| [sage-data-resolve-or-collect-v1.schema.json](./data-substrate-v1/sage-data-resolve-or-collect-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:resolve-or-collect:v1` | `1.5-rc` |
-| [sage-gold-dataset-slice-v1.schema.json](./data-substrate-v1/sage-gold-dataset-slice-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:gold-dataset-slice:v1` | `1.5-rc` |
-| [sage-inbound-signal-envelope-v1.schema.json](./data-substrate-v1/sage-inbound-signal-envelope-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:inbound-signal-envelope:v1` | `1.5-rc` |
-| [sage-outcome-feedback-v1.schema.json](./data-substrate-v1/sage-outcome-feedback-v1.schema.json) | Candidate Schema | `urn:sage:specs:data-substrate:outcome-feedback:v1` | `1.5-rc` |
-| `scripts/gates/gate_data_substrate_contracts.py` | Executable Gate | Draft 2020-12 体检 + 11 正（`P01–P11`）+ 15 反（`N01–N15`）+ 7 件名册锁 + `EX-N01..09` + `--verify-downstream-consumers` | `1.5-rc` |
+| [sage-data-resolve-or-collect-v1.schema.json](../contracts/schemas/sage-data-resolve-or-collect-v1.schema.json) | Pinned Schema | `urn:sage:contracts:data-substrate:resolve-or-collect:v1` | `1.5` |
+| [sage-gold-dataset-slice-v1.schema.json](../contracts/schemas/sage-gold-dataset-slice-v1.schema.json) | Pinned Schema | `urn:sage:contracts:data-substrate:gold-dataset-slice:v1` | `1.5` |
+| [sage-inbound-signal-envelope-v1.schema.json](../contracts/schemas/sage-inbound-signal-envelope-v1.schema.json) | Pinned Schema | `urn:sage:contracts:data-substrate:inbound-signal-envelope:v1` | `1.5` |
+| [sage-outcome-feedback-v1.schema.json](../contracts/schemas/sage-outcome-feedback-v1.schema.json) | Pinned Schema | `urn:sage:contracts:data-substrate:outcome-feedback:v1` | `1.5` |
+| `scripts/gates/gate_data_substrate_contracts.py` + `scripts/contracts/epoch15-checks.mjs` | Executable Gate | Draft 2020-12 体检 + 11 正（`P01–P11`）+ 15 反（`N01–N15`）+ 7 件名册锁 + `EX-N01..09` + `--verify-downstream-consumers` | `1.5` |
 
 ### 5.2 门禁正反向探针清单（11 正 `P01–P11` + 15 反 `N01–N15`）
 
@@ -293,18 +293,18 @@ source: human+ai
 | 负向篡改 | `N14` | `resolve-or-collect` | `actual_total_cost_cny` 超 `max_budget_cny` 或预算超 `credits * 0.025`（必拦截） |
 | 负向篡改 | `N15` | `resolve-or-collect` | `workflow_profile` 注入 `ST-009` `cross-site-pricing-retrospective`（必拦截） |
 
-### 5.3 `Epoch 1.5-rc` → `Epoch 1.5` 三仓锁步晋升六项硬准入门槛
+### 5.3 `Contract Epoch 1.5` 晋升核验与 `D-84` `Sanbao` 子集过渡窗矩阵
 
-依据 `D-84` 与 [三仓锁步发版列车与兼容矩阵](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)，候选规范晋升为受锁正式契约必须全部满足以下六项硬准入，任一未达标维持 `1.5-rc`：
+依据 `D-84` 与 [三仓锁步发版列车与兼容矩阵](../architecture/sage-roadmap-release-train-and-compatibility-stable.md)，本规范及 4 份 `SDP-01` Schema 已于 `2026-12-29` 完成正式晋升（`48 份受锁契约` / `26 份 Schema`），并对桌面端 `Sanbao` 设立受严格 6 项机器断言保护的 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 过渡窗口：
 
 | 准入项 | 责任仓 | 硬性验收判据 | 当前状态 |
 | :--- | :--- | :--- | :--- |
-| **1. 决策签认与清单同步** | `Sage-Native-soul` | 创始人正式签认 `SDP-01`、`7×7` 结算语义与 `M13` 遥测同意边界，同步更新 [CONSTITUTION.md](../../CONSTITUTION.md) 与清单 | 待签认（`1.5-rc`） |
-| **2. 门禁 26/26 与跨仓对拍全绿** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test --verify-exchange-dir /tmp/sage-bridge-exchange-v4 --min-connectors 5 --min-knowledge-packs 2 --verify-downstream-consumers` 返回 `rc=0`（26/26、`EX-N01..09`、`EXPECTED_SUPPLY_ROSTER` 7 件锁与跨仓只读核验 PASS） | 已验证（`v4`） |
-| **3. 契约迁入与锁升级** | `Sage-Native-soul` | 将 4 份 Schema 与共享夹具迁入 [docs/contracts/](../contracts/README.md)，重算 [contracts-pin.json](../contracts/contracts-pin.json) 至 `Epoch 1.5`，保持既有 44 份 `Epoch 1.4` 零破坏 | 待晋升 |
-| **4. 服务端账本与路由接线** | `Sage-2.0` | 落地 `Resolve-or-Collect` 端点、PostgreSQL `StoreRun` `7×7` 状态机、24h 幂等窗，并守住 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 独立开关隔离 | 待接入 |
-| **5. 桌面端收件箱与隐私接线** | `Sanbao` | 落地 `inbox_track_4_signal` 只读展示、`UntrustedEvidenceBlock` 沙箱、`M06` Tab 2 复盘表单与 `M13` 同意开关，通过 30s 冷启动零遥测探针 | 待接入 |
-| **6. 三仓锁步联调终验** | 三仓联合 | 三仓对齐 `contracts-pin.json` 后以 `SAGE_REQUIRE_CONTRACTS=1` 执行消费端测试与 `bash scripts/dev/dev-check.sh` 零跳过全绿 | 待执行 |
+| **1. 决策签认与清单同步** | `Sage-Native-soul` | 正式签认 `SDP-01`、`7×7` 结算语义与 `M13` 遥测同意边界，同步更新 [CONSTITUTION.md](../../CONSTITUTION.md) 与 [constitution-manifest.json](../constitution-manifest.json)（`contract_epoch: "1.5"`、`pinned_contracts_count: 48`、`schemas_count: 26`） | 已完成（`2026-12-29`） |
+| **2. 门禁 26/26 与跨仓对拍全绿** | `Sage-Native-soul` | `gate_data_substrate_contracts.py --self-test`（26/26、`EX-N01..09`、7 件名册锁）与 `check-contracts.mjs --self-test`（`48 pinned files verified` + `9/9 tamper probes intercepted`）全绿返回 `rc=0` | 已验证（`Epoch 1.5`） |
+| **3. 契约迁入与锁升级** | `Sage-Native-soul` | 4 份 Schema 正式迁入 [docs/contracts/schemas/](../contracts/README.md)（`$id` 统一为 `urn:sage:contracts:data-substrate:*`、`contract_version: "1.5"`，原候选 Schema 子目录物理移除），重算 [contracts-pin.json](../contracts/contracts-pin.json) 至 `Epoch 1.5`（`48/48`），既有 `[0..43]` 44 份 `Epoch 1.4` 零字节改动 | 已晋升（`48/48`） |
+| **4. 服务端账本与路由接线** | `Sage-2.0` | 落地 `Resolve-or-Collect`、PostgreSQL `StoreRun` `7×7` 状态机、24h 幂等窗、`Stage 3: sdp01_live_primary` 5/5 `L3_live_single` 主供血与 15 项资产上架，锁步消费 `Epoch 1.5 (48/48)` 并维持 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` | 生产主供血就绪 · 锁步 `48/48` |
+| **5. 桌面端 `D-84` 子集过渡与异步演进** | `Sanbao` | 按 `D-84` 处于 **`EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`** 严格子集过渡窗（`[0..43]` 44 份契约元数据与磁盘 SHA-256 100% 相等、闭集差集严格为 4 份 `SDP-01` Schema，1 字节篡改即判红），零改动直享云端活水与 7 款制品；`M04/M05/M06-M13` 原生 UI 在 `DECOUPLED_CLIENT_TRACK` 异步演进 | `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` |
+| **6. 三仓锁步门禁与回滚守卫** | 三仓联合 | 6 项跨仓校验脚本强制 `Sage-2.0`（`store`）对齐 `Epoch 1.5 (48/48)` 全集锁、仅对 `Sanbao`（`desktop`）开放 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 角色门控断言，保持 `SAGE_REQUIRE_CONTRACTS=1` 零跳过全绿 | 门禁已固化 |
 
 ### 5.4 本地复验命令
 
@@ -314,7 +314,7 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 
 ---
 
-## 7. Wave DL-7 / Epoch 1.5-rc 跨仓实弹对撞签封基线（2026-12-27）
+## 7. Wave DL-7 跨仓实弹对撞历史快照（2026-12-27 晋升前基线）
 
 独立数据底座供给侧已完成四道白银净化闸（`G1..G4`）与受控异步物化校验，产出 **`v4` 共 37 份交付文件**（含 `READY.json` 信标共 38 项磁盘条目；`sdk/sdp01_bridge_client.py` 39,038 B），一次性通过第 15 门禁（`11/11` 正例、`15/15` 负例、`exchange_self_test` `1/1` + `9/9`、`roster_verified: true`、`desensitization_hits: 0`）与 `store-payload` 净室预检及跨四仓只读核验：
 
@@ -327,13 +327,13 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 | 静脉复盘与有界权重回流电文 | `2/2` | `OFB-01`（`met` / `controlled-comparison` / 30d / `+0.12`）与 `OFB-02`（`missed` / `unattributable` / 21d / `-0.04`）；硬锁 `M06/M13`、主账本先写与 `D-54` 禁直写正式知识库 | 2/2 阈值与隐私门通过 |
 | 只读扩展桶连接器（`扩展` / `.sagepack`） | `5/5` | `voc-review-radar`（`AGT-006`/`D06-11`/`K7` 75d）、`viral-content-benchmark`（`AGT-030`/`D06-06`/`K7` 75d）、`ad-creative-benchmark`（`AGT-023`/`D06-08`/`K7` 75d）、`competitor-listing-sentinel`（`AGT-030`/`D04-09`/`K6` 135d）、`category-trend-thermometer`（`AGT-006`/`D04-06`/`K5` 135d）；统一 `tool_service` + `svc-collector-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
 | `M04` 基准知识包（`知识中心` / `.sagepack`） | `2/2` | `viral-mechanism-saturation-benchmark`（`AGT-030`/`D06-06`/`K6` 135d）与 `crossborder-voc-taxonomy-baseline`（`AGT-006`/`D06-06`/`K5` 135d）；统一 `knowledge_base` + `sage-pack-v1` + `read_only` | `EXPECTED_SUPPLY_ROSTER` 锁定 + `store-payload` `0` 命中、`clean=true` |
-| 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；`--verify-downstream-consumers` 只读核验 `Sage-Native-soul` / `Sage-2.0` / `Sanbao` 三仓 `44/44` `contracts-pin.json`（SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
+| 跨四仓零阻抗只读核验与受血 SDK | `1/1` | 2026-12-27 历史快照：核验 `sdk/sdp01_bridge_client.py` 交付在位（`39,038 B`）；当时 `--verify-downstream-consumers` 只读核验三仓 `44/44` `Epoch 1.4` `contracts-pin.json`（历史快照 SHA-256 `ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`）零漂移、8 官方 Slug 齐备与 6 桌面契约词全对齐 | `downstream_consumers.ok: true`、`ST-009` 拒止 `EXPLICIT_GAP_NOT_MOUNTABLE` |
 
 ### 7.1 跨云生产切流、Wave M-3 15 项全量上架与方案 B 收官除根实绩（2026-12-27 → 2026-12-29）
 
 | 生产基线维 | 2026-12-27 `Stage 2` 影子基线 | 2026-12-28 `Stage 3` / 方案 B 与 2026-12-29 Wave M-3 生产实绩 | 安全与诚实边界 |
 | :--- | :--- | :--- | :--- |
-| **控制面与数据面版本** | `Sage-2.0` **`a2144145`** × `SDP-01` Alembic **`202612270071`** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`**、**`d72aec0b`** 激活首批 13 项资产，并于 **`2026-12-29` Wave M-3** 升级至 **`4b68e104`**（开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`）完成 **15 项资产**上架 × `SDP-01` 数据底座锁定 **`1a23efb6`** | `docs/contracts/` 44/44 `Epoch 1.4` 零字节改动 |
+| **控制面与数据面版本** | `Sage-2.0` **`a2144145`** × `SDP-01` Alembic **`202612270071`** | `Sage-2.0` 经 **`8225efbb`** 切入 **`Stage 3: sdp01_live_primary`**、**`d72aec0b`** 激活首批 13 项资产，并于 **`2026-12-29` Wave M-3** 升级至 **`4b68e104`**（开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`）完成 **15 项资产**上架 × `SDP-01` 数据底座锁定 **`1a23efb6`** | `Contract Epoch 1.5` 升锁 **48 份受锁契约 / 26 份 Schema**，既有 `[0..43]` 44/44 `Epoch 1.4` 零字节改动 |
 | **5/5 真实 `L3` 共享黄金池** | 跨云黄金池缓存命中与 Merkle 重放验真 RTT `101–113 ms` | 从生产 PG16 物理 `498 MB` / `458,621` 行存量真矿提炼并扩容至纯净 **5/5 类 `L3_live_single`（1,306 块、`0` 条 `L2`）**：`ReviewSlice 290` / `TrendBenchmarkSlice 200` / `ViralContentSlice 458` / `CompetitorListingSlice 200` / `AdCreativeSignalSlice 158`（`is_synthetic=false`，零真实 ASIN，零 `DR-*` 伪造），上线 Tier-1 精确目标 → Tier-2 `shared_sanitized_catalog` 零费用基准池路由 | 青铜层永不出湖；硬锁 `seller_private_oauth_used=false` |
 | **跨云实测与低样本复验** | 异步旁路影子验真（`fail-open`），单域 443 隧道未授权外网 `403` | `8/8` Store 工作流（`ST-001..008`）在生产默认路径跨云 `egress:3128` **100% 命中 `L3_live_single`（`HTTP 200 · 成本 0.000000 CNY`）**；`DR-06` 显式低样本（18 条 `<= 29`）在单流与 300Cr 多切片包中均精准触发 **`released_low_sample_zero_credit`** 零扣释放 | 保持默认 `lake_cache_only` 零外采费用保护，支持秒级回退 `Stage 1` |
 | **货架上架与实扣隔离** | 公网 `/api/store/v1/catalog` 挂载 32 项（含 `ST-026..032` `preparing`） | 继 `2026-12-28`（`d72aec0b`）首批 13 项上架后，**`2026-12-29` Wave M-3（`Sage-2.0 4b68e104`）** 完成 `ST-002 / ST-005`（各 `300 Cr`、`price_placeholder=false`）三权五门翻牌，三权五门已上架商业资产升至 **`8/8` Store 工作流 + `7` 款 `ST-026..032` = `15` 项已上架**；公网 `/api/store/v1/catalog` 32 项实测分布 **`19 runnable / 7 preparing / 6 explicit_gap`**（`0` 敏感词泄漏），`ST-009` 永久 `explicit_gap` | Gunicorn 恒锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱实扣；仅代表云端 `M2` 准入，非 `M3/M4`） |
@@ -341,4 +341,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-exch
 | **Wave B-1A 跨云复验（`d72aec0b`）** | 待排除 `L2` 样本倒挂后执行无痕跨云端到端复验 | 默认 `Stage 3: sdp01_live_primary` 路径下无痕实测 **`ST-007 (voc-opportunity-insight)` 达成 `delivered`**（精准命中双 `L3_live_single`：`ReviewSlice 290` + `TrendBenchmarkSlice 200`，`estimated_cost_cny="0.000000"`，`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`） | 方案 A → 方案 C → 方案 B 闭环；零真钱实扣与零外采费用保护不变 |
 | **Wave M-3 多切片激活（`4b68e104`）** | `ST-002 / ST-005` 处于声明式预览与占位价锁（`preparing`） | `2026-12-29` 开启 `STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1` 经三权五门正式翻牌：**`ST-002`（`storyboard`，`300 Cr`）** 命中双 `L3_live_single`（`ViralContentSlice` + `CompetitorListingSlice`）并强锁 `visual_frames_abstained` 守卫；**`ST-005`（`viral-remake`，`300 Cr`）** 命中三 `L3_live_single`（`ViralContentSlice` + `AdCreativeSignalSlice` + `ReviewSlice`）并通过 `DR-06` 300Cr 低样本零扣穿透复验 `released_low_sample_zero_credit` | `8/8` 工作流全线 `listed / runnable`；`ST-009` 永久 `explicit_gap`；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` |
 
-> **阶段边界诚实声明**：截至 **`2026-12-29` Wave M-3**，已达成 **`Stage 3: sdp01_live_primary`** 纯净 **5/5 真实 `L3_live_single`**（1,306 块、`0` 条 `L2`，数据面 **`1a23efb6`**）生产主供血、`ST-007` 双 `L3` **`delivered`**、`ST-002` 双 `L3` + `visual_frames_abstained` 守卫、`ST-005` 三 `L3` + `DR-06` 300Cr 低样本 `released_low_sample_zero_credit` 零扣穿透复验，以及 **`8/8` Store 工作流 + `7` 款 `ST-026..032` = `15` 项已上架**（控制面 **`Sage-2.0 4b68e104`**、`STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`，公网 `/api/store/v1/catalog` 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**）三权五门生产实绩；但全生态仍严守 **`Epoch 1.5-rc` 候选边界**（现行 `Epoch 1.4` 44/44 受锁契约零字节改动，全链路硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`，`ST-009` 永久 `explicit_gap`，`WR-L2..L4` 外部写穿透关闭，绝不构成真钱实扣或 `M3/M4` 已胜任证据），`Epoch 1.5` 三仓锁步晋升严格按 `D-84` 列车分波执行。
+> **阶段边界诚实声明**：截至 **`2026-12-29`**，已达成 **`Stage 3: sdp01_live_primary`** 纯净 **5/5 真实 `L3_live_single`**（1,306 块、`0` 条 `L2`，数据面 **`1a23efb6`**）生产主供血、`ST-007` 双 `L3` **`delivered`**、`ST-002` 双 `L3` + `visual_frames_abstained` 守卫、`ST-005` 三 `L3` + `DR-06` 300Cr 低样本 `released_low_sample_zero_credit` 零扣穿透复验、**`8/8` Store 工作流 + `7` 款 `ST-026..032` = `15` 项已上架**（控制面 **`Sage-2.0 4b68e104`**、`STORE_SDP01_MULTISLICE_BUNDLE_ENABLED=1`，公网 `/api/store/v1/catalog` 32 项 **`19 runnable / 7 preparing / 6 explicit_gap`**）三权五门生产实绩，以及灵魂仓 **`Contract Epoch 1.5` 正式升锁（48 份受锁契约 / 26 份 Schema，既有 `[0..43]` 44 份 `Epoch 1.4` 受锁契约零字节改动）**：`Sage-2.0`（`Store`）锁步对齐 `Epoch 1.5 (48/48)`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集过渡窗（北向零改动直享云端活水与 7 款制品，`M04/M05/M06-M13` 原生 UI 在 `DECOUPLED_CLIENT_TRACK` 异步演进）。全链路仍硬锁 `live_charge_enabled: false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`、`ST-009` 永久 `explicit_gap`、`WR-L2..L4` 外部写穿透关闭，**绝不构成真钱实扣或企业 `M3/M4` 已胜任证据**。

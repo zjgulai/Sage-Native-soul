@@ -402,7 +402,7 @@ print(json.dumps({"errs": errs}))
     assert(deadlines.get('TR-D71-GOV-WRITE-SCOPE')?.sunset_date === '2027-03-21' && deadlines.get('TR-D71-GOV-WRITE-SCOPE')?.status === 'active_transition', 'TR-D71-GOV-WRITE-SCOPE drift')
 
     const pin = readJson('contracts-pin.json')
-    assert(pin.contract_epoch === '1.4' && pin.generated_at === '2026-12-26' && pin.contracts.length === 44, 'contracts-pin epoch/count drift')
+    assert(pin.contract_epoch === '1.5' && pin.generated_at === '2026-12-29' && pin.contracts.length === 48, 'contracts-pin epoch/count drift')
     const rows = new Map(pin.contracts.map((c) => [c.file, c]))
     const pinned = new Set(rows.keys())
     for (const row of pin.contracts) {

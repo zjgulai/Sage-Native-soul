@@ -203,7 +203,7 @@ def build_p03_roadmap(src: dict[str, Any]) -> dict[str, Any]:
     stations = [
         {"id": "RTN-1", "title": "灵魂仓立宪重锁", "repo": "Sage-Native-soul", "summary": f"更新 D-NN / PRD / Schema 并重算 {b['pin']['count']} 份 contracts-pin.json（{pin_sha}...）", "gate": "check-contracts.mjs --self-test", "lineage_id": "D-68"},
         {"id": "RTN-2", "title": "Store 同步 Pin 与门禁", "repo": "Sage-2.0", "summary": "消费端同步契约锁并跑通 desktop_contract_tests 与 gate.sh full（22/22）", "gate": "scripts/gate.sh full", "lineage_id": "D-84"},
-        {"id": "RTN-3", "title": "桌面同步 Pin 与门禁", "repo": "Sanbao", "summary": "同步 44 份锁并跑通 access-plan/bearer 契约测试与三仓 dev-check.sh", "gate": "pnpm run gate:full + dev-check.sh", "lineage_id": "D-88"},
+        {"id": "RTN-3", "title": "桌面同步 Pin 与门禁", "repo": "Sanbao", "summary": "D-84 子集过渡窗核验 44/44（或同步 48 份锁）并跑通契约测试与三仓 dev-check.sh", "gate": "pnpm run gate:full + dev-check.sh", "lineage_id": "D-88"},
         {"id": "RTN-4", "title": "云端零停机滚动发布", "repo": "Sage-2.0", "summary": "DB Expand-Only 迁移 → app 容器滚动替换 → Next.js 52 路由 web 原子切换", "gate": "expand_only_migration_check.py", "lineage_id": "INV-11"},
         {"id": "RTN-5", "title": "桌面双公证原子切流", "repo": "Sanbao", "summary": "Developer ID 签名与 stapler 装订后最后单步原子切换 latest-mac.json", "gate": "latest-mac.json Draft 2020-12", "lineage_id": "D-83"},
     ]
@@ -216,7 +216,7 @@ def build_p03_roadmap(src: dict[str, Any]) -> dict[str, Any]:
         if len(cols) < 5:
             continue
         ep = _strip_md(cols[0])
-        verdict = "阻断" if "任何契约纪元" in ep else ("完全兼容" if "Epoch v1.4" in ep or "Epoch v1.1" in ep else ("历史过渡" if "v1.3" in ep else ("仅研发过渡" if "v1.0" in ep else "N-1 只读兼容")))
+        verdict = "阻断" if "任何契约纪元" in ep else ("完全兼容" if "Epoch v1.5" in ep or "Epoch v1.4" in ep or "Epoch v1.1" in ep else ("历史过渡" if "v1.3" in ep else ("仅研发过渡" if "v1.0" in ep else "N-1 只读兼容")))
         compat_rows.append({"id": "", "epoch": ep, "store_api": _strip_md(cols[1]), "desktop_version": _strip_md(cols[2]), "engine_interfaces": _strip_md(cols[3]), "verdict": verdict, "fail_closed_rule": _strip_md(cols[4])})
         if "Epoch v1.1" in ep:
             compat_rows.append({

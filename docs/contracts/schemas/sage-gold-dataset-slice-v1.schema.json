@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sage:specs:data-substrate:gold-dataset-slice:v1",
+  "$id": "urn:sage:contracts:data-substrate:gold-dataset-slice:v1",
   "title": "SDP-01 黄金五类标准数据集切片候选契约 v1",
-  "description": "定义青铜不出湖 -> 白银四道净化闸（G1..G4）-> 黄金五类标准切片的机器结构：锁定 dataset_version_id、5 类 slice_kind 枚举、merkle_sha256、UntrustedEvidenceBlock 防注入约束、来源护照、K5..K8 半衰期、L2..L4 隔离边界、合成夹具锚点与强类型 payload。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
-  "contract_version": "1.5-rc",
+  "description": "定义青铜不出湖 -> 白银四道净化闸（G1..G4）-> 黄金五类标准切片的机器结构：锁定 dataset_version_id、5 类 slice_kind 枚举、merkle_sha256、UntrustedEvidenceBlock 防注入约束、来源护照、K5..K8 半衰期、L2..L4 隔离边界、合成夹具锚点与强类型 payload。",
+  "contract_version": "1.5",
   "type": "object",
   "additionalProperties": false,
   "required": [

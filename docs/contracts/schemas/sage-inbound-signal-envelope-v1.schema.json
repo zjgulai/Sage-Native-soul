@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sage:specs:data-substrate:inbound-signal-envelope:v1",
+  "$id": "urn:sage:contracts:data-substrate:inbound-signal-envelope:v1",
   "title": "SDP-01 入站信号信封候选契约 v1",
-  "description": "定义 SDP-01 向桌面收件箱轨道 4 推送的外部信号信封结构：硬锁 WR-L0、inbox_track_4_signal、auto_create_matter_allowed=false 与 requires_human_initiative_decision=true，阻断未经人工立项自动创建经营事项。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
-  "contract_version": "1.5-rc",
+  "description": "定义 SDP-01 向桌面收件箱轨道 4 推送的外部信号信封结构：硬锁 WR-L0、inbox_track_4_signal、auto_create_matter_allowed=false 与 requires_human_initiative_decision=true，阻断未经人工立项自动创建经营事项。",
+  "contract_version": "1.5",
   "type": "object",
   "additionalProperties": false,
   "required": [

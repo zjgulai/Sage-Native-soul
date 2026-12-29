@@ -20,7 +20,7 @@ export function runSelfTestProbes(ctx) {
 
   // Probe 1: contracts-pin.json SHA-256 tamper
   const pin = readJson(CONTRACTS_PIN)
-  assert(pin.contract_epoch === '1.4' && pin.contracts.length === 44, 'probe 1: pin must lock Epoch 1.4 with 44 contracts')
+  assert(pin.contract_epoch === '1.5' && pin.contracts.length === 48, 'probe 1: pin must lock Epoch 1.5 with 48 contracts')
   const tamperedHash = (pin.contracts[0].sha256[0] === 'a' ? 'b' : 'a') + pin.contracts[0].sha256.slice(1)
   const realHash = sha256Hex(readFileSync(join(ctx.root, pin.contracts[0].file)))
   assert(tamperedHash !== realHash, 'probe 1 failed to detect pin tamper')

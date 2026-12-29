@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sage:specs:data-substrate:outcome-feedback:v1",
+  "$id": "urn:sage:contracts:data-substrate:outcome-feedback:v1",
   "title": "SDP-01 经营成果静脉回流候选契约 v1",
-  "description": "定义 M06 成果 Tab 2 复盘结果经 M13 显式遥测同意门控、脱敏清单与 Sage-2.0 PostgreSQL 主账本先行落盘后，向数据底座回流有界权重调整的机器结构（严守 D-54 禁直写正式知识库与 unattributable [-0.05,+0.05] 收紧规则）。本文件属 Epoch 1.5-rc 候选规范，尚未晋升 docs/contracts/。",
-  "contract_version": "1.5-rc",
+  "description": "定义 M06 成果 Tab 2 复盘结果经 M13 显式遥测同意门控、脱敏清单与 Sage-2.0 PostgreSQL 主账本先行落盘后，向数据底座回流有界权重调整的机器结构（严守 D-54 禁直写正式知识库与 unattributable [-0.05,+0.05] 收紧规则）。",
+  "contract_version": "1.5",
   "type": "object",
   "additionalProperties": false,
   "required": [

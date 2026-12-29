@@ -26,8 +26,8 @@
   const SHA_B = new Array(65).join('b'), ISO_T1 = '2026-12-27T08:00:00Z';
 
   const SCHEMA_IDS = {
-    resolve: 'urn:sage:specs:data-substrate:resolve-or-collect:v1', slice: 'urn:sage:specs:data-substrate:gold-dataset-slice:v1',
-    signal: 'urn:sage:specs:data-substrate:inbound-signal-envelope:v1', feedback: 'urn:sage:specs:data-substrate:outcome-feedback:v1',
+    resolve: 'urn:sage:contracts:data-substrate:resolve-or-collect:v1', slice: 'urn:sage:contracts:data-substrate:gold-dataset-slice:v1',
+    signal: 'urn:sage:contracts:data-substrate:inbound-signal-envelope:v1', feedback: 'urn:sage:contracts:data-substrate:outcome-feedback:v1',
     connector: 'sage.connector_descriptor.v1', knowledge: 'sage.knowledge_pack_index.v1',
   };
   const MONEY_HINTS = ['cost', 'amount', 'price', 'budget', 'cpm', 'fee', 'cny', 'usd'];
@@ -321,9 +321,9 @@
     card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
         h('h3', { id: 'p11-sdp-sandbox-heading', className: 'card-title', text: 'SDP-01 数据底座电文与扩展连接器在线校验台' }),
-        h('p', { className: 'card-desc', text: '面向 Epoch 1.5-rc 四大候选契约与只读扩展连接器规格，提供一键正负例实测；在线调用全栈 Draft 2020-12 校验器与 24+ 脱敏引擎，离线静态快照自动降级为前端子集校验，绝不回显原始敏感明文。' }),
+        h('p', { className: 'card-desc', text: '面向 Epoch 1.5 四大受锁数据底座契约与只读扩展连接器规格，提供一键正负例实测；在线调用全栈 Draft 2020-12 校验器与 24+ 脱敏引擎，离线静态快照自动降级为前端子集校验，绝不回显原始敏感明文。' }),
       ]),
-      h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-info mono', text: 'Epoch 1.5-rc' }), modePill]),
+      h('div', { className: 'chip-group' }, [h('span', { className: 'pill pill-green mono', text: 'Epoch 1.5' }), modePill]),
     ]));
 
     const subkindSel = h('select', { id: 'p11-sdp-subkind', className: 'field-input', 'aria-label': '选择 SDP-01 电文子类型', style: 'min-width:250px;border:none;background:#FFFFFF;' },

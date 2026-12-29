@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-EXPECTED_PIN_SHA256 = "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+EXPECTED_PIN_SHA256 = "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
 
 _SAFE_IPV4_NETS = tuple(ipaddress.ip_network(c) for c in (
     "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "0.0.0.0/8",
@@ -410,7 +410,7 @@ def _parse_raci_full(root: Path, gov: Any) -> dict[str, Any]:
     }
 
 
-def _parse_supply_sources(root: Path, pbp: Any) -> dict[str, Any]:
+def _parse_supply_sources(root: Path, pbp: Any, pin: dict[str, Any]) -> dict[str, Any]:
     signoff_txt = (root / "docs/governance/supply-admission-founder-signoff-2026-12-25.md").read_text(encoding="utf-8")
     dossier_txt = (root / "docs/integration/mvp-store-workflows-assembly-dossier-2026-12-25.md").read_text(encoding="utf-8")
     pb_txt = (root / "docs/product/pm-capability-rd-and-onboarding-playbook-stable.md").read_text(encoding="utf-8")
@@ -523,8 +523,8 @@ def _parse_supply_sources(root: Path, pbp: Any) -> dict[str, Any]:
             _snode("repos_and_stwb", 1, "L1 蒸馏选型层", "repos-for-sageos" + (" + ST-Workbench" if has_stwb else ""), "133 仓 / 10 条件包", 82, "外源候选池（0 无条件包）",
                    ["133 可访问仓（公开 81 / 私有 52）", "10 个 CONDITIONAL 候选包（D-M2-01..10）", "ST-Workbench 90 采集器与三引擎配额熔断", "4 份净室草稿（04→02→01→03 串行）"],
                    ["T01–T04 创始人已签认", "D-63 许可三查", "D-78 七字段净室"], "docs/integration/supply-to-store-integration-audit-2026-12-25.md"),
-            _snode("sage_native_soul", 2, "L2 宪法契约层", "Sage-Native-soul", "108 能力 / 53 席 / 44 契约", 92, "Epoch v1.4 · 44/44 pinned",
-                   ["88 项决策 / 106 术语 / 12 不变量", "10 域 36 子模块 108 原子能力", "53 席（3 MGT + 50 AGT）/ 24 职责槽", "44 份受锁契约 / 131 错误码 / 24 脱敏规则"],
+            _snode("sage_native_soul", 2, "L2 宪法契约层", "Sage-Native-soul", f"108 能力 / 53 席 / {pin['count']} 契约", 92, f"Epoch v{pin['contract_epoch']} · {pin['count']}/{pin['count']} pinned",
+                   ["88 项决策 / 106 术语 / 12 不变量", "10 域 36 子模块 108 原子能力", "53 席（3 MGT + 50 AGT）/ 24 职责槽", f"{pin['count']} 份受锁契约 / 131 错误码 / 24 脱敏规则"],
                    ["contracts-pin SHA-256 锁定", "INV-01..12 宪法门禁", "零静默跳过"], "CONSTITUTION.md"),
             _snode("sage_store_v2", 3, "L3 云端供给站", "Sage-2.0 Store V2", "6+2 工作流[+1 Gap] / 52 路由 / 11 MCP", 78, "preparing（Wave E 待首单评审）",
                    ["ST-001..009（6 MVP + 2 Wave2+ + 1 Gap）", "52 公开路由与 5 大公开支柱", "11 个 /mcp/v1 工具（10 启用 + 1 stub）", "官方 Ed25519 .sagepack 签发与 AccessPlan"],
@@ -536,8 +536,8 @@ def _parse_supply_sources(root: Path, pbp: Any) -> dict[str, Any]:
         "links": [
             {"source": "paper_to_skills", "target": "repos_and_stwb", "value": 41, "label": "41 工作流 + 1,726 Skill 蒸馏去重"},
             {"source": "paper_to_skills", "target": "sage_native_soul", "value": 90, "label": "D-61 90 项能力候选线索映射"},
-            {"source": "repos_and_stwb", "target": "sage_native_soul", "value": 44, "label": "10 条件包 → M0→M1 契约装配"},
-            {"source": "sage_native_soul", "target": "sage_store_v2", "value": 68, "label": "44 契约锁 + 6 MVP 工作流蓝图"},
+            {"source": "repos_and_stwb", "target": "sage_native_soul", "value": pin["count"], "label": "10 条件包 → M0→M1 契约装配"},
+            {"source": "sage_native_soul", "target": "sage_store_v2", "value": 68, "label": f"{pin['count']} 契约锁 + 6 MVP 工作流蓝图"},
             {"source": "sage_store_v2", "target": "sanbao_desktop", "value": 58, "label": "AccessPlan + .sagepack 五桶只读挂载"},
         ],
     }
@@ -681,7 +681,7 @@ def collect_source_bundle(root: Path, today: datetime.date) -> dict[str, Any]:
         "duty_meta": {k: duty_raw[k] for k in ("total_slots", "d59_confirmed_slot_count", "first_chain_slot_count", "mgt_p0_slot_count")},
         "cold_start_bundles": cold_start_bundles, "caps_info": _parse_domains_capabilities(root, pbp),
         "dev10_dag": _parse_dev10_dag(root, pbp), "raci": _parse_raci_full(root, gov),
-        "supply": _parse_supply_sources(root, pbp), "state_machine": _parse_state_machine(root),
+        "supply": _parse_supply_sources(root, pbp, pin), "state_machine": _parse_state_machine(root),
         "transition_clocks": _parse_transition_clocks(root, today), "docs": _parse_docs_catalog(root, pbp),
         "mcp_tools": list(mcp_raw["tools"]), "mcp_meta": {k: mcp_raw[k] for k in ("total_tools", "enabled_tools", "stub_tools", "transport")},
         "error_codes": list(err_raw["codes"]), "calculator_outcome_codes": list(err_raw["calculator_outcome_codes"]),

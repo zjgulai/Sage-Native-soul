@@ -1,4 +1,4 @@
-/* Sage Native AgenticOS 知识与契约库 L3：P15 83 份权威文档与跨端协议三栏精读台（安全 DOM 原文 / Schema / 双向关联） */
+/* Sage Native AgenticOS 知识与契约库 L3：P15 权威文档与跨端协议三栏精读台（安全 DOM 原文 / Schema / 双向关联） */
 (function (global) {
   'use strict';
 
@@ -374,7 +374,7 @@
     const tree = (catalogData && catalogData.p15_reader_tree) || {};
     const layers = arr(tree.layers);
     const candSchemas = arr(tree.candidate_schemas);
-    const allLayers = candSchemas.length ? layers.concat([{ id: 'Epoch 1.5-rc', title: '候选数据底座 Schema（未入 44 锁）', isCand: true, docs: candSchemas }]) : layers;
+    const allLayers = candSchemas.length ? layers.concat([{ id: 'Epoch 1.5', title: '数据底座扩展 Schema', isCand: true, docs: candSchemas }]) : layers;
     const totalDocs = Number(tree.total_docs || 0); const totalContracts = Number(tree.total_contracts || 0); const totalFiles = Number(tree.total_files || 0);
 
     const fileByPath = {}; const fileByBase = {}; const layerOfPath = {}; const layerExpanded = {};
@@ -443,7 +443,7 @@
     hostEl.appendChild(h('div', { className: 'float-card section-card', style: 'margin-bottom:16px;' }, [
       h('div', { className: 'card-head', style: 'margin-bottom:0;' }, [
         h('div', null, [
-          h('h3', { className: 'card-title', text: '83 份权威文档与跨端协议三栏精读台（左选目录 · 中读原文 · 右看上下游关联）' }),
+          h('h3', { className: 'card-title', text: totalFiles + ' 份权威文档与跨端协议三栏精读台（左选目录 · 中读原文 · 右看上下游关联）' }),
           h('p', { className: 'card-desc', text: '左侧按四层目录挑选文档或机器协议，中间安全排版精读原文与字段结构，右侧实时联动上下游决策与代码关联。' }),
         ]),
         h('span', { className: 'pill pill-green tabular-nums', text: totalDocs + ' 文档 + ' + totalContracts + ' 协议 = ' + totalFiles + ' 份' }),
@@ -489,7 +489,7 @@
           const b = h('button', { type: 'button', className: 'sv-tree-file' + (d.path === currentPath ? ' is-active' : ''), title: d.path }, [
             h('span', { style: 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;' }, [
               h('span', { className: 'mono', style: 'font-size:11.5px;word-break:break-all;', text: d.name || d.path.split('/').pop() }),
-              isCandItem ? h('span', { className: 'pill pill-warn mono', style: 'font-size:10px;padding:1px 6px;', text: (typeof d.badge === 'string' && d.badge.trim()) ? d.badge.trim() : '1.5-rc 候选' }) : null,
+              isCandItem ? h('span', { className: 'pill pill-info mono', style: 'font-size:10px;padding:1px 6px;', text: (typeof d.badge === 'string' && d.badge.trim()) ? d.badge.trim() : 'Epoch 1.5' }) : null,
             ]),
             h('span', { style: 'font-size:11px;color:#5B718B;', text: trunc(d.title || d.sub_group || '', 26) }),
           ]);

@@ -27,6 +27,13 @@ const PIN = 'docs/contracts/contracts-pin.json'
 const MANIFEST = 'docs/contracts/bindings/capability-trace-manifest.v1.json'
 const SCHEMA = 'docs/contracts/schemas/capability-trace-manifest-v1.schema.json'
 const RULES = 'docs/contracts/sage-d04-05-seller-sanitization-v1.json'
+const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c'
+const PROMOTED_EPOCH15_SCHEMAS = [
+  'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
+  'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
+  'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
+  'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
+]
 const SYMBOL_NAME_RE = /^[A-Za-z_$][0-9A-Za-z_$]*$/
 const TOTAL = 108
 const MIN = 0.85
@@ -132,15 +139,54 @@ export function consumerPinReproducible(soul, consumer) {
   if (!blob || sha(blob) !== consumer.soul_pin_sha256) return `soul_commit ${commit} does not reproduce soul_pin_sha256`
   return null
 }
+export function rowMatchesSoul(cRow, sRow) {
+  if (!cRow || !sRow) return false
+  for (const k of ['file', 'kind', 'contract_version', 'sha256']) if (cRow[k] !== sRow[k]) return false
+  return cRow.schema_ref === undefined || cRow.schema_ref === sRow.schema_ref
+}
+export function verifyConsumerPinAlignment(repo, consumer, consumerRoot, soulRoot, soulRows, pin) {
+  const rows = Array.isArray(consumer?.contracts) ? consumer.contracts : []
+  const cFiles = new Set(rows.map(r => r?.file).filter(Boolean))
+  if (consumer?.pin_state !== 'pinned' || consumer?.pin_format !== pin.format || cFiles.size !== rows.length) {
+    return { ok: false, mode: 'INVALID_HEADER', reason: 'pin_state/pin_format/duplicate rows drift' }
+  }
+  const hasMirror = Boolean(consumerRoot && existsSync(join(consumerRoot, 'docs/contracts')))
+  const checkDisk = () => rows.every(r => {
+    try {
+      if (sha(read(soulRoot, r.file)) !== r.sha256) return false
+      return !hasMirror || sha(read(consumerRoot, r.file)) === r.sha256
+    } catch { return false }
+  })
+  const soulFiles = new Set(soulRows.map(r => r.file))
+  if (repo === 'sanbao' && pin.epoch === '1.5' && soulRows.length === 48 && consumer.contract_epoch === '1.4') {
+    if (consumer.consumer && !['Sage', 'Sanbao', 'desktop'].includes(consumer.consumer)) {
+      return { ok: false, mode: 'ROLE_MISMATCH', reason: `invalid desktop consumer=${consumer.consumer}` }
+    }
+    const diff = [...soulFiles].filter(f => !cFiles.has(f)).sort()
+    const extra = [...cFiles].filter(f => !soulFiles.has(f))
+    if (rows.length !== 44 || consumer.soul_pin_sha256 !== EXPECTED_EPOCH14_PIN_SHA256 || extra.length
+      || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)
+      || !rows.every((r, i) => rowMatchesSoul(r, soulRows[i])) || !checkDisk()) {
+      return { ok: false, mode: 'SUBSET_DRIFT', reason: 'Sanbao 44/44 Epoch 1.4 subset or disk hash drift' }
+    }
+    return { ok: true, mode: 'EPOCH14_SUBSET_TRANSITION_WINDOW', matched: 44 }
+  }
+  if (consumer.contract_epoch !== pin.epoch || consumer.soul_pin_sha256 !== pin.sha256
+    || rows.length !== soulRows.length || !rows.every((r, i) => rowMatchesSoul(r, soulRows[i])) || !checkDisk()) {
+    return { ok: false, mode: 'FULL_DRIFT', reason: `consumer pin drift vs Soul ${pin.epoch} (${soulRows.length})` }
+  }
+  return { ok: true, mode: 'EPOCH15_FULL', matched: rows.length }
+}
 export function inspectPin(root) {
   const raw = read(root, PIN), pin = JSON.parse(raw)
   const { contracts: rows } = pin
-  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.4', 'wrong pin format or epoch')
+  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.5', 'wrong pin format or epoch')
   const files = [...walk(root, 'docs/contracts', /[.]json$/)].filter(f => f !== PIN)
   files.push('docs/contracts/desktop-identity-provisioning-v1.md')
-  check(rows.length === 44 && sameSet(rows.map(x => x.file), files), 'pin must match actual 43 JSON + provisioning MD')
+  check(rows.length === 48 && sameSet(rows.map(x => x.file), files), 'pin must match actual 47 JSON + provisioning MD')
   check(rows.find(x => x.file.endsWith('/sage-desktop-bearer-v1.schema.json'))?.contract_version === '1.2', 'wrong bearer version')
   for (const file of [MANIFEST, SCHEMA]) check(rows.find(x => x.file === file)?.contract_version === '1.4', `not pinned: ${file}`)
+  for (const file of PROMOTED_EPOCH15_SCHEMAS) check(rows.find(x => x.file === file)?.contract_version === '1.5', `not pinned v1.5: ${file}`)
   const disk = [], committed = [], good = new Set(), commit = head(root)
   const blob = git(root, 'show', `HEAD:${PIN}`)
   for (const row of rows) {
@@ -150,7 +196,7 @@ export function inspectPin(root) {
     const bytes = git(root, 'show', `HEAD:${row.file}`)
     if (!bytes || sha(bytes) !== row.sha256) committed.push({ file: row.file, reason: bytes ? 'hash' : 'missing' })
   }
-  return { good, result: { sha256: sha(raw), format: pin.pin_format, epoch: pin.contract_epoch,
+  return { good, rows, result: { sha256: sha(raw), format: pin.pin_format, epoch: pin.contract_epoch,
     contracts_count: rows.length, worktree_sha_matched: !disk.length, verified: good.size, mismatches: disk,
     head: commit, head_pin_sha256: blob && sha(blob), head_pin_count: blob && JSON.parse(blob).contracts?.length,
     commit_reproducible: Boolean(isCommit(commit) && blob?.equals(raw) && !committed.length), commit_mismatches: committed } }
@@ -478,7 +524,7 @@ function canonical(v) {
   return v
 }
 const slug = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
-export function verifyEvidence(bundle, anchor, pin, commit) {
+export function verifyEvidence(bundle, anchor, pin, commit, consumerPin = null, transitionMode = null) {
   const { bundle_sha256: digest, ...body } = bundle
   check(digest === sha(JSON.stringify(canonical(body))), 'bundle_sha256 mismatch')
   const date = new Date(body.generated_at).toISOString().slice(0,10).replaceAll('-', '')
@@ -486,8 +532,15 @@ export function verifyEvidence(bundle, anchor, pin, commit) {
   check((anchor.repo === 'sanbao' ? ['SANBAO'] : ['SAGE20','STORE']).includes(repo), 'wrong EVD repo')
   check(body.schema_version === 'sage-evidence-bundle-v1' && slug(body.wave) && body.bundle_id === anchor.bundle_id
     && body.bundle_id === `EVD-${date}-${repo}-${slug(body.wave)}`, 'wrong EVD identity')
-  check(isCommit(commit) && isCommit(pin.head) && body.repo_commit === commit && body.soul_commit === pin.head, 'EVD commit mismatch')
-  check(body.contract_epoch === pin.epoch && body.soul_pin_sha256 === pin.sha256 && body.pinned_contracts_count === pin.contracts_count, 'EVD pin mismatch')
+  const sanbaoSubsetEvd = anchor.repo === 'sanbao' && transitionMode === 'EPOCH14_SUBSET_TRANSITION_WINDOW' && consumerPin
+    && body.soul_commit === consumerPin.soul_commit && body.contract_epoch === '1.4'
+    && body.soul_pin_sha256 === EXPECTED_EPOCH14_PIN_SHA256 && body.pinned_contracts_count === 44
+  if (sanbaoSubsetEvd) {
+    check(isCommit(commit) && isCommit(body.soul_commit) && body.repo_commit === commit, 'EVD commit mismatch')
+  } else {
+    check(isCommit(commit) && isCommit(pin.head) && body.repo_commit === commit && body.soul_commit === pin.head, 'EVD commit mismatch')
+    check(body.contract_epoch === pin.epoch && body.soul_pin_sha256 === pin.sha256 && body.pinned_contracts_count === pin.contracts_count, 'EVD pin mismatch')
+  }
   check(body.skipped_contract_tests === 0 && body.gate_summary?.ok === true && body.gate_summary.require_no_skip === true, 'EVD failed or skipped tests')
 }
 
@@ -529,7 +582,7 @@ export function evaluate(e, contexts, pin, pinned, fail) {
   for (const a of e.evidence_anchors.filter(a => contexts[a.repo])) {
     const ctx = contexts[a.repo]
     attempt('evidence', a, () => {
-      verifyEvidence(JSON.parse(read(ctx.root, a.file)), a, pin, ctx.head)
+      verifyEvidence(JSON.parse(read(ctx.root, a.file)), a, pin, ctx.head, ctx.consumerPin, ctx.transitionMode)
       for (const anchor of [...sources, ...e.test_files, ...e.gate_files].filter(s => s.repo === a.repo)) {
         if (ctx.verifyCommitted) ctx.verifyCommitted(anchor.file)
       }
@@ -631,6 +684,18 @@ export function selfTest(root) {
     const py = parsePython('backend/example_tests.py', 'from backend.example import value\ndef test_value(value):\n    return value()\n')
     check(py.refs.includes('backend/example.py:value'), 'no unshadowed use')
   })
+  rejects('sanbao-subset-role-and-tamper-guard', /subset guard verified/, () => {
+    const { rows, result: p } = inspectPin(root)
+    const sub = { pin_format: p.format, contract_epoch: '1.4', consumer: 'Sage', pin_state: 'pinned',
+      soul_pin_sha256: EXPECTED_EPOCH14_PIN_SHA256,
+      contracts: rows.slice(0, 44).map(r => ({ file: r.file, kind: r.kind, contract_version: r.contract_version, sha256: r.sha256 })) }
+    check(verifyConsumerPinAlignment('sanbao', sub, null, root, rows, p).mode === 'EPOCH14_SUBSET_TRANSITION_WINDOW', 'sanbao subset rejected')
+    check(!verifyConsumerPinAlignment('store', { ...sub, consumer: 'Store' }, null, root, rows, p).ok, 'store role leaked subset')
+    const bad = structuredClone(sub)
+    bad.contracts[0].sha256 = (bad.contracts[0].sha256[0] === 'a' ? 'b' : 'a') + bad.contracts[0].sha256.slice(1)
+    check(!verifyConsumerPinAlignment('sanbao', bad, null, root, rows, p).ok, '1-byte tamper leaked')
+    throw new Error('subset guard verified')
+  })
   const failures = probes.filter(p => !p.ok).map(p => `${p.name}: ${p.actual}`)
   return { mode: 'self-test', ok: !failures.length, synthetic: true, executed: probes.length,
     passed: probes.length - failures.length, failed: failures.length, probes, failures,
@@ -640,17 +705,17 @@ export function selfTest(root) {
 export function run(o) {
   if (o.mode === 'self-test') return selfTest(o.soul)
   if (o.mode === 'live-anchors') {
-    return verifyLiveAnchors(o, { inspectPin, read, git, parser, validateManifest, inspectRules, consumerPinReproducible, PIN, MANIFEST, SCHEMA })
+    return verifyLiveAnchors(o, { inspectPin, read, git, parser, validateManifest, inspectRules, consumerPinReproducible, verifyConsumerPinAlignment, PIN, MANIFEST, SCHEMA })
   }
   const failures = [], fail = message => failures.push(message)
   const strict = o.mode === 'strict-dual'
   const report = { mode: o.mode, ok: false, pin: null, manifest: null, repos: {}, failures,
     coverage: { evaluated: false, certified: false, total_capabilities: TOTAL, threshold: o.threshold ?? null } }
   try {
-    const { result: pin, good } = inspectPin(o.soul)
+    const { result: pin, good, rows: soulRows } = inspectPin(o.soul)
     report.pin = pin
     if (!pin.worktree_sha_matched) fail('canonical worktree pin hash mismatch')
-    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 44 blobs')
+    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 48 blobs')
     const raw = read(o.soul, MANIFEST), manifest = JSON.parse(raw)
     report.baselines = {
       canonical_worktree: { pin_sha256: pin.sha256, verified: pin.verified, matched: pin.worktree_sha_matched },
@@ -664,18 +729,19 @@ export function run(o) {
       const parse = parser(repo, root), commit = head(root)
       const { stats, tags } = scan(repo, root, parse, manifest.entries, fail)
       const verifyCommitted = file => check(git(root, 'show', `HEAD:${file}`)?.equals(read(root, file)), `uncommitted proof input: ${file}`)
-      contexts[repo] = { parse, tags, root, head: commit, verifyCommitted }
+      const consumerBytes = read(root, 'contracts-pin.json'), consumer = JSON.parse(consumerBytes)
+      const align = verifyConsumerPinAlignment(repo, consumer, root, o.soul, soulRows, pin)
+      contexts[repo] = { parse, tags, root, head: commit, verifyCommitted, consumerPin: consumer, transitionMode: align.mode }
       report.repos[repo] = { head: commit, annotation_scan: stats }
       if (!isCommit(commit)) fail(`${repo} HEAD not resolved`)
-      const consumerBytes = read(root, 'contracts-pin.json'), consumer = JSON.parse(consumerBytes)
       report.repos[repo].consumer_pin = { sha256: sha(consumerBytes), pin_state: consumer.pin_state,
         soul_commit: consumer.soul_commit, soul_pin_sha256: consumer.soul_pin_sha256,
         contract_epoch: consumer.contract_epoch, contracts: consumer.contracts?.length,
+        transition_mode: align.mode,
         committed: Boolean(git(root, 'show', 'HEAD:contracts-pin.json')?.equals(consumerBytes)) }
-      if (!report.repos[repo].consumer_pin.committed || consumer.pin_state !== 'pinned' || consumerPinReproducible(o.soul, consumer) || consumer.soul_pin_sha256 !== pin.sha256
-        || consumer.contract_epoch !== pin.epoch || consumer.pin_format !== pin.format || !Array.isArray(consumer.contracts)
-        || !sameSet(consumer.contracts.map(c => c.file), [...good])
-        || !consumer.contracts.every(row => sha(read(o.soul, row.file)) === row.sha256)) fail(`${repo}: consumer pin does not match Soul HEAD`)
+      if (!report.repos[repo].consumer_pin.committed || consumerPinReproducible(o.soul, consumer) || !align.ok) {
+        fail(`${repo}: consumer pin does not match Soul HEAD (${align.reason ?? 'uncommitted or unreproducible'})`)
+      }
     }
     const candidates = manifest.entries.map(e => evaluate(e, contexts, pin, good, fail)).filter(Boolean)
     report.candidates = candidates

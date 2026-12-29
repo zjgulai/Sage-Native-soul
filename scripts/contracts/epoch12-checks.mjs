@@ -28,6 +28,10 @@ export const EPOCH_ALL_SCHEMAS = [
   'schemas/sage-desktop-update-feed-v1.schema.json',
   'schemas/sage-ingress-routing-contract-v1.schema.json',
   'schemas/sage-mcp-tools-v1.schema.json',
+  'schemas/sage-data-resolve-or-collect-v1.schema.json',
+  'schemas/sage-gold-dataset-slice-v1.schema.json',
+  'schemas/sage-inbound-signal-envelope-v1.schema.json',
+  'schemas/sage-outcome-feedback-v1.schema.json',
 ]
 
 export const EPOCH_ALL_PINNED_FILES = [
@@ -75,6 +79,10 @@ export const EPOCH_ALL_PINNED_FILES = [
   'schemas/sage-desktop-update-feed-v1.schema.json',
   'schemas/sage-ingress-routing-contract-v1.schema.json',
   'schemas/sage-mcp-tools-v1.schema.json',
+  'schemas/sage-data-resolve-or-collect-v1.schema.json',
+  'schemas/sage-gold-dataset-slice-v1.schema.json',
+  'schemas/sage-inbound-signal-envelope-v1.schema.json',
+  'schemas/sage-outcome-feedback-v1.schema.json',
 ]
 
 /**

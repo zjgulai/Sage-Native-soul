@@ -362,7 +362,7 @@ def run_hardening_self_tests(
     conn = http.client.HTTPConnection(host, port, timeout=5.0)
     try:
         for sname in schema_names:
-            rel = f"docs/specs/data-substrate-v1/{sname}"
+            rel = f"docs/contracts/schemas/{sname}"
             conn.request("GET", f"/api/v1/document?{urlencode({'path': rel})}")
             dr_resp = conn.getresponse()
             doc_j = json.loads(dr_resp.read().decode("utf-8")) if dr_resp.status == 200 else {}
@@ -372,11 +372,11 @@ def run_hardening_self_tests(
                 sc_obj = {}
             expect(
                 dr_resp.status == 200 and doc_j.get("ok") is True
-                and sc_obj.get("contract_version") == "1.5-rc"
-                and str(sc_obj.get("$id", "")).startswith("urn:sage:specs:data-substrate:"),
+                and sc_obj.get("contract_version") == "1.5"
+                and str(sc_obj.get("$id", "")).startswith("urn:sage:contracts:data-substrate:"),
                 f"hardening schema api doc {sname} -> {dr_resp.status}",
             )
-            for sroute in (f"/specs/data-substrate-v1/{sname}", f"/docs/specs/data-substrate-v1/{sname}"):
+            for sroute in (f"/contracts/schemas/{sname}", f"/docs/contracts/schemas/{sname}"):
                 conn.request("GET", sroute)
                 sr = conn.getresponse()
                 sraw = sr.read().decode("utf-8")
@@ -385,7 +385,7 @@ def run_hardening_self_tests(
                 except ValueError:
                     sobj = {}
                 expect(
-                    sr.status == 200 and isinstance(sobj, dict) and sobj.get("contract_version") == "1.5-rc",
+                    sr.status == 200 and isinstance(sobj, dict) and sobj.get("contract_version") == "1.5",
                     f"hardening schema static {sroute} -> {sr.status}",
                 )
             for lid in (rel, sname):
