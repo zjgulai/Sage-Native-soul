@@ -51,7 +51,7 @@ for entry in "soul:$SOUL_ROOT" "desktop:$DESKTOP_REPO" "store:$STORE_REPO"; do
   fi
   if [[ -f "$PIN" ]]; then
     echo "== pin: $repo_name =="
-    if ! node "$SOUL_ROOT/scripts/dev/verify-pin.mjs" "$PIN" "$SOUL_ROOT" "${ROLE_ARGS[@]}"; then
+    if ! node "$SOUL_ROOT/scripts/dev/verify-pin.mjs" "$PIN" "$SOUL_ROOT" ${ROLE_ARGS[@]+"${ROLE_ARGS[@]}"}; then
       FAIL=1
     fi
   else

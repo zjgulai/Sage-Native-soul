@@ -10,7 +10,7 @@ from .extractors import portal_href_for, sanitize_text
 _SPEC_REL = "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
 _BLUEPRINT_REL = "docs/integration/sdp01-store-sanbao-activation-blueprint-v1.md"
 _SCHEMA_DIR_REL = "docs/contracts/schemas"
-_STATUS_SUMMARY = "8/8 工作流全线就绪 · 15 项已上架（Stage 3 纯净 L3 主供血 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False）"
+_STATUS_SUMMARY = "Epoch 1.5 (48/48) · 8/8 工作流全线就绪 · 15 项已上架 · 每日自动保鲜 · LIVE_CHARGE=False"
 _LINK_BUCKETS = ("decisions", "capabilities", "experts", "duty_slots", "contracts", "workflows", "code_anchors")
 _VALID_CORPUS_TYPES = frozenset({"decision", "glossary", "capability", "expert", "contract", "workflow", "doc"})
 _URL_SCHEME_RE = re.compile(r"https?://", re.I)
@@ -331,9 +331,9 @@ def attach_and_index_sdp_fabric(
     dual_track_status: dict[str, Any] = {
         "headline": _STATUS_SUMMARY,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (1a23efb6 · 5/5 纯净 L3 黄金切片 1306 块 · 0 条 L2 · 零真实 ASIN) 3/3 + Store V2 (4b68e104 · Stage 3 纯净 L3 主供血 · 8/8 工作流 + 7 制品 = 15 项已上架 · ST-002/005/007 L3 复验通过 · TLS 自动续期至 2027-03-28 · 公网 32 项 19 runnable / 7 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 (Epoch 1.5 48/48) + SDP-01 数据底座 (8c44d15e · 4 份正式 Schema 同步 · 每日 05:15 CST 三段门禁自动保鲜 5/5 GDS-20261229-* · 1306 块纯净 L3 · 0 条 L2) 3/3 + Store V2 (cd5bb065 · Epoch 1.5 48/48 · K7/K8=168h 与 K5/K6=720h 鲜度分层 · ST-001/002/005/007 无参跨云 L3 命中 · 8/8 工作流 + 7 制品 = 15 项已上架 · 公网 32 项 19 runnable / 7 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
-        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "4b68e104", "substrate_commit": "1a23efb6", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 32, "catalog_runnable": 19, "catalog_preparing": 7, "catalog_explicit_gap": 6, "live_charge_enabled": False},
+        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "contract_epoch": "1.5", "pinned_contracts": 48, "store_commit": "cd5bb065", "data_commit": "8c44d15e", "substrate_commit": "8c44d15e", "freshness_windows_hours": {"K7_K8": 168, "K5_K6": 720}, "daily_auto_freshness_cron": "05:15 CST (Pass 0/1/2)", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 32, "catalog_runnable": 19, "catalog_preparing": 7, "catalog_explicit_gap": 6, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
         "desktop_detail": "Sanbao 处于 D-84 Epoch 1.4 (44/44) 子集过渡窗口（EPOCH14_SUBSET_TRANSITION_WINDOW），凭 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
@@ -506,7 +506,7 @@ def verify_sdp_fabric_assets(
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
         st3 = dt.get("production_stage3") or {}
         assert _STATUS_SUMMARY in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
-        assert st3.get("store_commit") == "4b68e104" and st3.get("substrate_commit") == "1a23efb6"
+        assert st3.get("store_commit") == "cd5bb065" and st3.get("data_commit") == "8c44d15e" and st3.get("substrate_commit") == "8c44d15e"
         assert (st3.get("plan_c_listed_assets"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 19, 7, 6)
     assert _STATUS_SUMMARY in str(p11_lin.get("status_badge") or "")
     assert pm["summary"]["store_mvp_count"] == 8 and pm["summary"]["store_wave2_count"] == 0
