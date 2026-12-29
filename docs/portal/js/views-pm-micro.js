@@ -7,10 +7,10 @@
 
   const WORKFLOW_CANON = {
     'ST-001': { zh: '工业级内容审核', price: '10 Credits/图' },
-    'ST-002': { zh: '商品分镜', price: 'Wave 2+ 占位锁' },
+    'ST-002': { zh: '商品分镜', price: '300 Credits/次' },
     'ST-003': { zh: '外部数据采集', price: '20 Credits/次' },
     'ST-004': { zh: '广告诊断', price: '200 Credits/次' },
-    'ST-005': { zh: '爆款复刻', price: 'Wave 2+ 占位锁' },
+    'ST-005': { zh: '爆款复刻', price: '300 Credits/次' },
     'ST-006': { zh: '用户情绪分析', price: '200 Credits/次' },
     'ST-007': { zh: 'VOC 机会点洞察', price: '200 Credits/次' },
     'ST-008': { zh: 'VOC NPS 测算', price: '150 Credits/次' },
@@ -518,9 +518,9 @@
     pCard.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
         h('h3', { className: 'card-title', text: '商城 9 条工作流中文命名、点数定价与三人分权审核状态表' }),
-        h('p', { className: 'card-desc', text: '逐条列明 ST-001 至 ST-009 的正式中文名、点数定价与成本上限；当前均维持筹备态，需通过三人分权审核后上线。' }),
+        h('p', { className: 'card-desc', text: '逐条列明 ST-001 至 ST-009 的正式中文名、点数定价与成本上限；8/8 工作流已过三权五门上架（ST-009 永久缺口，LIVE_CHARGE=False）。' }),
       ]),
-      h('span', { className: 'pill pill-warn', text: '三人分权审核通过前维持筹备态' }),
+      h('span', { className: 'pill pill-green', text: '8/8 已过三权五门上架 · LIVE_CHARGE=False' }),
     ]));
 
     const tbody = h('tbody');

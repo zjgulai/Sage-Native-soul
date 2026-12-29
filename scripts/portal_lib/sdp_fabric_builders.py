@@ -1,9 +1,7 @@
 """SDP-01 freshness-aware dual-loop evidence fabric builders & verifier (Wave DL-2A)."""
 from __future__ import annotations
 
-import hashlib
-import json
-import re
+import hashlib, json, re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -12,6 +10,7 @@ from .extractors import portal_href_for, sanitize_text
 _SPEC_REL = "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
 _BLUEPRINT_REL = "docs/integration/sdp01-store-sanbao-activation-blueprint-v1.md"
 _SCHEMA_DIR_REL = "docs/specs/data-substrate-v1"
+_STATUS_SUMMARY = "8/8 工作流全线就绪 · 15 项已上架（Stage 3 纯净 L3 主供血 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False）"
 _LINK_BUCKETS = ("decisions", "capabilities", "experts", "duty_slots", "contracts", "workflows", "code_anchors")
 _VALID_CORPUS_TYPES = frozenset({"decision", "glossary", "capability", "expert", "contract", "workflow", "doc"})
 _URL_SCHEME_RE = re.compile(r"https?://", re.I)
@@ -62,8 +61,8 @@ _SDP_GLOSSARY: tuple[tuple[str, str, str, str, str, list[str], list[str]], ...] 
      "注意：ReviewSlice 样本量 <= 29 时严禁全额或部分扣费，必须结算为 released_low_sample_zero_credit 且避免输出医疗宣称。",
      "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D04-06", "D02-01"]),
     ("ViralContentSlice", "社媒爆款内容黄金切片",
-     "承载短视频脚本结构、节奏与互动特征的脱敏黄金切片，为 Wave 2+ 商品分镜 ST-002 与爆款复刻 ST-005 补齐上游素材供给。",
-     "误区：把 ViralContentSlice 接入准备当成 ST-002/005 已解封开售；两者仍处于二期占位锁，须通过三权五门评审后才可激活。",
+     "供给脱敏短视频脚本结构、节奏与钩子特征，联合多类 L3 黄金切片支撑已过三权五门正式上架的 ST-002 商品分镜与 ST-005 爆款复刻（300 Credits/次）。",
+     "误区：在未采多模态关键帧（visual_frames_abstained=true）时凭文本脑补视觉镜头，或把已上架标价误当真钱实扣（LIVE_CHARGE=False）。",
      "docs/specs/data-substrate-v1/sage-gold-dataset-slice-v1.schema.json", ["D-85", "D-88"], ["D06-01"]),
     ("CompetitorListingSlice", "竞品商品页结构黄金切片",
      "结构化提取公域竞品标题、五点卖点、图文槽位与规格特征的标准切片，全部商品编码经脱敏映射为合成编号 SKU-SYNTH-01..05。",
@@ -87,7 +86,7 @@ _STANDARD_CONNECTORS_5: tuple[tuple[str, str, str, str, list[str], str, str, int
      "误区：给评价连接器开通私有店铺写权限或跳过低样本零扣护栏；该连接器锁死 read_only 与 K7 [60,90] 天半衰期。"),
     ("viral-content-benchmark", "爆款内容对标连接器", "ViralContentSlice", "AGT-030", ["SKILL-AGT-030-01", "SKILL-AGT-030-02"], "D06-06", "K7", 75, ["tiktok_shop", "youtube", "instagram"],
      "面向 ViralContentSlice 的只读扩展桶连接器，采集短视频节奏、钩子与互动特征切片，支撑 ST-002 商品分镜与 ST-005 爆款复刻。",
-     "注意：未获取多模态关键帧时必须声明 visual_frames_abstained=true，严禁把文本脚本脑补成视觉镜头或误当已开售。"),
+     "注意：未获取多模态关键帧时必须声明 visual_frames_abstained=true，严禁凭文本脑补视觉镜头或误认已开真钱实扣（LIVE_CHARGE=False）。"),
     ("ad-creative-benchmark", "广告透明库创意对标连接器", "AdCreativeSignalSlice", "AGT-023", ["SKILL-AGT-023-01", "SKILL-AGT-023-03"], "D06-08", "K7", 75, ["meta_ads", "tiktok_ads", "google_ads"],
      "面向 AdCreativeSignalSlice 的只读扩展桶连接器，从公开广告透明库汇总素材形式与投放信号，为 ST-004/005 提供 WR-L0 参照。",
      "误区：把广告创意只读连接器用于自动调价或修改广告预算；所有扩展连接器硬锁 read_only 与 automation_slot=false。"),
@@ -127,11 +126,9 @@ def _clean(text: Any) -> str:
 
 
 def _artery_slices() -> list[dict[str, Any]]:
-    return [
-        {"slice_kind": sk, "zh_name": zn, "provider_abstract": pa, "silver_guard": sg,
-         "downstream_workflows": list(dw), "seat_ids": list(se), "ttl_window": ttl}
-        for sk, zn, pa, sg, dw, se, ttl in _ARTERY_ROWS
-    ]
+    return [{"slice_kind": sk, "zh_name": zn, "provider_abstract": pa, "silver_guard": sg,
+             "downstream_workflows": list(dw), "seat_ids": list(se), "ttl_window": ttl}
+            for sk, zn, pa, sg, dw, se, ttl in _ARTERY_ROWS]
 
 
 def _standard_connectors_5() -> list[dict[str, Any]]:
@@ -196,15 +193,11 @@ def _load_candidate_schemas(root: Path) -> list[dict[str, Any]]:
     for fp in found:
         rel, raw = fp.relative_to(root).as_posix(), fp.read_bytes()
         text = raw.decode("utf-8")
-        try:
-            obj = json.loads(text)
-        except Exception:
-            obj = {}
+        try: obj = json.loads(text)
+        except Exception: obj = {}
         fb = fb_map.get(rel)
-        req = obj.get("required") if isinstance(obj.get("required"), list) else []
-        props = obj.get("properties") if isinstance(obj.get("properties"), dict) else {}
-        defs = obj.get("$defs") if isinstance(obj.get("$defs"), dict) else {}
-        one_of = obj.get("oneOf") if isinstance(obj.get("oneOf"), list) else []
+        req, props = (obj.get("required") if isinstance(obj.get("required"), list) else []), (obj.get("properties") if isinstance(obj.get("properties"), dict) else {})
+        defs, one_of = (obj.get("$defs") if isinstance(obj.get("$defs"), dict) else {}), (obj.get("oneOf") if isinstance(obj.get("oneOf"), list) else [])
         full_sha = hashlib.sha256(raw).hexdigest()
         out.append({
             "path": rel, "name": fp.name, "schema_id": _clean(obj.get("$id") or (fb[0] if fb else rel)),
@@ -250,10 +243,9 @@ def attach_and_index_sdp_fabric(
     spec_meta, bp_meta, schemas = _load_spec_meta(root), _load_blueprint_meta(root), _load_candidate_schemas(root)
     schema_paths = [s["path"] for s in schemas]
 
-    status_summary = "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False"
     panorama["sdp01_dual_loop"] = {
         "id": "SDP-01", "title": "SDP-01 双循环数据血脉：动脉五类切片供血 × 静脉 M06 复盘回流",
-        "status_summary": status_summary, "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
+        "status_summary": _STATUS_SUMMARY, "candidate_epoch": "1.5-rc", "spec_meta": spec_meta, "artery_slices": _artery_slices(),
         "vein_loop": {
             "review_surface": "M06 成果 Tab 2 (M06_outcomes_review_tab)",
             "consent_surface": "M13 账号与设置显式同意 (M13_settings_privacy_export)",
@@ -336,11 +328,11 @@ def attach_and_index_sdp_fabric(
     }
 
     dual_track_status: dict[str, Any] = {
-        "headline": status_summary,
+        "headline": _STATUS_SUMMARY,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (1a23efb6 · 5/5 纯净 L3 黄金切片 1306 块 · 0 条 L2 · 零真实 ASIN) 3/3 + Store V2 (d72aec0b · Stage 3 纯净双 L3 主供血 · 13 项已上架 · ST-007 delivered · TLS 自动续期至 2027-03-28 · 公网 32 项 17 runnable / 9 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 + SDP-01 数据底座 (1a23efb6 · 5/5 纯净 L3 黄金切片 1306 块 · 0 条 L2 · 零真实 ASIN) 3/3 + Store V2 (4b68e104 · Stage 3 纯净 L3 主供血 · 8/8 工作流 + 7 制品 = 15 项已上架 · ST-002/005/007 L3 复验通过 · TLS 自动续期至 2027-03-28 · 公网 32 项 19 runnable / 7 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
-        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "d72aec0b", "substrate_commit": "1a23efb6", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 13, "catalog_total": 32, "catalog_runnable": 17, "catalog_preparing": 9, "catalog_explicit_gap": 6, "live_charge_enabled": False},
+        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "store_commit": "4b68e104", "substrate_commit": "1a23efb6", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 32, "catalog_runnable": 19, "catalog_preparing": 7, "catalog_explicit_gap": 6, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
         "desktop_detail": "Sanbao 凭 Epoch 1.4 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
@@ -348,9 +340,7 @@ def attach_and_index_sdp_fabric(
     rd_workbench["p10_gateway"]["sdp01_zone5_extension"]["dual_track_status"] = dict(dual_track_status)
 
     rd_workbench["p11_lineage"] = {
-        "id": "SDP-01", "candidate_epoch": "1.5-rc",
-        "status_badge": status_summary,
-        "dual_track_status": dict(dual_track_status),
+        "id": "SDP-01", "candidate_epoch": "1.5-rc", "status_badge": _STATUS_SUMMARY, "dual_track_status": dict(dual_track_status),
         "spec_meta": spec_meta, "blueprint_meta": bp_meta, "sdp01_candidate_schemas": schemas,
         "standard_connectors_5": _standard_connectors_5(), "standard_knowledge_packs_2": _standard_knowledge_packs_2(),
         "connector_spec": {
@@ -374,6 +364,36 @@ def attach_and_index_sdp_fabric(
     lineage, corpus = catalog_index["lineage"], catalog_index["search_corpus"]
     seen_corpus = {(r["entity_type"], r["entity_id"]) for r in corpus}
     glossary, core = catalog_index["plain_glossary"], panorama.setdefault("plain_glossary_core", {})
+
+    for rows in (pm_studio["store_workflows"], pm_studio["p06_onboarding"]["store_pricing_sheet"]):
+        for r in rows:
+            if (wid := r["id"]) in ("ST-002", "ST-005"):
+                r.update(formal_credits=300, unit_price_label="300 Credits/次", price_label="300 Credits", cost_ceiling="<= ¥7.50 / 次",
+                         prod_state="listed", tier="mvp", capability_id=r.get("capability_id") or "D04-09",
+                         batch="Wave M 激活（+1）" if wid == "ST-002" else "Wave M 激活（+2）",
+                         wave_e_action="Wave M-3 签认 300 Cr（price_placeholder=False），已过三权五门上架 listed（LIVE_CHARGE=False）")
+            elif wid != "ST-009":
+                r.update(prod_state="listed", wave_e_action=f"PRICES[slug] = ({r['formal_credits']}, False)，已过三权五门上架 listed（LIVE_CHARGE=False）")
+    pm_studio["summary"].update(store_mvp_count=8, store_wave2_count=0)
+    for nd in panorama["sankey"]["nodes"]:
+        if nd["id"] == "sage_store_v2":
+            nd.update(subtitle="8/8 工作流[+1 Gap] · 15 项已上架 / 19 runnable", seal_status="listed（15 项三权五门已上架 · LIVE_CHARGE=False）")
+            nd["assets"][0] = "ST-001..008 全部 listed + ST-026..032 7 制品（ST-009 Gap）"
+    for lk in panorama["sankey"]["links"]:
+        if lk["source"] == "sage_native_soul" and lk["target"] == "sage_store_v2":
+            lk["label"] = "44 契约锁 + 8/8 工作流与 7 制品蓝图"
+    wf_8 = {w["id"]: w for w in pm_studio["store_workflows"] if w["id"] != "ST-009"}
+    wf_pit = _clean("注意：当前按次真实扣费开关锁定 LIVE_CHARGE=False，公开标价与上架试跑均处于零实扣保护态，严禁误认为已开启真钱扣费或外部店铺写穿透。")
+    for wid, w in wf_8.items():
+        if wid in ("ST-002", "ST-005") and wid in lineage:
+            lineage[wid]["subtitle"] = _clean(f"{w['batch']} · {w['price_label']}")
+            _bi_link(lineage, wid, "capabilities", [w["capability_id"]], "workflows")
+        glossary[wid] = core[wid] = {"code": wid, "title": _clean(f"{w['zh_name']}（商城工作流）"), "lineage_id": wid, "pitfall": wf_pit,
+                                     "plain": _clean(f"商城标准工作流「{w['zh_name']}」，已过三权五门正式上架（listed / runnable），正式定价：{w['unit_price_label']}。")}
+    for row in corpus:
+        if row["entity_type"] == "workflow" and (w := wf_8.get(row["entity_id"])):
+            row.update(subtitle=_clean(f"{w['batch']} · {w['price_label']}"), tags=_clean(f"workflow store {w['tier']} listed runnable {w['slug']} {' '.join(w['seat_ids'])}"),
+                       body=_clean(f"Store 工作流 {w['slug']}（{w['zh_name']}），已过三权五门正式上架（listed / runnable），正式定价 {w['unit_price_label']}，能力 {w['capability_id']}，席位 {' '.join(w['seat_ids'])}，{w['wave_e_action']}"))
 
     def add_corpus(etype: str, eid: str, title: str, sub: str, body: str, tags: str, path: str, url_hash: str) -> None:
         assert etype in _VALID_CORPUS_TYPES
@@ -420,12 +440,9 @@ def attach_and_index_sdp_fabric(
     add_corpus("doc", _BLUEPRINT_REL, bp_meta["title"], "SDP-01 · 能力激活、ST-002/005 解锁与 5 款只读扩展连接器施工蓝图",
                "覆盖 Sage-2.0 三态无损切流、Store 6+2 工作流活水激活、5 款只读连接器归口与 Sanbao 三通道受血回流。",
                "doc integration sdp01 blueprint connector store sanbao epoch-1.5-rc", _BLUEPRINT_REL, "#catalog/l3")
-    glossary[_BLUEPRINT_REL] = {
-        "code": _BLUEPRINT_REL, "title": _clean(bp_meta["title"]),
+    glossary[_BLUEPRINT_REL] = {"code": _BLUEPRINT_REL, "title": _clean(bp_meta["title"]), "lineage_id": _BLUEPRINT_REL, "doc_path": _BLUEPRINT_REL,
         "plain": _clean("定义 SDP-01 面向 Sage-2.0 Store 与 Sanbao 的三态无损切流、6+2 工作流活水激活、5 款只读连接器归口与 Epoch 1.5 六道准出闸门。"),
-        "pitfall": _clean("注意：本施工蓝图处于 candidate 候选态，切流激活前须保持 STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False 且不得改动 Epoch 1.4 44 锁。"),
-        "lineage_id": _BLUEPRINT_REL, "doc_path": _BLUEPRINT_REL,
-    }
+        "pitfall": _clean("注意：本施工蓝图处于 candidate 候选态，切流激活前须保持 STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False 且不得改动 Epoch 1.4 44 锁。")}
     _bi_link(lineage, _BLUEPRINT_REL, "contracts", ["SDP-01", "Epoch 1.5-rc", _SPEC_REL, "docs/contracts/contracts-pin.json", *schema_paths], "contracts")
     _bi_link(lineage, _BLUEPRINT_REL, "decisions", ["D-12", "D-54", "D-68", "D-70", "D-84", "D-85", "D-87", "D-88"], "contracts")
     _bi_link(lineage, _BLUEPRINT_REL, "workflows", ["ST-001", "ST-002", "ST-003", "ST-004", "ST-005", "ST-006", "ST-007", "ST-008", "ST-009"], "contracts")
@@ -488,9 +505,15 @@ def verify_sdp_fabric_assets(
         assert isinstance(dt, dict) and dt.get("cloud_core_wired") == "12/12" and dt.get("cloud_transfusion_ready") is True
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
         st3 = dt.get("production_stage3") or {}
-        assert "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False" in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
-        assert st3.get("store_commit") == "d72aec0b" and st3.get("substrate_commit") == "1a23efb6" and st3.get("plan_c_listed_assets") == 13 and st3.get("catalog_runnable") == 17
-    assert "A→C→B 全线收官 · Stage 3 纯净双 L3 主供血 · 13 项已上架 · TLS 自动续期至 2027-03 · LIVE_CHARGE=False" in str(p11_lin.get("status_badge") or "")
+        assert _STATUS_SUMMARY in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
+        assert st3.get("store_commit") == "4b68e104" and st3.get("substrate_commit") == "1a23efb6"
+        assert (st3.get("plan_c_listed_assets"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 19, 7, 6)
+    assert _STATUS_SUMMARY in str(p11_lin.get("status_badge") or "")
+    assert pm["summary"]["store_mvp_count"] == 8 and pm["summary"]["store_wave2_count"] == 0
+    ps_map = {w["id"]: w for w in pm["p06_onboarding"]["store_pricing_sheet"]}
+    for wid in ("ST-002", "ST-005"):
+        assert (ps_map[wid]["formal_credits"], ps_map[wid]["unit_price_label"], ps_map[wid]["prod_state"]) == (300, "300 Credits/次", "listed")
+    assert all(ps_map[f"ST-00{i}"]["prod_state"] == "listed" for i in range(1, 9)) and ps_map["ST-009"]["prod_state"] == "explicit_gap"
     all_art = [*(p11_lin.get("standard_connectors_5") or []), *(p11_lin.get("standard_knowledge_packs_2") or [])]
     assert [a.get("store_ticket_code") for a in all_art] == exp_tickets
     assert [a.get("store_slice_code") for a in all_art] == [f"SSL-{i}" for i in range(26, 33)]

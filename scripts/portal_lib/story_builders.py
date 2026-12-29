@@ -343,7 +343,7 @@ def build_p05_matrix(src: dict[str, Any], p04: dict[str, Any]) -> dict[str, Any]
     ]
     groups = [{"id": gid, "label": lbl, "plane": pl, "seat_ids": [s["id"] for s in ss], "seats": ss} for gid, lbl, pl, fn in grp_defs for ss in [[s for s in b["experts"] if fn(s)]]]
     buckets = [
-        {"id": "工作流", "asset_kinds": ["workflow"], "locked": False, "note": "端到端受控多步 StoreRun（6 MVP + 2 Wave2+）"},
+        {"id": "工作流", "asset_kinds": ["workflow"], "locked": False, "note": "端到端受控多步 StoreRun（8/8 已过三权五门上架）"},
         {"id": "专家", "asset_kinds": ["workbench"], "locked": False, "note": "不可变 53 席位与只读专业工作台"},
         {"id": "知识中心", "asset_kinds": ["knowledge_base"], "locked": False, "note": "Ed25519 官方签名 .sagepack（只读）"},
         {"id": "扩展", "asset_kinds": ["skill", "extension_package", "tool_service"], "locked": False, "note": "单职责技能、类目规则包与只读工具桥"},

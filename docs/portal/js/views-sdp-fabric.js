@@ -249,7 +249,7 @@
       slider, barTrack, kpiHost,
     ]));
     card.appendChild(h('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;' }, [
-      h('span', { className: 'pill pill-green', text: '补齐二期供给缺口：解锁 ST-002 / ST-005' }),
+      h('span', { className: 'pill pill-green', text: 'Wave M-3 300Cr 正式上架：ST-002 / ST-005（8/8 全线就绪）' }),
       lChip('ST-002', 'ST-002', 'pill pill-info mono', appApi),
       lChip('ST-005', 'ST-005', 'pill pill-info mono', appApi),
       lChip('ST-009', 'ST-009 永久 explicit_gap', 'pill pill-warn mono', appApi),

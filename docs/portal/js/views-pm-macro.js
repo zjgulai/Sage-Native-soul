@@ -296,7 +296,7 @@
     d85Card.appendChild(h('div', { className: 'card-head' }, [
       h('div', null, [
         h('h3', { className: 'card-title', text: '首条落地业务链拆解：客户评论洞察 → Shopify 商品页改版' }),
-        h('p', { className: 'card-desc', text: '3 条必选核心流 + 3 条辅助流 + 2 个工具服务 + 5 项扩展锁，当前全部维持筹备态，需过三人分权审核后上线。' }),
+        h('p', { className: 'card-desc', text: '3 条必选核心流 + 3 条辅助流 + 2 个工具服务 + 5 项扩展锁；8/8 商城工作流已过三权五门上架（LIVE_CHARGE=False）。' }),
       ]),
       h('div', { className: 'chip-group' }, [
         lChip('D-85', 'D-85', 'pill pill-info mono', appApi),
