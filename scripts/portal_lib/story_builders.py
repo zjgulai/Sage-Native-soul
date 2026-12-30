@@ -586,7 +586,7 @@ def verify_story_contracts(pano: dict[str, Any], pm: dict[str, Any], arch: dict[
     assert len(pano["p02_house"]["roof"]["invariants"]) == 12
     assert [f["id"] for f in pano["p02_house"]["floors"]] == ["4F", "3F", "2F", "1F"] and len(pano["p02_house"]["foundations"]) == 2
     p03 = pano["p03_roadmap"]
-    assert len(p03["waves"]) == 4 and len(p03["wave4_iron_laws"]) == 5 and len(p03["compatibility_matrix"]) == 7
+    assert len(p03["waves"]) == 4 and len(p03["wave4_iron_laws"]) == 5 and len(p03["compatibility_matrix"]) == 8
     assert len(p03["release_train"]["stations"]) == 5 and len(p03["release_train"]["rollback_tiers"]) == 4
     assert len(pm["p04_mindmap"]["streams"]) == 13 and len(pm["p04_mindmap"]["scenarios_20"]) == 20 and len(pm["p04_mindmap"]["seller_categories_10"]) == 10
     p05 = pm["p05_matrix"]
