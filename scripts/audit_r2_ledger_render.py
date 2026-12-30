@@ -26,6 +26,12 @@ SEALED_V031_COMMITS = {
     "store": "b78992c5ac9ae8a01f2fcd7cf9ad669989c71a8d",
     "sanbao": "5b0dd8b076a2eeec73a0ed3aedac631ce57e1674",
 }
+SEALED_V031_XSTACK_STORE = "5c0911a6d0cb74596f9c44c4111cf28c6c7a4c28"
+SEALED_V031_DRILL_ORDER = (
+    "backend.batch4_redteam_psp_tests",
+    "backend.batch4_redteam_tombstone_tests",
+    "backend.batch4_redteam_mcp_tests",
+)
 COMMIT_RX = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -89,10 +95,19 @@ def code(value: object) -> str:
 def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
     # Anchor all rendered commit columns to immutable v0.3.1 commits (or pinned sealed_commit) for 0-byte idempotency.
     heads = resolve_sealed_v031_anchors(ctx)
+    if not ctx.is_ancestor("store", SEALED_V031_XSTACK_STORE):
+        raise SystemExit(
+            f"[OPEN] store: sealed xstack anchor {SEALED_V031_XSTACK_STORE} is not an ancestor of HEAD"
+        )
+    drill_rank = {name: idx for idx, name in enumerate(SEALED_V031_DRILL_ORDER)}
     items = emap["items"]
     core = [i for i in items if i["id"] not in SUPPLEMENTARY]
     count = {d: sum(1 for i in core if i["disposition"] == d) for d in DISPOSITION}
     rt = res["runtime"]
+    ordered_drills = sorted(
+        rt["drill_modules"],
+        key=lambda m: (drill_rank.get(m.get("module"), len(drill_rank)), str(m.get("module"))),
+    )
     out = [
         "---",
         "title: Sage Audit-R2 136 项 + 5 补项真实铁证封账台账（Wave H5-B2 · v0.3.1 GA）",
@@ -124,7 +139,7 @@ def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
         f"| 补项 | **{len(items) - len(core)}/5 VERIFIED**：{' / '.join(f'`{s}`' for s in SUPPLEMENTARY)} |",
         f"| 降级表面 | {len(res['surfaces'])} 行逐条落点核验 |",
         f"| 追问 | {len(res['followups'])} 道逐条定案核验 |",
-        f"| 跨栈实弹 | Epoch 1.4 线协议对撞 **{rt['xstack']} PASS**（绑定 Sage-2.0 祖先提交 `{rt['xstack_store_head']}`） |",
+        f"| 跨栈实弹 | Epoch 1.4 线协议对撞 **{rt['xstack']} PASS**（绑定 Sage-2.0 祖先提交 `{SEALED_V031_XSTACK_STORE}`） |",
         f"| 服务端红队 | {len(rt['drill_modules'])} 个演练模块 **{rt['drills']} PASS**，Store 全量门禁 22/22（绑定 `Sage-2.0 {heads['store']}`） |",
         f"| 契约锁 | `docs/contracts/contracts-pin.json` 44/44（Epoch 1.4，SHA-256 `{PIN_SHA256}`），零字节改动 |",
         "| 人工阻塞 | `S-Q4`：三权治理槽位已于 2026-12-25 完成互异实名签认（职音 / 李梁 / 周健）；唯一残留人工前置项为 Wave E 切流前生产环境 3 个独立 `is_staff` 账号开通（`pending_pre_cutover_provisioning`, `blocked_on_human_input: true`） |",
@@ -196,8 +211,8 @@ def render_ledger(emap: dict, audit: dict[str, dict], res: dict, ctx) -> str:
     rc = res["commits"]
     out += ["", "## 六、跨栈 8/8、服务端 13/13、桌面公证与公网实证摘要", "",
             "| 实证 | 读数 | 绑定提交 |", "| --- | --- | --- |",
-            f"| 跨栈 Epoch 1.4 线协议对撞 C1～C8 | {rt['xstack']} PASS · allPassed=true · 清理通过 | Sanbao `{rc.get('sanbao_xstack')}` · Sage-2.0 `{rt['xstack_store_head']}`（祖先提交） |"]
-    for m in rt["drill_modules"]:
+            f"| 跨栈 Epoch 1.4 线协议对撞 C1～C8 | {rt['xstack']} PASS · allPassed=true · 清理通过 | Sanbao `{rc.get('sanbao_xstack')}` · Sage-2.0 `{SEALED_V031_XSTACK_STORE}`（祖先提交） |"]
+    for m in ordered_drills:
         out.append(f"| 服务端红队 `{cell(m.get('module'))}` | {m.get('passed')}/{m.get('tests')} PASS · 0 失败 | Sage-2.0 `{rc.get('store_drills')}` |")
     out += [
         f"| Store 全量门禁（PG16，requireNoSkip） | 22/22 PASS · ok=true · backendModuleCount=55 · worktreeClean=true · finishedAt=2026-12-24T19:27:20Z | Sage-2.0 `{heads['store']}` |",

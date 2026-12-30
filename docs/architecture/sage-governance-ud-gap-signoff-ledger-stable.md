@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-26
+updated: 2026-12-30
 owner: self
 source: human+ai
 ---
@@ -402,6 +402,40 @@ source: human+ai
 - **`XREPO-02` 拆分保持**：`root-ownership-matrix` 维持 `artifact_valid=true`、`keychainMode=system`、`mockKeychain=false`、`6/22 verified / 16/22 partial / 0 gap`、`release_verified=false`、`passed=false`。
 - **演练与人工前置边界**：`Drill-5` 早期队列 FIFO 维持 `unobservable`；`Drill-6B` 为组件级演练（`installActionInvoked=false`、`Drill-6A` `not-run`）；`S-Q4` 维持 `blocked_on_human_input=true`（已于 `2026-12-25` 完成周健 / 职音 / 李梁三权实名签认，仅待 Wave E 切流前在生产开通 3 个 `is_staff` 账号，见 [raci-roster.yaml](../governance/raci-roster.yaml) 与 [创始人供给准入与定价签认单](../governance/supply-admission-founder-signoff-2026-12-25.md)）。
 - **商业与外部写保护锁**：Store 8 条工作流仍维持 `preparing`、外部平台 `L2-L4` 高危写穿透保持关闭、首批前台自助退款开关维持 `False`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`（Wave-4 预设保护锁）；`§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
+
+### 7.8 2026-12-30 Wave D10-Soul 三仓 v0.4.1 GA 同源封典、Atelier 3.0 二十闭环双公证与现网 7/7 LIVE PASS 实测
+
+> **Wave D10-Soul 封典快照（2026-12-30）**：本节记录三仓 `v0.4.1 GA` 同源锚点、`Contract Epoch 1.5` 契约锁与 `D-84` 过渡窗、Atelier 3.0 二十闭环双公证制品、五大公证真包终验及 `Wave D10-Cloud` 现网 `7/7 LIVE PASS` 实测结果；前文 `§7.1～§7.7` 历史采样与 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）均原样保留不动，`Audit-R2` 封账台账仍锚定不可变 `v0.3.1` 提交。
+
+#### 7.8.1 三仓 `v0.4.1 GA` 同源锚点、契约过渡窗与门禁读数
+
+| 仓库 / 锚点 | `v0.4.1 GA` 同源提交、契约纪元与验证读数 |
+| :--- | :--- |
+| `Sage-Native-soul`（宪法与契约真源） | `Contract Epoch 1.5`、`48/48 pinned`（26 份 Schema）、`docs/contracts/contracts-pin.json` SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`（契约锁提交 `388f5cc6b8297ff68b78b09a7e7b7584a5a77bdf`，前序基线 `cd5368314465ceaf87689639479721c2c3d9bbe0`）；`v0.4.1` GA Tag 由 Wave D10-Soul 封典提交签发 |
+| `Sage-2.0`（Sage Store 供给站） | `refs/tags/v0.4.1^{}` = `HEAD` = `d70c6e35901361c7073e48d0337884bd34260961`（tag obj `0f03d4be87f758913f346d4f3150b1593078fc59`），锁步 `Contract Epoch 1.5 (48/48)`；`gate.sh full`（PG16 `:55433`）`22/22 PASS, skipped=0, ok=true, worktreeClean=true, backendModuleCount=60, 1413 OK + 7/15/26 OK` |
+| `Sage / Sanbao`（`Sage.app` 桌面经营主场） | `refs/tags/v0.4.1^{}` = `HEAD` = `ab4f04b156707d47a8c1197eff613da38b3af2a4`（tag obj `52410ce398bf6226ecd03df4df2de5bc79fe874d`），构建源 Commit 1 `c8e80f105fedbc632ee4ffdb74608142d9da9e3c`，二十闭环基线 `4e0831a4941d28c0f017745616af43f38a08ec55`；按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`（`ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c`，Soul 锚点 `c2233e45eb30f9ef6b41bb80fa38682ffac521c7`） |
+
+#### 7.8.2 `ADR-0735` / `ADR-0736` 二十闭环 `96/100` 计分卡与现网 `7/7 LIVE PASS` 摘要
+
+- **Atelier 3.0 与二十闭环加固**：商务默认 `light` 主题（`data-sage-style="sage"`、`14px`、浅深 `bleed=0`、`A01` `.wf-card 14px`），二十闭环加固 **`96/100`** 上市放行计分卡；`desktop-bundle.js = 3,609,337 B <= 3,635,000 B`，`**/src/**` 升版零改动。
+- **五大公证真包终验全部 `exit 0`（零 `Google Chrome.app`）**：① `accept-dmg passed=true` + 独立空根 `baseline` + 冷启商务默认；② 真系统钥匙串 `mockKeychain=false` + `root-ownership-matrix`（`artifact_valid=true / 5/22 verified / 17/22 partial / 0 gap / release_verified=false / passed=false`）；③ `sage://` `[AP-20261229-COLD01, AP-20261229-COLD02]` 与非法深链 SQLite 拒止留痕（早期 FIFO `unobservable`）；④ 组件级 `0.4.0 -> 0.4.1` `324,864,963 B` 环回 `302` 流式 SHA-256（`installActionInvoked=false`）；⑤ `agent-desktop 1.4.1` **`48/48 PASS`**（`TIMEOUT=0`、`orphanProcessClean=true`）。
+- **`Wave D10-Cloud` 现网终验 `7/7 LIVE PASS`**：`allPassed=true`（仅 `Ego Lite.app + agent-desktop 1.4.1`，零 `Google Chrome.app`，金丝雀残留 Django/Logto `0/0`，4 生产容器 `healthy / restarts=0`）：① 官网 OIDC 登录与法务页 `200`；② 桌面首登默认浅色主题与未激活态单次 `403` 零风暴；③ 12 档 `purchase-2026-12` 与 `503 CONFIG_INCOMPLETE` 零实扣；④ Store V2 API Key 签发/吊销与 `AccessPlan` + `.sagepack`（3 文件 `0600`）真机同步；⑤ 策略/沙盒/4 确定性核算器/55b 写回与 16c 字节级回滚；⑥ `A01` 8 卡片 `14px`、0 Cr 试跑交付、`409 WORKFLOW_NOT_PREPARING` 现网实测与 3 路探活；⑦ 公网 `releases` 与双仓 CI（`Sage-2.0` `52658483932 success`、`Sage-Native-soul` `52514983072 success`；`Sanbao` `52570786862` `78/79` 按实记录，不改兄弟仓）。
+
+#### 7.8.3 `v0.4.1` macOS 双公证与公网分发制品清单
+
+| 制品 / 签发对象 | 字节数 / 证书 | 64 位 SHA-256 / 关键指纹 | Apple Notarization Submission ID / 公网实测状态 |
+| :--- | :--- | :--- | :--- |
+| `Sage.app`（`arm64`） | Developer ID `KUCMBTLGS8` | `appTreeSha256`: `5c465cc13c89224f1f73801df6aa9932fd6e31641a8c6db6b1299e2c9faad32f` | `295a84b8-df4b-44b2-9c5e-633c9a2dd9c0`（`Accepted` + `stapler`） |
+| `Sage-0.4.1-arm64.dmg` | `450,210,837 B` | `64febfe2072bc303e6fa8600206453b185ba45bd112fbfc8afec9f62d1dcbdbb` | `4b9d5e5b-a38c-4c57-8c45-99db10499baa`（`Accepted` + `stapler`；公网 `HTTP 200` + `immutable` + `206`） |
+| `Sage-0.4.1-mac.zip` | `324,864,963 B` | `e68f918f5c200db4cc24ad7218f9a5d98babb1a3a435d692971011a0fa55c4d7` | 公网 `HTTP 200` + `immutable` + `206` |
+| `latest-mac.json` | `1,018 B` | `c2a2f36fbde12946c6125c926580550a6dd852f26ee19f693e73451b57f3f737` | 公网 `HTTP 200` + `no-cache` · `currentRelease="0.4.1"` · Draft 2020-12 `0 errors` |
+| `sanbao-v2-crowdtest-0.4.1.tar.gz` | `3,969,491 B` | `6cd9fb0dd7836bdded29e6a89eb4d92264f6c99a16a0d94e6a37d0033392f42c` | 离线众测包（`tarEntries=444`） |
+
+#### 7.8.4 诚实未解封边界
+
+- **`XREPO-02` 拆分保持**：`root-ownership-matrix` 维持 `artifact_valid=true`、`keychainMode=system`、`mockKeychain=false`、`5/22 verified / 17/22 partial / 0 gap`、`release_verified=false`、`passed=false`。
+- **演练与人工前置边界**：`Drill-5` 早期 FIFO 维持 `unobservable`；`Drill-4/6B` 为组件级演练（`installActionInvoked=false`）；`S-Q4` 维持 `blocked_on_human_input=true`（三权实名已签认，仍待生产开通 3 个 `is_staff` 账号）。
+- **商业与外部写保护锁**：`catalogCheckoutEnabled=false`、`503 CONFIG_INCOMPLETE`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`、外部 `L2-L4` 写穿透保持关闭、首批前台自助退款开关维持 `False`；现网 8 条工作流已通过三权五门上架（`409 WORKFLOW_NOT_PREPARING` 现网实测）；`§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
 
 <a id="wave2-deferred-ledger"></a>
 
