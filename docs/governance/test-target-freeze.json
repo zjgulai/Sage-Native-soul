@@ -87,17 +87,50 @@
         "repo": "zjgulai/Sage-2.0",
         "product_version": "0.4.1",
         "release_tag": "v0.4.1",
-        "contract_epoch": "1.5",
-        "pinned_contracts_count": 48,
-        "pin_sha256": "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a",
-        "soul_pin_commit": "388f5cc6b8297ff68b78b09a7e7b7584a5a77bdf",
+        "contract_epoch": "1.6",
+        "pinned_contracts_count": 51,
+        "pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d",
+        "soul_pin_commit": "028c592d33ce38a5acac14a30cf54d27b2302c96",
         "baseline_commit": "d70c6e35901361c7073e48d0337884bd34260961",
+        "epoch16_aligned_commit": "13cf5654ef47075ebd43f8451bf51a827ed25e77",
         "gate_full": "22/22 PASS (PG16, skipped=0, backendModuleCount=60, 1413 OK + 7/15/26 OK)",
-        "live_verdict": "7/7 LIVE PASS (Wave D10-Cloud, allPassed=true, zero Google Chrome.app, canary 0/0)"
+        "live_verdict": "7/7 LIVE PASS (Wave D10-Cloud, allPassed=true, zero Google Chrome.app, canary 0/0); 4 / 4 LIVE PASS (Wave Auth-1..3, zero Google Chrome.app, zero SMS, zero container restart, canary 0/0)"
       }
     },
+    "auth_closure_evidence": {
+      "wave": "Wave Auth-1..3 (sealed in Wave Auth-4)",
+      "verified_at": "2026-12-31T11:33:00Z",
+      "verdict": "4 / 4 LIVE PASS",
+      "sage_store_commit": "13cf5654ef47075ebd43f8451bf51a827ed25e77",
+      "sage_store_contract_epoch": "1.6",
+      "sage_store_pinned_contracts_count": 51,
+      "sage_store_pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d",
+      "sage_store_ci_runs": [52948387220, 52948393957],
+      "soul_commit": "028c592d33ce38a5acac14a30cf54d27b2302c96",
+      "soul_ci_runs": [52946632006, 52946631907],
+      "sanbao_unmodified_v041_artifact_sha256": "64febfe2072bc303e6fa8600206453b185ba45bd112fbfc8afec9f62d1dcbdbb",
+      "sanbao_main_head_observed": "de7da9d5167ac7077e9215428133d4484ab411aa",
+      "sanbao_contract_window": "EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)",
+      "paths_passed": [
+        "path1_web_auth_and_branded_logto",
+        "path2a_v041_phone_only_200",
+        "path2b_fail_closed_403_and_web_activation",
+        "path2c_d72_immediate_revoke",
+        "path3_local_key_to_cloud_upgrade",
+        "path4_mcp_device_code_flow"
+      ],
+      "zero_google_chrome": true,
+      "zero_sms_sent": true,
+      "zero_container_restart": true,
+      "remaining_canary_rows": 0,
+      "external_archive_dir": "_releases-archive/auth-v0.4.1-20261231",
+      "non_blocking_observations": [
+        "Logto OSS 1.46.0 retains hideLogtoBranding:false grey footer ('Powered by Logto', #928F9A, zero Logto purple, separate from top primary Sage logo).",
+        "Sanbao v0.4.1 cloud-commerce-runner.ts:23 rewrites 401 desktop-token-revoked to cloud-generation-stale for renderer (security invalidation at cloud-commerce-session-service.ts:533, session-vault.sealed.v1 deletion, and 0 retries are immediate; UX polish queued for v0.4.2)."
+      ]
+    },
     "previous_freeze_id": "FREEZE-D76-epoch1.5-20261229",
-    "note": "历史 5 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226、FREEZE-D76-v0.3.4-20261226、FREEZE-D76-epoch1.5-20261229）已完整归档于 historical_freezes；current_freeze 对齐 Wave D10-Soul 三仓 v0.4.1 GA 现行基线：Sage-Native-soul 与 Sage-2.0 v0.4.1 锁步 Contract Epoch 1.5（48/48 锁、26 份 Schema），桌面端 sanbao（sanbao_desktop）v0.4.1（96/100 计分卡、双公证 295a84b8-df4b-44b2-9c5e-633c9a2dd9c0 / 4b9d5e5b-a38c-4c57-8c45-99db10499baa）按 D-84 处于 EPOCH14_SUBSET_TRANSITION_WINDOW (44/44) 子集兼容过渡窗口，现网终验 7/7 LIVE PASS（zero Google Chrome.app、canary 0/0）。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
+    "note": "历史 5 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226、FREEZE-D76-v0.3.4-20261226、FREEZE-D76-epoch1.5-20261229）已完整归档于 historical_freezes；current_freeze 对齐 Wave D10-Soul 三仓 v0.4.1 GA 现行基线并承接 Wave Auth-1..4 封账：Sage-Native-soul（028c592d33ce38a5acac14a30cf54d27b2302c96）与 Sage-2.0（v0.4.1 基线 d70c6e35901361c7073e48d0337884bd34260961，已于 13cf5654ef47075ebd43f8451bf51a827ed25e77 对齐）锁步 Contract Epoch 1.6（51/51 锁、27 份 Schema），桌面端 sanbao（sanbao_desktop）v0.4.1 原包（ab4f04b156707d47a8c1197eff613da38b3af2a4 零重打、96/100 计分卡、双公证 295a84b8-df4b-44b2-9c5e-633c9a2dd9c0 / 4b9d5e5b-a38c-4c57-8c45-99db10499baa）按 D-84 处于 EPOCH14_SUBSET_TRANSITION_WINDOW (44/44) 子集兼容过渡窗口，现网终验 7/7 LIVE PASS（Wave D10-Cloud）与 4 / 4 LIVE PASS（Wave Auth-1..3，zero Google Chrome.app、zero SMS、zero container restart、canary 0/0）。DR-01～17 与首批 8 场景执行状态仍以 signoff_status 为准，不虚报完成。"
   },
   "historical_freezes": [
     {

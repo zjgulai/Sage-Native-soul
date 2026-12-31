@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-30
+updated: 2026-12-31
 owner: self
 source: human+ai
 ---
@@ -436,6 +436,43 @@ source: human+ai
 - **`XREPO-02` 拆分保持**：`root-ownership-matrix` 维持 `artifact_valid=true`、`keychainMode=system`、`mockKeychain=false`、`5/22 verified / 17/22 partial / 0 gap`、`release_verified=false`、`passed=false`。
 - **演练与人工前置边界**：`Drill-5` 早期 FIFO 维持 `unobservable`；`Drill-4/6B` 为组件级演练（`installActionInvoked=false`）；`S-Q4` 维持 `blocked_on_human_input=true`（三权实名已签认，仍待生产开通 3 个 `is_staff` 账号）。
 - **商业与外部写保护锁**：`catalogCheckoutEnabled=false`、`503 CONFIG_INCOMPLETE`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`、外部 `L2-L4` 写穿透保持关闭、首批前台自助退款开关维持 `False`；现网 8 条工作流已通过三权五门上架（`409 WORKFLOW_NOT_PREPARING` 现网实测）；`§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
+
+<a id="wave-auth-4-closure"></a>
+
+### 7.9 2026-12-31 Wave Auth-1..3 统一认证四路径现网 4 / 4 LIVE PASS 与 Epoch 1.6 生产锁步封账
+
+> **Wave Auth-4 封账快照（2026-12-31）**：本节正式封账 `Wave Auth-1..3`（现网终验 `2026-12-31T11:33:00Z`）三仓 `Contract Epoch 1.6` 生产锁步、公网隐私与短信防线、现网 `4 / 4 LIVE PASS`（仅 `Ego Lite` 无头 CDP，零 `Google Chrome.app`）、净室归零归档与 2 项客观非阻断边界；前文 `§7.1～§7.8` 历史采样与 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）均原样保留不动，`Audit-R2` 封账台账仍锚定不可变 `v0.3.1` 提交。
+
+#### 7.9.1 三仓锚点与 `Epoch 1.6` 生产锁步
+
+| 仓库 / 锚点 | `Wave Auth-1..3` 锁步提交、契约纪元与门禁实证 |
+| :--- | :--- |
+| `Sage-Native-soul`（宪法与契约真源） | `HEAD = 028c592d33ce38a5acac14a30cf54d27b2302c96`；`Contract Epoch 1.6`、`51/51 pinned`（27 份 Schema）、`docs/contracts/contracts-pin.json` SHA-256 `35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d`；GitHub Actions `52946632006`（`Constitutional Gate & Deploy GitHub Pages`）与 `52946631907`（`Soul Constitution & Contracts CI`）均 `success` |
+| `Sage-2.0`（Sage Store 供给站） | `HEAD = 13cf5654ef47075ebd43f8451bf51a827ed25e77`（已锁步对齐 `Contract Epoch 1.6` `51/51`）；GitHub Actions `Store Gate` `main`（`52948387220`）与 `fix/stage2-audit-20261223`（`52948393957`）均 `success` |
+| `Sanbao / Sage`（`Sage.app` 桌面经营主场） | `v0.4.1` 公证原包 `ab4f04b156707d47a8c1197eff613da38b3af2a4` 零重打（`main = de7da9d5167ac7077e9215428133d4484ab411aa`，维持 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`）；公网下载 `Sage-0.4.1-arm64.dmg` `450,210,837 B`、SHA-256 `64febfe2072bc303e6fa8600206453b185ba45bd112fbfc8afec9f62d1dcbdbb`、`spctl` `accepted`（`Notarized Developer ID` `KUCMBTLGS8`） |
+
+#### 7.9.2 公网前置、隐私/短信防线与现网 `4 / 4 LIVE PASS` 实证摘要
+
+- **公网前置与隐私/短信防线实证**：`https://sagegogo.com/health/ready` `200 ready`；中英隐私页 `privacy.html`（`24,561 B`）与 `privacy-en.html`（`25,914 B`）第 51 行已核验 `D-69.1` 桌面首登自动建档条款；SMS Webhook（`app.py` SHA-256 `160d487447317e1a8df6caf0aff8a764b9a8797ad109e07541a3483fa313e416`）海外号段实测拒止 `400 UnsupportedCountryCode`（`tencent_send_sms_calls=0`）。
+- **现网 `4 / 4 LIVE PASS` 实证摘要（`2026-12-31T11:33:00Z`，仅 `Ego Lite` 无头 CDP，零 `Google Chrome.app`）**：
+  - **路径 1（官网认证与 Logto 商务品牌换肤）**：双 CTA（`#auth-oidc` / `#auth-oidc-register`）、浅/深双品牌 Logo、`#F8FAFC` / `#396397` / `#0F172A`、浅/深零默认 Logto 紫（110 元素扫描）、无密码单标识与 OIDC `201 -> 303 /pages/billing.html -> 200` 闭环（`0` console/page errors）。
+  - **路径 2A（`D-69.1` 手机验证码直通 `200`）**：原包 `Sage.app v0.4.1` 零重打独立空根，纯已验证手机号（`email=null`、未登网）经回环 `3000` 生成 `0600` 密文仓（`2,952 B`），单飞三接口 `/api/desktop/account`、`/api/desktop/store-accounts`、`/api/desktop/billing` 全 `200`（`zero_403=true`、无激活横幅、审计 `auth.desktop_silent_provisioned`），侧栏/74 个人资料脱敏手机号与 A13 账单渲染正常（`#F8FAFC`、`warm_bleed=0`、`0` console/page errors）。
+  - **路径 2B（Fail-Closed `403` 与网页激活切回闭环，Plan A 双轨）**：后端只读回滚证实空标识与未验证声明均 `403 refused`（`desktop-account-not-linked`）；原包 `v0.4.1` 实机 `403` 零 `429` 展示激活横幅 → 官网激活落地 `/pages/auth.html?desktop_activated=1` → 切回桌面 `focus` 自动刷新三接口全 `200` 并清除横幅（`0` console/page errors）。
+  - **路径 2C（`D-72` `auth_time` 栅栏与 Logto Grant 即时撤销）**：`POST /api/account/sessions/revoke` `200`（`revoked_count=1`、`auth.desktop_tokens_revoked`、Logto `sage-desktop` Grants=`0` / Refresh Tokens=`0`、保留 `sage-web` Grant）；`auth_time` 栅栏证实刷新后 `iat` 但旧 `auth_time`（含 `id_token` 头路径）均 `401 desktop-token-revoked`、新登录对照 `200`；实机触碰 `401` 即刻销毁 `session-vault.sealed.v1`、`signed-in -> signed-out`、15s 客户端 `0` 重试。
+  - **路径 3（本地密钥无缝升级云端账号）**：原包 `v0.4.1` 独立空根直进本地模式（零 `01b` 拦截、`#F8FAFC`、`warm_bleed=0`），建本地事项后升级登录已有云端号（`new_silent_provisions_added=0`），三接口全 `200` 且本地工作区与事项完整保留、零污染用户目录（`0` console/page errors）。
+  - **路径 4（MCP Device Code 与 `?user_code=` 保参授权）**：`POST /oauth/device` `200`、尾斜杠 `308` 规范跳转、未登录预填与跨 OIDC `303 /store/device/?user_code=...` 完整保参、确认与轮询 `200`（前端脱敏零明文密钥模式）、`https://store.sagegogo.com/mcp/v1` `initialize` `200`（`2025-03-26`，`sage-store 1.0.0`）。
+
+#### 7.9.3 净室归零与仓外只读归档
+
+- **生产金丝雀全清零**：`remainingCanaryRows=0`、`remainingLogtoCanaryRows=0`、`zero_sms_sent=true`、`zero_container_restart=true`、6 容器健康无重启、Django 14 表与 Logto 7 表前后精确一致（本机残留进程 `0`、DMG 挂载 `0`、金丝雀临时文件清零）。
+- **仓外只读归档**：终验裁决 JSON 与 4 张脱敏截图以 `0444` 归档于仓外 `_releases-archive/auth-v0.4.1-20261231/`（不入 Git）。
+
+#### 7.9.4 诚实记录 2 项客观非阻断边界与既定保护锁保留
+
+1. **Logto OSS `1.46.0` `hideLogtoBranding:false` 灰色页脚**：当前生产 Logto `sign-in-exp` 保持 `hideLogtoBranding: false`，登录/注册页底部仍显示灰色 OSS 署名链接 `Powered by Logto`（`#928F9A`，零默认 Logto 紫，独立于顶部主 Sage 品牌标识），属客观非阻断外观边界。
+2. **`Sanbao v0.4.1` `cloud-commerce-runner.ts:23` 撤销错误码改写（列入 `v0.4.2` 桌面抛光项）**：当 `GET /api/desktop/account` 返回 `401 desktop-token-revoked` 时，内层 `cloud-commerce-session-service.ts:533` 立即执行 `invalidateCloudSession(lease, 'token-revoked')`、销毁 `session-vault.sealed.v1` 并实现 `0` 重试阻断（安全强制立即生效）；但外层 `cloud-commerce-runner.ts:23`（`return admission() ?? response`）会将转发给渲染层的 JSON 错误码改写为 `cloud-generation-stale`，且切回 `LoginPage` 需等下一次 `/.sage/bootstrap` 轮询，已列入 `v0.4.2` 桌面体验抛光项。
+
+- **既定未解封边界继续保留**：`§7.8.4` 所载 `XREPO-02` 拆分、`S-Q4` 生产 3 个 `is_staff` 账号待开通（`blocked_on_human_input=true`）、商业与外部 `L2-L4` 写保护锁及 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
 
 <a id="wave2-deferred-ledger"></a>
 
