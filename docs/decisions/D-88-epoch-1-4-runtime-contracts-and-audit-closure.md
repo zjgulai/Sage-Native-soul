@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: contract-epoch-1-4
 status: adopted_wave2
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-31
 owner: chief-contract-architect
 source: human+ai
 ---
@@ -48,6 +48,8 @@ source: human+ai
 - **永久墓碑**：账号注销必须写入 `reason="account_deleted"`、`permanent=true` 的不可变墓碑；鉴权检查一旦命中该墓碑，**无视 JWT `iat` 与 `revoked_before` 截止比较**，一律拒绝并返回机器可读 `401 desktop-token-revoked` + `reason: "account_deleted"`，且不得进入桌面静默建档分支（彻底封堵幽灵复活）。
 - **桌面清理**：Sanbao 在收到 `desktop-token-revoked` 时清空 vault、Credits 缓存、pending queue 与会话残留指纹，并关闭 `refreshToken===null` 的 24h 离线主权旁路；注销传播覆盖 Django session、`ExternalIdentity`、Logto session/token、官网缓存与审计索引。
 - 对应物理契约：[sage-identity-provisioning-v1.schema.json](../contracts/schemas/sage-identity-provisioning-v1.schema.json)、[contract.fixtures.json](../contracts/fixtures/identity-provisioning/contract.fixtures.json) 与 [desktop-identity-provisioning-v1.md](../contracts/desktop-identity-provisioning-v1.md)。
+
+> **2026-12-31 宪法演进衔接注记（`Wave Auth-2a` · [D-69.1](../architecture/sage-decisions-native-agenticos-stable.md#d-69-1) / [D-72](../architecture/sage-decisions-native-agenticos-stable.md#d-72-revocation-note)）**：创始人已拍板方案 A，由 [D-69.1](../architecture/sage-decisions-native-agenticos-stable.md#d-69-1) 在宪法决策层正式放行经短信实名验证的 E.164 手机号（`phone_number_verified === true`）享受与已验证邮箱同等的桌面首登静默建档（返回 `200`，零改动兼容已发版 `Sage v0.4.1`），并明确 E.164 对称归一化、按 IP 与手机号哈希限频回退 `403` browser-first、`_provision_user` 同事务写 `LoginIdentity` 防双 `sub` 裂号、官网中英文隐私条款同步更新及 [D-72](../architecture/sage-decisions-native-agenticos-stable.md#d-72-revocation-note) OIDC Refresh Token 同步撤销口径；上列 `docs/contracts/` 受锁物理契约簇（索引 `[19, 25, 26]`）在本波维持 `Contract Epoch 1.5`（`48/48`）`0 B` 冻结以保护 `Sage v0.4.1` 子集兼容锁，顺延至下一契约纪元升版。
 
 ## D-88.4（`Contract Epoch 1.4` 正式授权与 `RT-029` 状态映射）
 

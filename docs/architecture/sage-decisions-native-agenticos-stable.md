@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: native-agenticos-decisions
 status: stable
 created: 2026-12-14
-updated: 2026-12-23
+updated: 2026-12-31
 owner: self
 source: human+ai
 ---
@@ -2096,6 +2096,10 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 
 **决定**：采用建议 A「桌面静默建档」：桌面 bearer 请求发现尚未建立 `ExternalIdentity` 的已验证 `(issuer, sub)` 时，服务端按与网站 OIDC 回调同一 `identity_link` 逻辑完成建档与绑定；无已验证 email 或触发防滥用闸门时回退 browser-first 引导；建档记审计事件，隐私条款同步更新。桌面不建立第二身份源，不凭相同邮箱自动合并账户。
 
+<a id="d-69-1"></a>
+
+> **增补条款（`D-69.1` · 2026-12-31 · `Wave Auth-2a` 方案 A 手机验证码直通 `200` 极速注册）**：① **放行已验证 E.164 手机号桌面首登静默建档**：在 `D-69` 既有已验证邮箱（`email_verified === true`）桌面首登静默建档基础上，正式放行「经短信实名验证的 E.164 手机号（`phone_number_verified === true`）」享受同等桌面首登静默建档（返回 `200`），兼容已发布 `Sage v0.4.1` 零改动生效；② **E.164 强制对称归一化**：网关与身份绑定层统一将中国大陆裸 `861[3-9]\d{9}` 归一化为 `+86...`，未开通国际短信通道的非 `+86` 号码 fail-closed 拒发并引导邮箱验证码，严禁误拼 `+86`；③ **防滥用与防裂号硬约束**：手机号静默建档必须配备按 IP 与手机号哈希限频闸门（触发时 fail-closed 回退 `403` browser-first 并落盘审计事件）；`_provision_user` 须在事务内同步写入已验证 `LoginIdentity` 防止双 `sub` 裂号（遇历史多账号冲突维持 `ambiguous-identity` 拒止，绝不静默合并）；④ **同步更新隐私条款**：官网中英文隐私政策须补充说明「桌面首登基于已验证手机号/邮箱自动建档」条款。（契约锁衔接：`docs/contracts/` 在本波维持 `Contract Epoch 1.5` `48/48` `0 B` 冻结以保护已发版 `Sage v0.4.1` 的 `44/44` 子集兼容锁，`sage-identity-provisioning-v1` 契约簇顺延至下一契约纪元升版。）
+
 **案例**：新用户在 Sage 桌面用 Logto 登录后调 `/api/desktop/account`；现行 `identity_link` 只在网站 OIDC 回调写入，桌面 bearer 侧只读不建档，结果必为 403 `desktop-account-not-linked`。按本决定，服务端在同一身份解析路径上完成建档后返回账户，不再先把用户踢去浏览器。
 
 **方案**：`desktop_auth` 验签后进入同一身份解析入口；仅在 IdP 证明 email 已验证时自动建号，否则返回 browser-first 引导；速率限制与异常检测沿用网站路径；建号事件写审计；`desktop-bearer-contract` §8 的「等服务端裁决」由本决定替换为正式条款，随后续契约并入 `docs/contracts/`。
@@ -2149,6 +2153,10 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 ### D-72｜三条鉴权通路如何收敛，撤销与审计如何统一？
 
 **决定**：采用建议 A「各归其位 + 统一审计 + 即时撤销」：① 交互式使用桌面 Logto bearer（不变）；② 外部 AI 工具与自动化使用 Store API key（设备码签发），强制绑定创建者身份与用途标签，并纳入统一审计事件 schema（actor + 通路 + 账户）；③ 无头执行器不再使用密封的账户级 `STORE_MCP_API_KEY`，改用用户 bearer 派生的短期受限凭据，或按用户/用途签发的可撤销 key；④ 「立即踢下线」定为硬需求，最小实现为 Django 侧会话/键登记表 + 每请求查停用位，不引入完整 token introspection。
+
+<a id="d-72-revocation-note"></a>
+
+> **撤销补强实施注记（2026-12-31 · `Wave Auth-2a`）**：明确「立即踢下线」硬边界完整涵盖**单桌面会话撤销、全端下线、改密与删号**四类场景；服务端除置位 `DesktopTokenRevocation` 即时拦截访问令牌外，**须同步撤销对应 OIDC Refresh Token / 授权（或校验 `auth_time`）**，防止客户端凭旧 Refresh Token 刷新换发新令牌绕过撤销。
 
 **案例**：桌面无头执行器持密封 `STORE_MCP_API_KEY` 运行工作流，审计只能落到账户；同一用户在桌面交互用 bearer、自动化用 API key，撤销时各管一半。按本决定，自动化凭据绑定创建者，并可被停用位即时拦截。
 
@@ -2438,9 +2446,9 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 4. **P-10 / P-15 主责与排期**：P-10 数据迁移与回填由 Store 后端主责，灵魂仓出标准；首链验收后、控制面迁移前启动。P-15 跨仓 RACI 由灵魂仓主责，Sage 与 Store 各指定一名 DRI；本波启动。
 5. **首链工作包切分**：6 条产品线＋1 条集成线各 1 个主 WP：A 专家模板与 9 槽装配（灵魂仓＋Sage）；B VOC 数据入口与工作流（Store）；C Store 执行与事项绑定/回执（Sage＋契约）；D 商品页改进与真人采用回填（Sage）；E 结果复核与转化评估（Sage）；F Tenant/模板权益/测试账务（Store）；G 端到端集成与验收（契约合并后联调）。每线 1 名 DRI、1 个退出判据；资产流水线作为 A/B 的持续输入。
 6. **Tenant 最小模型**：新增 `Tenant(id, kind=personal|organization, name, status)`、`TenantMembership(tenant, user, role=owner|admin|member|billing_admin, status)`、`OrgUnit(id, tenant, parent, name)`；`OrgUnit` 只作最小组织树，不承载权限。`BillingAccount` 加 nullable `tenant_id`：business 1:1 迁为 Tenant 付款账户，personal 建 personal Tenant；保留 `X-Billing-Account`，不新增 `X-Tenant-Id`，由唯一 `resolve_account_context` 映射并在缺失时命名拒绝。
-7. **桌面静默建档（D-69）**：仅对已验证 email 自动建档，无则回退 browser-first；防滥用阈值 IP 3 次/时、10 次/日，设备指纹 2 次/日，超限 `429 PROVISIONING_RATE_LIMITED`；审计记 issuer、sub_hash、email_verified、account_id、ip_hash、device_hash、ua_hash、decision；同事务创建 personal Tenant 与 personal BillingAccount，幂等键 `(issuer, sub)`；`desktop-bearer-contract` §8 与 `account-identity-contract` 并入 `docs/contracts/desktop-identity-provisioning-v1.md`。
+7. **桌面静默建档（D-69）**：仅对已验证 email 自动建档，无则回退 browser-first；防滥用阈值 IP 3 次/时、10 次/日，设备指纹 2 次/日，超限 `429 PROVISIONING_RATE_LIMITED`；审计记 issuer、sub_hash、email_verified、account_id、ip_hash、device_hash、ua_hash、decision；同事务创建 personal Tenant 与 personal BillingAccount，幂等键 `(issuer, sub)`；`desktop-bearer-contract` §8 与 `account-identity-contract` 并入 `docs/contracts/desktop-identity-provisioning-v1.md`。（2026-12-31 增补见 [D-69.1](#d-69-1)：正式放行经短信实名验证的 E.164 手机号 `phone_number_verified === true` 同等返回 `200` 静默建档、对称归一化、按 IP 与手机号哈希限频回退 `403` browser-first 及同事务写 `LoginIdentity` 防双 `sub` 裂号。）
 8. **桌面 scope 过渡（D-71）**：过渡至 2027-03-21（原位勘误）或 Sage 0.2.0 强制更新，以先到者为准；审计字段 event_type、actor、credential_id、scope_used、role、route、method、tenant_id、account_id、decision、request_id 写入 Store `AuditEvent`，保留 365 天；`SAGE_DESKTOP_STORE_SCOPE` 由 Sage 平台负责人补全；其余管理写路由全部归 `desktop.governance.write`。
-9. **鉴权通路收敛（D-72）**：无头执行器使用用户 bearer 派生的 15 分钟受限凭据，绑定 user、tenant、purpose，限定单次 run；保留用户级可撤销 key 作备选。统一审计字段 actor、credential_path、credential_id、account、tenant、purpose、action、result、request_id、time，入 `AuditEvent` 保留 365 天；Django `CredentialRegistry` 登记会话/键并每请求校验停用位；用途枚举 `external_ai_tool`、`automation`、`headless_executor`、`internal_ops`。
+9. **鉴权通路收敛（D-72）**：无头执行器使用用户 bearer 派生的 15 分钟受限凭据，绑定 user、tenant、purpose，限定单次 run；保留用户级可撤销 key 作备选。统一审计字段 actor、credential_path、credential_id、account、tenant、purpose、action、result、request_id、time，入 `AuditEvent` 保留 365 天；Django `CredentialRegistry` 登记会话/键并每请求校验停用位；用途枚举 `external_ai_tool`、`automation`、`headless_executor`、`internal_ops`。（2026-12-31 补强见 [D-72](#d-72-revocation-note)：单桌面会话撤销、全端下线、改密与删号除置 `DesktopTokenRevocation` 外须同步撤销对应 OIDC Refresh Token / 授权或校验 `auth_time`。）
 10. **目录绑定与不可变席位主键（D-73，2026-12-19 原位勘误）**：`capability-binding.v1.json` 首批只出 AGT-006 9 槽、首链 6 个工作流、数据上传与 Shopify 连接器；`seat-bindings.v1.json` 字段为 `seat_id`、`duty_slot_ids`、`store_seat_ref`、`template_version`、`capability_refs`、`status`；**所有跨仓契约、注册表与绑定清单引用专家席位时，必须使用不可变标准席位 ID（`MGT-001..003`、`AGT-001..050`）作为唯一稳定连接键，严禁使用随数组排序漂移的序号型 `specialist-seat-01..50`（卖家公开视图仍按 D04-05 物理剥离内部 ID，仅展示标准岗位业务名称）**；`capability_refs` 为多对多，每项带 `capability_id`＋semver 版本范围；`ASSET_REGISTRY` 在首链验收后、公开目录前迁为数据库/契约驱动，静态表留作离线回退。
 11. **AccessPlan 状态机与桌面五类归口（D-74，2026-12-19 原位勘误）**：本轮冻结 `access-plan` 与 `access-receipt` v1 契约及拒绝码，不扩 [D-62](#d-62) 首批 18 包；对照双仓已上线实证（`Sage-2.0@5e46681c` 与 `Sanbao@d8b04e2` `ADR-0687`），原位修正线协议状态机与归口桶定义——① **分项回执四态**：`succeeded | failed | pending | unknown`；② **计划与回执聚合态**：`issued | claimed_pending | succeeded | partial_blocked | failed | superseded`（未认领超时为 `expired`），凡必选（`all`）组件未全部 `succeeded` 时，即使保留已就绪的安全可复用组件，整方案聚合态亦强制锁定为 **`partial_blocked`** 并硬拦截自动化与关联方案运行；③ **桌面资源五类归口桶**：统一对齐 `Sanbao` 真实 5 类归口（**`工作流 / 专家 / 知识中心 / 扩展 / 自动化`**，其中 `自动化` 挂载默认锁死 `enabled: false` 待有权人独立启用）；④ 跨系统引用校验以 [D-73](#d-73) 绑定清单与 Sage 事项权威为准，不用纯正则。
 12. **被测物冻结（D-76）**：冻结 Sage `d8b04e2`（0.2.11 测试构建）与 Store main `abc5ce6`，冻结时间 2026-12-18；消费测试分支在验收前合入 main 后以新 main 重冻。DR-01～17 由周健填写、李梁确认；B 为本地 compose 合成环境，C 为隔离 staging＋fake IdP，由用户以企业方授权；8 个高价值场景由李梁签认。
@@ -2573,10 +2581,10 @@ B 少支出 26,000，但单价上升 12.5%。总额没有超预算，仍可能�
 - **跨仓基线追认**：[D-66](#d-66) 查产品仓已自行裁定基线的追认清单、待裁项关闭、越波工作补办与签认边界。
 - **DEV-00 口头签认**：[D-67](#d-67) 查三份口头 PASS 的临时授权、限期补签与门禁判红。
 - **跨产品契约**：[D-68](#d-68) 查契约真源 `docs/contracts/`、JSON Schema 版本化、接口 owner 与 consumer test。
-- **桌面首登**：[D-69](#d-69) 查桌面静默建档、email 已验证要求、防滥用与审计。
+- **桌面首登**：[D-69](#d-69) / [D-69.1](#d-69-1) 查桌面静默建档、已验证邮箱与已验证 E.164 手机号准入、对称归一化、防滥用防裂号与审计。
 - **企业账户与治理租户**：[D-70](#d-70) 查独立 `Tenant`/`OrgUnit`、统一 `resolve_account_context`、桌面账户切换与 `control_plane` 宿主。
 - **桌面 scope 拆分**：[D-71](#d-71) 查 read / store / governance.write 三分、打包与运行时校验统一、存量 token 过渡双放。
-- **鉴权通路收敛**：[D-72](#d-72) 查三条通路的用途归位、统一审计、无头执行器凭据与即时撤销登记表。
+- **鉴权通路收敛**：[D-72](#d-72) 查三条通路的用途归位、统一审计、无头执行器凭据、即时撤销登记表与 OIDC Refresh Token 同步撤销口径。
 - **目录真源与连接键**：[D-73](#d-73) 查 Store v2 运行时目录、桌面契约 fallback、`capability-binding` 与 `seat-bindings`。
 - **AccessPlan 时机**：[D-74](#d-74) 查首批不扩容、契约先冻结、桌面实现排为垂直切片 2。
 - **UD-29 验收判据与商业冻结**：[D-75](#d-75) 查首批只用功能与状态机判据、`UD-29 / VAL-01..04` 已于 2026-12-19 正式冻结为 `FROZEN (2026-12-19 · purchase-2026-12)`（单位经济、固定期限套餐/点数包目录与退款条款锁）及诚实实态边界。
