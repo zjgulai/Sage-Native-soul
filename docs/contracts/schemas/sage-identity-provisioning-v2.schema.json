@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sage:contracts:identity-provisioning:v2",
+  "title": "Sage Desktop Silent Identity Provisioning, Anti-Split & D-72 Revocation Contract v2 (D-69 / D-69.1 / D-70 / D-72 / D-86 #7)",
+  "description": "将 D-69.1（已验证邮箱与已验证 +86 E.164 手机号同等 200 桌面首登静默建档、E.164 对称归一化、IP/手机号哈希限频 403 browser-first 回退、同事务写 LoginIdentity 防双 sub 裂号、多旧号 ambiguous-identity 拒止、Sage v0.4.1 线协议零改动兼容投影）与 D-72（四类撤销场景同步撤销 OIDC Refresh Token 或校验 auth_time）及 D-88.3 永久 account_deleted 墓碑机器化。",
+  "contract_version": "2.0",
+  "supersedes": "docs/contracts/schemas/sage-identity-provisioning-v1.schema.json",
+  "metadata": {
+    "status": "stable",
+    "created": "2026-12-31",
+    "updated": "2026-12-31",
+    "decisions": ["D-69", "D-69.1", "D-70", "D-72", "D-86", "D-87", "D-88"],
+    "supersedes": "sage-identity-provisioning-v1.schema.json",
+    "source_of_truth": "docs/contracts/schemas/sage-identity-provisioning-v2.schema.json"
+  },
+  "e164_normalization_policy": {
+    "decision_ref": "D-69.1 #2",
+    "mainland_bare_pattern": "^861[3-9][0-9]{9}$",
+    "mainland_e164_pattern": "^\\+861[3-9][0-9]{9}$",
+    "general_e164_pattern": "^\\+[1-9][0-9]{6,19}$",
+    "symmetric_normalization_layers": ["sms_gateway", "identity_link", "desktop_auth"],
+    "non_plus86_without_intl_sms_channel": "fail_closed_reject_and_guide_email_otp",
+    "forbid_blind_plus86_prefix": true
+  },
+  "rate_limit_and_anti_split_policy": {
+    "decision_ref": "D-69.1 #3",
+    "rate_limit_dimensions": ["client_ip_hash", "phone_hash"],
+    "linked_steady_read_exempt": true,
+    "rate_limited_action": "fail_closed_403_browser_first_with_activation_url_and_audit",
+    "rate_limited_http_status": 403,
+    "rate_limited_code": "desktop-account-not-linked",
+    "rate_limited_reason": "rate-limited-browser-first",
+    "sync_login_identity_in_same_tx": true,
+    "multi_legacy_conflict_http_status": 403,
+    "multi_legacy_conflict_code": "desktop-account-ambiguous",
+    "multi_legacy_conflict_reason": "ambiguous-identity",
+    "silent_merge_forbidden": true,
+    "privacy_policy_bilingual_update_required": true
+  },
+  "d72_revocation_policy": {
+    "decision_ref": "D-72 / D-86 #9",
+    "triggers": ["single_desktop_session_revoke", "sign_out_all_devices", "password_changed", "account_deleted"],
+    "desktop_token_revocation_required": true,
+    "sync_oidc_refresh_token_or_auth_time_fenced": true,
+    "forbid_stale_refresh_token_bypass": true
+  },
+  "account_erasure_policy": {
+    "decision_ref": "D-88.3 / XREPO-15 / D-72",
+    "order": [
+      "write_permanent_account_deleted_tombstone",
+      "revoke_all_user_desktop_tokens(reason='account_deleted') BEFORE deleting ExternalIdentity",
+      "revoke_oidc_refresh_tokens_or_fence_auth_time",
+      "delete_login_identity",
+      "delete_external_identity",
+      "disable_membership_and_user",
+      "delete_logto_user_and_sessions",
+      "clear_sanbao_local_residue_and_offline_sovereignty_bypass"
+    ],
+    "tombstone_reason": "account_deleted",
+    "tombstone_ignores_iat": true,
+    "auth_error_http": 401,
+    "auth_error_code": "desktop-token-revoked",
+    "auth_error_reason": "account_deleted",
+    "revoke_before_external_identity_delete": true,
+    "duplicate_provisioning_forbidden": true
+  },
+  "$defs": {
+    "IdpClaims": {
+      "type": "object",
+      "required": ["iss", "sub", "email_verified", "phone_number_verified", "normalized_phone_e164"],
+      "properties": {
+        "iss": { "type": "string", "format": "uri", "pattern": "^https://[^\\s]+$", "minLength": 8 },
+        "sub": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": ["string", "null"], "format": "email", "minLength": 3, "maxLength": 254 },
+        "email_verified": { "type": "boolean" },
+        "raw_phone_claim": { "type": ["string", "null"], "minLength": 1, "maxLength": 32 },
+        "normalized_phone_e164": { "type": ["string", "null"], "pattern": "^\\+[1-9][0-9]{6,19}$" },
+        "phone_number_verified": { "type": "boolean" }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "required": ["email_verified"], "properties": { "email_verified": { "const": true } } },
+          "then": { "required": ["email"], "properties": { "email": { "type": "string", "format": "email", "minLength": 3 } } }
+        },
+        {
+          "if": {
+            "required": ["phone_number_verified", "raw_phone_claim"],
+            "properties": {
+              "phone_number_verified": { "const": true },
+              "raw_phone_claim": { "type": "string", "pattern": "^861[3-9][0-9]{9}$" }
+            }
+          },
+          "then": { "properties": { "normalized_phone_e164": { "type": "string", "pattern": "^\\+861[3-9][0-9]{9}$" } } }
+        }
+      ]
+    },
+    "ProvisioningContext": {
+      "type": "object",
+      "required": [
+        "already_linked", "client_ip_hash", "device_fingerprint_hash", "phone_hash",
+        "ip_rate_limited", "phone_hash_rate_limited", "matching_user_count", "matched_via_login_identity"
+      ],
+      "properties": {
+        "already_linked": { "type": "boolean" },
+        "client_ip_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "device_fingerprint_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "phone_hash": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$" },
+        "ip_rate_limited": { "type": "boolean" },
+        "phone_hash_rate_limited": { "type": "boolean" },
+        "matching_user_count": { "type": "integer", "minimum": 0 },
+        "matched_via_login_identity": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "DesktopAccountReadWireResponse": {
+      "type": "object",
+      "required": ["state", "account"],
+      "properties": {
+        "state": { "const": "read" },
+        "account": {
+          "type": "object",
+          "required": ["id", "displayName", "email"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+            "displayName": {
+              "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^.*\\S.*$",
+              "not": { "pattern": "(?:^|[^0-9])(?:\\+?86)?1[3-9][0-9]{9}(?:$|[^0-9])" }
+            },
+            "email": { "type": "string", "maxLength": 254, "pattern": "^(|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "DesktopRefused403WireResponse": {
+      "type": "object",
+      "required": ["state", "code", "activation_url"],
+      "properties": {
+        "state": { "const": "refused" },
+        "code": { "enum": ["desktop-account-not-linked", "desktop-account-ambiguous"] },
+        "reason": { "enum": ["unverified-contact", "rate-limited-browser-first", "ambiguous-identity"] },
+        "activation_url": { "type": "string", "format": "uri", "pattern": "^https://[^\\s]+$", "maxLength": 512 }
+      },
+      "additionalProperties": false
+    },
+    "AuditEventDigest": {
+      "type": "object",
+      "required": ["written", "event_type", "sub_hash", "contains_raw_pii"],
+      "properties": {
+        "written": { "const": true },
+        "event_type": {
+          "enum": [
+            "desktop.identity.auto_provisioned",
+            "desktop.identity.linked_existing",
+            "desktop.identity.browser_first_fallback",
+            "desktop.identity.rate_limited",
+            "desktop.identity.ambiguous_refused"
+          ]
+        },
+        "sub_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "contains_raw_pii": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "ProvisioningOutcome": {
+      "type": "object",
+      "required": [
+        "decision", "http_status", "error_code", "error_reason",
+        "created_personal_account", "reused_existing_user", "login_identity_synced_in_tx",
+        "wire_response", "audit"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "allow_existing", "provision_personal", "link_existing_login_identity",
+            "fallback_browser_first", "rate_limited_browser_first", "refused_ambiguous_identity"
+          ]
+        },
+        "http_status": { "enum": [200, 403] },
+        "error_code": { "enum": [null, "desktop-account-not-linked", "desktop-account-ambiguous"] },
+        "error_reason": { "enum": [null, "unverified-contact", "rate-limited-browser-first", "ambiguous-identity"] },
+        "created_personal_account": { "type": "boolean" },
+        "reused_existing_user": { "type": "boolean" },
+        "login_identity_synced_in_tx": { "type": "boolean" },
+        "wire_response": {
+          "oneOf": [
+            { "$ref": "#/$defs/DesktopAccountReadWireResponse" },
+            { "$ref": "#/$defs/DesktopRefused403WireResponse" }
+          ]
+        },
+        "audit": {
+          "oneOf": [{ "$ref": "#/$defs/AuditEventDigest" }, { "type": "null" }]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "allow_existing" } } },
+          "then": { "properties": {
+            "http_status": { "const": 200 }, "error_code": { "const": null }, "error_reason": { "const": null },
+            "created_personal_account": { "const": false }, "reused_existing_user": { "const": true },
+            "wire_response": { "$ref": "#/$defs/DesktopAccountReadWireResponse" }, "audit": { "type": "null" }
+          } }
+        },
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "provision_personal" } } },
+          "then": { "properties": {
+            "http_status": { "const": 200 }, "error_code": { "const": null }, "error_reason": { "const": null },
+            "created_personal_account": { "const": true }, "reused_existing_user": { "const": false },
+            "login_identity_synced_in_tx": { "const": true },
+            "wire_response": { "$ref": "#/$defs/DesktopAccountReadWireResponse" },
+            "audit": { "$ref": "#/$defs/AuditEventDigest", "properties": { "event_type": { "const": "desktop.identity.auto_provisioned" } } }
+          } }
+        },
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "link_existing_login_identity" } } },
+          "then": { "properties": {
+            "http_status": { "const": 200 }, "error_code": { "const": null }, "error_reason": { "const": null },
+            "created_personal_account": { "const": false }, "reused_existing_user": { "const": true },
+            "wire_response": { "$ref": "#/$defs/DesktopAccountReadWireResponse" },
+            "audit": { "$ref": "#/$defs/AuditEventDigest", "properties": { "event_type": { "const": "desktop.identity.linked_existing" } } }
+          } }
+        },
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "fallback_browser_first" } } },
+          "then": { "properties": {
+            "http_status": { "const": 403 }, "error_code": { "const": "desktop-account-not-linked" },
+            "error_reason": { "const": "unverified-contact" }, "created_personal_account": { "const": false },
+            "reused_existing_user": { "const": false },
+            "wire_response": {
+              "$ref": "#/$defs/DesktopRefused403WireResponse",
+              "required": ["state", "code", "reason", "activation_url"],
+              "properties": { "code": { "const": "desktop-account-not-linked" }, "reason": { "const": "unverified-contact" } }
+            },
+            "audit": { "$ref": "#/$defs/AuditEventDigest", "properties": { "event_type": { "const": "desktop.identity.browser_first_fallback" } } }
+          } }
+        },
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "rate_limited_browser_first" } } },
+          "then": { "properties": {
+            "http_status": { "const": 403 }, "error_code": { "const": "desktop-account-not-linked" },
+            "error_reason": { "const": "rate-limited-browser-first" }, "created_personal_account": { "const": false },
+            "reused_existing_user": { "const": false },
+            "wire_response": {
+              "$ref": "#/$defs/DesktopRefused403WireResponse",
+              "required": ["state", "code", "reason", "activation_url"],
+              "properties": { "code": { "const": "desktop-account-not-linked" }, "reason": { "const": "rate-limited-browser-first" } }
+            },
+            "audit": { "$ref": "#/$defs/AuditEventDigest", "properties": { "event_type": { "const": "desktop.identity.rate_limited" } } }
+          } }
+        },
+        {
+          "if": { "required": ["decision"], "properties": { "decision": { "const": "refused_ambiguous_identity" } } },
+          "then": { "properties": {
+            "http_status": { "const": 403 }, "error_code": { "const": "desktop-account-ambiguous" },
+            "error_reason": { "const": "ambiguous-identity" }, "created_personal_account": { "const": false },
+            "reused_existing_user": { "const": false },
+            "wire_response": {
+              "$ref": "#/$defs/DesktopRefused403WireResponse",
+              "required": ["state", "code", "reason", "activation_url"],
+              "properties": { "code": { "const": "desktop-account-ambiguous" }, "reason": { "const": "ambiguous-identity" } }
+            },
+            "audit": { "$ref": "#/$defs/AuditEventDigest", "properties": { "event_type": { "const": "desktop.identity.ambiguous_refused" } } }
+          } }
+        }
+      ]
+    },
+    "ProvisioningDecisionRecord": {
+      "type": "object",
+      "required": ["schema_version", "case_id", "claims", "context", "outcome"],
+      "properties": {
+        "schema_version": { "const": "2.0" },
+        "case_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "claims": { "$ref": "#/$defs/IdpClaims" },
+        "context": { "$ref": "#/$defs/ProvisioningContext" },
+        "outcome": { "$ref": "#/$defs/ProvisioningOutcome" }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "context": { "properties": { "already_linked": { "const": true } } } } },
+          "then": { "properties": { "outcome": { "properties": {
+            "decision": { "const": "allow_existing" }, "http_status": { "const": 200 }, "created_personal_account": { "const": false }
+          } } } }
+        },
+        {
+          "if": { "properties": { "context": {
+            "properties": { "already_linked": { "const": false } },
+            "anyOf": [
+              { "properties": { "ip_rate_limited": { "const": true } } },
+              { "properties": { "phone_hash_rate_limited": { "const": true } } }
+            ]
+          } } },
+          "then": { "properties": { "outcome": { "properties": {
+            "decision": { "const": "rate_limited_browser_first" }, "http_status": { "const": 403 },
+            "error_reason": { "const": "rate-limited-browser-first" }, "created_personal_account": { "const": false }
+          } } } }
+        },
+        {
+          "if": { "properties": { "context": { "properties": {
+            "already_linked": { "const": false }, "ip_rate_limited": { "const": false },
+            "phone_hash_rate_limited": { "const": false }, "matching_user_count": { "minimum": 2 }
+          } } } },
+          "then": { "properties": { "outcome": { "properties": {
+            "decision": { "const": "refused_ambiguous_identity" }, "http_status": { "const": 403 },
+            "error_code": { "const": "desktop-account-ambiguous" }, "error_reason": { "const": "ambiguous-identity" },
+            "created_personal_account": { "const": false }
+          } } } }
+        },
+        {
+          "if": { "properties": { "context": { "properties": {
+            "already_linked": { "const": false }, "ip_rate_limited": { "const": false },
+            "phone_hash_rate_limited": { "const": false }, "matching_user_count": { "const": 1 },
+            "matched_via_login_identity": { "const": true }
+          } } } },
+          "then": { "properties": { "outcome": { "properties": {
+            "decision": { "const": "link_existing_login_identity" }, "http_status": { "const": 200 },
+            "created_personal_account": { "const": false }, "reused_existing_user": { "const": true }
+          } } } }
+        },
+        {
+          "if": { "anyOf": [
+            { "properties": { "outcome": { "properties": { "decision": { "const": "provision_personal" } } } } },
+            { "properties": { "outcome": { "properties": { "created_personal_account": { "const": true } } } } }
+          ] },
+          "then": { "properties": {
+            "context": { "properties": {
+              "already_linked": { "const": false }, "ip_rate_limited": { "const": false },
+              "phone_hash_rate_limited": { "const": false }, "matching_user_count": { "const": 0 },
+              "matched_via_login_identity": { "const": false }
+            } },
+            "outcome": { "properties": {
+              "decision": { "const": "provision_personal" }, "http_status": { "const": 200 },
+              "created_personal_account": { "const": true }, "login_identity_synced_in_tx": { "const": true }
+            } },
+            "claims": { "anyOf": [
+              { "required": ["email", "email_verified"], "properties": { "email_verified": { "const": true }, "email": { "type": "string", "format": "email", "minLength": 3 } } },
+              { "required": ["phone_number_verified", "normalized_phone_e164"], "properties": { "phone_number_verified": { "const": true }, "normalized_phone_e164": { "type": "string", "pattern": "^\\+861[3-9][0-9]{9}$" } } }
+            ] }
+          } }
+        },
+        {
+          "if": { "properties": {
+            "context": { "properties": { "already_linked": { "const": false } } },
+            "claims": {
+              "properties": { "email_verified": { "const": false } },
+              "anyOf": [
+                { "properties": { "phone_number_verified": { "const": false } } },
+                { "properties": { "normalized_phone_e164": { "type": "null" } } },
+                { "properties": { "normalized_phone_e164": { "type": "string", "not": { "pattern": "^\\+861[3-9][0-9]{9}$" } } } }
+              ]
+            }
+          } },
+          "then": { "properties": { "outcome": { "properties": { "http_status": { "const": 403 }, "created_personal_account": { "const": false } } } } }
+        }
+      ]
+    },
+    "AccountDeletionTombstone": {
+      "type": "object",
+      "required": [
+        "schema_version", "record_type", "user_id", "reason", "permanent",
+        "revoke_before_identity_delete", "ignores_iat", "oidc_refresh_token_or_auth_time_fenced",
+        "auth_error_http", "auth_error_code", "auth_error_reason", "duplicate_provisioning_forbidden", "created_at"
+      ],
+      "properties": {
+        "schema_version": { "const": "2.0" },
+        "record_type": { "const": "account_deleted_tombstone" },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "const": "account_deleted" },
+        "permanent": { "const": true },
+        "revoke_before_identity_delete": { "const": true },
+        "ignores_iat": { "const": true },
+        "oidc_refresh_token_or_auth_time_fenced": { "const": true },
+        "auth_error_http": { "const": 401 },
+        "auth_error_code": { "const": "desktop-token-revoked" },
+        "auth_error_reason": { "const": "account_deleted" },
+        "duplicate_provisioning_forbidden": { "const": true },
+        "revoked_tokens_count": { "type": "integer", "minimum": 0 },
+        "created_at": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+      },
+      "additionalProperties": false
+    },
+    "D72RevocationRecord": {
+      "type": "object",
+      "required": [
+        "schema_version", "record_type", "user_id", "trigger",
+        "desktop_token_revocation_written", "oidc_refresh_token_or_auth_time_fenced",
+        "revocation_mechanism", "access_token_blocked_immediately",
+        "stale_refresh_exchange_blocked", "occurred_at"
+      ],
+      "properties": {
+        "schema_version": { "const": "2.0" },
+        "record_type": { "const": "d72_session_revocation" },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "session_id": { "type": ["string", "null"], "minLength": 1, "maxLength": 128 },
+        "trigger": { "enum": ["single_desktop_session_revoke", "sign_out_all_devices", "password_changed", "account_deleted"] },
+        "desktop_token_revocation_written": { "const": true },
+        "oidc_refresh_token_or_auth_time_fenced": { "const": true },
+        "revocation_mechanism": {
+          "enum": ["oidc_refresh_token_revoked", "oidc_grant_revoked", "auth_time_fence_enforced", "oidc_refresh_and_auth_time_both"]
+        },
+        "access_token_blocked_immediately": { "const": true },
+        "stale_refresh_exchange_blocked": { "const": true },
+        "revoked_refresh_tokens_count": { "type": "integer", "minimum": 0 },
+        "occurred_at": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/ProvisioningDecisionRecord" },
+    { "$ref": "#/$defs/AccountDeletionTombstone" },
+    { "$ref": "#/$defs/D72RevocationRecord" }
+  ]
+}

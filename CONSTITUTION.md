@@ -5,14 +5,14 @@ module: sage-native-soul
 topic: constitution
 status: stable
 created: 2026-12-21
-updated: 2026-12-29
+updated: 2026-12-31
 owner: self
 source: human+ai
 ---
 
 # Sage Native AgenticOS｜工程宪法（Layer 1）
 
-> **一条事实只有一个家**：本文件为三仓生态（`Sage-Native-soul` / `Sanbao` / `Sage-2.0`）的唯一高阶宪法入口；所有动态计数与纪元锁定于 [docs/constitution-manifest.json](docs/constitution-manifest.json)，跨端机器协议唯一真源为 [docs/contracts/](docs/contracts/README.md)（`Epoch v1.5` · 48 份受锁文件 / 26 份 Schema，`contracts-pin.json` SHA-256 `f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a`；`Sage-2.0` 锁步消费 `48/48`，桌面端 `Sanbao` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗）。
+> **一条事实只有一个家**：本文件为三仓生态（`Sage-Native-soul` / `Sanbao` / `Sage-2.0`）的唯一高阶宪法入口；所有动态计数与纪元锁定于 [docs/constitution-manifest.json](docs/constitution-manifest.json)，跨端机器协议唯一真源为 [docs/contracts/](docs/contracts/README.md)（`Epoch v1.6` · 51 份受锁文件 / 27 份 Schema，`contracts-pin.json` SHA-256 `35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d`，既有 `[0..47]` 保持 `0 B` 冻结；`Sage-2.0` 经 `EPOCH15_LOCKSTEP_HANDOFF_WINDOW (48/51)` 锁步消费 `51/51`，桌面端 `Sanbao v0.4.1` 按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗）。
 
 ---
 

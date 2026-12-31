@@ -28,12 +28,19 @@ const MANIFEST = 'docs/contracts/bindings/capability-trace-manifest.v1.json'
 const SCHEMA = 'docs/contracts/schemas/capability-trace-manifest-v1.schema.json'
 const RULES = 'docs/contracts/sage-d04-05-seller-sanitization-v1.json'
 const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c'
+const EXPECTED_EPOCH15_PIN_SHA256 = 'f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a'
 const PROMOTED_EPOCH15_SCHEMAS = [
   'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
   'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
   'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
   'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
 ]
+const PROMOTED_EPOCH16_CONTRACTS = [
+  'docs/contracts/desktop-identity-provisioning-v2.md',
+  'docs/contracts/fixtures/identity-provisioning/contract-v2.fixtures.json',
+  'docs/contracts/schemas/sage-identity-provisioning-v2.schema.json',
+]
+const DESKTOP_EPOCH14_SUBSET_DIFF = [...PROMOTED_EPOCH15_SCHEMAS, ...PROMOTED_EPOCH16_CONTRACTS].sort()
 const SYMBOL_NAME_RE = /^[A-Za-z_$][0-9A-Za-z_$]*$/
 const TOTAL = 108
 const MIN = 0.85
@@ -158,35 +165,47 @@ export function verifyConsumerPinAlignment(repo, consumer, consumerRoot, soulRoo
     } catch { return false }
   })
   const soulFiles = new Set(soulRows.map(r => r.file))
-  if (repo === 'sanbao' && pin.epoch === '1.5' && soulRows.length === 48 && consumer.contract_epoch === '1.4') {
+  if (repo === 'sanbao' && pin.epoch === '1.6' && soulRows.length === 51 && consumer.contract_epoch === '1.4') {
     if (consumer.consumer && !['Sage', 'Sanbao', 'desktop'].includes(consumer.consumer)) {
       return { ok: false, mode: 'ROLE_MISMATCH', reason: `invalid desktop consumer=${consumer.consumer}` }
     }
-    const diff = [...soulFiles].filter(f => !cFiles.has(f)).sort()
-    const extra = [...cFiles].filter(f => !soulFiles.has(f))
+    const diff = [...soulFiles].filter(f => !cFiles.has(f)).sort(), extra = [...cFiles].filter(f => !soulFiles.has(f))
     if (rows.length !== 44 || consumer.soul_pin_sha256 !== EXPECTED_EPOCH14_PIN_SHA256 || extra.length
-      || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)
+      || JSON.stringify(diff) !== JSON.stringify(DESKTOP_EPOCH14_SUBSET_DIFF)
       || !rows.every((r, i) => rowMatchesSoul(r, soulRows[i])) || !checkDisk()) {
-      return { ok: false, mode: 'SUBSET_DRIFT', reason: 'Sanbao 44/44 Epoch 1.4 subset or disk hash drift' }
+      return { ok: false, mode: 'SUBSET_DRIFT', reason: 'Sanbao 44/51 Epoch 1.4 subset or disk hash drift' }
     }
     return { ok: true, mode: 'EPOCH14_SUBSET_TRANSITION_WINDOW', matched: 44 }
+  }
+  if (repo === 'store' && pin.epoch === '1.6' && soulRows.length === 51 && consumer.contract_epoch === '1.5') {
+    if (consumer.consumer && !['Store', 'Sage-2.0', 'store'].includes(consumer.consumer)) {
+      return { ok: false, mode: 'ROLE_MISMATCH', reason: `invalid store consumer=${consumer.consumer}` }
+    }
+    const diff = [...soulFiles].filter(f => !cFiles.has(f)).sort(), extra = [...cFiles].filter(f => !soulFiles.has(f))
+    if (rows.length !== 48 || consumer.soul_pin_sha256 !== EXPECTED_EPOCH15_PIN_SHA256 || extra.length
+      || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH16_CONTRACTS)
+      || !rows.every((r, i) => rowMatchesSoul(r, soulRows[i])) || !checkDisk()) {
+      return { ok: false, mode: 'HANDOFF_DRIFT', reason: 'Store 48/51 Epoch 1.5 handoff or disk hash drift' }
+    }
+    return { ok: true, mode: 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW', matched: 48 }
   }
   if (consumer.contract_epoch !== pin.epoch || consumer.soul_pin_sha256 !== pin.sha256
     || rows.length !== soulRows.length || !rows.every((r, i) => rowMatchesSoul(r, soulRows[i])) || !checkDisk()) {
     return { ok: false, mode: 'FULL_DRIFT', reason: `consumer pin drift vs Soul ${pin.epoch} (${soulRows.length})` }
   }
-  return { ok: true, mode: 'EPOCH15_FULL', matched: rows.length }
+  return { ok: true, mode: 'EPOCH16_FULL', matched: rows.length }
 }
 export function inspectPin(root) {
   const raw = read(root, PIN), pin = JSON.parse(raw)
   const { contracts: rows } = pin
-  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.5', 'wrong pin format or epoch')
+  check(pin.pin_format === 'sage-contracts-pin-v1.1' && pin.contract_epoch === '1.6', 'wrong pin format or epoch')
   const files = [...walk(root, 'docs/contracts', /[.]json$/)].filter(f => f !== PIN)
-  files.push('docs/contracts/desktop-identity-provisioning-v1.md')
-  check(rows.length === 48 && sameSet(rows.map(x => x.file), files), 'pin must match actual 47 JSON + provisioning MD')
+  files.push('docs/contracts/desktop-identity-provisioning-v1.md', 'docs/contracts/desktop-identity-provisioning-v2.md')
+  check(rows.length === 51 && sameSet(rows.map(x => x.file), files), 'pin must match actual 49 JSON + 2 provisioning MD')
   check(rows.find(x => x.file.endsWith('/sage-desktop-bearer-v1.schema.json'))?.contract_version === '1.2', 'wrong bearer version')
   for (const file of [MANIFEST, SCHEMA]) check(rows.find(x => x.file === file)?.contract_version === '1.4', `not pinned: ${file}`)
   for (const file of PROMOTED_EPOCH15_SCHEMAS) check(rows.find(x => x.file === file)?.contract_version === '1.5', `not pinned v1.5: ${file}`)
+  for (const file of PROMOTED_EPOCH16_CONTRACTS) check(rows.find(x => x.file === file)?.contract_version === '2.0', `not pinned v2.0: ${file}`)
   const disk = [], committed = [], good = new Set(), commit = head(root)
   const blob = git(root, 'show', `HEAD:${PIN}`)
   for (const row of rows) {
@@ -535,7 +554,10 @@ export function verifyEvidence(bundle, anchor, pin, commit, consumerPin = null, 
   const sanbaoSubsetEvd = anchor.repo === 'sanbao' && transitionMode === 'EPOCH14_SUBSET_TRANSITION_WINDOW' && consumerPin
     && body.soul_commit === consumerPin.soul_commit && body.contract_epoch === '1.4'
     && body.soul_pin_sha256 === EXPECTED_EPOCH14_PIN_SHA256 && body.pinned_contracts_count === 44
-  if (sanbaoSubsetEvd) {
+  const storeHandoffEvd = anchor.repo === 'store' && transitionMode === 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW' && consumerPin
+    && body.soul_commit === consumerPin.soul_commit && body.contract_epoch === '1.5'
+    && body.soul_pin_sha256 === EXPECTED_EPOCH15_PIN_SHA256 && body.pinned_contracts_count === 48
+  if (sanbaoSubsetEvd || storeHandoffEvd) {
     check(isCommit(commit) && isCommit(body.soul_commit) && body.repo_commit === commit, 'EVD commit mismatch')
   } else {
     check(isCommit(commit) && isCommit(pin.head) && body.repo_commit === commit && body.soul_commit === pin.head, 'EVD commit mismatch')
@@ -691,6 +713,10 @@ export function selfTest(root) {
       contracts: rows.slice(0, 44).map(r => ({ file: r.file, kind: r.kind, contract_version: r.contract_version, sha256: r.sha256 })) }
     check(verifyConsumerPinAlignment('sanbao', sub, null, root, rows, p).mode === 'EPOCH14_SUBSET_TRANSITION_WINDOW', 'sanbao subset rejected')
     check(!verifyConsumerPinAlignment('store', { ...sub, consumer: 'Store' }, null, root, rows, p).ok, 'store role leaked subset')
+    const stHandoff = { ...sub, contract_epoch: '1.5', consumer: 'Store', soul_pin_sha256: EXPECTED_EPOCH15_PIN_SHA256,
+      contracts: rows.slice(0, 48).map(r => ({ file: r.file, kind: r.kind, contract_version: r.contract_version, sha256: r.sha256 })) }
+    check(verifyConsumerPinAlignment('store', stHandoff, null, root, rows, p).mode === 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW', 'store handoff rejected')
+    check(!verifyConsumerPinAlignment('sanbao', { ...stHandoff, consumer: 'Sage' }, null, root, rows, p).ok, 'sanbao leaked store handoff')
     const bad = structuredClone(sub)
     bad.contracts[0].sha256 = (bad.contracts[0].sha256[0] === 'a' ? 'b' : 'a') + bad.contracts[0].sha256.slice(1)
     check(!verifyConsumerPinAlignment('sanbao', bad, null, root, rows, p).ok, '1-byte tamper leaked')
@@ -715,7 +741,7 @@ export function run(o) {
     const { result: pin, good, rows: soulRows } = inspectPin(o.soul)
     report.pin = pin
     if (!pin.worktree_sha_matched) fail('canonical worktree pin hash mismatch')
-    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 48 blobs')
+    if (!pin.commit_reproducible) fail('Soul HEAD does not reproduce the canonical pin and all 51 blobs')
     const raw = read(o.soul, MANIFEST), manifest = JSON.parse(raw)
     report.baselines = {
       canonical_worktree: { pin_sha256: pin.sha256, verified: pin.verified, matched: pin.worktree_sha_matched },

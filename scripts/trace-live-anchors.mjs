@@ -1,19 +1,19 @@
 /**
- * Wave-1 / Epoch 1.5 live anchor verification for `check-trace-chain.mjs --verify-live-anchors`.
+ * Wave-1 / Epoch 1.6 live anchor verification for `check-trace-chain.mjs --verify-live-anchors`.
  *
  * Honest scope: this proves that the anchors the manifest already declares are real on the
  * sibling checkouts' disks. It is NOT a Wave-4 coverage certificate; the default strict-dual
  * mode keeps the fail-closed 85% `wired` threshold.
- *   1) Soul 48/48 Epoch 1.5 contract SHA-256 zero drift (Soul disk + HEAD), Store 48/48 Epoch 1.5
- *      full lock, and Sanbao 44/44 D-84 `EPOCH14_SUBSET_TRANSITION_WINDOW` (or 48/48 once upgraded)
- *      with reproducible consumer `soul_commit`.
+ *   1) Soul 51/51 Epoch 1.6 contract SHA-256 zero drift (Soul disk + HEAD), Store 51/51 Epoch 1.6
+ *      full lock (or 48/48 `EPOCH15_LOCKSTEP_HANDOFF_WINDOW`), and Sanbao 44/44 D-84
+ *      `EPOCH14_SUBSET_TRANSITION_WINDOW` (or 51/51 once upgraded) with reproducible consumer `soul_commit`.
  *   2) Every declared non-empty `symbols` / `test_files` / `gate_files` file exists on the
  *      sibling disk; declared names are AST declarations; test references are identifier hits.
  *   3) Sanbao `gate-ui-terminology.mjs` 24/24 rules, 24/24 blocked samples, 15/15 clean samples
  *      with zero false positives, plus the Cloud serializer 24/24 rule IDs.
  * Dependencies are injected by check-trace-chain.mjs to avoid a circular import.
  */
-const EXPECTED_CONTRACTS = 48
+const EXPECTED_CONTRACTS = 51
 const TRACE_STATES = ['wired', 'partial', 'gap', 'planned_wave4']
 const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -22,7 +22,7 @@ function verifyContracts(o, d, fail) {
   if (!pin.worktree_sha_matched || pin.verified !== EXPECTED_CONTRACTS) {
     fail(`soul: ${pin.verified}/${EXPECTED_CONTRACTS} pinned files match disk (${pin.mismatches.join(', ') || 'count'})`)
   }
-  if (!pin.commit_reproducible) fail('soul: HEAD does not reproduce the canonical pin and all 48 blobs')
+  if (!pin.commit_reproducible) fail('soul: HEAD does not reproduce the canonical pin and all 51 blobs')
   const counts = { soul: pin.verified }, modes = {}
   for (const [repo, root] of Object.entries(o.roots)) {
     const bytes = d.read(root, 'contracts-pin.json')
@@ -80,8 +80,9 @@ export function verifyLiveAnchors(o, d) {
   try {
     for (const repo of ['sanbao', 'store']) if (!o.roots[repo]) fail(`live anchors require the ${repo} sibling checkout`)
     const { pin, good, counts, modes } = verifyContracts(o, d, fail)
-    const sanbaoDenom = modes.sanbao === 'EPOCH14_SUBSET_TRANSITION_WINDOW' ? '44(EPOCH14_SUBSET_TRANSITION_WINDOW)' : '48'
-    lines.push(`① contracts SHA-256 zero drift: soul ${counts.soul}/48 · sanbao ${counts.sanbao ?? 0}/${sanbaoDenom} · store ${counts.store ?? 0}/48 · pin ${pin.sha256}`)
+    const sanbaoDenom = modes.sanbao === 'EPOCH14_SUBSET_TRANSITION_WINDOW' ? '44(EPOCH14_SUBSET_TRANSITION_WINDOW)' : '51'
+    const storeDenom = modes.store === 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW' ? '48(EPOCH15_LOCKSTEP_HANDOFF_WINDOW)' : '51'
+    lines.push(`① contracts SHA-256 zero drift: soul ${counts.soul}/51 · sanbao ${counts.sanbao ?? 0}/${sanbaoDenom} · store ${counts.store ?? 0}/${storeDenom} · pin ${pin.sha256}`)
     const manifest = JSON.parse(d.read(o.soul, d.MANIFEST))
     d.validateManifest(manifest, JSON.parse(d.read(o.soul, d.SCHEMA)), good)
     const parsers = Object.fromEntries(Object.entries(o.roots).map(([repo, root]) => [repo, d.parser(repo, root)]))

@@ -32,6 +32,7 @@ export const EPOCH_ALL_SCHEMAS = [
   'schemas/sage-gold-dataset-slice-v1.schema.json',
   'schemas/sage-inbound-signal-envelope-v1.schema.json',
   'schemas/sage-outcome-feedback-v1.schema.json',
+  'schemas/sage-identity-provisioning-v2.schema.json',
 ]
 
 export const EPOCH_ALL_PINNED_FILES = [
@@ -83,6 +84,9 @@ export const EPOCH_ALL_PINNED_FILES = [
   'schemas/sage-gold-dataset-slice-v1.schema.json',
   'schemas/sage-inbound-signal-envelope-v1.schema.json',
   'schemas/sage-outcome-feedback-v1.schema.json',
+  'schemas/sage-identity-provisioning-v2.schema.json',
+  'fixtures/identity-provisioning/contract-v2.fixtures.json',
+  'desktop-identity-provisioning-v2.md',
 ]
 
 /**

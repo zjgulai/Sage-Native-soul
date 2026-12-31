@@ -4,13 +4,13 @@
  *
  * Verifies:
  * 1. Soul internal epoch alignment across constitution-manifest.json, contracts-pin.json,
- *    sage-compatibility-matrix-v1.json (allowing pinned v1.4 matrix under Soul Epoch 1.5
+ *    sage-compatibility-matrix-v1.json (allowing pinned v1.4 matrix under Soul Epoch 1.5/1.6
  *    provided its SHA-256 matches contracts-pin.json), error-codes, and sanitization ruleset.
  * 2. docs/governance/test-target-freeze.json anti-staleness alignment.
- * 3. Optional `--check-consumers`: enforces Epoch 1.5 (48/48) on Sage-2.0 (`store`), while
- *    allowing Sanbao (`desktop`) the strict 6-assertion `EPOCH14_SUBSET_TRANSITION_WINDOW` (44/44)
- *    with 100% metadata & on-disk SHA-256 verification (1-byte tamper fails immediately).
- * 4. Optional `--self-test`: verifies baseline OK, Sanbao 44/44 subset positive pass, and tamper probes.
+ * 3. Optional `--check-consumers`: enforces Epoch 1.6 (51/51) or strict `EPOCH15_LOCKSTEP_HANDOFF_WINDOW`
+ *    (48/51) on Sage-2.0 (`store`), while allowing Sanbao (`desktop`) the strict 6-assertion
+ *    `EPOCH14_SUBSET_TRANSITION_WINDOW` (44/51) with 100% metadata & on-disk SHA-256 verification.
+ * 4. Optional `--self-test`: verifies baseline OK, Sanbao 44/51 subset & Store 48/51 handoff positive pass, and tamper probes.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -30,12 +30,19 @@ const SOUL_JSON_FILES = [
 ];
 const FREEZE_REL_PATH = 'docs/governance/test-target-freeze.json';
 const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c';
+const EXPECTED_EPOCH15_PIN_SHA256 = 'f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a';
 const PROMOTED_EPOCH15_SCHEMAS = [
   'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
   'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
   'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
   'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
 ];
+const PROMOTED_EPOCH16_CONTRACTS = [
+  'docs/contracts/desktop-identity-provisioning-v2.md',
+  'docs/contracts/fixtures/identity-provisioning/contract-v2.fixtures.json',
+  'docs/contracts/schemas/sage-identity-provisioning-v2.schema.json',
+];
+const DESKTOP_EPOCH14_SUBSET_DIFF = [...PROMOTED_EPOCH15_SCHEMAS, ...PROMOTED_EPOCH16_CONTRACTS].sort();
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -186,7 +193,7 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
   const matrixPinnedSha = pinnedFiles[matrixRel];
   const matrixDiskSha = sha256File(matrixPath);
   const matrixEpochAllowed = matrix.contract_epoch === soulEpoch
-    || (soulEpoch === '1.5' && matrix.contract_epoch === '1.4');
+    || (['1.5', '1.6'].includes(soulEpoch) && matrix.contract_epoch === '1.4');
   if (!matrixEpochAllowed) {
     errors.push(`sage-compatibility-matrix-v1.json contract_epoch (${matrix.contract_epoch}) != manifest (${soulEpoch})`);
   }
@@ -244,9 +251,13 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
     }
 
     const isDesktopTransition = role === 'desktop'
-      && soulEpoch === '1.5'
-      && soulRows.length === 48
+      && soulEpoch === '1.6'
+      && soulRows.length === 51
       && cpin.contract_epoch === '1.4';
+    const isStoreHandoff = role === 'store'
+      && soulEpoch === '1.6'
+      && soulRows.length === 51
+      && cpin.contract_epoch === '1.5';
 
     if (isDesktopTransition) {
       // Strict 6-assertion EPOCH14_SUBSET_TRANSITION_WINDOW predicate for Sanbao (desktop)
@@ -261,8 +272,8 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
       }
       const extraKeys = consumerKeys.filter((k) => !(k in pinnedFiles));
       const diffKeys = soulKeys.filter((k) => !(k in cFiles)).sort();
-      if (extraKeys.length > 0 || JSON.stringify(diffKeys) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)) {
-        cErrors.push(`desktop subset difference not closed to 4 SDP-01 schemas: diff=${JSON.stringify(diffKeys)} extra=${JSON.stringify(extraKeys)}`);
+      if (extraKeys.length > 0 || JSON.stringify(diffKeys) !== JSON.stringify(DESKTOP_EPOCH14_SUBSET_DIFF)) {
+        cErrors.push(`desktop subset difference not closed to 7 Epoch 1.5/1.6 contracts: diff=${JSON.stringify(diffKeys)} extra=${JSON.stringify(extraKeys)}`);
       }
       for (let i = 0; i < Math.min(cRows.length, 44); i += 1) {
         if (!rowMatchesSoul(cRows[i], soulRows[i])) {
@@ -271,6 +282,28 @@ export function checkReleaseTrain(root, consumerPaths = [], options = {}) {
         }
       }
       transitionMode = 'EPOCH14_SUBSET_TRANSITION_WINDOW';
+    } else if (isStoreHandoff) {
+      if (cpin.consumer && !['Store', 'Sage-2.0', 'store'].includes(cpin.consumer)) {
+        cErrors.push(`store handoff forbidden for consumer=${cpin.consumer}`);
+      }
+      if (cRows.length !== 48) {
+        cErrors.push(`store handoff requires 48 contracts, got ${cRows.length}`);
+      }
+      if (cpin.soul_pin_sha256 !== EXPECTED_EPOCH15_PIN_SHA256) {
+        cErrors.push(`store Epoch 1.5 soul_pin_sha256 mismatch (${cpin.soul_pin_sha256} != ${EXPECTED_EPOCH15_PIN_SHA256})`);
+      }
+      const extraKeys = consumerKeys.filter((k) => !(k in pinnedFiles));
+      const diffKeys = soulKeys.filter((k) => !(k in cFiles)).sort();
+      if (extraKeys.length > 0 || JSON.stringify(diffKeys) !== JSON.stringify(PROMOTED_EPOCH16_CONTRACTS)) {
+        cErrors.push(`store handoff difference not closed to 3 Epoch 1.6 contracts: diff=${JSON.stringify(diffKeys)} extra=${JSON.stringify(extraKeys)}`);
+      }
+      for (let i = 0; i < Math.min(cRows.length, 48); i += 1) {
+        if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+          cErrors.push(`store handoff metadata/sha256 mismatch at [${i}] (${cRows[i]?.file})`);
+          break;
+        }
+      }
+      transitionMode = 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW';
     } else {
       if (cpin.contract_epoch !== soulEpoch) {
         cErrors.push(`contract_epoch=${cpin.contract_epoch} (expected ${soulEpoch} for role=${role})`);
@@ -364,6 +397,25 @@ function buildSanbaoSubsetPin(realPin) {
   };
 }
 
+function buildStoreHandoffPin(realPin) {
+  return {
+    pin_format: 'sage-contracts-pin-v1.1',
+    contract_epoch: '1.5',
+    consumer: 'Store',
+    soul_repo: 'Sage-Native-soul',
+    soul_commit: '388f5cc6b8297ff68b78b09a7e7b7584a5a77bdf',
+    soul_pin_sha256: EXPECTED_EPOCH15_PIN_SHA256,
+    pin_state: 'pinned',
+    updated_at: '2026-12-29',
+    contracts: realPin.contracts.slice(0, 48).map((r) => ({
+      file: r.file,
+      kind: r.kind,
+      contract_version: r.contract_version,
+      sha256: r.sha256,
+    })),
+  };
+}
+
 function runSelfTest(root) {
   const absRoot = path.resolve(root);
   const baseline = checkReleaseTrain(absRoot);
@@ -381,7 +433,7 @@ function runSelfTest(root) {
   const failures = [];
 
   try {
-    // Positive probe: Sanbao 44/44 Epoch 1.4 subset transition window passes cleanly
+    // Positive probe: Sanbao 44/51 Epoch 1.4 subset + Store 48/51 Epoch 1.5 handoff pass cleanly
     {
       const { soulDir } = seedFixture(tmpRoot, 'p0-sanbao-subset-pass', absRoot);
       const sanbaoDir = path.join(tmpRoot, 'p0-sanbao-subset-pass', 'Sage');
@@ -393,9 +445,18 @@ function runSelfTest(root) {
         fs.mkdirSync(path.dirname(dst), { recursive: true });
         fs.copyFileSync(path.join(absRoot, r.file), dst);
       }
-      const posRes = checkReleaseTrain(soulDir, [{ path: sanbaoPinPath, role: 'desktop' }], { desktopRoot: sanbaoDir });
-      if (!posRes.ok || !posRes.consumers_checked.some((s) => s.includes('EPOCH14_SUBSET_TRANSITION_WINDOW'))) {
-        failures.push(`Sanbao 44/44 subset positive probe failed: ok=${posRes.ok} errors=${JSON.stringify(posRes.errors)}`);
+      const storeDir = path.join(tmpRoot, 'p0-sanbao-subset-pass', 'Sage-2.0');
+      const storePinPath = path.join(storeDir, 'contracts-pin.json');
+      writeJson(storePinPath, buildStoreHandoffPin(realPin));
+      const posRes = checkReleaseTrain(
+        soulDir,
+        [{ path: sanbaoPinPath, role: 'desktop' }, { path: storePinPath, role: 'store' }],
+        { desktopRoot: sanbaoDir },
+      );
+      if (!posRes.ok
+        || !posRes.consumers_checked.some((s) => s.includes('EPOCH14_SUBSET_TRANSITION_WINDOW'))
+        || !posRes.consumers_checked.some((s) => s.includes('EPOCH15_LOCKSTEP_HANDOFF_WINDOW'))) {
+        failures.push(`Sanbao 44/51 subset + Store 48/51 handoff positive probe failed: ok=${posRes.ok} errors=${JSON.stringify(posRes.errors)}`);
       }
     }
 
@@ -500,8 +561,8 @@ function runSelfTest(root) {
         },
       },
       {
-        name: 'Store role rejects Epoch 1.4 44/44 subset',
-        expect: 'expected 1.5 for role=store',
+        name: 'Store role rejects Epoch 1.4 44/51 subset',
+        expect: 'expected 1.6 for role=store',
         run: () => {
           const { soulDir } = seedFixture(tmpRoot, 'p9-store-rejects-subset', absRoot);
           const storeDir = path.join(tmpRoot, 'p9-store-rejects-subset', 'Sage-2.0');
@@ -543,7 +604,7 @@ function runSelfTest(root) {
       for (const f of failures) console.error(`      - ${f}`);
       return false;
     }
-    console.log(`PASS  check-release-train --self-test — baseline OK + Sanbao 44/44 subset OK + ${probes.length}/${probes.length} tamper probes rejected`);
+    console.log(`PASS  check-release-train --self-test — baseline OK + Sanbao 44/51 subset & Store 48/51 handoff OK + ${probes.length}/${probes.length} tamper probes rejected`);
     return true;
   } finally {
     fs.rmSync(tmpRoot, { recursive: true, force: true });

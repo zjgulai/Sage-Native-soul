@@ -1,0 +1,527 @@
+{
+  "contract": "sage-identity-provisioning-v2",
+  "contract_version": "2.0",
+  "supersedes": "docs/contracts/fixtures/identity-provisioning/contract.fixtures.json",
+  "notice": "D-69.1 / D-72 / D-88.3 桌面首登静默建档 v2（已验证邮箱与已验证 +86 手机号同等 200、E.164 对称归一化、IP/手机号哈希限频 403 browser-first、同事务 LoginIdentity 防双 sub 裂号、多旧号 ambiguous-identity 拒止、Sage v0.4.1 线协议兼容投影、永久墓碑与 D-72 OIDC Refresh Token 同步撤销）黄金测试夹具。",
+  "valid_cases": [
+    {
+      "id": "prov-v2-01-verified-email-only-200",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-01-verified-email-only-200",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-email-01",
+          "email": "seller.email01@example.test",
+          "email_verified": true,
+          "raw_phone_claim": null,
+          "normalized_phone_e164": null,
+          "phone_number_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+          "phone_hash": null,
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 0,
+          "matched_via_login_identity": false
+        },
+        "outcome": {
+          "decision": "provision_personal",
+          "http_status": 200,
+          "error_code": null,
+          "error_reason": null,
+          "created_personal_account": true,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": true,
+          "wire_response": {
+            "state": "read",
+            "account": {
+              "id": "10000000-0000-4000-8000-000000000001",
+              "displayName": "Seller Alpha",
+              "email": "seller.email01@example.test"
+            }
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.auto_provisioned",
+            "sub_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-phone-02",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138001",
+          "normalized_phone_e164": "+8613800138001",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111112",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222223",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333331",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 0,
+          "matched_via_login_identity": false
+        },
+        "outcome": {
+          "decision": "provision_personal",
+          "http_status": 200,
+          "error_code": null,
+          "error_reason": null,
+          "created_personal_account": true,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": true,
+          "wire_response": {
+            "state": "read",
+            "account": {
+              "id": "10000000-0000-4000-8000-000000000002",
+              "displayName": "138****8001",
+              "email": ""
+            }
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.auto_provisioned",
+            "sub_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-03-bare-861-normalized-to-plus861-email-omitted-200",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-03-bare-861-normalized-to-plus861-email-omitted-200",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-phone-03",
+          "email_verified": false,
+          "raw_phone_claim": "8613800138002",
+          "normalized_phone_e164": "+8613800138002",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111113",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222224",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333332",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 0,
+          "matched_via_login_identity": false
+        },
+        "outcome": {
+          "decision": "provision_personal",
+          "http_status": 200,
+          "error_code": null,
+          "error_reason": null,
+          "created_personal_account": true,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": true,
+          "wire_response": {
+            "state": "read",
+            "account": {
+              "id": "10000000-0000-4000-8000-000000000003",
+              "displayName": "138****8002",
+              "email": ""
+            }
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.auto_provisioned",
+            "sub_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-04-unverified-phone-no-email-403-activation-url",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-04-unverified-phone-no-email-403-activation-url",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-unverified-04",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138003",
+          "normalized_phone_e164": "+8613800138003",
+          "phone_number_verified": false
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111114",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222225",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 0,
+          "matched_via_login_identity": false
+        },
+        "outcome": {
+          "decision": "fallback_browser_first",
+          "http_status": 403,
+          "error_code": "desktop-account-not-linked",
+          "error_reason": "unverified-contact",
+          "created_personal_account": false,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": false,
+          "wire_response": {
+            "state": "refused",
+            "code": "desktop-account-not-linked",
+            "reason": "unverified-contact",
+            "activation_url": "https://sagegogo.com/pages/auth.html?source=desktop&next=%2Fstore%2F"
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.browser_first_fallback",
+            "sub_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-05-rate-limit-gate-triggered-403-fail-closed",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-05-rate-limit-gate-triggered-403-fail-closed",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-ratelimit-05",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138004",
+          "normalized_phone_e164": "+8613800138004",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111115",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222226",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333334",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": true,
+          "matching_user_count": 0,
+          "matched_via_login_identity": false
+        },
+        "outcome": {
+          "decision": "rate_limited_browser_first",
+          "http_status": 403,
+          "error_code": "desktop-account-not-linked",
+          "error_reason": "rate-limited-browser-first",
+          "created_personal_account": false,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": false,
+          "wire_response": {
+            "state": "refused",
+            "code": "desktop-account-not-linked",
+            "reason": "rate-limited-browser-first",
+            "activation_url": "https://sagegogo.com/pages/auth.html?source=desktop&reason=rate-limited"
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.rate_limited",
+            "sub_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-06-dual-sub-login-identity-reuse-same-account-200",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-06-dual-sub-login-identity-reuse-same-account-200",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-second-oidc-client-06",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138005",
+          "normalized_phone_e164": "+8613800138005",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111116",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222227",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333335",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 1,
+          "matched_via_login_identity": true
+        },
+        "outcome": {
+          "decision": "link_existing_login_identity",
+          "http_status": 200,
+          "error_code": null,
+          "error_reason": null,
+          "created_personal_account": false,
+          "reused_existing_user": true,
+          "login_identity_synced_in_tx": true,
+          "wire_response": {
+            "state": "read",
+            "account": {
+              "id": "10000000-0000-4000-8000-000000000006",
+              "displayName": "138****8005",
+              "email": ""
+            }
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.linked_existing",
+            "sub_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-07-multi-legacy-accounts-403-ambiguous-identity",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-07-multi-legacy-accounts-403-ambiguous-identity",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-ambiguous-07",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138006",
+          "normalized_phone_e164": "+8613800138006",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": false,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111117",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222228",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333336",
+          "ip_rate_limited": false,
+          "phone_hash_rate_limited": false,
+          "matching_user_count": 2,
+          "matched_via_login_identity": true
+        },
+        "outcome": {
+          "decision": "refused_ambiguous_identity",
+          "http_status": 403,
+          "error_code": "desktop-account-ambiguous",
+          "error_reason": "ambiguous-identity",
+          "created_personal_account": false,
+          "reused_existing_user": false,
+          "login_identity_synced_in_tx": false,
+          "wire_response": {
+            "state": "refused",
+            "code": "desktop-account-ambiguous",
+            "reason": "ambiguous-identity",
+            "activation_url": "https://sagegogo.com/pages/auth.html?source=desktop&reason=ambiguous"
+          },
+          "audit": {
+            "written": true,
+            "event_type": "desktop.identity.ambiguous_refused",
+            "sub_hash": "1212121212121212121212121212121212121212121212121212121212121212",
+            "contains_raw_pii": false
+          }
+        }
+      }
+    },
+    {
+      "id": "prov-v2-08-linked-steady-read-200-exempt",
+      "record": {
+        "schema_version": "2.0",
+        "case_id": "prov-v2-08-linked-steady-read-200-exempt",
+        "claims": {
+          "iss": "https://auth.example.test/oidc",
+          "sub": "sub-v2-linked-08",
+          "email": null,
+          "email_verified": false,
+          "raw_phone_claim": "+8613800138007",
+          "normalized_phone_e164": "+8613800138007",
+          "phone_number_verified": true
+        },
+        "context": {
+          "already_linked": true,
+          "client_ip_hash": "1111111111111111111111111111111111111111111111111111111111111118",
+          "device_fingerprint_hash": "2222222222222222222222222222222222222222222222222222222222222229",
+          "phone_hash": "3333333333333333333333333333333333333333333333333333333333333337",
+          "ip_rate_limited": true,
+          "phone_hash_rate_limited": true,
+          "matching_user_count": 1,
+          "matched_via_login_identity": true
+        },
+        "outcome": {
+          "decision": "allow_existing",
+          "http_status": 200,
+          "error_code": null,
+          "error_reason": null,
+          "created_personal_account": false,
+          "reused_existing_user": true,
+          "login_identity_synced_in_tx": false,
+          "wire_response": {
+            "state": "read",
+            "account": {
+              "id": "10000000-0000-4000-8000-000000000008",
+              "displayName": "138****8007",
+              "email": ""
+            }
+          },
+          "audit": null
+        }
+      }
+    },
+    {
+      "id": "prov-v2-09-account-deleted-permanent-tombstone",
+      "record": {
+        "schema_version": "2.0",
+        "record_type": "account_deleted_tombstone",
+        "user_id": "user-v2-erased-009",
+        "reason": "account_deleted",
+        "permanent": true,
+        "revoke_before_identity_delete": true,
+        "ignores_iat": true,
+        "oidc_refresh_token_or_auth_time_fenced": true,
+        "auth_error_http": 401,
+        "auth_error_code": "desktop-token-revoked",
+        "auth_error_reason": "account_deleted",
+        "duplicate_provisioning_forbidden": true,
+        "revoked_tokens_count": 4,
+        "created_at": "2026-12-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "prov-v2-10-d72-session-revocation-oidc-refresh-fenced",
+      "record": {
+        "schema_version": "2.0",
+        "record_type": "d72_session_revocation",
+        "user_id": "user-v2-revoked-010",
+        "session_id": "sess-desktop-010",
+        "trigger": "password_changed",
+        "desktop_token_revocation_written": true,
+        "oidc_refresh_token_or_auth_time_fenced": true,
+        "revocation_mechanism": "oidc_refresh_and_auth_time_both",
+        "access_token_blocked_immediately": true,
+        "stale_refresh_exchange_blocked": true,
+        "revoked_refresh_tokens_count": 2,
+        "occurred_at": "2026-12-31T00:05:00Z"
+      }
+    }
+  ],
+  "invalid_cases": [
+    {
+      "id": "invalid-v2-01-unverified-contact-allowed-200",
+      "base": "prov-v2-04-unverified-phone-no-email-403-activation-url",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "decision"], "value": "provision_personal" },
+        { "op": "set", "path": ["outcome", "http_status"], "value": 200 },
+        { "op": "set", "path": ["outcome", "error_code"], "value": null },
+        { "op": "set", "path": ["outcome", "error_reason"], "value": null },
+        { "op": "set", "path": ["outcome", "created_personal_account"], "value": true },
+        { "op": "set", "path": ["outcome", "login_identity_synced_in_tx"], "value": true },
+        { "op": "set", "path": ["outcome", "wire_response"], "value": { "state": "read", "account": { "id": "10000000-0000-4000-8000-000000000099", "displayName": "138****8003", "email": "" } } },
+        { "op": "set", "path": ["outcome", "audit", "event_type"], "value": "desktop.identity.auto_provisioned" }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-02-blank-display-name",
+      "base": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "wire_response", "account", "displayName"], "value": "   " }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-03-unmasked-full-phone-display-name",
+      "base": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "wire_response", "account", "displayName"], "value": "13800138001" }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-04-wire-account-email-null",
+      "base": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "wire_response", "account", "email"], "value": null }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-05-403-missing-activation-url",
+      "base": "prov-v2-04-unverified-phone-no-email-403-activation-url",
+      "mutations": [
+        { "op": "remove", "path": ["outcome", "wire_response", "activation_url"] }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-06-rate-limited-allowed-200",
+      "base": "prov-v2-05-rate-limit-gate-triggered-403-fail-closed",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "decision"], "value": "provision_personal" },
+        { "op": "set", "path": ["outcome", "http_status"], "value": 200 },
+        { "op": "set", "path": ["outcome", "error_code"], "value": null },
+        { "op": "set", "path": ["outcome", "error_reason"], "value": null },
+        { "op": "set", "path": ["outcome", "created_personal_account"], "value": true },
+        { "op": "set", "path": ["outcome", "login_identity_synced_in_tx"], "value": true },
+        { "op": "set", "path": ["outcome", "wire_response"], "value": { "state": "read", "account": { "id": "10000000-0000-4000-8000-000000000098", "displayName": "138****8004", "email": "" } } },
+        { "op": "set", "path": ["outcome", "audit", "event_type"], "value": "desktop.identity.auto_provisioned" }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-07-provision-missing-login-identity-sync",
+      "base": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "login_identity_synced_in_tx"], "value": false }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-08-ambiguous-identity-silent-merge-200",
+      "base": "prov-v2-07-multi-legacy-accounts-403-ambiguous-identity",
+      "mutations": [
+        { "op": "set", "path": ["outcome", "decision"], "value": "link_existing_login_identity" },
+        { "op": "set", "path": ["outcome", "http_status"], "value": 200 },
+        { "op": "set", "path": ["outcome", "error_code"], "value": null },
+        { "op": "set", "path": ["outcome", "error_reason"], "value": null },
+        { "op": "set", "path": ["outcome", "reused_existing_user"], "value": true },
+        { "op": "set", "path": ["outcome", "wire_response"], "value": { "state": "read", "account": { "id": "10000000-0000-4000-8000-000000000097", "displayName": "138****8006", "email": "" } } },
+        { "op": "set", "path": ["outcome", "audit", "event_type"], "value": "desktop.identity.linked_existing" }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-09-bare-phone-missing-plus-normalization",
+      "base": "prov-v2-03-bare-861-normalized-to-plus861-email-omitted-200",
+      "mutations": [
+        { "op": "set", "path": ["claims", "normalized_phone_e164"], "value": "8613800138002" }
+      ],
+      "expect": "fail"
+    },
+    {
+      "id": "invalid-v2-10-deprecated-phone-verified-claim",
+      "base": "prov-v2-02-verified-plus86-phone-only-email-null-200",
+      "mutations": [
+        { "op": "remove", "path": ["claims", "phone_number_verified"] },
+        { "op": "set", "path": ["claims", "phone_verified"], "value": true }
+      ],
+      "expect": "fail"
+    }
+  ]
+}

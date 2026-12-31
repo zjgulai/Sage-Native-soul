@@ -85,8 +85,8 @@ export function runEpoch15ContractChecks(ctx) {
       JSON.stringify(topKeys) === JSON.stringify(['compatibility_matrix_ref', 'contract_epoch', 'contracts', 'generated_at', 'pin_format']),
       `contracts-pin.json must retain strictly 5 top-level keys, got ${topKeys.join(',')}`,
     )
-    assert(pin.contract_epoch === '1.5' && pin.contracts.length === 48, 'contracts-pin.json must lock Epoch 1.5 with 48 entries')
-    const tail = pin.contracts.slice(44)
+    assert(pin.contract_epoch === '1.6' && pin.contracts.length === 51, 'contracts-pin.json must lock Epoch 1.6 with 51 entries')
+    const tail = pin.contracts.slice(44, 48)
     assert(
       JSON.stringify(tail.map((r) => r.file)) === JSON.stringify(EPOCH15_PROMOTED_SCHEMA_SPECS.map(([rel]) => `docs/contracts/${rel}`)),
       'contracts-pin.json [44..47] must match the 4 sorted promoted SDP-01 schema paths',

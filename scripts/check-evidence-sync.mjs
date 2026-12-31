@@ -159,12 +159,19 @@ const soulPinRaw = readFileSync(soulPinPath)
 const soulPin = JSON.parse(soulPinRaw.toString('utf8'))
 const soulPinSha256 = createHash('sha256').update(soulPinRaw).digest('hex')
 const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c'
+const EXPECTED_EPOCH15_PIN_SHA256 = 'f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a'
 const PROMOTED_EPOCH15_SCHEMAS = [
   'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
   'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
   'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
   'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
 ]
+const PROMOTED_EPOCH16_CONTRACTS = [
+  'docs/contracts/desktop-identity-provisioning-v2.md',
+  'docs/contracts/fixtures/identity-provisioning/contract-v2.fixtures.json',
+  'docs/contracts/schemas/sage-identity-provisioning-v2.schema.json',
+]
+const DESKTOP_EPOCH14_SUBSET_DIFF = [...PROMOTED_EPOCH15_SCHEMAS, ...PROMOTED_EPOCH16_CONTRACTS].sort()
 
 function sha256Bytes(buf) {
   return createHash('sha256').update(buf).digest('hex')
@@ -195,9 +202,13 @@ export function evaluateConsumerPin(label, role, cpin, soulRootDir = SOUL_ROOT, 
   }
   const soulFiles = new Set(soulRows.map((r) => r.file))
   const isDesktopTransition = role === 'desktop'
-    && soulPin.contract_epoch === '1.5'
-    && soulRows.length === 48
+    && soulPin.contract_epoch === '1.6'
+    && soulRows.length === 51
     && cpin?.contract_epoch === '1.4'
+  const isStoreHandoff = role === 'store'
+    && soulPin.contract_epoch === '1.6'
+    && soulRows.length === 51
+    && cpin?.contract_epoch === '1.5'
 
   if (isDesktopTransition) {
     if (cpin.consumer && !['Sage', 'Sanbao', 'desktop'].includes(cpin.consumer)) {
@@ -211,12 +222,33 @@ export function evaluateConsumerPin(label, role, cpin, soulRootDir = SOUL_ROOT, 
     }
     const extra = [...cFiles].filter((f) => !soulFiles.has(f))
     const diff = [...soulFiles].filter((f) => !cFiles.has(f)).sort()
-    if (extra.length > 0 || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)) {
-      errs.push(`[${label}] desktop subset difference not closed to 4 SDP-01 schemas: diff=${JSON.stringify(diff)} extra=${JSON.stringify(extra)}`)
+    if (extra.length > 0 || JSON.stringify(diff) !== JSON.stringify(DESKTOP_EPOCH14_SUBSET_DIFF)) {
+      errs.push(`[${label}] desktop subset difference not closed to 7 Epoch 1.5/1.6 contracts: diff=${JSON.stringify(diff)} extra=${JSON.stringify(extra)}`)
     }
     for (let i = 0; i < Math.min(cRows.length, 44); i += 1) {
       if (!rowMatchesSoul(cRows[i], soulRows[i])) {
         errs.push(`[${label}] desktop subset metadata/sha256 mismatch at [${i}] (${cRows[i]?.file})`)
+        break
+      }
+    }
+  } else if (isStoreHandoff) {
+    if (cpin.consumer && !['Store', 'Sage-2.0', 'store'].includes(cpin.consumer)) {
+      errs.push(`[${label}] store handoff transition forbidden for consumer=${cpin.consumer}`)
+    }
+    if (cRows.length !== 48) {
+      errs.push(`[${label}] store handoff transition requires 48 entries, got ${cRows.length}`)
+    }
+    if (cpin.soul_pin_sha256 !== EXPECTED_EPOCH15_PIN_SHA256) {
+      errs.push(`[${label}] store Epoch 1.5 soul_pin_sha256 mismatch: ${cpin.soul_pin_sha256} != ${EXPECTED_EPOCH15_PIN_SHA256}`)
+    }
+    const extra = [...cFiles].filter((f) => !soulFiles.has(f))
+    const diff = [...soulFiles].filter((f) => !cFiles.has(f)).sort()
+    if (extra.length > 0 || JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH16_CONTRACTS)) {
+      errs.push(`[${label}] store handoff difference not closed to 3 Epoch 1.6 contracts: diff=${JSON.stringify(diff)} extra=${JSON.stringify(extra)}`)
+    }
+    for (let i = 0; i < Math.min(cRows.length, 48); i += 1) {
+      if (!rowMatchesSoul(cRows[i], soulRows[i])) {
+        errs.push(`[${label}] store handoff metadata/sha256 mismatch at [${i}] (${cRows[i]?.file})`)
         break
       }
     }
@@ -417,20 +449,36 @@ if (selfTest) {
     })),
   }
   if (evaluateConsumerPin('Sanbao', 'desktop', subsetPin).length !== 0) {
-    console.error('FAIL self-test: valid Sanbao 44/44 subset transition pin rejected')
+    console.error('FAIL self-test: valid Sanbao 44/51 subset transition pin rejected')
     process.exit(1)
   }
   if (evaluateConsumerPin('Sage-2.0', 'store', { ...subsetPin, consumer: 'Store' }).length === 0) {
-    console.error('FAIL self-test: store role falsely accepted Epoch 1.4 44/44 subset')
+    console.error('FAIL self-test: store role falsely accepted Epoch 1.4 44/51 subset')
+    process.exit(1)
+  }
+  const storeHandoffPin = {
+    ...subsetPin,
+    contract_epoch: '1.5',
+    consumer: 'Store',
+    soul_pin_sha256: EXPECTED_EPOCH15_PIN_SHA256,
+    contracts: soulPin.contracts.slice(0, 48).map((r) => ({
+      file: r.file,
+      kind: r.kind,
+      contract_version: r.contract_version,
+      sha256: r.sha256,
+    })),
+  }
+  if (evaluateConsumerPin('Sage-2.0', 'store', storeHandoffPin).length !== 0) {
+    console.error('FAIL self-test: valid Store 48/51 Epoch 1.5 handoff pin rejected')
     process.exit(1)
   }
   const tamperedSubset = structuredClone(subsetPin)
   tamperedSubset.contracts[3].sha256 = (tamperedSubset.contracts[3].sha256[0] === 'a' ? 'b' : 'a') + tamperedSubset.contracts[3].sha256.slice(1)
   if (evaluateConsumerPin('Sanbao', 'desktop', tamperedSubset).length === 0) {
-    console.error('FAIL self-test: 1-byte tampered Sanbao 44/44 subset was not blocked')
+    console.error('FAIL self-test: 1-byte tampered Sanbao 44/51 subset was not blocked')
     process.exit(1)
   }
-  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1; Sanbao 44/44 subset + tamper/role probes OK; ${gateProbes.length}/${gateProbes.length} gate-report negative probes rejected; ${cardProbes.length}/${cardProbes.length} signed-card negative probes rejected`)
+  console.log(`PASS evidence-sync self-test — --today 2026-12-25/26/27 & 2027-01-15 (space & equals) rc=0 with ${expectedClocks} transition clocks active; negative 0 oral-relayed ignored; positive 1 oral-relayed blocked rc=1; Sanbao 44/51 subset + Store 48/51 handoff + tamper/role probes OK; ${gateProbes.length}/${gateProbes.length} gate-report negative probes rejected; ${cardProbes.length}/${cardProbes.length} signed-card negative probes rejected`)
   process.exit(0)
 }
 

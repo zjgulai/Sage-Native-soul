@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "freeze_id": "FREEZE-D76-v0.4.1-20261229",
-  "updated_at": "2026-12-30",
+  "updated_at": "2026-12-31",
   "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
   "budget_cap_cny": 0,
   "real_customer_data_allowed": false,
@@ -35,10 +35,10 @@
     "freeze_id": "FREEZE-D76-v0.4.1-20261229",
     "frozen_at": "2026-12-29",
     "status": "verified_frozen",
-    "contract_epoch": "1.5",
+    "contract_epoch": "1.6",
     "pin_format": "sage-contracts-pin-v1.1",
-    "pinned_contracts_count": 48,
-    "pin_sha256": "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a",
+    "pinned_contracts_count": 51,
+    "pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d",
     "decision_refs": ["D-64", "D-76", "D-77", "D-86#12", "D-87.4", "D-88"],
     "budget_cap_cny": 0,
     "real_customer_data_allowed": false,
@@ -47,12 +47,12 @@
         "repo": "zjgulai/Sage-Native-soul",
         "product_version": "0.4.1",
         "release_tag": "v0.4.1",
-        "contract_epoch": "1.5",
+        "contract_epoch": "1.6",
         "pin_format": "sage-contracts-pin-v1.1",
-        "pinned_contracts_count": 48,
+        "pinned_contracts_count": 51,
         "soul_commit": "388f5cc6b8297ff68b78b09a7e7b7584a5a77bdf",
         "baseline_commit": "cd5368314465ceaf87689639479721c2c3d9bbe0",
-        "pin_sha256": "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
+        "pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d"
       },
       "sanbao": {
         "repo": "zjgulai/Sanbao",

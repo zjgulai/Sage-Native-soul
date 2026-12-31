@@ -574,7 +574,7 @@ def run_self_test(cfg: PortalConfig) -> int:
         health = json.loads(h_body) if h_code == 200 else {}
         c = health.get("entity_counts", {})
         expect(h_code == 200 and health.get("ok") is True and health.get("mode") == "fullstack-live", f"health 200 ({h_ms}ms)")
-        expect(c.get("contracts") == 48 and c.get("experts") == 53 and c.get("capabilities") == 108 and c.get("decisions") == 88
+        expect(c.get("contracts") == 51 and c.get("experts") == 53 and c.get("capabilities") == 108 and c.get("decisions") == 88
                and c.get("glossary") == 106 and len(health.get("clocks", [])) == 4 and health.get("clocks_all_valid") is True,
                f"denominators={c} clocks={len(health.get('clocks', []))} valid={health.get('clocks_all_valid')}")
         for p in core[1:]:
@@ -591,7 +591,7 @@ def run_self_test(cfg: PortalConfig) -> int:
         et = (rd_j.get("p11_trace_hub") or {}).get("error_treemap") or {}
         expect(mi.get("total_tools") == 11 and et.get("total_http_codes") == 131 and et.get("total") == 135, f"p11 mcp={mi.get('total_tools')} errs={et.get('total_http_codes')}/{et.get('total')}")
         cat_j = json.loads((cfg.data_dir / "catalog-index.json").read_text(encoding="utf-8"))
-        expect(cat_j.get("p13_galaxy", {}).get("total_items") == 453 + c.get("docs", 41) and len(cat_j.get("p14_disambiguation", {}).get("pairs_5", [])) == 5 and cat_j.get("p15_reader_tree", {}).get("total_files") == 48 + c.get("docs", 41), "p13-p15 denominators")
+        expect(cat_j.get("p13_galaxy", {}).get("total_items") == 456 + c.get("docs", 41) and len(cat_j.get("p14_disambiguation", {}).get("pairs_5", [])) == 5 and cat_j.get("p15_reader_tree", {}).get("total_files") == 51 + c.get("docs", 41), "p13-p15 denominators")
         comp = json.loads(lin_res["P-07/P-08"][1]) if lin_res["P-07/P-08"][0] == 200 else {}
         expect(comp.get("entity_type") == "composite" and len(comp.get("parts", [])) == 2, f"composite lineage P-07/P-08 -> {comp.get('entity_type')}")
         rm_j = json.loads(lin_res["README.md"][1]) if lin_res["README.md"][0] == 200 else {}

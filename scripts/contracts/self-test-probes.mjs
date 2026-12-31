@@ -20,7 +20,7 @@ export function runSelfTestProbes(ctx) {
 
   // Probe 1: contracts-pin.json SHA-256 tamper
   const pin = readJson(CONTRACTS_PIN)
-  assert(pin.contract_epoch === '1.5' && pin.contracts.length === 48, 'probe 1: pin must lock Epoch 1.5 with 48 contracts')
+  assert(pin.contract_epoch === '1.6' && pin.contracts.length === 51, 'probe 1: pin must lock Epoch 1.6 with 51 contracts')
   const tamperedHash = (pin.contracts[0].sha256[0] === 'a' ? 'b' : 'a') + pin.contracts[0].sha256.slice(1)
   const realHash = sha256Hex(readFileSync(join(ctx.root, pin.contracts[0].file)))
   assert(tamperedHash !== realHash, 'probe 1 failed to detect pin tamper')
@@ -70,11 +70,11 @@ print(json.dumps({'p3': p3_caught, 'p4': p4_caught, 'p5': p5_caught}))
   assert(pyRes.p5 === true, 'probe 5 failed to reject fabricated output on INDETERMINATE_MISSING_INPUT')
   caught += 3
 
-  // Probe 3b: Epoch 1.4 cross-boundary schemas reject tampered trust/route/digest fields
+  // Probe 3b: Epoch 1.4 & Epoch 1.6 cross-boundary / identity-v2 schemas reject tampered fields
   const pyEpoch14 = String.raw`
 import copy, json, sys
 from jsonschema import Draft202012Validator
-artifact_s, feed_s, deeplink_s, ingress_s, idp_s, os_s = [json.load(open(p, encoding='utf-8')) for p in sys.argv[1:7]]
+artifact_s, feed_s, deeplink_s, ingress_s, idp_s, os_s, idp2_s, idp2_f = [json.load(open(p, encoding='utf-8')) for p in sys.argv[1:9]]
 hex64, sig = 'a' * 64, 'b' * 128
 bad = 0
 manifest = {"format":"sage.sagepack.v1","bundle_id":"kb.sample-pack","bundle_version":"1.0.0","artifact_kind":"knowledge_base","bundle_sha256":hex64,"files":[{"path":"docs/readme.md","sha256":hex64,"size_bytes":1}],"signature":{"signature_alg":"ed25519","key_id":"sage-official-2026","signature_hex":sig},"created_at":"2026-12-26T00:00:00Z"}
@@ -96,6 +96,17 @@ bad += int(bool(list(Draft202012Validator(idp_s).iter_errors(m))))
 scope = {"schema_version":"1.0","brand":["acme"],"market":["US"],"channel":["amazon"],"product":["sku-1"],"period":{"mode":"unbounded"},"campaign":"*"}
 m = copy.deepcopy(scope); m['account_label'] = 'ghost'
 bad += int(bool(list(Draft202012Validator(os_s).iter_errors(m))))
+# Epoch 1.6 identity-provisioning-v2 tamper interceptions
+v2 = Draft202012Validator(idp2_s)
+b2 = {x['id']: x['record'] for x in idp2_f['valid_cases']}
+m = copy.deepcopy(b2['prov-v2-02-verified-plus86-phone-only-email-null-200']); m['outcome']['wire_response']['account']['displayName'] = '13800138001'
+bad += int(bool(list(v2.iter_errors(m))))
+m = copy.deepcopy(b2['prov-v2-02-verified-plus86-phone-only-email-null-200']); m['outcome']['login_identity_synced_in_tx'] = False
+bad += int(bool(list(v2.iter_errors(m))))
+m = copy.deepcopy(b2['prov-v2-04-unverified-phone-no-email-403-activation-url']); m['outcome']['wire_response'].pop('activation_url')
+bad += int(bool(list(v2.iter_errors(m))))
+m = copy.deepcopy(b2['prov-v2-10-d72-session-revocation-oidc-refresh-fenced']); m['oidc_refresh_token_or_auth_time_fenced'] = False
+bad += int(bool(list(v2.iter_errors(m))))
 print(json.dumps({'caught': bad}))
 `
   const e14 = runPythonJson(pyEpoch14, [
@@ -105,8 +116,10 @@ print(json.dumps({'caught': bad}))
     join(dir, 'schemas/sage-ingress-routing-contract-v1.schema.json'),
     join(dir, 'schemas/sage-identity-provisioning-v1.schema.json'),
     join(dir, 'schemas/sage-operating-scope-v1.schema.json'),
+    join(dir, 'schemas/sage-identity-provisioning-v2.schema.json'),
+    join(dir, 'fixtures/identity-provisioning/contract-v2.fixtures.json'),
   ])
-  assert(e14.caught === 6, `probe 3b failed: expected 6 Epoch 1.4 tamper rejections, got ${e14.caught}`)
+  assert(e14.caught === 10, `probe 3b failed: expected 10 Epoch 1.4+1.6 tamper rejections, got ${e14.caught}`)
   caught += 1
 
   // Probe 6: missing X-Billing-Account on required_fail_closed endpoint

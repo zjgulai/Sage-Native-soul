@@ -347,7 +347,7 @@ def assemble_all_shards(bundle: dict[str, Any], root: Path | None = None) -> tup
                 "sub": f"Epoch v{contract_epoch} · SHA-256 零漂移",
                 "badge": soul_pin_sha[:8],
                 "target_seat": "rd",
-                "details": [f"contracts-pin.json: {soul_pin_sha[:16]}...", f"{by_kind.get('schema', 26)} 份 Schema / 131 错误码 / 24 D04-05 规则", "11 MCP 工具（10 启用 + 1 stub）"],
+                "details": [f"contracts-pin.json: {soul_pin_sha[:16]}...", f"{by_kind.get('schema', 27)} 份 Schema / 131 错误码 / 24 D04-05 规则", "11 MCP 工具（10 启用 + 1 stub）"],
             },
             {
                 "id": "gates",
@@ -556,7 +556,7 @@ def verify_shards_and_db(root: Path, sp_mod: Any, truth: Any, *, check_disk: boo
         "experts": len(pm["experts"]) == 53,
         "experts_split": (pm["summary"]["experts_mgt"], pm["summary"]["experts_agt"]) == (3, 50),
         "duty_slots": len(pm["duty_slots"]) == 24,
-        "contracts": rd["contracts_pin"]["count"] == 48,
+        "contracts": rd["contracts_pin"]["count"] == 51,
         "error_codes": len(rd["error_codes"]) == 131,
         "mcp_tools": len(rd["mcp_tools"]) == 11,
         "calculators": len(rd["calculators"]) == 4,

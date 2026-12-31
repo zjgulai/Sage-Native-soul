@@ -37,7 +37,7 @@
     ['glossary', 'glossary', '#00A86B', '#FFFFFF', 'CONTEXT.md 标准术语与消歧'],
     ['capability', 'capabilities', '#0A7CFF', '#FFFFFF', '10 域 36 子模块原子能力'],
     ['expert', 'experts', '#0D253D', '#FFFFFF', '3 MGT + 50 行业专家席位'],
-    ['contract', 'contracts', '#D97706', '#FFFFFF', 'Epoch v1.5 受锁机器契约'],
+    ['contract', 'contracts', '#D97706', '#FFFFFF', 'Epoch v1.6 受锁机器契约'],
     ['workflow', 'workflows', '#4F46E5', '#FFFFFF', 'Store + L0 YAML/MAS 工作流'],
     ['doc', 'docs', '#006B47', '#FFFFFF', '四层正式权威文档'],
   ];

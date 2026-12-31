@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-EXPECTED_PIN_SHA256 = "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
+EXPECTED_PIN_SHA256 = "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d"
 
 _SAFE_IPV4_NETS = tuple(ipaddress.ip_network(c) for c in (
     "127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16", "0.0.0.0/8",

@@ -216,7 +216,7 @@ def build_p03_roadmap(src: dict[str, Any]) -> dict[str, Any]:
         if len(cols) < 5:
             continue
         ep = _strip_md(cols[0])
-        verdict = "阻断" if "任何契约纪元" in ep else ("完全兼容" if "Epoch v1.5" in ep or "Epoch v1.4" in ep or "Epoch v1.1" in ep else ("历史过渡" if "v1.3" in ep else ("仅研发过渡" if "v1.0" in ep else "N-1 只读兼容")))
+        verdict = "阻断" if "任何契约纪元" in ep else ("完全兼容" if "Epoch v1.6" in ep or "Epoch v1.5" in ep or "Epoch v1.4" in ep or "Epoch v1.1" in ep else ("历史过渡" if "v1.3" in ep else ("仅研发过渡" if "v1.0" in ep else "N-1 只读兼容")))
         compat_rows.append({"id": "", "epoch": ep, "store_api": _strip_md(cols[1]), "desktop_version": _strip_md(cols[2]), "engine_interfaces": _strip_md(cols[3]), "verdict": verdict, "fail_closed_rule": _strip_md(cols[4])})
         if "Epoch v1.1" in ep:
             compat_rows.append({

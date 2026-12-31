@@ -72,8 +72,10 @@
     ['RT-03', '运行准入校验 RT-03：写权限封顶', '按 WR-L0..L4 检查是否越界写外部店铺，未受控平行入口自动封顶 WR-L1。', '在只读流程中夹带外部店铺写操作。', 'RT-03'],
     ['RT-04', '运行准入校验 RT-04：确定性核算', '涉及资金、运费与合规阈值时强制调用纯函数核算，缺参即拒算。', '允许大模型口算价格或利润数字。', 'RT-04'],
     ['RT-05', '运行准入校验 RT-05：脱敏与回执', '对外输出前强制过 D04-05 24 条脱敏规则并校验 24h 幂等回执。', '把内部错误堆栈或代号直接露给卖家。', 'RT-05'],
-    ['Epoch 1.5', '跨端接口标准 v1.5', '灵魂仓与云端商城现行锁定的跨端契约纪元（48 份受锁契约 / 26 份 Schema），桌面端处于 D-84 44/44 子集过渡窗口。', '误区：私自改动既有 44 份受锁契约或跳过 SHA-256 指纹锁单边修改接口字段。', 'docs/contracts/contracts-pin.json'],
-    ['Epoch v1.5', '跨端接口标准 v1.5', '现行受锁跨端协议版本（48 份受锁契约 / 26 份 Schema，防篡改指纹一致），正式纳入四大 SDP-01 数据底座契约。', '注意：既有 44 份受锁契约保持零字节改动，严禁把过渡窗口误当永久免同步。', 'docs/contracts/contracts-pin.json'],
+    ['Epoch 1.6', '跨端接口标准 v1.6', '灵魂仓现行锁定的跨端契约纪元（51 份受锁契约 / 27 份 Schema），增量纳入 D-69.1 桌面手机验证码首登静默建档 v2 契约簇，既有前 48 份零字节改动。', '误区：私自改动既有 48 份受锁契约或跳过 SHA-256 指纹锁单边修改接口字段。', 'docs/contracts/contracts-pin.json'],
+    ['Epoch v1.6', '跨端接口标准 v1.6', '现行受锁跨端协议版本（51 份受锁契约 / 27 份 Schema，防篡改指纹一致），增量纳入 identity-provisioning-v2 契约簇；Sanbao v0.4.1 保持 D-84 44/44 子集过渡窗，Sage-2.0 锁步消费。', '注意：既有 [0..47] 受锁契约保持零字节改动，严禁把过渡窗口误当永久免同步。', 'docs/contracts/contracts-pin.json'],
+    ['Epoch 1.5', '跨端接口标准 v1.5（SDP-01 晋升基线）', 'SDP-01 数据底座契约晋升纪元（48 份受锁契约 / 26 份 Schema），作为 Epoch 1.6 前 48 项严格不可变子集。', '误区：私自改动既有 48 份受锁契约或跳过 SHA-256 指纹锁单边修改接口字段。', 'docs/contracts/contracts-pin.json'],
+    ['Epoch v1.5', '跨端接口标准 v1.5（SDP-01 晋升基线）', '正式纳入四大 SDP-01 数据底座契约的受锁协议版本（48 份受锁契约 / 26 份 Schema），现已增量演进至 Epoch v1.6（51/51）。', '注意：既有 48 份受锁契约保持零字节改动，严禁把过渡窗口误当永久免同步。', 'docs/contracts/contracts-pin.json'],
     ['Epoch 1.4', '跨端接口标准 v1.4（桌面端过渡子集）', '历史封口契约版本（锁定 44 份协议指纹零漂移），当前桌面端 Sanbao 按 D-84 处于 44/44 子集过渡窗口。', '单边改动某个仓库的接口字段而不同步刷新跨端指纹锁。', 'docs/contracts/contracts-pin.json'],
     ['Epoch v1.4', '跨端接口标准 v1.4（桌面端过渡子集）', '历史封口跨端协议版本（44 份受锁契约，作为 Epoch 1.5 前 44 项严格不可变子集）。', '混用未受控旧纪元字段导致跨端校验拒签。', 'docs/contracts/contracts-pin.json'],
     ['R-Wave-2', '当前阶段：首发核心链路已就绪', '三端协议与核心能力链路已对齐，正处于三人分权上架前的商业实扣保护阶段。', '把当前阶段误认为已开放真钱按次扣费与自动改店。', 'D-88'],
@@ -160,7 +162,7 @@
       return store[bare] || normIndex[normalizeKey(bare)] || null;
     }
     if (s === 'docs/contracts/contracts-pin.json' || s === 'contracts-pin.json') {
-      return store['Epoch 1.5'] || store['Epoch 1.4'] || null;
+      return store['Epoch 1.6'] || store['Epoch 1.5'] || store['Epoch 1.4'] || null;
     }
     if (s === 'docs/contracts/bindings/capability-trace-manifest.v1.json') {
       return store.CTM || null;
@@ -182,7 +184,7 @@
     /TR-[A-Z0-9-]+/,
     /BUNDLE-COLD-0[1-3]/,
     /CB-(?:FC|V2)-\d{3}/,
-    /Epoch\s*v?1\.[45]/i,
+    /Epoch\s*v?1\.[456]/i,
     /R-Wave-2/i,
     /WR-L[0-4]\.\.L[0-4]/,
     /MDT-L[0-4]\.\.L[0-4]/,

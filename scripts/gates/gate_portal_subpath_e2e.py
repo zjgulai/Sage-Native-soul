@@ -278,7 +278,7 @@ def _check_glossary_and_hero(page: Any, shots_dir: Path) -> list[str]:
         """() => {
           for (const el of document.querySelectorAll('[data-lineage-id], [data-glossary-key], .pill, .chip-btn, code, .mono')) {
             const t = (el.textContent || '').trim(), lid = el.getAttribute('data-lineage-id') || '', gk = el.getAttribute('data-glossary-key') || '';
-            if (!(t.includes('Epoch 1.5') || t.includes('INV-01') || lid === 'INV-01' || gk === 'INV-01' || gk === 'Epoch 1.5')) continue;
+            if (!(t.includes('Epoch 1.6') || t.includes('Epoch 1.5') || t.includes('INV-01') || lid === 'INV-01' || gk === 'INV-01' || gk === 'Epoch 1.6' || gk === 'Epoch 1.5')) continue;
             const r = el.getBoundingClientRect();
             if (r.width > 8 && r.height > 8 && r.top >= 0 && r.bottom <= window.innerHeight) return { x: r.left + r.width / 2, y: r.top + r.height / 2, label: t || lid || gk };
           }
@@ -286,7 +286,7 @@ def _check_glossary_and_hero(page: Any, shots_dir: Path) -> list[str]:
         }"""
     )
     if not target_box:
-        errs.append("no visible Epoch 1.5 / INV-01 pill found in viewport for glossary hover check")
+        errs.append("no visible Epoch 1.6 / Epoch 1.5 / INV-01 pill found in viewport for glossary hover check")
     else:
         page.mouse.move(target_box["x"], target_box["y"])
         page.wait_for_timeout(320)

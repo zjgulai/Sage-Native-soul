@@ -21,6 +21,7 @@ import sagepack_connector_lib as conn_lib  # noqa: E402
 SPEC_MD, SELF_PATH = ROOT / "docs/specs/sage-data-substrate-evidence-fabric-v1.md", Path(__file__).resolve()
 SCHEMA_DIR, OLD_SPEC_SCHEMA_DIR = ROOT / "docs/contracts/schemas", ROOT / "docs/specs/data-substrate-v1"
 EPOCH14_PIN_SHA256 = "ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c"
+EPOCH15_PIN_SHA256 = "f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a"
 
 SCHEMA_SPECS = {
     "resolve": (SCHEMA_DIR / "sage-data-resolve-or-collect-v1.schema.json", "urn:sage:contracts:data-substrate:resolve-or-collect:v1"),
@@ -29,6 +30,8 @@ SCHEMA_SPECS = {
     "outcome": (SCHEMA_DIR / "sage-outcome-feedback-v1.schema.json", "urn:sage:contracts:data-substrate:outcome-feedback:v1"),
 }
 PROMOTED_SCHEMA_RELS = tuple(sorted(f"docs/contracts/schemas/{p.name}" for p, _ in SCHEMA_SPECS.values()))
+PROMOTED_EPOCH16_CONTRACTS = ("docs/contracts/desktop-identity-provisioning-v2.md", "docs/contracts/fixtures/identity-provisioning/contract-v2.fixtures.json", "docs/contracts/schemas/sage-identity-provisioning-v2.schema.json")
+DESKTOP_EPOCH14_SUBSET_DIFF = tuple(sorted((*PROMOTED_SCHEMA_RELS, *PROMOTED_EPOCH16_CONTRACTS)))
 SLICE_KINDS = ("ReviewSlice", "ViralContentSlice", "CompetitorListingSlice", "AdCreativeSignalSlice", "TrendBenchmarkSlice")
 LOGICAL_WORKFLOW_PROFILES = ("voc_opportunity_chain", "content_compliance_audit", "ad_creative_diagnosis", "product_storyboard_pack", "viral_remake_pack")
 OFFICIAL_STORE_WORKFLOW_SLUGS = ("content-review", "storyboard", "data-collect", "ad-diagnosis", "viral-remake", "user-sentiment-analysis", "voc-opportunity-insight", "voc-nps-estimation")
@@ -511,13 +514,17 @@ def _verify_consumer_pin(label: str, repo_dir: Path, soul_sha: str, soul_rows: l
     disk_ok = len(c_files) == len(c_rows) and all((ROOT / r["file"]).is_file() and hashlib.sha256((ROOT / r["file"]).read_bytes()).hexdigest() == r.get("sha256") and (not has_mirror or ((repo_dir / r["file"]).is_file() and hashlib.sha256((repo_dir / r["file"]).read_bytes()).hexdigest() == r.get("sha256"))) for r in c_rows if isinstance(r.get("file"), str))
     if pin.get("pin_format") != "sage-contracts-pin-v1.1" or pin.get("pin_state") != "pinned" or not disk_ok:
         errs.append(f"{label}: contracts-pin.json header or disk SHA-256 verification failed"); return "DRIFT"
-    if allow_subset and len(soul_rows) == 48 and pin.get("contract_epoch") == "1.4":
-        ok_sub = pin.get("consumer") in (None, "Sage", "Sanbao") and pin.get("soul_pin_sha256") == EPOCH14_PIN_SHA256 and len(c_rows) == 44 and tuple(sorted(s_files - c_files)) == PROMOTED_SCHEMA_RELS and not (c_files - s_files) and all(row_eq(c_rows[i], soul_rows[i]) for i in range(44))
-        if not ok_sub: errs.append(f"{label}: Epoch 1.4 44/44 subset transition window assertion failed")
+    if allow_subset and len(soul_rows) == 51 and pin.get("contract_epoch") == "1.4":
+        ok_sub = pin.get("consumer") in (None, "Sage", "Sanbao") and pin.get("soul_pin_sha256") == EPOCH14_PIN_SHA256 and len(c_rows) == 44 and tuple(sorted(s_files - c_files)) == DESKTOP_EPOCH14_SUBSET_DIFF and not (c_files - s_files) and all(row_eq(c_rows[i], soul_rows[i]) for i in range(44))
+        if not ok_sub: errs.append(f"{label}: Epoch 1.4 44/51 subset transition window assertion failed")
         return "EPOCH14_SUBSET_TRANSITION_WINDOW" if ok_sub else "DRIFT"
-    ok_full = pin.get("contract_epoch") == "1.5" and pin.get("soul_pin_sha256") == soul_sha and len(c_rows) == len(soul_rows) == 48 and all(row_eq(c_rows[i], soul_rows[i]) for i in range(48))
-    if not ok_full: errs.append(f"{label}: contracts-pin.json drift against soul 48/48 epoch 1.5")
-    return "EPOCH15_FULL_48" if ok_full else "DRIFT"
+    if (not allow_subset) and len(soul_rows) == 51 and pin.get("contract_epoch") == "1.5":
+        ok_h = pin.get("consumer") in (None, "Store", "Sage-2.0", "store") and pin.get("soul_pin_sha256") == EPOCH15_PIN_SHA256 and len(c_rows) == 48 and tuple(sorted(s_files - c_files)) == PROMOTED_EPOCH16_CONTRACTS and not (c_files - s_files) and all(row_eq(c_rows[i], soul_rows[i]) for i in range(48))
+        if not ok_h: errs.append(f"{label}: Epoch 1.5 48/51 lockstep handoff window assertion failed")
+        return "EPOCH15_LOCKSTEP_HANDOFF_WINDOW" if ok_h else "DRIFT"
+    ok_full = pin.get("contract_epoch") == "1.6" and pin.get("soul_pin_sha256") == soul_sha and len(c_rows) == len(soul_rows) == 51 and all(row_eq(c_rows[i], soul_rows[i]) for i in range(51))
+    if not ok_full: errs.append(f"{label}: contracts-pin.json drift against soul 51/51 epoch 1.6")
+    return "EPOCH16_FULL_51" if ok_full else "DRIFT"
 
 
 def verify_downstream_consumers(validators: dict[str, Draft202012Validator]) -> dict[str, Any]:
@@ -528,8 +535,8 @@ def verify_downstream_consumers(validators: dict[str, Draft202012Validator]) -> 
     soul_sha, soul_pin = hashlib.sha256(soul_raw).hexdigest(), json.loads(soul_raw.decode("utf-8"))
     soul_rows = list(soul_pin.get("contracts", []))
     soul_map = {str(e["file"]): str(e["sha256"]) for e in soul_rows}
-    if soul_pin.get("contract_epoch") != "1.5" or len(soul_rows) != 48 or len(soul_map) != 48:
-        errs.append("soul contracts-pin.json must be epoch 1.5 with 48 entries")
+    if soul_pin.get("contract_epoch") != "1.6" or len(soul_rows) != 51 or len(soul_map) != 51:
+        errs.append("soul contracts-pin.json must be epoch 1.6 with 51 entries")
     pin_modes = {"Sage-2.0": _verify_consumer_pin("Sage-2.0", s2, soul_sha, soul_rows, False, errs), "Sage": _verify_consumer_pin("Sage", sb, soul_sha, soul_rows, True, errs)}
     compat = json.loads((ROOT / "docs/contracts/registries/sage-compatibility-matrix-v1.json").read_text(encoding="utf-8"))
     cmap = {str(r["interface_id"]): list(r.get("asset_kinds", [])) for r in compat.get("engine_interface_registry", [])}

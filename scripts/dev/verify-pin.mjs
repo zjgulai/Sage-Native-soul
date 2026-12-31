@@ -2,7 +2,8 @@
 // Verify a contracts-pin.json against the local contract home (D-84 / D-86 #20 / W0-03a).
 // Default consumer verification requires a reproducible pinned Git commit and exact disk hashes.
 // Supports --consumer-role {store,desktop} so desktop/Sanbao may verify under the strict 6-assertion
-// EPOCH14_SUBSET_TRANSITION_WINDOW (44/44) while store/Sage-2.0 strictly requires Epoch 1.5 (48/48).
+// EPOCH14_SUBSET_TRANSITION_WINDOW (44/51) while store/Sage-2.0 verifies under Epoch 1.6 (51/51)
+// or the strict EPOCH15_LOCKSTEP_HANDOFF_WINDOW (48/51).
 // Usage: node scripts/dev/verify-pin.mjs [<pin-file>] [soul-root] [--consumer-role {store,desktop}] [--worktree]
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -11,12 +12,19 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const EXPECTED_EPOCH14_PIN_SHA256 = 'ea160fd2f01018bff0dd93427e8aecd073d62dc0d8270598b2524e65d5ed9f4c'
+const EXPECTED_EPOCH15_PIN_SHA256 = 'f897a7b83ee279275502f85c11d2f8ed117f97071fe7e972c3ef71efd122ce1a'
 const PROMOTED_EPOCH15_SCHEMAS = [
   'docs/contracts/schemas/sage-data-resolve-or-collect-v1.schema.json',
   'docs/contracts/schemas/sage-gold-dataset-slice-v1.schema.json',
   'docs/contracts/schemas/sage-inbound-signal-envelope-v1.schema.json',
   'docs/contracts/schemas/sage-outcome-feedback-v1.schema.json',
 ]
+const PROMOTED_EPOCH16_CONTRACTS = [
+  'docs/contracts/desktop-identity-provisioning-v2.md',
+  'docs/contracts/fixtures/identity-provisioning/contract-v2.fixtures.json',
+  'docs/contracts/schemas/sage-identity-provisioning-v2.schema.json',
+]
+const DESKTOP_EPOCH14_SUBSET_DIFF = [...PROMOTED_EPOCH15_SCHEMAS, ...PROMOTED_EPOCH16_CONTRACTS].sort()
 
 const rawArgs = process.argv.slice(2)
 let worktreeOnly = false
@@ -87,7 +95,7 @@ const CONTRACT_PATH_RE = /^docs\/contracts\//
 
 let failed = 0
 let commitVerified = false
-let transitionWindowVerified = false
+let transitionWindowMode = null
 const pinContracts = Array.isArray(pin.contracts) ? pin.contracts : []
 const soulContracts = Array.isArray(soulPin.contracts) ? soulPin.contracts : []
 function fail(message) {
@@ -148,11 +156,16 @@ for (const row of pinContracts) {
 const soulFiles = new Set(soulContracts.map((r) => r.file))
 const isDesktopEpoch14Candidate = isConsumerPin
   && consumerRole === 'desktop'
-  && soulPin.contract_epoch === '1.5'
-  && soulContracts.length === 48
+  && soulPin.contract_epoch === '1.6'
+  && soulContracts.length === 51
   && pin.contract_epoch === '1.4'
+const isStoreEpoch15HandoffCandidate = isConsumerPin
+  && consumerRole === 'store'
+  && soulPin.contract_epoch === '1.6'
+  && soulContracts.length === 51
+  && pin.contract_epoch === '1.5'
 
-// 2. Enforce file-set & metadata equality (full 48/48, or strict 6-assertion desktop 44/44 subset window).
+// 2. Enforce file-set & metadata equality (full 51/51, desktop 44/51 subset, or store 48/51 handoff).
 if (isDesktopEpoch14Candidate) {
   if (pin.consumer && !['Sage', 'Sanbao', 'desktop'].includes(pin.consumer)) {
     fail(`DESKTOP_CONSUMER_IDENTITY_MISMATCH actual=${pin.consumer}`)
@@ -164,7 +177,7 @@ if (isDesktopEpoch14Candidate) {
     if (!soulFiles.has(cf)) fail(`UNEXPECTED_IN_CONSUMER_PIN ${cf}`)
   }
   const diff = [...soulFiles].filter((f) => !seenFiles.has(f)).sort()
-  if (JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH15_SCHEMAS)) {
+  if (JSON.stringify(diff) !== JSON.stringify(DESKTOP_EPOCH14_SUBSET_DIFF)) {
     fail(`DESKTOP_SUBSET_DIFF_NOT_CLOSED diff=${JSON.stringify(diff)}`)
   }
   for (let i = 0; i < Math.min(pinContracts.length, 44); i += 1) {
@@ -175,7 +188,30 @@ if (isDesktopEpoch14Candidate) {
   if (pin.soul_pin_sha256 !== EXPECTED_EPOCH14_PIN_SHA256) {
     fail(`DESKTOP_EPOCH14_SOUL_PIN_SHA256_MISMATCH expected=${EXPECTED_EPOCH14_PIN_SHA256} actual=${String(pin.soul_pin_sha256 ?? '')}`)
   }
-  transitionWindowVerified = failed === 0
+  if (failed === 0) transitionWindowMode = 'EPOCH14_SUBSET_TRANSITION_WINDOW'
+} else if (isStoreEpoch15HandoffCandidate) {
+  if (pin.consumer && !['Store', 'Sage-2.0', 'store'].includes(pin.consumer)) {
+    fail(`STORE_CONSUMER_IDENTITY_MISMATCH actual=${pin.consumer}`)
+  }
+  if (pinContracts.length !== 48 || seenFiles.size !== 48) {
+    fail(`STORE_HANDOFF_COUNT_MISMATCH expected=48 actual=${pinContracts.length}`)
+  }
+  for (const cf of seenFiles) {
+    if (!soulFiles.has(cf)) fail(`UNEXPECTED_IN_CONSUMER_PIN ${cf}`)
+  }
+  const diff = [...soulFiles].filter((f) => !seenFiles.has(f)).sort()
+  if (JSON.stringify(diff) !== JSON.stringify(PROMOTED_EPOCH16_CONTRACTS)) {
+    fail(`STORE_HANDOFF_DIFF_NOT_CLOSED diff=${JSON.stringify(diff)}`)
+  }
+  for (let i = 0; i < Math.min(pinContracts.length, 48); i += 1) {
+    if (!rowMatchesSoul(pinContracts[i], soulContracts[i])) {
+      fail(`STORE_HANDOFF_METADATA_OR_HASH_MISMATCH index=${i} file=${pinContracts[i]?.file ?? '<none>'}`)
+    }
+  }
+  if (pin.soul_pin_sha256 !== EXPECTED_EPOCH15_PIN_SHA256) {
+    fail(`STORE_EPOCH15_SOUL_PIN_SHA256_MISMATCH expected=${EXPECTED_EPOCH15_PIN_SHA256} actual=${String(pin.soul_pin_sha256 ?? '')}`)
+  }
+  if (failed === 0) transitionWindowMode = 'EPOCH15_LOCKSTEP_HANDOFF_WINDOW'
 } else {
   for (const sf of soulFiles) if (!seenFiles.has(sf)) fail(`MISSING_FROM_CONSUMER_PIN ${sf}`)
   for (const cf of seenFiles) if (!soulFiles.has(cf)) fail(`UNEXPECTED_IN_CONSUMER_PIN ${cf}`)
@@ -193,7 +229,7 @@ if (isConsumerPin) {
   if (soulPin.pin_format && pin.pin_format !== soulPin.pin_format) {
     fail(`PIN_FORMAT_MISMATCH expected=${String(soulPin.pin_format)} actual=${String(pin.pin_format ?? '')}`)
   }
-  if (!isDesktopEpoch14Candidate) {
+  if (!isDesktopEpoch14Candidate && !isStoreEpoch15HandoffCandidate) {
     if (soulPin.contract_epoch && pin.contract_epoch !== soulPin.contract_epoch) {
       fail(`CONTRACT_EPOCH_MISMATCH expected=${String(soulPin.contract_epoch)} actual=${String(pin.contract_epoch ?? '')}`)
     }
@@ -243,7 +279,7 @@ if (failed > 0) {
   console.error(`verify-pin: FAIL (${failed})`)
   process.exit(1)
 }
-const modePrefix = transitionWindowVerified ? 'EPOCH14_SUBSET_TRANSITION_WINDOW · ' : ''
+const modePrefix = transitionWindowMode ? `${transitionWindowMode} · ` : ''
 const scope = !isConsumerPin ? 'canonical worktree hashes'
   : commitVerified ? `${modePrefix}commit-reproducible ${pin.soul_commit.slice(0, 8)} + disk hashes`
   : `${modePrefix}WORKTREE_ONLY — commit reproducibility NOT verified; not release/CI acceptance`

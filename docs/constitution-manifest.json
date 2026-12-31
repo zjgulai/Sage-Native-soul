@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.2",
-  "updated_at": "2026-12-29",
-  "contract_epoch": "1.5",
+  "updated_at": "2026-12-31",
+  "contract_epoch": "1.6",
   "active_wave": "R-Wave-2",
   "decisions_master_count": 86,
   "decisions_max_id": 88,
@@ -30,8 +30,8 @@
     "MGT": 3,
     "AGT": 50
   },
-  "pinned_contracts_count": 48,
-  "schemas_count": 26,
+  "pinned_contracts_count": 51,
+  "schemas_count": 27,
   "sanitization_rules_count": 24,
   "error_codes_count": 131,
   "cold_start_required_seats": [

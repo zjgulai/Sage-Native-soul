@@ -510,8 +510,8 @@ def verify_product_assets(pano: dict[str, Any], pm: dict[str, Any], rd: dict[str
     """Assert exact Wave P2 counts, schema invariants, and zero forbidden tokens."""
     vc = pano["version_clarity"]
     assert vc == pano["p03_roadmap"]["version_clarity"] == rd["p10_gateway"]["version_clarity"]
-    assert vc["contract_epoch"] == "1.5" and vc["pinned_contracts_count"] == 48
-    assert vc["pin_sha256_short"] == "f897a7b8" and len(vc["pin_sha256"]) == 64
+    assert vc["contract_epoch"] == "1.6" and vc["pinned_contracts_count"] == 51
+    assert vc["pin_sha256_short"] == "35424efd" and len(vc["pin_sha256"]) == 64
 
     loop = pano["operating_loop"]
     assert len(loop) == 8 and [x["id"] for x in loop] == [f"LOOP-{i:02d}" for i in range(1, 9)]
