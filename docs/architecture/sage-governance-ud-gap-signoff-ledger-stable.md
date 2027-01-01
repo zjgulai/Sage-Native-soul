@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: governance-ud-gap-signoff-ledger
 status: stable
 created: 2026-12-19
-updated: 2026-12-31
+updated: 2027-01-01
 owner: self
 source: human+ai
 ---
@@ -473,6 +473,43 @@ source: human+ai
 2. **`Sanbao v0.4.1` `cloud-commerce-runner.ts:23` 撤销错误码改写（列入 `v0.4.2` 桌面抛光项）**：当 `GET /api/desktop/account` 返回 `401 desktop-token-revoked` 时，内层 `cloud-commerce-session-service.ts:533` 立即执行 `invalidateCloudSession(lease, 'token-revoked')`、销毁 `session-vault.sealed.v1` 并实现 `0` 重试阻断（安全强制立即生效）；但外层 `cloud-commerce-runner.ts:23`（`return admission() ?? response`）会将转发给渲染层的 JSON 错误码改写为 `cloud-generation-stale`，且切回 `LoginPage` 需等下一次 `/.sage/bootstrap` 轮询，已列入 `v0.4.2` 桌面体验抛光项。
 
 - **既定未解封边界继续保留**：`§7.8.4` 所载 `XREPO-02` 拆分、`S-Q4` 生产 3 个 `is_staff` 账号待开通（`blocked_on_human_input=true`）、商业与外部 `L2-L4` 写保护锁及 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
+
+<a id="wave-web-5b-closure"></a>
+
+### 7.10 2027-01-01 Wave Web-1..5 全新官网中英双语换皮上线、28 页统一商务体系现网 LIVE PASS 与封典归档
+
+> **Wave Web-5b 封典快照（2027-01-01）**：本节正式封典 `Wave Web-1..5` 全新官网中英双语换皮上线（`Sage-2.0 @ 09716ca992ebb82b0b963cc4be4d57368b7f2399`）、隔离 PG16 全量门禁 `22/22 PASS`、Cloud CI `53091899593` `success`、生产仅滚 `sage-preview-web-1` 零停机及 `Wave Web-5a` 现网 28 页全链路 **`LIVE PASS`**（`2027-01-01T06:35:07.610395Z`，零 `Google Chrome.app`）；前文 `§7.1～§7.9` 历史采样与 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）均原样保留不动，`docs/contracts/`（`Epoch 1.6` `51/51`）与 `Audit-R2` 封账台账（锚定不可变 `v0.3.1` 提交、`0 B` 动态渲染漂移）均保持零字节改动。
+
+#### 7.10.1 三仓锚点、零改动冻结护栏与双栈门禁实证
+
+| 仓库 / 锚点 | `Wave Web-1..5` 锚定提交、契约锁与门禁实证 |
+| :--- | :--- |
+| `Sage-2.0`（全新官网与 Store 供给站） | `HEAD = 09716ca992ebb82b0b963cc4be4d57368b7f2399`（`Wave Web-1..4`：`1fcd214` / `20eb0f4` / `e8d349e` / `09716ca9`）；冻结护栏 `git diff 13cf5654..09716ca9 -- web-store/ contracts-pin.json` === **`0 B`**；维持 `Contract Epoch 1.6`（`51/51 pinned`，SHA-256 `35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d`）；隔离 PG16 `scripts/gate.sh full` **`22/22 PASS`**（`requireNoSkip=true`、`skipped=0`、`ok=true`、`worktreeClean=true`、`backendModuleCount=63`、`backend_tests_full=856s`、`finishedAt=2027-01-01T05:00:08Z`）；Cloud CI `53091899593` `success`；生产仅滚动更新 `sage-preview-web-1`（零停机，其余 5 容器全程零重启、`containersZeroRestart=true`） |
+| `Sage-Native-soul`（宪法与契约真源） | 维持 `Contract Epoch 1.6`（`51/51 pinned`、27 份 Schema、`docs/contracts/contracts-pin.json` SHA-256 `35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d`、`0 B` diff）；前序封账基线 `514b5b00e54255845b9df220a5cb5f08ec4ebf08`（`Wave Auth-4`）；`Audit-R2` 保持 **`136/136 + 5/5 VERIFIED (0 OPEN)`**（动态渲染 `cmp -s` `0 B` 漂移）；双角色 `verify-pin` 保持 Store `51/51`、Desktop `44/51` PASS |
+| `Sanbao / Sage`（`Sage.app` 桌面经营主场） | `main = de7da9d5167ac7077e9215428133d4484ab411aa`（纯只读零改动），`v0.4.1` 公证原包 `ab4f04b156707d47a8c1197eff613da38b3af2a4` 零重打（维持 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)`）；公网下载页锚定 `Sage-0.4.1-arm64.dmg`（`450,210,837 B`、SHA-256 `64febfe2072bc303e6fa8600206453b185ba45bd112fbfc8afec9f62d1dcbdbb`） |
+
+#### 7.10.2 28 页统一商务体系架构与 `Wave Web-5a` 现网 `LIVE PASS` 实证摘要
+
+- **Next.js 15 + Tailwind v4 `web-homepage/` 28 页中英双语统一商务体系（`web-store/` 与 `/store/` `0 B` 改动）**：中英双语预渲染首页 2 页（`/` + `/index-en.html`，同步覆盖 `/en/` 入口映射）+ 5 大公开页中英 10 页（`pricing` 12 冻结 SKU + 4 Credits 包 + ROI 计算器、`download` `v0.4.1` 公证包、`team` 53 席、`enterprise` 预约 API、`docs` ZH 38 篇 / EN 38 篇 + `/market.md`）+ Layer B 8 组中英 16 页（`auth`、`privacy`、`terms`、`billing`、`checkout`、`profile`、`notifications`、`trial`）= 全站 **28 页**统一商务视觉与单顶栏体系，Store 独立应用（`web-store/` 与 `/store/`）保持 `0 B` 改动。
+- **`Wave Web-5a` 现网全链路 7 维 `LIVE PASS`（`verifiedAt=2027-01-01T06:35:07.610395Z`、`allPassed=true`、仅 `ego lite` 无头 CDP、零 `Google Chrome.app`、`sensitiveLeakScanHits=0`）**：
+  - **维度 1（全 28 页结构与资产核验）**：`28/28 PASS`（`failedPages=0`，ZH 14 + EN 14 全 `HTTP 200`）；单顶栏零旧导航、零 Store `aria-disabled`、零禁域外链/字体、页脚法务与 ICP 全绿、EN 14 页零漏汉字；团队 53/53 头像 `HTTP 200`；510 项未缓存静态资源 `2xx`（`nextStatic=24` / `brand=45` / `people=129` / `video=2`）。
+  - **维度 2（首页交互与 `390px` 移动适配）**：Hero HUD 4 态切换、生态视频 `/assets/video/sage-home-demo.mp4` `HTTP 206`（`2,953,560 B`）、10 场景 / 平台 / 9 个 Focus 切换、Live 滑块 & Case 02 VOC、Trust 沙盒、中英切换及 `390×844` 首页/定价页 `0` 横向溢出（`scrollWidth=clientWidth=390`），`0` console/page/bad-response 错误。
+  - **维度 3（5 大公开页与预约表单实测）**：定价页 12 冻结 SKU + 4 Credits 包 + ROI 计算器 5 档（Pro / Pro+ / Ultra / Teams 5 席 / Teams 12 席，`checkoutEnabled=false`）；下载页 `v0.4.1` 公证包（`Sage-0.4.1-arm64.dmg` HEAD `200`、`450,210,837 B`、SHA-256 核验一致、无 `0.3.0`）；团队页 53 席筛选/搜索/详情抽屉全绿；文档页 ZH 38 / EN 38 篇 + `/market.md` `200`（`8,124 B`）；首页与企业页预约表单实测双双 `HTTP 201`（CSRF + Idempotency-Key + E.164 规范化 + DOM 回执），PG16 原子事务清理删除 2 条 consultation 与 2 条 audit，剩余 `0/0`。
+  - **维度 4（Logto OIDC 登录与 Layer B 鉴权）**：`zeroSmsEnforced=true`（`smsRequestsObserved=0`）；Logto `/register` 首屏 `201` + 品牌 SVG `200` + `rgb(15, 23, 42)` 零默认紫；OIDC 回调 `303 -> /pages/billing.html`、零邮箱/手机/JWT 泄露；已登录顶栏 4 路由 + Layer B 7 路由（含已登录 `/pages/trial.html` 与 `/pages/trial-en.html` `GET /api/trial -> 200`、`0` 报错）+ `D-69.1` 隐私页 2 路由全绿；登出 `200`（`providerSignout=true`、`postLogoutAuthenticated=false`）。
+  - **维度 5（`/store/` 零变化与 32 桥接路由）**：`/store/` 与 `/store/en/` 均 `HTTP 200`、32 项 `immutable` 静态资源、`zeroV2Pollution=true`、`0` 应用错误；32/32 桥接路由全绿（24 个唯一目标全 `200`，含 `/pages/store.html -> /store/` 与 `/pages/store-device.html?user_code=LIVE-8888 -> /store/device/?user_code=LIVE-8888`）。
+  - **维度 6（SEO / 缓存 / 安全隔离）**：`sitemap.xml`（`200`、12 loc、`0` 禁入路径）、`robots.txt`（`200`、`99 B`）、首页与 `/store/` 双侧 `_next/static` 均 `public, max-age=31536000, immutable`、`/internal/store-official/` 与 `/internal/app-crowdtest/` 均 `401`（带 `WWW-Authenticate`）、`/media/` 与 `/avatars/` 均 `404`。
+  - **维度 7（双库 `0` 残留与容器不变式）**：Django 5 表（`backend_consultation`、`backend_consultationaudit`、`auth_user`、`backend_externalidentity`、`backend_loginidentity`）全 `0`（`remainingCanaryConsultations=0`、`remainingCanaryUsers=0`），Logto 10 表全 `0`（`remainingLogtoCanaryRows=0`），6 个生产容器均 `running/healthy`、`restartedDuringWave=false`，三仓洁净只读（`dirtyCount=0`）。
+
+#### 7.10.3 仓外只读归档
+
+- **归档路径（相对路径，不入 Git）**：`_releases-archive/web-redesign-v2-20270101/`（权限 `0444` 只读封存，附 `SHA256SUMS.txt` 逐件核验全 `OK`），完整收纳 `web-redesign-v2-live-verdict.json`（SHA-256 `a78975282a8410155984dd6643622a6c20f9109e23f41321d096253c9c30dd5c`）、`gate-result.json`（PG16 `22/22`）及 6 张现网 `.png` 截图（`01-live-home-zh-desktop.png`、`02-live-home-zh-mobile-390.png`、`03-live-pricing-12sku-roi.png`、`04-live-download-v041-and-team.png`、`05-live-auth-logto-and-signedin-header.png`、`06-live-store-unchanged.png`，均 `validPng=true`、`textChunkCount=0`）。
+
+#### 7.10.4 诚实记录 2 项客观非阻断观察项与既定未解封边界保留
+
+1. **`PREEXISTING-STORE-FAVICON-404`（低风险既有存量，非本波引入）**：冻结文件 `web-store/src/app/layout.tsx:5-16`（`Wave Web-1..4` 全程 `0 B` diff）未声明 `metadata.icons` 且 nginx 无根 `/favicon.ico`，首次加载 `/store/` 与 `/store/en/` 触发浏览器自动探测 `GET /favicon.ico -> 404`（应用 `0` console/page/static 错误、`playwrightBadResponses=0`）。
+2. **匿名 `/pages/trial.html` 与 `/pages/trial-en.html` 预期鉴权门控（`anonymousTrialAuthGateNotes`）**：匿名访问按设计收到 `GET /api/trial -> 401`（各 1 次响应与 1 条浏览器内置 401 资源日志、`0` JS 错误）；已登录态 `GET /api/trial -> 200`（`0` 报错）已于维度 4 闭环验证。
+
+- **既定未解封边界继续保留**：`§7.8.4` 所载 `XREPO-02` 拆分、`S-Q4` 生产 3 个 `is_staff` 账号待开通（`blocked_on_human_input=true`）、`catalogCheckoutEnabled=false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` / 外部 `L2-L4` 高危写穿透关闭 / 首批前台自助退款开关维持 `False`、`§7.9.4` 2 项认证观察项，以及 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
 
 <a id="wave2-deferred-ledger"></a>
 
