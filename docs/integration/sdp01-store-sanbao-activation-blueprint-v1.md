@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: sdp01-store-sanbao-activation-blueprint
 status: stable
 created: 2026-12-27
-updated: 2026-12-31
+updated: 2027-01-01
 owner: self
 source: human+ai
 ---
@@ -163,6 +163,34 @@ source: human+ai
 | **七大 MECE 闭环与净室零泄漏** | **`53/53` 不可变数字员工全职责武装**（`min=12, max=18`，含 14 席归位、6 席重建 + 11 个 `D-59/D-60` 确认槽）；**`69/69` 声明式原子能力主责零盲区**；**`117/117` JTBD 100% 闭环**；**`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本** | 39 项内核 / Wave-4 写保护能力零硬凑；`combo-*` 严守 `D-45` 零混 `MGT`；7 大渠道 × 6 大 ISO-3166 市场 × 5 大垂直品类（`1,439` 条真实源绑定），`0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏 |
 | **千级货架四档与三轴按需装机** | `0 Credits` 随订阅解锁，累计 **`Free 24 / Pro 240 / Pro+ 540 / Ultra 852`**（单档数据驱动 `free: 22 / pro: 216 / pro_plus: 300 / ultra: 312` + `2` 存量免费）；服务端 `view=compact`（`33.7 KB`）+ 8 维分面检索 + 三轴装机（`20` 场景 + `53` 角色 + `5` 品类，`75.9 KB`） | `billing_mode="included_with_workspace"`、`price_placeholder=false`；单张 13 键闭集 `AccessPlan` 免升级直通 `Sage.app v0.4.1` `atomic_skill_bundle` |
 | **全店公网目录与治理账实** | 公网 **`882` 项**：`871 runnable / 5 preparing / 6 explicit_gap`（`skill:853 (852/0/1)` · `workflow:9 (8/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`） | 累计 **`867` 条真实三权五门 `StoreOfficialReviewRecord`**（`1,734` 条 `CompetencyEvidenceRecord`）；诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009`）；硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 与 `WR-L0 read_only` |
+
+<a id="batch-wf1-24-workflows-closure"></a>
+
+### 1.9 Wave WF-0..WF-3：Batch WF-1 16 条数据驱动旗舰工作流上线（公网 24 条云端工作流 + 8 积木声明式 UI）收官实绩（2027-01-01）
+
+- **全量目录与双引擎基线（`Sage-2.0 692646ca`）**：公网全店目录升至 **`898 = 887 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:25 (24/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`），包含 **`24` 条 `runnable` 云端工作流**（原 8 条 `ST-001..008` + 新增 16 条数据驱动旗舰工作流 `ST-901..ST-916`：`backend/workflow_packs/` 16 目录 / 80 JSON，`ST-009` 永久 `explicit_gap`）+ **`852` 款满血 Bedrock MECE Skill**。
+- **编译器与宪法不变量**：`sage_workflow`（`456d0e8e`，`38/38` 门禁）以 `sage-asset`（`ca95ce0`）为离线考卷源编译 `workflow_pack.v1`（64 套 GT 黄金回归全部 `Δ=0.00` 且缺列自动零扣费）；5 条带写尾流程硬剪为纯 `WR-L0`（`permission_tier="read_only"`、`automation_slot=false`）；全部主责与复核 `seat_id` 严守 `D-45` 禁 `MGT-*`；统一 `engine_interface_version="mcp-v1"`；零破 **`Contract Epoch 1.6 (51/51)`** 锁、0 新增 Django 迁移。
+- **纯确定性算子与 8 积木声明式 UI**：`Sage-2.0` `backend/wf_ops/` 落地 **`56` 个纯 `Decimal`（`ROUND_HALF_UP`，零浮点）算子** + 纯 stdlib 安全 `.xlsx` 读写与多 Sheet 导出（公式注入中和）；`web-store` 交付 1 套通用 Schema 动态表单与 `sage.deliverable_view.v1` 受控 8 积木渲染器（落实 `GUARD-1..5`，零渐变、零 XSS、后续工作流上新 0 行前端代码；当前作为未锁候选扩展规范运行，0 改动 `Epoch 1.6`，待后续 `v0.4.3+` 双端原生消费实证后再评 `Epoch 1.7`）。
+- **桌面双版本兼容与治理账实**：公开工作流目录仅 **`158 KB`（`158,190 B`）**，桌面登录态 `/api/desktop/store/workflows` 仅 **`5.6 KB`（`5,593 B`）**，全量兼容 **`Sage.app v0.4.2 GA`（并向下兼容 `v0.4.1`）** `256 KiB` 硬顶与 13 键闭集 `AccessPlan` 免升级挂载（承接 `FREEZE-D77-v0.4.2-20270101` 三仓 100% `Epoch 1.6` 锁步）；累计 **`883` 条真实三权五门 `StoreOfficialReviewRecord`**（**`1,766` 条 `CompetencyEvidenceRecord`**），继续死锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`、`5 preparing / 6 explicit_gap`（含 `ST-009`、`proxy-nps-confidence`）与外部 `WR-L2..L4` 写关闭边界。
+
+| 业务域（4 域 × 4 流） | Store 编号 / Canonical Slug | 定价 / 主责席位 | 中文名称与只读锁 |
+| :--- | :--- | :---: | :--- |
+| 财务对账与税筹毛利 | `ST-901` / `monthly-settlement-reconciliation` | `120 Cr` · `AGT-040` | 月度多平台结算对账与损益瀑布（`mcp-v1` · `read_only`） |
+| 财务对账与税筹毛利 | `ST-902` / `payment-psp-reconciliation` | `100 Cr` · `AGT-040` | 多渠道支付对账与差错调账（`mcp-v1` · `read_only`） |
+| 财务对账与税筹毛利 | `ST-903` / `sku-unit-economics-clv` | `120 Cr` · `AGT-041` | 单品单位经济性与复购回本测算（`mcp-v1` · `read_only`） |
+| 财务对账与税筹毛利 | `ST-904` / `crossborder-vat-tax-prep` | `120 Cr` · `AGT-042` | 跨境销售税与 VAT 合规申报核验（`mcp-v1` · `read_only`） |
+| 供应链预测补货与物流库龄 | `ST-905` / `demand-forecast-anomaly-guard` | `100 Cr` · `AGT-016` | 跨境销量预测与断货异常纠偏（`mcp-v1` · `read_only`） |
+| 供应链预测补货与物流库龄 | `ST-906` / `demand-replenishment-planner` | `120 Cr` · `AGT-016` | 多仓安全库存与智能补货计划（`mcp-v1` · `read_only`） |
+| 供应链预测补货与物流库龄 | `ST-907` / `inventory-aging-clearance-pnl` | `100 Cr` · `AGT-017` | 滞销库龄体检与八路径清仓损益（`mcp-v1` · `read_only`） |
+| 供应链预测补货与物流库龄 | `ST-908` / `first-leg-freight-route-compare` | `100 Cr` · `AGT-019` | 跨境头程材积重与干线清关比选（`mcp-v1` · `read_only`） |
+| 选品货盘定价与多语种上架门禁 | `ST-909` / `category-strategy-tam-planner` | `120 Cr` · `AGT-008` | 品类容量测算与选品立项评分（`mcp-v1` · `read_only`） |
+| 选品货盘定价与多语种上架门禁 | `ST-910` / `assortment-price-band-health` | `100 Cr` · `AGT-009` | 商品组合价格带与货盘健康度诊断（`mcp-v1` · `read_only`） |
+| 选品货盘定价与多语种上架门禁 | `ST-911` / `target-margin-pricing-simulator` | `120 Cr` · `AGT-026` | 跨境目标毛利定价与叠券压测（`mcp-v1` · `read_only`） |
+| 选品货盘定价与多语种上架门禁 | `ST-912` / `multilingual-listing-launch-gate` | `100 Cr` · `AGT-028` | 多语种跨境上架规格与税费预检（`mcp-v1` · `read_only`） |
+| 全渠道客群召回、逆向退货与广告预算复盘 | `ST-913` / `omnichannel-rfm-clv-segmentation` | `100 Cr` · `AGT-034` | 全渠道客群 RFM 分层与迁移价值分析（`mcp-v1` · `read_only`） |
+| 全渠道客群召回、逆向退货与广告预算复盘 | `ST-914` / `customer-churn-winback-lift` | `100 Cr` · `AGT-034` | 客户流失预警与分层召回增量评估（`mcp-v1` · `read_only`） |
+| 全渠道客群召回、逆向退货与广告预算复盘 | `ST-915` / `reverse-rma-disposition-cost` | `100 Cr` · `AGT-018` | 退货 RMA 核验分流与逆向成本归因（`mcp-v1` · `read_only`） |
+| 全渠道客群召回、逆向退货与广告预算复盘 | `ST-916` / `multichannel-ad-budget-iroas` | `120 Cr` · `AGT-032` | 跨渠道广告预算分配与增量回报复盘（`mcp-v1` · `read_only`） |
 
 ---
 
@@ -518,4 +546,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-down
 python3 scripts/check-governance-ledger.py
 ```
 
-> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.5`（48 份受锁契约 / 26 份 Schema，既有 `[0..43]` 44 份 `Epoch 1.4` 契约零字节改动）**，控制面 **`Sage-2.0 9c08ba4d`**（`Epoch 1.5 48/48` + `K7/K8=168h` / `K5/K6=720h` 鲜度分层防悬崖）已稳态承载 **867 项三权五门已上架资产**（`8/8` Store 工作流 + `7` 款 `ST-026..032` 制品 + **`852` 款 Bedrock MECE `runnable` Skill**：`850` 数据驱动 + `2` 存量，**`53/53` 不可变数字员工全职责武装（`min=12, max=18`）、`69/69` 声明式原子能力主责零盲区、`117/117` JTBD 100% 闭环、`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本**、`0 Credits` 订阅解锁累计 `Free 24 / Pro 240 / Pro+ 540 / Ultra 852`、`20` 场景 + `53` 角色 + `5` 品类三轴按需装机，累计 **`867` 条 `StoreOfficialReviewRecord`** / **`1,734` 条 `CompetencyEvidenceRecord`**）与 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜刷新 `5/5 GDS-20261229-*`、`0` 条 `L2` 残行），公网目录实测 **`882` 项：`871 runnable / 5 preparing / 6 explicit_gap`**（`by_kind.skill == 853`，`1,439` 条真实源绑定，全量 `0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏）；桌面端 `Sanbao`（`Sage.app v0.4.1` 免升级直装 `atomic_skill_bundle` 与 `.sagepack` 双平面）按 `D-84` 处于 `EPOCH14_SUBSET_TRANSITION_WINDOW (44/44)` 严格子集兼容过渡窗；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009` 永久缺口）及外部平台 `WR-L2..L4` 写穿透关闭状态不变。
+> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.6`（51 份受锁契约 / 27 份 Schema，既有 `[0..47]` 48 份受锁契约零字节改动）**，控制面 **`Sage-2.0 692646ca`**（`Epoch 1.6 51/51` 锁步 + `K7/K8=168h` / `K5/K6=720h` 鲜度分层防悬崖 + `56` 个纯 `Decimal` 算子与 `sage.deliverable_view.v1` 受控 8 积木 UI）已稳态承载 **`883` 项三权五门已上架资产**（**`24` 条 `runnable` 云端工作流** = 原 `8` 条 `ST-001..008` + `16` 条数据驱动旗舰工作流 `ST-901..ST-916`，`158 KB` 公开目录 / `5.6 KB` 桌面目录 + `7` 款 `ST-026..032` 制品 + **`852` 款 Bedrock MECE `runnable` Skill**：`850` 数据驱动 + `2` 存量，**`53/53` 不可变数字员工全职责武装（`min=12, max=18`）、`69/69` 声明式原子能力主责零盲区、`117/117` JTBD 100% 闭环、`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本**，`0 Credits` 订阅解锁累计 `Free 24 / Pro 240 / Pro+ 540 / Ultra 852`，`20` 场景 + `53` 角色 + `5` 品类三轴按需装机，累计 **`883` 条 `StoreOfficialReviewRecord`** / **`1,766` 条 `CompetencyEvidenceRecord`**）与 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜刷新 `5/5 GDS-20261229-*`、`0` 条 `L2` 残行），公网目录实测 **`898` 项：`887 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:25 (24/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`，`1,439` 条真实源绑定，全量 `0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏）；桌面端 **`Sanbao v0.4.2 GA`（`f7428a1e`）** 已承接 `FREEZE-D77-v0.4.2-20270101` 达成三仓 100% **`Epoch 1.6 (51/51)` 锁步**（并向下兼容 `v0.4.1` `256 KiB` 目录硬顶与 13 键闭集 `AccessPlan` 免升级直装），`sage.deliverable_view.v1` 8 积木规范当前作为未锁候选扩展运行（0 改动 `Epoch 1.6`，待 `v0.4.3+` 双端原生消费实证后再评 `Epoch 1.7`）；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009` 永久缺口）及外部平台 `WR-L2..L4` 写穿透关闭状态不变。

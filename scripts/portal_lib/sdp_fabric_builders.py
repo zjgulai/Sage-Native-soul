@@ -10,7 +10,7 @@ from .extractors import portal_href_for, sanitize_text
 _SPEC_REL = "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
 _BLUEPRINT_REL = "docs/integration/sdp01-store-sanbao-activation-blueprint-v1.md"
 _SCHEMA_DIR_REL = "docs/contracts/schemas"
-_STATUS_SUMMARY = "Epoch 1.6 (51/51) · SDP-01 Epoch 1.5 晋升 · 8/8 工作流 + 852 满血 Skill（53/53 席 · 117 JTBD · 50 复合剧本 · 871/882 可运行 · LIVE_CHARGE=False）"
+_STATUS_SUMMARY = "Epoch 1.6 (51/51) · 24 云端工作流（8+16）+ 852 满血 Skill（53/53 席 · 8 积木 UI · 887/898 可运行 · LIVE_CHARGE=False）"
 _LINK_BUCKETS = ("decisions", "capabilities", "experts", "duty_slots", "contracts", "workflows", "code_anchors")
 _VALID_CORPUS_TYPES = frozenset({"decision", "glossary", "capability", "expert", "contract", "workflow", "doc"})
 _URL_SCHEME_RE = re.compile(r"https?://", re.I)
@@ -331,11 +331,11 @@ def attach_and_index_sdp_fabric(
     dual_track_status: dict[str, Any] = {
         "headline": _STATUS_SUMMARY,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 (现行 Epoch 1.6 51/51 · SDP-01 Epoch 1.5 晋升) + SDP-01 数据底座 (8c44d15e · 4 份正式 Schema 同步 · 每日 05:15 CST 三段门禁自动保鲜 5/5 GDS-20261229-* · 1306 块纯净 L3 · 0 条 L2) 3/3 + Store V2 (9c08ba4d · Epoch 1.5 48/48 锁步交接窗待升 Epoch 1.6 · K7/K8=168h 与 K5/K6=720h 鲜度分层 · ST-001/002/005/007 无参跨云 L3 命中 · 8/8 工作流 + 7 制品 + 852 满血 Bedrock MECE Skill（850 数据驱动 + 2 存量 · 53/53 席 min=12/max=18 · 69/69 声明式能力主责闭环 · 117/117 JTBD · 13/13 价值流 50 复合剧本 · 20 场景 + 53 角色 + 5 品类三轴装机 · Free 24 / Pro 240 / Pro+ 540 / Ultra 852）= 867 项三权五门已上架（1734 条胜任证据）· 公网 882 项 871 runnable / 5 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 (现行 Epoch 1.6 51/51 · SDP-01 Epoch 1.5 晋升) + SDP-01 数据底座 (8c44d15e · 4 份正式 Schema 同步 · 每日 05:15 CST 三段门禁自动保鲜 5/5 GDS-20261229-* · 1306 块纯净 L3 · 0 条 L2) 3/3 + Store V2 (692646ca · Epoch 1.6 51/51 锁步 · 56 个纯 Decimal 算子 + 8 积木 UI sage.deliverable_view.v1 · 24 条云端工作流（8 存量 + 16 数据驱动 ST-901..916 · 158 KB 目录）+ 7 制品 + 852 满血 Bedrock MECE Skill（53/53 席 · 69/69 声明式能力 · 117/117 JTBD · 50 复合剧本）= 883 项三权五门已上架（1766 条胜任证据）· 公网 898 项 887 runnable / 5 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
-        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "contract_epoch": "1.5", "pinned_contracts": 48, "store_commit": "9c08ba4d", "data_commit": "8c44d15e", "substrate_commit": "8c44d15e", "freshness_windows_hours": {"K7_K8": 168, "K5_K6": 720}, "daily_auto_freshness_cron": "05:15 CST (Pass 0/1/2)", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 882, "catalog_runnable": 871, "catalog_preparing": 5, "catalog_explicit_gap": 6, "skills_runnable": 852, "skills_data_driven": 850, "skills_legacy_runnable": 2, "skills_explicit_gap": 1, "skills_tier_s1": 24, "skills_tier_s2": 36, "skills_tier_s3": 48, "skills_tier_s4": 48, "seats_covered": 53, "seat_skills_min": 12, "seat_skills_max": 18, "capabilities_declarative_closed": 69, "capabilities_covered": 108, "jtbd_covered": 117, "value_streams_composite": 13, "combo_playbooks": 50, "starter_packs": 20, "role_packs": 53, "category_packs": 5, "tier_cumulative_unlocked": {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852}, "official_review_records": 867, "official_reviews_total": 867, "competency_evidence_records": 1734, "live_charge_enabled": False},
+        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "contract_epoch": "1.6", "pinned_contracts": 51, "store_commit": "692646ca", "data_commit": "8c44d15e", "substrate_commit": "8c44d15e", "freshness_windows_hours": {"K7_K8": 168, "K5_K6": 720}, "daily_auto_freshness_cron": "05:15 CST (Pass 0/1/2)", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 898, "catalog_runnable": 887, "catalog_preparing": 5, "catalog_explicit_gap": 6, "workflows_total": 25, "workflows_runnable": 24, "workflows_legacy_runnable": 8, "workflows_data_driven": 16, "workflows_explicit_gap": 1, "workflow_catalog_bytes": 158190, "desktop_workflows_bytes": 5593, "deterministic_decimal_ops": 56, "deliverable_view_blocks": 8, "skills_runnable": 852, "skills_data_driven": 850, "skills_legacy_runnable": 2, "skills_explicit_gap": 1, "skills_tier_s1": 24, "skills_tier_s2": 36, "skills_tier_s3": 48, "skills_tier_s4": 48, "seats_covered": 53, "seat_skills_min": 12, "seat_skills_max": 18, "capabilities_declarative_closed": 69, "capabilities_covered": 108, "jtbd_covered": 117, "value_streams_composite": 13, "combo_playbooks": 50, "starter_packs": 20, "role_packs": 53, "category_packs": 5, "tier_cumulative_unlocked": {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852}, "official_review_records": 883, "official_reviews_total": 883, "competency_evidence_records": 1766, "competency_evidences_total": 1766, "live_charge_enabled": False},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
-        "desktop_detail": "Sanbao 处于 D-84 Epoch 1.4 (44/44) 子集过渡窗口（EPOCH14_SUBSET_TRANSITION_WINDOW），凭 /mcp/v1 11 工具 + AccessPlan 五桶挂载器（svc-collector-v1 / sage-pack-v1）+ Ed25519 公钥环零改动直享云端活水与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
+        "desktop_detail": "Sanbao v0.4.2 GA 已达成三仓 100% Epoch 1.6 (51/51) 锁步（向下兼容 v0.4.1 256 KiB 工作流目录上限与 13 键闭集 AccessPlan），凭 /mcp/v1 11 工具 + 五桶挂载器 + Ed25519 公钥环免升级直享 24 条云端工作流、852 款 Skill 与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
     }
     panorama["p03_roadmap"]["sdp01_dual_track"] = dict(dual_track_status)
     rd_workbench["p10_gateway"]["sdp01_zone5_extension"]["dual_track_status"] = dict(dual_track_status)
@@ -372,11 +372,11 @@ def attach_and_index_sdp_fabric(
     pm_studio["summary"].update(store_mvp_count=8, store_wave2_count=0)
     for nd in panorama["sankey"]["nodes"]:
         if nd["id"] == "sage_store_v2":
-            nd.update(subtitle="8/8 工作流 + 852 满血 Skill · 871/882 runnable", seal_status="listed（867 项三权五门已上架 · 871/882 可运行 · LIVE_CHARGE=False）")
-            nd["assets"][0] = "ST-001..008 + ST-026..032 7 制品 + 852 款满血 Bedrock MECE Skill（53/53 席 · 117 JTBD · 50 复合剧本 · 20+53+5 三轴装机，ST-009 Gap）"
+            nd.update(subtitle="24 云端工作流（8+16）+ 852 满血 Skill · 887/898 runnable", seal_status="listed（883 项三权五门已上架 · 887/898 可运行 · LIVE_CHARGE=False）")
+            nd["assets"][0] = "24 条云端工作流（ST-001..008 + ST-901..916 · 8 积木 UI）+ ST-026..032 7 制品 + 852 款满血 Bedrock MECE Skill（53/53 席 · 117 JTBD · 50 复合剧本 · 20+53+5 三轴装机，ST-009 Gap）"
     for lk in panorama["sankey"]["links"]:
         if lk["source"] == "sage_native_soul" and lk["target"] == "sage_store_v2":
-            lk["label"] = f"{bundle['pin']['count']} 契约锁 + 8/8 工作流 + 7 制品 + 852 Skill 蓝图"
+            lk["label"] = f"{bundle['pin']['count']} 契约锁 + 24 工作流 + 7 制品 + 852 Skill 蓝图"
     wf_8 = {w["id"]: w for w in pm_studio["store_workflows"] if w["id"] != "ST-009"}
     wf_pit = _clean("注意：当前按次真实扣费开关锁定 LIVE_CHARGE=False，公开标价与上架试跑均处于零实扣保护态，严禁误认为已开启真钱扣费或外部店铺写穿透。")
     for wid, w in wf_8.items():
@@ -506,12 +506,13 @@ def verify_sdp_fabric_assets(
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
         st3 = dt.get("production_stage3") or {}
         assert _STATUS_SUMMARY in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
-        assert st3.get("store_commit") == "9c08ba4d" and st3.get("data_commit") == "8c44d15e" and st3.get("substrate_commit") == "8c44d15e"
-        assert (st3.get("plan_c_listed_assets"), st3.get("catalog_total"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 882, 871, 5, 6)
+        assert st3.get("store_commit") == "692646ca" and st3.get("data_commit") == "8c44d15e" and st3.get("substrate_commit") == "8c44d15e"
+        assert (st3.get("plan_c_listed_assets"), st3.get("catalog_total"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 898, 887, 5, 6)
+        assert (st3.get("workflows_runnable"), st3.get("workflows_data_driven"), st3.get("workflows_explicit_gap")) == (24, 16, 1)
         assert (st3.get("skills_runnable"), st3.get("skills_data_driven"), st3.get("skills_legacy_runnable"), st3.get("skills_explicit_gap"), st3.get("skills_tier_s1"), st3.get("skills_tier_s2"), st3.get("skills_tier_s3"), st3.get("skills_tier_s4")) == (852, 850, 2, 1, 24, 36, 48, 48)
         assert (st3.get("seats_covered"), st3.get("seat_skills_min"), st3.get("seat_skills_max"), st3.get("capabilities_declarative_closed"), st3.get("capabilities_covered"), st3.get("jtbd_covered"), st3.get("value_streams_composite"), st3.get("combo_playbooks")) == (53, 12, 18, 69, 108, 117, 13, 50)
         assert (st3.get("starter_packs"), st3.get("role_packs"), st3.get("category_packs"), st3.get("tier_cumulative_unlocked")) == (20, 53, 5, {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852})
-        assert (st3.get("official_review_records"), st3.get("official_reviews_total"), st3.get("competency_evidence_records")) == (867, 867, 1734)
+        assert (st3.get("official_review_records"), st3.get("official_reviews_total"), st3.get("competency_evidence_records"), st3.get("competency_evidences_total")) == (883, 883, 1766, 1766)
     assert _STATUS_SUMMARY in str(p11_lin.get("status_badge") or "")
     assert pm["summary"]["store_mvp_count"] == 8 and pm["summary"]["store_wave2_count"] == 0
     ps_map = {w["id"]: w for w in pm["p06_onboarding"]["store_pricing_sheet"]}
