@@ -192,6 +192,33 @@ source: human+ai
 | 全渠道客群召回、逆向退货与广告预算复盘 | `ST-915` / `reverse-rma-disposition-cost` | `100 Cr` · `AGT-018` | 退货 RMA 核验分流与逆向成本归因（`mcp-v1` · `read_only`） |
 | 全渠道客群召回、逆向退货与广告预算复盘 | `ST-916` / `multichannel-ad-budget-iroas` | `120 Cr` · `AGT-032` | 跨渠道广告预算分配与增量回报复盘（`mcp-v1` · `read_only`） |
 
+<a id="batch-wf2-40-workflows-closure"></a>
+
+### 1.10 Wave WF-5..WF-6：Batch WF-2 16 条旗舰工作流上线（公网 40 条云端工作流 + 四仓 Epoch 1.6 统一）收官实绩（2027-01-01）
+
+- **全量目录与八大商业引擎（`Sage-2.0 813368e6`）**：公网现网达成 **`914 = 903 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:41 (40/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`），其中 **`40` 条 `runnable` 云端工作流**（原 8 条 `ST-001..008` + 32 条数据驱动 `ST-901..ST-932`，完整覆盖 **财务对账毛利 / 供应链补货物流 / 选品多语上架 / 私域退货广告 / 采购寻源 AQL / 海外仓 3PL 防损 / 合规风控反欺诈 / 全渠道大 B 达人 ROI** 八大商业引擎，`ST-009` 永久 `explicit_gap`）+ **`852` 款满血 Bedrock MECE Skill**。
+- **四仓大统一与产线规模**：`sage_workflow`（`e03373aa`，真全量 `39/39` 门禁）已正式升齐 **`Contract Epoch 1.6 (51/51)`** 并合一唯一 24 规 `D04-05` 镜像（与 `Sage-Native-soul`、`Sage-2.0`、`Sanbao v0.4.2 GA` 达成四仓 100% 锁步），累计编译 `32/32` 包（`128` 套 GT 回归全部 `Δ=0.00` 与缺列零扣费），累计硬剪 14 条写尾纯 `WR-L0`。
+- **云端引擎、桌面余量与治理账实**：`Sage-2.0` `backend/wf_ops/` 累计 **`104` 个纯 `Decimal` 确定性算子**（AST `0` 浮点）+ `sage.deliverable_view.v1` 8 积木 UI 零前端新增（当前仍作为未锁候选扩展规范，0 改动 `Epoch 1.6`）；列表态精简后公网 41 条工作流仅 **`170.4 KB`（`170,403 B`）**，登录态 40 条仅 **`10.1 KB`（`10,092 B`）**，距桌面 `256 KiB` 硬顶保有 **`91.7 KB`** 安全余量；累计 **`899` 条真实三权五门 `StoreOfficialReviewRecord`**（**`1,798` 条 `CompetencyEvidenceRecord`**），继续死锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`、`5 preparing / 6 explicit_gap` 与外部 `WR-L2..L4` 写关闭边界。
+
+| 业务域（4 域 × 4 流） | Store 编号 / Canonical Slug | 定价 / 主责席位 | 中文名称与只读锁 |
+| :--- | :--- | :---: | :--- |
+| 采购寻源与来料 AQL | `ST-917` / `oem-supplier-sourcing-quote-rank` | `100 Cr` · `AGT-014` | OEM 供应商寻源评分与阶梯比价（`mcp-v1` · `read_only`） |
+| 采购寻源与来料 AQL | `ST-918` / `oem-should-cost-tco-negotiation` | `120 Cr` · `AGT-015` | OEM 采购核价、总拥有成本与账期测算（`mcp-v1` · `read_only`） |
+| 采购寻源与来料 AQL | `ST-919` / `incoming-qc-aql-inspection-gate` | `100 Cr` · `AGT-013` | 新品来料 AQL 抽检方案与质检报告核验（`mcp-v1` · `read_only`） |
+| 采购寻源与来料 AQL | `ST-920` / `supplier-otif-quality-scorecard` | `100 Cr` · `AGT-018` | 供应商交期良率绩效考评与集中度预警（`mcp-v1` · `read_only`） |
+| 海外仓 3PL 与防损调拨 | `ST-921` / `overseas-3pl-zone-network-cost` | `120 Cr` · `AGT-020` | 海外仓 3PL 多仓分仓与尾程分区成本测算（`mcp-v1` · `read_only`） |
+| 海外仓 3PL 与防损调拨 | `ST-922` / `last-mile-carrier-sla-rate-audit` | `120 Cr` · `AGT-019` | 尾程承运商准时率、附加费核对与比价考评（`mcp-v1` · `read_only`） |
+| 海外仓 3PL 与防损调拨 | `ST-923` / `cross-warehouse-transfer-planner` | `100 Cr` · `AGT-017` | 海外仓与平台仓跨仓调拨及渠道配额测算（`mcp-v1` · `read_only`） |
+| 海外仓 3PL 与防损调拨 | `ST-924` / `fba-3pl-shrinkage-claim-recovery` | `100 Cr` · `AGT-020` | 海外仓与平台仓盘亏丢件索赔及异常退款防损（`mcp-v1` · `read_only`） |
+| 合规风控与反欺诈 | `ST-925` / `store-account-health-poa-audit` | `100 Cr` · `AGT-027` | 跨境店铺账号健康度评分与违规申诉证据核验（`mcp-v1` · `read_only`） |
+| 合规风控与反欺诈 | `ST-926` / `brand-ip-contract-dispute-audit` | `120 Cr` · `AGT-043` | 跨境品牌侵权争议与商业合同条款风险核查（`mcp-v1` · `read_only`） |
+| 合规风控与反欺诈 | `ST-927` / `product-safety-batch-recall-gate` | `100 Cr` · `AGT-044` | 跨境商品安全合规、问题批次追溯与召回测算（`mcp-v1` · `read_only`） |
+| 合规风控与反欺诈 | `ST-928` / `order-chargeback-fraud-risk-gate` | `100 Cr` · `AGT-050` | 独立站与跨境订单反欺诈评分及拒付风控（`mcp-v1` · `read_only`） |
+| 全渠道大 B 与达人 ROI | `ST-929` / `omnichannel-expansion-pnl-model` | `120 Cr` · `AGT-024` | 全渠道新平台扩张准入费率与盈利模型测算（`mcp-v1` · `read_only`） |
+| 全渠道大 B 与达人 ROI | `ST-930` / `b2b-ka-retail-rebate-quote-desk` | `120 Cr` · `AGT-025` | 海外大 B 商超 KA 阶梯报价、返利与账期核算（`mcp-v1` · `read_only`） |
+| 全渠道大 B 与达人 ROI | `ST-931` / `creator-affiliate-roi-commission` | `100 Cr` · `AGT-033` | 海外达人筛选、寄样损耗与联盟佣金保本 ROI 测算（`mcp-v1` · `read_only`） |
+| 全渠道大 B 与达人 ROI | `ST-932` / `integrated-campaign-budget-iroas` | `100 Cr` · `AGT-029` | 全渠道品牌传播预算分配与内容增量 ROI 复盘（`mcp-v1` · `read_only`） |
+
 ---
 
 ## §2 Store `6+2` 工作流逐条活水激活与 `ST-002 / ST-005` 解锁规格表
@@ -546,4 +573,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-down
 python3 scripts/check-governance-ledger.py
 ```
 
-> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.6`（51 份受锁契约 / 27 份 Schema，既有 `[0..47]` 48 份受锁契约零字节改动）**，控制面 **`Sage-2.0 692646ca`**（`Epoch 1.6 51/51` 锁步 + `K7/K8=168h` / `K5/K6=720h` 鲜度分层防悬崖 + `56` 个纯 `Decimal` 算子与 `sage.deliverable_view.v1` 受控 8 积木 UI）已稳态承载 **`883` 项三权五门已上架资产**（**`24` 条 `runnable` 云端工作流** = 原 `8` 条 `ST-001..008` + `16` 条数据驱动旗舰工作流 `ST-901..ST-916`，`158 KB` 公开目录 / `5.6 KB` 桌面目录 + `7` 款 `ST-026..032` 制品 + **`852` 款 Bedrock MECE `runnable` Skill**：`850` 数据驱动 + `2` 存量，**`53/53` 不可变数字员工全职责武装（`min=12, max=18`）、`69/69` 声明式原子能力主责零盲区、`117/117` JTBD 100% 闭环、`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本**，`0 Credits` 订阅解锁累计 `Free 24 / Pro 240 / Pro+ 540 / Ultra 852`，`20` 场景 + `53` 角色 + `5` 品类三轴按需装机，累计 **`883` 条 `StoreOfficialReviewRecord`** / **`1,766` 条 `CompetencyEvidenceRecord`**）与 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜刷新 `5/5 GDS-20261229-*`、`0` 条 `L2` 残行），公网目录实测 **`898` 项：`887 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:25 (24/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`，`1,439` 条真实源绑定，全量 `0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏）；桌面端 **`Sanbao v0.4.2 GA`（`f7428a1e`）** 已承接 `FREEZE-D77-v0.4.2-20270101` 达成三仓 100% **`Epoch 1.6 (51/51)` 锁步**（并向下兼容 `v0.4.1` `256 KiB` 目录硬顶与 13 键闭集 `AccessPlan` 免升级直装），`sage.deliverable_view.v1` 8 积木规范当前作为未锁候选扩展运行（0 改动 `Epoch 1.6`，待 `v0.4.3+` 双端原生消费实证后再评 `Epoch 1.7`）；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009` 永久缺口）及外部平台 `WR-L2..L4` 写穿透关闭状态不变。
+> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.6`（51 份受锁契约 / 27 份 Schema，既有 `[0..47]` 48 份受锁契约零字节改动）**，控制面 **`Sage-2.0 813368e6`**（`Epoch 1.6 51/51` 锁步 + `K7/K8=168h` / `K5/K6=720h` 鲜度分层防悬崖 + **`104` 个纯 `Decimal` 确定性算子**与 `sage.deliverable_view.v1` 受控 8 积木 UI）已稳态承载 **`899` 项三权五门已上架资产**（**`40` 条 `runnable` 云端工作流** = 原 `8` 条 `ST-001..008` + `32` 条数据驱动旗舰工作流 `ST-901..ST-932`，覆盖八大商业引擎，`170.4 KB` 公开目录 / `10.1 KB` 桌面目录，距 `256 KiB` 硬顶保有 `91.7 KB` 余量 + `7` 款 `ST-026..032` 制品 + **`852` 款 Bedrock MECE `runnable` Skill**：`850` 数据驱动 + `2` 存量，**`53/53` 不可变数字员工全职责武装（`min=12, max=18`）、`69/69` 声明式原子能力主责零盲区、`117/117` JTBD 100% 闭环、`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本**，`0 Credits` 订阅解锁累计 `Free 24 / Pro 240 / Pro+ 540 / Ultra 852`，`20` 场景 + `53` 角色 + `5` 品类三轴按需装机，累计 **`899` 条 `StoreOfficialReviewRecord`** / **`1,798` 条 `CompetencyEvidenceRecord`**）与 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜刷新 `5/5 GDS-20261229-*`、`0` 条 `L2` 残行），公网目录实测 **`914` 项：`903 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:41 (40/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`，`1,439` 条真实源绑定，全量 `0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏）；**`Sage-Native-soul` + `Sage-2.0` + `Sanbao v0.4.2 GA` + `sage_workflow e03373aa`** 已达成四仓 100% **`Epoch 1.6 (51/51)` 统一锁步**（并向下兼容 `v0.4.1` `256 KiB` 目录硬顶与 13 键闭集 `AccessPlan` 免升级直装），`sage.deliverable_view.v1` 8 积木规范当前仍作为未锁候选扩展运行（0 改动 `Epoch 1.6`，待 `v0.4.3+` 双端原生消费实证后再评 `Epoch 1.7`）；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009` 永久缺口）及外部平台 `WR-L2..L4` 写穿透关闭状态不变。
