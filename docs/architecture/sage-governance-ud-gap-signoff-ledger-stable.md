@@ -511,6 +511,48 @@ source: human+ai
 
 - **既定未解封边界继续保留**：`§7.8.4` 所载 `XREPO-02` 拆分、`S-Q4` 生产 3 个 `is_staff` 账号待开通（`blocked_on_human_input=true`）、`catalogCheckoutEnabled=false` / `STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False` / 外部 `L2-L4` 高危写穿透关闭 / 首批前台自助退款开关维持 `False`、`§7.9.4` 2 项认证观察项，以及 `§八` 四项战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）维持原样不动。
 
+<a id="wave-v042-soul-closure"></a>
+
+### 7.11 2027-01-01 Wave v0.4.2-Soul 三仓 v0.4.2 GA 史上首次 100% 锁步 Contract Epoch 1.6（51/51）、双公证与现网诚实封典（FREEZE-D77-v0.4.2-20270101）
+
+> **FREEZE-D77-v0.4.2-20270101 封典快照（2027-01-01）**：本节如实封典三仓 `v0.4.2 GA` 史上首次 100% 锁步 `Contract Epoch 1.6 (51/51)`、双公证制品、五大真包终验及现网核验结论；现网终验 `v042-live-verdict.json` 诚实记录 **`"allPassed": false`**（1 项非安全客户端 `D-72` 并发 UX 竞态移交 `Sanbao` `Wave v0.4.3-Prep`，绝不伪造全绿）；`docs/contracts/`（`Epoch 1.6` `51/51`）与 `Audit-R2`（`v0.3.1` 锚点、`0 B` 漂移）保持零改动，前文 `§7.1～§7.10` 与 `§八`（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）原样保留不动。
+
+#### 7.11.1 三仓 v0.4.2 GA 同源锚点与史上首次 100% Contract Epoch 1.6（51/51）锁步
+
+| 仓库 / 锚点 | `v0.4.2 GA` 同源提交、契约锁步与双栈门禁实证 |
+| :--- | :--- |
+| `Sage-Native-soul` | 维持 `Contract Epoch 1.6`（`51/51 pinned`、27 份 Schema、`docs/contracts/contracts-pin.json` SHA-256 `35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d`、灵魂锁提交 `028c592d33ce38a5acac14a30cf54d27b2302c96`、前序基线 `8c64f22cc63278bee2ebe86935de7a7898d0250b`）；双角色 `verify-pin` Store `51/51` + Desktop `51/51 PASS`；`v0.4.2` Tag 由本封典提交签发 |
+| `Sage-2.0` | `refs/tags/v0.4.2^{}` === `main` === `e2b92843bf2ef4aefc9965b503b795d9e12ce7bf`（tag 对象 `d1278ed79e0e688276008cf4948b2a938865cf0d`）；`Contract Epoch 1.6 (51/51)`；PG16 `scripts/gate.sh full` **`22/22 PASS`**（`requireNoSkip=true`、`skipped=0`、`ok=true`、`worktreeClean=true`、`backendModuleCount=66`、`finishedAt=2027-01-01T14:12:25Z`）；`Store Gate` CI Run `53150040971` `success`；涵盖 `a4c3c31`（`/favicon.ico` 网关重定向、`web-store` `0 B` diff）、`947126f` / `42b065f`（工作流包工厂与 7 条 Wave WF-2 工作流包 `ST-902..908`）及 `e2b9284`（`Billing-0` 上线前加固） |
+| `Sanbao / Sage` | `refs/tags/v0.4.2^{}` === `main` === `f7428a1e2df135e6259287d21e53c0d1e041be41`（tag 对象 `ea893cc33f0faec761831745f0e25a2f423e82e0`）；构建提交 Commit 1 `3d21e1ad99f4e31d0e335a9e16e771d35f01bae4`、筹备提交 `143a6a58ad07afbf90b68515705bae70dbe794c9`（`ADR-0737` / `ADR-0738`、`desktop-bundle.js = 3,613,748 B`）；`product.json` SHA-256 `3369bb503f64c45a751189de2555ae7f9cb59030c9414a9092b9461c0e87eec0`；**正式终结 `D-84` `EPOCH14_SUBSET_TRANSITION_WINDOW (44/51)`**，实现史上首次三仓 100% `Contract Epoch 1.6 (51/51)` 锁步；`gate` CI Run `53122136266` `success` |
+
+#### 7.11.2 v0.4.2 macOS 双公证制品、五大真包终验与公网分发
+
+| 制品 | 字节数 | SHA-256 | 公证 / 分发与校验口径 |
+| :--- | :---: | :--- | :--- |
+| `Sage.app` | — | `appTreeSha256=ac4733d62f3655d021ebe95db38b48e14f45e9d69dd3fb7f0b0a16b27cf04b1f` | Developer ID `KUCMBTLGS8` · 公证 `768641be-14f0-43e2-9020-7e67afe4ecda` |
+| `Sage-0.4.2-arm64.dmg` | `458,444,770 B` | `615a77008349b2744d806f03f78e6b29e36bd2bf144c97653a26b7dcfd358630` | 公证 `f7f7e362-086a-4d75-a11f-4cc0d90f10cf`（`Accepted` + `stapler`）；公网 `HTTP 200` + `immutable` + `206` |
+| `Sage-0.4.2-mac.zip` | `324,868,294 B` | `5c309102d52021bcda3304dff1944539c83d10563990b8ad40c1a65050238076` | 公网 `HTTP 200` + `immutable` + `206` |
+| `latest-mac.json` | `1,007 B` | `7f1532162d3695f3fcb648cf3b11bc25ec34b8e2b97cab8ac0bb1a7ca6f655cc` | `currentRelease="0.4.2"`、`no-cache`、Draft 2020-12 `0 errors` |
+| `sanbao-v2-crowdtest-0.4.2.tar.gz` | `3,970,837 B` | `b3f2e11b986dda5d9fc4b097c50bddc952bb0545b604d7b3e3bfde847cfb3a4c` | `tarEntries=444` |
+| `ga-handoff-manifest.json` | `972 B` | `fa090bab19dbc7f97e8efe14c95fc3249ed92b64d1b379e7b35d83692f19bc7c` | `v0.4.2 GA` 交接清单 |
+
+- **五大公证真包终验全 `exit 0`**：覆盖 `oidc-runtime.js` 中文回调、`root-ownership-matrix`（`5/22 verified / 17/22 partial / 0 gap`）、`sage://` 深链冷启 `[AP-20270101-COLD01, AP-20270101-COLD02]`、`0.4.1 -> 0.4.2` `302` loopback 自动升级及 `agent-desktop 1.4.1` **`48/48 PASS`**。
+
+#### 7.11.3 现网诚实终验（v042-live-verdict.json · allPassed: false）与仓外归档
+
+- **终验裁决与摘要**：`v042-live-verdict.json`（`5,277 B`、SHA-256 `795f2dd7dbd09320a38676eccba66aae6fae95f17c2ee48e17b60e4bb0583447`）诚实记录 **`"allPassed": false`**、`failedChecks=["step3f_revocation_code_propagation_and_relogin_cta"]`。
+- **现网实测 PASS 项**：公网 DMG / ZIP / `latest-mac.json` 与中英下载页均已切至 `0.4.2`；`/store/` `40` 次响应 **`0` 次 `404`**；首屏默认 `sage` / `light` / `#F8FAFC`（`warmBleed=false`）；中文 HTML5 OIDC 回调 `200`（`Sage 登录已回传`、`no-store`、`#F8FAFC`）；`D-69.1` 仅手机号静默建档 `200`（`singleFlightCount=1`、`desktopSilentProvisioned=true`）；`Billing-0` 目录 `200`（`8` 项、`verify_1c` `retired`、`12` 个已发布产品版本、4 档 Credits 包 `?pack=` 锁定且 `0` pro fallback、`proQuotePosts=0`、`catalogCheckoutEnabled=false`、`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`、blockers `["ENTITLEMENTS_NOT_CONFIGURED", "CHANNEL_NOT_CONNECTED"]`）；`D-72` 安全截断 PASS（`revocationApplied=true`、`storeAccounts=401`、`billing=499`、`account=499`、`revocationRetryStormDetected=false` 即 `0` 重试风暴）；`chromeUntouched=true`；双库 `0` 金丝雀残留（`sage_preview: 0`、`logto: 0`、`baselineTotalsMatched=true`、`cleanupDone=true`）。
+- **唯一失败项（1 项非安全客户端 UX 竞态，已移交 `Sanbao` `Wave v0.4.3-Prep`）**：`cloud-commerce-session-service.ts:526-535` 与 `sidebar-account-entry.tsx:148,394-399` 并发请求 Settings 数据时，`store/accounts` 率先命中 `401 desktop-token-revoked` → `invalidateCloudSession` 立即中止同批并发 `account` / `billing`（`499`）并推进 `root.generation` → 展开退栈的处理器误报 `cloud-generation-stale` / `token_expired` / `identity-refresh-unavailable`；且 `#sage-account-menu` 打开时未调用 `loadMenuBilling()`，导致重载或下次 `bootstrap` 前缺失 `[重新登录 Sage 账号]` 入口。
+- **仓外只读归档（相对路径，不入 Git）**：`_releases-archive/v0.4.2-20270101/`（权限 `0444`），收纳 `ga-handoff-manifest.json`、`latest-mac.json`、`v042-live-verdict.json`、`SHA256SUMS.txt` 及 DMG / ZIP / crowdtest 删前本地快照哈希。
+
+#### 7.11.4 诚实未解封边界保留
+
+- **`XREPO-02`（未升格为 `passed`）**：维持 `artifact_valid=true`、`keychainMode=system`、`mockKeychain=false`、`5/22 verified / 17/22 partial / 0 gap`、`release_verified=false`、`passed=false`。
+- **演练观察边界**：`Drill-4/6B` 仍属组件级核验（`installActionInvoked=false`），`Drill-5` 早期 FIFO 维持 `unobservable`。
+- **人工与商业保护锁**：`S-Q4` 维持 `blocked_on_human_input=true`（待开通 3 个生产 `is_staff` 账号）；`STORE_WORKFLOW_LIVE_CHARGE_ENABLED=False`、`catalogCheckoutEnabled=false`、外部平台 `L2-L4` 高危写穿透关闭、首批前台自助退款开关维持 `False`。
+- **认证外观观察项**：Logto `hideLogtoBranding:false` 灰色页脚继续如实保留。
+- **战略缓办保留**：`§八` 四项 Wave 2 战略缓办（`SOUL-26 / SOUL-27 / STORE-16 / XREPO-06`）原样保留不动。
+
 <a id="wave2-deferred-ledger"></a>
 
 ## 八、Audit-R2 战略缓办入账 Wave 2 追踪表
