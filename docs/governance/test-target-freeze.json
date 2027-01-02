@@ -41,7 +41,7 @@
     "pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d",
     "quad_repo_epoch_lockstep": "100% Contract Epoch 1.6 (51/51) across Soul + Sage-2.0 + Sanbao v0.4.4 + sage_workflow",
     "live_charge_enabled": false,
-    "public_checkout_enabled": false,
+    "public_checkout_enabled": true,
     "sq4_roles_bootstrapped": true,
     "decision_refs": ["D-64", "D-76", "D-77", "D-78", "D-86#12", "D-87.4", "D-88"],
     "budget_cap_cny": 0,
@@ -99,17 +99,18 @@
         "repo": "zjgulai/Sage-2.0",
         "product_version": "0.4.4",
         "release_tag": null,
-        "release_tag_note": "untagged on Sage-2.0 HEAD 9fd921d5 (latest git tag: v0.4.2)",
+        "release_tag_note": "untagged on Sage-2.0 HEAD 0957b64c (latest git tag: v0.4.2)",
         "contract_epoch": "1.6",
         "pinned_contracts_count": 51,
         "pin_sha256": "35424efddcb97ceb1bd9668a1c50cd0902b08e2c0da9f3112403bca766dab50d",
         "soul_pin_commit": "028c592d33ce38a5acac14a30cf54d27b2302c96",
-        "baseline_commit": "9fd921d5fd341b1bda8759accb7295ef1f191ff7",
+        "baseline_commit": "0957b64c829c78229fc6dae5dda07fcda0ed6de1",
+        "launch1a_public_checkout_commit": "0957b64c829c78229fc6dae5dda07fcda0ed6de1",
         "wf9a_zero_preparing_commit": "9b5c484c7753b0730e4c2e58fd575cfc6a4c3b1d",
         "ci_run": 53276552438,
         "ci_conclusion": "success",
-        "gate_full": "22/22 PASS (PG16, requireNoSkip=true, skipped=0, ok=true, worktreeClean=true, backendModuleCount=72, finishedAt=2027-01-02T09:09:37Z, gate-result.json SHA-256 172f49113adcdc8aacbfdabc33467fe8c646572ab4777057abb9fcdfb343f565, Store Gate CI 53276552438 success)",
-        "live_verdict": "v044-live-verdict.json allPassed=true (failedChecks=[], verifiedAt=2027-01-02T09:43:51Z); 6-pillar catalog 914 = 908 runnable / 0 preparing / 6 explicit_gap (skill 852 / workflow 40 / tool_service 8 / knowledge_base 4 / workbench 2 / extension_package 2); 904 official reviews / 1808 competency evidences; S-Q4 roles bootstrapped & compose.sales.yaml checkout passthrough wired; AP-20270102-9YJK HMAC-SHA256 + Ed25519 six-pillar hydration PASS (0 D04-05 leaks); D-72 concurrent 3x revocation desktop-token-revoked + 0 retry storm + re-login CTA PASS; 4-pack ?pack= lock PASS; LIVE_CHARGE=False & public_checkout=False; dual-DB 0 residue, zero Google Chrome.app",
+        "gate_full": "22/22 PASS (PG16, requireNoSkip=true, skipped=0, ok=true, worktreeClean=true, backendModuleCount=73, finishedAt=2027-01-02T11:03:25Z, gate-result.json SHA-256 3f5c7323d9d0ac29fd7d69be4ffcc6c6469dc656a7a61b487c048cd18797430c; prior WF-10A Store Gate CI 53276552438 success, Launch-1A beacon did not report a new CI run ID)",
+        "live_verdict": "Wave Launch-1 public checkout live (2027-01-02T11:30:19Z independent probe PASS: /api/billing/catalog HTTP 200 checkout_enabled=true, mode=development, enabled_channels=[alipay,wechat], 12 sellable SKUs, verify_1c=0, daily_reconciliation_balanced=true, probes_all_zero=true, LIVE_CHARGE=False, LIVE_REFUND=False); builds on v044-live-verdict.json allPassed=true (failedChecks=[], verifiedAt=2027-01-02T09:43:51Z); 6-pillar catalog 914 = 908 runnable / 0 preparing / 6 explicit_gap (skill 852 / workflow 40 / tool_service 8 / knowledge_base 4 / workbench 2 / extension_package 2); 904 official reviews / 1808 competency evidences; S-Q4 roles bootstrapped & compose.sales.yaml checkout passthrough wired; AP-20270102-9YJK HMAC-SHA256 + Ed25519 six-pillar hydration PASS (0 D04-05 leaks); D-72 concurrent 3x revocation desktop-token-revoked + 0 retry storm + re-login CTA PASS; 4-pack ?pack= lock PASS; dual-DB 0 residue, zero Google Chrome.app",
         "catalog_summary": {
           "total": 914,
           "runnable": 908,
@@ -144,8 +145,10 @@
         "sq4_roles_bootstrapped": true,
         "compose_sales_checkout_passthrough_wired": true,
         "store_workflow_live_charge_enabled": false,
-        "sage_billing_public_checkout_enabled": false,
-        "catalog_checkout_enabled": false
+        "sage_billing_public_checkout_enabled": true,
+        "catalog_checkout_enabled": true,
+        "live_refund_enabled": false,
+        "daily_reconciliation_balanced": true
       },
       "sage_workflow": {
         "repo": "zjgulai/sage_workflow",
@@ -241,8 +244,65 @@
       "cleanup_done": true,
       "worktree_clean": true
     },
+    "launch1a_public_checkout_evidence": {
+      "wave": "wave_launch1_public_checkout",
+      "beacon_file": "launch1a-public-checkout-live.json",
+      "beacon_ready_key": "absent — waived by coordinator (beacon presence + verified_at + public_checkout_enabled + daily_reconciliation_balanced + probes_all_zero, cross-checked by independent public probe)",
+      "sage2_commit": "0957b64c829c78229fc6dae5dda07fcda0ed6de1",
+      "beacon_verified_at": "2027-01-02T11:10:40Z",
+      "verified_at": "2027-01-02T11:30:19Z",
+      "public_checkout_enabled": true,
+      "checkout_enabled": true,
+      "billing_catalog_mode": "development",
+      "billing_catalog_version": "2026-12-19.1",
+      "billing_policy_version": "2026-11-25.1",
+      "billing_terms_version": "purchase-2026-12",
+      "currency": "CNY",
+      "blockers": [],
+      "enabled_channels": [
+        "alipay",
+        "wechat"
+      ],
+      "disabled_channels": [
+        "card",
+        "google_pay",
+        "apple_pay"
+      ],
+      "sellable_skus": 12,
+      "sellable_sku_breakdown": [
+        {"kind": "plan_monthly", "code": "pro", "name": "Pro", "audience": "personal", "amount_minor": 19900, "credits": 2000},
+        {"kind": "plan_annual", "code": "pro", "name": "Pro", "audience": "personal", "amount_minor": 199000, "credits": 2000},
+        {"kind": "plan_monthly", "code": "pro_plus", "name": "Pro+", "audience": "personal", "amount_minor": 49900, "credits": 6000},
+        {"kind": "plan_annual", "code": "pro_plus", "name": "Pro+", "audience": "personal", "amount_minor": 499000, "credits": 6000},
+        {"kind": "plan_monthly", "code": "ultra", "name": "Ultra", "audience": "personal", "amount_minor": 199000, "credits": 26000},
+        {"kind": "plan_annual", "code": "ultra", "name": "Ultra", "audience": "personal", "amount_minor": 1990000, "credits": 26000},
+        {"kind": "plan_monthly", "code": "teams", "name": "Teams", "audience": "business", "amount_minor": 69900, "credits": 8000},
+        {"kind": "plan_annual", "code": "teams", "name": "Teams", "audience": "business", "amount_minor": 699000, "credits": 8000},
+        {"kind": "credit_pack", "code": "credits_pack_1k", "name": "1,000 Credits 加油包", "audience": "personal", "amount_minor": 11900, "credits": 1000},
+        {"kind": "credit_pack", "code": "credits_pack_5k", "name": "5,000 Credits 加油包", "audience": "personal", "amount_minor": 54900, "credits": 5000},
+        {"kind": "credit_pack", "code": "credits_pack_10k_biz", "name": "10,000 Credits 企业共享包", "audience": "business", "amount_minor": 99000, "credits": 10000},
+        {"kind": "credit_pack", "code": "credits_pack_50k_biz", "name": "50,000 Credits 企业共享包", "audience": "business", "amount_minor": 469000, "credits": 50000}
+      ],
+      "verify_1c_exposed": false,
+      "verify_1c_occurrences": 0,
+      "literal_0_01_occurrences": 0,
+      "amount_minor_eq_1_count": 0,
+      "live_charge_enabled": false,
+      "live_refund_enabled": false,
+      "daily_reconciliation_balanced": true,
+      "probes_all_zero": true,
+      "support_email": "support@sagegogo.com",
+      "store_catalog_summary": {
+        "total": 914,
+        "runnable": 908,
+        "preparing": 0,
+        "explicit_gap": 6
+      },
+      "current_release": "0.4.4",
+      "latest_mac_dmg_sha256": "ea4aef11ade253c8153dff7ea9f1f972f3c0ef69ef65208a77d752725710ecaa"
+    },
     "previous_freeze_id": "FREEZE-D77-v0.4.2-20270101",
-    "note": "历史 7 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226、FREEZE-D76-v0.3.4-20261226、FREEZE-D76-epoch1.5-20261229、FREEZE-D76-v0.4.1-20261229、FREEZE-D77-v0.4.2-20270101）已完整归档于 historical_freezes；current_freeze 封典 FREEZE-D78-v0.4.4-20270102，记录四仓主干 100% Contract Epoch 1.6（51/51 锁、27 份 Schema）大一统与全店 908/914 六大支柱全绿（0 preparing / 6 explicit_gap，904 条三权五门、1808 条胜任证据）：Sage-Native-soul（锁提交 028c592d33ce38a5acac14a30cf54d27b2302c96，基线 e6919ea48cbfdfef0b52412f91fb81154d47f3b0）、Sage-2.0（9fd921d5fd341b1bda8759accb7295ef1f191ff7，未打新 git tag，PG16 22/22 backendModuleCount=72，CI 53276552438 success，S-Q4 三权角色已引导与 compose.sales.yaml 透传就位）、Sanbao v0.4.4 GA（4837ff98bb5d51eeacb18d5ac34d961acd7662d4 / build fb006598041561ff0397e168f939827048d00fbe，81/81 gate:strict，双公证 f1b9a82f-9842-4c6a-97f4-cbb407d1f02c / 66af8276-4e3f-4509-8e8a-9aff01d92341，CI 53268808629 中 gate (full) 29/29 success 而 gate (quick) cancelled）与 sage_workflow（e03373aa07f906057d24ad2be43991c97102f99c，32 包，CI 53261886097 success）。v044-live-verdict.json 现网终验 allPassed=true（0 failedChecks），LIVE_CHARGE 与公开结账仍严格保持关闭（store_workflow_live_charge_enabled=false、sage_billing_public_checkout_enabled=false、catalog_checkout_enabled=false），DR-01～17 与首批 8 场景状态仍以 signoff_status 为准，不虚报完成。"
+    "note": "历史 7 份冻结记录（FREEZE-D76-20261221、FREEZE-D76-v0.3.0-20261223、FREEZE-D76-epoch1.4-20261226、FREEZE-D76-v0.3.4-20261226、FREEZE-D76-epoch1.5-20261229、FREEZE-D76-v0.4.1-20261229、FREEZE-D77-v0.4.2-20270101）已完整归档于 historical_freezes；current_freeze 封典 FREEZE-D78-v0.4.4-20270102，记录四仓主干 100% Contract Epoch 1.6（51/51 锁、27 份 Schema）大一统与全店 908/914 六大支柱全绿（0 preparing / 6 explicit_gap，904 条三权五门、1808 条胜任证据）：Sage-Native-soul（锁提交 028c592d33ce38a5acac14a30cf54d27b2302c96，基线 e6919ea48cbfdfef0b52412f91fb81154d47f3b0）、Sage-2.0（0957b64c829c78229fc6dae5dda07fcda0ed6de1，未打新 git tag，PG16 22/22 backendModuleCount=73，S-Q4 三权角色已引导与 compose.sales.yaml 透传就位）、Sanbao v0.4.4 GA（4837ff98bb5d51eeacb18d5ac34d961acd7662d4 / build fb006598041561ff0397e168f939827048d00fbe，81/81 gate:strict，双公证 f1b9a82f-9842-4c6a-97f4-cbb407d1f02c / 66af8276-4e3f-4509-8e8a-9aff01d92341，CI 53268808629 中 gate (full) 29/29 success 而 gate (quick) cancelled）与 sage_workflow（e03373aa07f906057d24ad2be43991c97102f99c，32 包，CI 53261886097 success）。v044-live-verdict.json 现网终验 allPassed=true（0 failedChecks），随后 Wave Launch-1（2027-01-02，Sage-2.0 0957b64c）正式开启 SAGE_BILLING_PUBLIC_CHECKOUT_ENABLED=true（purchase-2026-12 12 档正式套餐与加油包开放支付宝/微信一次性购买、到期不自动续费，公网 /api/billing/catalog 实测 mode=development、verify_1c 0 暴露、每日三表对账平衡），并继续硬锁 store_workflow_live_charge_enabled=false、live_refund_enabled=false、6 explicit_gap 与外部 WR-L2..L4 写关闭；DR-01～17 与首批 8 场景状态仍以 signoff_status 为准，不虚报完成。"
   },
   "historical_freezes": [
     {
