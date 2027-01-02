@@ -5,7 +5,7 @@ module: sage-native-soul
 topic: sdp01-store-sanbao-activation-blueprint
 status: stable
 created: 2026-12-27
-updated: 2027-01-01
+updated: 2027-01-02
 owner: self
 source: human+ai
 ---
@@ -218,6 +218,25 @@ source: human+ai
 | 全渠道大 B 与达人 ROI | `ST-930` / `b2b-ka-retail-rebate-quote-desk` | `120 Cr` · `AGT-025` | 海外大 B 商超 KA 阶梯报价、返利与账期核算（`mcp-v1` · `read_only`） |
 | 全渠道大 B 与达人 ROI | `ST-931` / `creator-affiliate-roi-commission` | `100 Cr` · `AGT-033` | 海外达人筛选、寄样损耗与联盟佣金保本 ROI 测算（`mcp-v1` · `read_only`） |
 | 全渠道大 B 与达人 ROI | `ST-932` / `integrated-campaign-budget-iroas` | `100 Cr` · `AGT-029` | 全渠道品牌传播预算分配与内容增量 ROI 复盘（`mcp-v1` · `read_only`） |
+
+<a id="wave-wf8-wf10-six-pillar-closure"></a>
+
+### 1.11 Wave WF-8..WF-10：全店 908/914 六大支柱全绿（0 preparing）+ Sanbao v0.4.4 双公证 GA + 四仓主干 Epoch 1.6 大一统与开卖前哨闭环（2027-01-02）
+
+- **全店六大支柱 `908/914` 全绿清零 `preparing`（`Sage-2.0 9fd921d5`）**：经 Wave WF-9A（`9b5c484c`）完成最后 5 项筹备态资产（`public-review-collector-service`、`creative-compliance-workbench`、`voc-evidence-workbench`、`category-rubric-maternity-baby`、`multi-market-locale-glossary`）三权五门转正并推进至 Wave WF-10A（**`9fd921d5`**，PG16 `22/22 PASS` `backendModuleCount=72`，Store Gate CI `53276552438` success），公网全店目录达成 **`914 = 908 runnable / 0 preparing / 6 explicit_gap`**（`skill:852` · `workflow:40` · `tool_service:8` · `knowledge_base:4` · `workbench:2` · `extension_package:2`，每柱仅诚实保留 1 项 `explicit_gap`），累计 **`904` 条真实三权评审 `StoreOfficialReviewRecord`** 与 **`1,808` 条 `CompetencyEvidenceRecord`**；全店 914 项 `D04-05` 24 规则实时扫描 `hard_block = 0`（WF-9A 5 项新晋资产 `0` 命中）。
+- **开卖前哨底座与现网全绿实证（`v044-live-verdict.json allPassed=true`）**：控制面已完成 **`S-Q4` 三权角色生产引导**（`sq4_roles_bootstrapped=true`）与 **`compose.sales.yaml` 结账开关环境变量透传接线**；独立现网终验 **`v044-live-verdict.json`**（SHA-256 `f1836dae...`、`failedChecks=[]`）全面通关：`AP-20270102-9YJK`（HMAC-SHA256 `sage-store-ap-k1` + Ed25519 `sage-official-ed25519-2026-12`）六大支柱只读挂载与防伪验签全绿（`voc-evidence-workbench` 远端 `claim_check_workbench` 预期 404），`D-72` 3 路并发撤权一致返回 `desktop-token-revoked`（0 重试风暴、重登 CTA 正常渲染），4 档点数包 `?pack=` 锁全绿（`proQuotePosts=0`），中英官网与下载页 `0.4.4 / 908 / 852 / 40` 同步对齐，双库零残余、零触碰 `Google Chrome.app`。
+- **`Sanbao v0.4.4` 双公证 GA 与四仓主干 `Epoch 1.6` 大一统（`FREEZE-D78-v0.4.4-20270102`）**：桌面端 **`Sanbao v0.4.4`**（`4837ff98` / build `fb006598`、`ADR-0735..0742` 含 `ADR-0741/0742`、`81/81 gate:strict`、`96/100` 计分卡、Apple App/DMG 双公证 `f1b9a82f...` / `66af8276...`、`DMG 451,094,590 B` / `ZIP 324,894,517 B`、`latest-mac.json` Draft 2020-12 `0` 错误；CI `53268808629` 中 `gate (full)` 29/29 通过、`gate (quick)` 因取消致整单 failure）与 **`Sage-Native-soul` + `Sage-2.0` + `sage_workflow e03373aa`**（32 包、CI `53261886097` success）达成四仓主干 100% **`Contract Epoch 1.6 (51/51)`** 大一统。
+- **诚实红线与未解封边界**：全链路继续死锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零按次实扣）、**`SAGE_BILLING_PUBLIC_CHECKOUT_ENABLED = False`**（`catalog_checkout_enabled=false`，公开结账维持待开闸态）、**`6` 项 `explicit_gap`**（`cross-site-pricing-retrospective`、`multi-channel-margin-workbench`、`proxy-nps-confidence`、`eu-packaging-epr-compliance-pack`、`customs-hs-tariff-extension`、`cross-carrier-tracking-readonly-service`）与外部平台 **`WR-L2..L4` 写穿透关闭**。
+
+| 六大支柱 / 核验维度 | 2027-01-02 现网实测锁定态（`914 = 908 / 0 / 6`） | 关键实证与诚实边界 |
+| :--- | :--- | :--- |
+| **`skill`（原子技能）** | **`852 runnable / 0 preparing / 1 explicit_gap`**（共 `853`） | `53/53` 席 · `69/69` 声明式能力 · `117/117` JTBD · `50` 复合剧本；`proxy-nps-confidence` 保持 `explicit_gap` |
+| **`workflow`（云端工作流）** | **`40 runnable / 0 preparing / 1 explicit_gap`**（共 `41`） | `ST-001..008` + `ST-901..932` 八大商业引擎（`104` 纯 Decimal 算子）；`ST-009` 永久 `explicit_gap` |
+| **`tool_service`（工具服务）** | **`8 runnable / 0 preparing / 1 explicit_gap`**（共 `9`） | WF-9A 新晋 `public-review-collector-service`（Ed25519 实测验签）；`cross-carrier-tracking-readonly-service` 保持缺口 |
+| **`knowledge_base`（知识包）** | **`4 runnable / 0 preparing / 1 explicit_gap`**（共 `5`） | `sage-pack-v1` 只读签名包 + `D-54 candidate_pool_only`；`eu-packaging-epr-compliance-pack` 保持缺口 |
+| **`workbench`（专业工作台）** | **`2 runnable / 0 preparing / 1 explicit_gap`**（共 `3`） | WF-9A 新晋 `creative-compliance-workbench`、`voc-evidence-workbench`（远端 `claim_check_workbench`）；`multi-channel-margin-workbench` 保持缺口 |
+| **`extension_package`（扩展包）** | **`2 runnable / 0 preparing / 1 explicit_gap`**（共 `3`） | WF-9A 新晋 `category-rubric-maternity-baby`、`multi-market-locale-glossary`（Ed25519 验签）；`customs-hs-tariff-extension` 保持缺口 |
+| **治理账实与四仓 Epoch 1.6** | **`904` 条三权评审 / `1,808` 条胜任证据 · `FREEZE-D78-v0.4.4-20270102`** | `S-Q4` 已引导 + `compose.sales.yaml` 就位 + `v044-live-verdict.json allPassed=true`；硬锁 `LIVE_CHARGE=False`、`PUBLIC_CHECKOUT=False`、`WR-L2..L4` 关 |
 
 ---
 
@@ -573,4 +592,4 @@ python3 scripts/gates/gate_data_substrate_contracts.py --self-test --verify-down
 python3 scripts/check-governance-ledger.py
 ```
 
-> **终局诚实边界**：灵魂仓已正式晋升 **`Contract Epoch 1.6`（51 份受锁契约 / 27 份 Schema，既有 `[0..47]` 48 份受锁契约零字节改动）**，控制面 **`Sage-2.0 813368e6`**（`Epoch 1.6 51/51` 锁步 + `K7/K8=168h` / `K5/K6=720h` 鲜度分层防悬崖 + **`104` 个纯 `Decimal` 确定性算子**与 `sage.deliverable_view.v1` 受控 8 积木 UI）已稳态承载 **`899` 项三权五门已上架资产**（**`40` 条 `runnable` 云端工作流** = 原 `8` 条 `ST-001..008` + `32` 条数据驱动旗舰工作流 `ST-901..ST-932`，覆盖八大商业引擎，`170.4 KB` 公开目录 / `10.1 KB` 桌面目录，距 `256 KiB` 硬顶保有 `91.7 KB` 余量 + `7` 款 `ST-026..032` 制品 + **`852` 款 Bedrock MECE `runnable` Skill**：`850` 数据驱动 + `2` 存量，**`53/53` 不可变数字员工全职责武装（`min=12, max=18`）、`69/69` 声明式原子能力主责零盲区、`117/117` JTBD 100% 闭环、`13/13` 价值流 `50` 款 `combo-*` 跨席复合剧本**，`0 Credits` 订阅解锁累计 `Free 24 / Pro 240 / Pro+ 540 / Ultra 852`，`20` 场景 + `53` 角色 + `5` 品类三轴按需装机，累计 **`899` 条 `StoreOfficialReviewRecord`** / **`1,798` 条 `CompetencyEvidenceRecord`**）与 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜刷新 `5/5 GDS-20261229-*`、`0` 条 `L2` 残行），公网目录实测 **`914` 项：`903 runnable / 5 preparing / 6 explicit_gap`**（`skill:853 (852/0/1)` · `workflow:41 (40/0/1)` · `tool_service:9 (7/1/1)` · `knowledge_base:5 (4/0/1)` · `workbench:3 (0/2/1)` · `extension_package:3 (0/2/1)`，`1,439` 条真实源绑定，全量 `0` copyleft / `0` 非商用 / `0` `D04-05` 泄漏）；**`Sage-Native-soul` + `Sage-2.0` + `Sanbao v0.4.2 GA` + `sage_workflow e03373aa`** 已达成四仓 100% **`Epoch 1.6 (51/51)` 统一锁步**（并向下兼容 `v0.4.1` `256 KiB` 目录硬顶与 13 键闭集 `AccessPlan` 免升级直装），`sage.deliverable_view.v1` 8 积木规范当前仍作为未锁候选扩展运行（0 改动 `Epoch 1.6`，待 `v0.4.3+` 双端原生消费实证后再评 `Epoch 1.7`）；全生态持续硬锁 `STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False` 实扣隔离锁、诚实保留 `5` 项 `preparing` 与 `6` 项 `explicit_gap`（含 `proxy-nps-confidence`、`ST-009` 永久缺口）及外部平台 `WR-L2..L4` 写穿透关闭状态不变。
+> **终局诚实边界**：灵魂仓已正式封典 **`FREEZE-D78-v0.4.4-20270102`** 与 **`Contract Epoch 1.6`（51 份受锁契约 / 27 份 Schema，既有 `[0..47]` 48 份受锁契约零字节改动）**，控制面 **`Sage-2.0 9fd921d5`**（经 Wave WF-9A `9b5c484c` 清零 `preparing` 并于 Wave WF-10A 完成 `S-Q4` 三权角色生产引导、`compose.sales.yaml` 结账开关透传与 PG16 `22/22 PASS` `backendModuleCount=72`、CI `53276552438` success；延续 `K7/K8=168h` / `K5/K6=720h` 鲜度分层、`104` 个纯 `Decimal` 确定性算子与 `sage.deliverable_view.v1` 8 积木 UI）已稳态承载全店六大支柱 **`908/914` 可运行资产**（`0 preparing / 6 explicit_gap`：`852` 款 Bedrock MECE Skill + `40` 条 `runnable` 云端工作流 `ST-001..008 / ST-901..932` + `8` 工具服务 + `4` 知识包 + `2` 工作台 + `2` 扩展包，累计 **`904` 条真实三权评审 `StoreOfficialReviewRecord`** 与 **`1,808` 条 `CompetencyEvidenceRecord`**，全店 914 项 `D04-05` `hard_block=0`）及 **`SDP-01` 数据底座 `8c44d15e`**（每日 `05:15 CST` 三段门禁自动保鲜、`0` 条 `L2` 残行）；**`Sage-Native-soul` + `Sage-2.0 9fd921d5` + `Sanbao v0.4.4 GA`（`4837ff98` / build `fb006598`、`ADR-0735..0742`、`81/81 gate:strict`、双公证 `f1b9a82f...` / `66af8276...`）+ `sage_workflow e03373aa`** 已达成四仓主干 100% **`Epoch 1.6 (51/51)` 统一锁步**，且独立现网终验 **`v044-live-verdict.json`** 达成 **`allPassed=true`**（`AP-20270102-9YJK` 六柱 HMAC/Ed25519 验签、`D-72` 3 路并发撤权零重试风暴与重登 CTA、4 档点数包 `?pack=` 锁与双库零残余全绿）；全生态持续硬锁 **`STORE_WORKFLOW_LIVE_CHARGE_ENABLED = False`**（零真钱按次实扣）、**`SAGE_BILLING_PUBLIC_CHECKOUT_ENABLED = False`**（`catalog_checkout_enabled=false`）、每柱 1 项共 **`6` 项 `explicit_gap`**（含 `ST-009`、`proxy-nps-confidence` 等）及外部平台 **`WR-L2..L4` 写穿透关闭**状态不变。

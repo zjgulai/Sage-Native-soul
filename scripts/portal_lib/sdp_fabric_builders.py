@@ -10,7 +10,7 @@ from .extractors import portal_href_for, sanitize_text
 _SPEC_REL = "docs/specs/sage-data-substrate-evidence-fabric-v1.md"
 _BLUEPRINT_REL = "docs/integration/sdp01-store-sanbao-activation-blueprint-v1.md"
 _SCHEMA_DIR_REL = "docs/contracts/schemas"
-_STATUS_SUMMARY = "Epoch 1.6 (51/51) · 40 云端工作流（8+32）+ 852 满血 Skill（八大商业引擎 · 104 算子 · 903/914 可运行 · LIVE_CHARGE=False）"
+_STATUS_SUMMARY = "Epoch 1.6 (51/51) · v0.4.4 GA · 六柱全绿 908/914 可运行（0 筹备 · 40 工作流 + 852 Skill · LIVE_CHARGE=False）"
 _LINK_BUCKETS = ("decisions", "capabilities", "experts", "duty_slots", "contracts", "workflows", "code_anchors")
 _VALID_CORPUS_TYPES = frozenset({"decision", "glossary", "capability", "expert", "contract", "workflow", "doc"})
 _URL_SCHEME_RE = re.compile(r"https?://", re.I)
@@ -331,11 +331,11 @@ def attach_and_index_sdp_fabric(
     dual_track_status: dict[str, Any] = {
         "headline": _STATUS_SUMMARY,
         "cloud_core_wired": "12/12", "cloud_transfusion_ready": True,
-        "cloud_detail": "Soul 3/3 (现行 Epoch 1.6 51/51 · 四仓含 sage_workflow e03373aa 100% 锁步) + SDP-01 数据底座 (8c44d15e · 4 份正式 Schema 同步 · 每日 05:15 CST 三段门禁自动保鲜 5/5 GDS-20261229-* · 1306 块纯净 L3 · 0 条 L2) 3/3 + Store V2 (813368e6 · Epoch 1.6 51/51 锁步 · 104 个纯 Decimal 算子 + 8 积木 UI sage.deliverable_view.v1 · 40 条云端工作流（8 存量 + 32 数据驱动 ST-901..932 · 170.4 KB 目录 · 八大商业引擎）+ 7 制品 + 852 满血 Bedrock MECE Skill（53/53 席 · 69/69 声明式能力 · 117/117 JTBD · 50 复合剧本）= 899 项三权五门已上架（1798 条胜任证据）· 公网 914 项 903 runnable / 5 preparing / 6 explicit_gap) 6/6 = 12/12 WIRED",
+        "cloud_detail": "Soul 3/3 (FREEZE-D78-v0.4.4-20270102 · 四仓主干 100% Epoch 1.6 51/51 大一统 · sage_workflow e03373aa) + SDP-01 数据底座 (8c44d15e · 4 份正式 Schema 同步 · 每日 05:15 CST 三段门禁自动保鲜 · 1306 块纯净 L3 · 0 条 L2) 3/3 + Store V2 (9fd921d5 · PG16 22/22 backendModuleCount=72 · CI 53276552438 success · S-Q4 三权角色已引导 + compose.sales.yaml 结账开关透传 + v044-live-verdict.json allPassed=true · 六大支柱 908/914 全绿清零 preparing：852 Skill + 40 工作流 + 8 工具服务 + 4 知识包 + 2 工作台 + 2 扩展包 · 904 条三权五门 / 1808 条胜任证据 · 6 explicit_gap · LIVE_CHARGE=False / PUBLIC_CHECKOUT=False) 6/6 = 12/12 WIRED",
         "mounted_artifacts": ["ST-026", "ST-027", "ST-028", "ST-029", "ST-030", "ST-031", "ST-032"],
-        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "contract_epoch": "1.6", "pinned_contracts": 51, "store_commit": "813368e6", "data_commit": "8c44d15e", "substrate_commit": "8c44d15e", "freshness_windows_hours": {"K7_K8": 168, "K5_K6": 720}, "daily_auto_freshness_cron": "05:15 CST (Pass 0/1/2)", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 914, "catalog_runnable": 903, "catalog_preparing": 5, "catalog_explicit_gap": 6, "workflows_total": 41, "workflows_runnable": 40, "workflows_legacy_runnable": 8, "workflows_data_driven": 32, "workflows_explicit_gap": 1, "workflow_catalog_bytes": 170403, "desktop_workflows_bytes": 10092, "deterministic_decimal_ops": 104, "deliverable_view_blocks": 8, "skills_runnable": 852, "skills_data_driven": 850, "skills_legacy_runnable": 2, "skills_explicit_gap": 1, "skills_tier_s1": 24, "skills_tier_s2": 36, "skills_tier_s3": 48, "skills_tier_s4": 48, "seats_covered": 53, "seat_skills_min": 12, "seat_skills_max": 18, "capabilities_declarative_closed": 69, "capabilities_covered": 108, "jtbd_covered": 117, "value_streams_composite": 13, "combo_playbooks": 50, "starter_packs": 20, "role_packs": 53, "category_packs": 5, "tier_cumulative_unlocked": {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852}, "official_review_records": 899, "official_reviews_total": 899, "competency_evidence_records": 1798, "competency_evidences_total": 1798, "live_charge_enabled": False},
+        "production_stage3": {"stage": "Stage 3", "mode": "sdp01_live_primary", "contract_epoch": "1.6", "pinned_contracts": 51, "freeze_id": "FREEZE-D78-v0.4.4-20270102", "store_commit": "9fd921d5", "store_commit_full": "9fd921d5fd341b1bda8759accb7295ef1f191ff7", "desktop_version": "0.4.4", "desktop_commit": "4837ff98", "desktop_build_commit": "fb006598", "workflow_repo_commit": "e03373aa", "data_commit": "8c44d15e", "substrate_commit": "8c44d15e", "freshness_windows_hours": {"K7_K8": 168, "K5_K6": 720}, "daily_auto_freshness_cron": "05:15 CST (Pass 0/1/2)", "gold_slices_live": 1306, "gold_slice_kinds": "5/5", "l2_synthetic_residual": 0, "st007_live_status": "delivered", "tls_valid_until": "2027-03-28", "plan_c_listed_assets": 15, "catalog_total": 914, "catalog_runnable": 908, "catalog_preparing": 0, "catalog_explicit_gap": 6, "tool_services_runnable": 8, "knowledge_bases_runnable": 4, "workbenches_runnable": 2, "extension_packages_runnable": 2, "workflows_total": 41, "workflows_runnable": 40, "workflows_legacy_runnable": 8, "workflows_data_driven": 32, "workflows_explicit_gap": 1, "workflow_catalog_bytes": 170403, "desktop_workflows_bytes": 10092, "deterministic_decimal_ops": 104, "deliverable_view_blocks": 8, "skills_runnable": 852, "skills_data_driven": 850, "skills_legacy_runnable": 2, "skills_explicit_gap": 1, "skills_tier_s1": 24, "skills_tier_s2": 36, "skills_tier_s3": 48, "skills_tier_s4": 48, "seats_covered": 53, "seat_skills_min": 12, "seat_skills_max": 18, "capabilities_declarative_closed": 69, "capabilities_covered": 108, "jtbd_covered": 117, "value_streams_composite": 13, "combo_playbooks": 50, "starter_packs": 20, "role_packs": 53, "category_packs": 5, "tier_cumulative_unlocked": {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852}, "official_review_records": 904, "official_reviews_total": 904, "competency_evidence_records": 1808, "competency_evidences_total": 1808, "sq4_roles_bootstrapped": True, "public_checkout_enabled": False, "live_charge_enabled": False, "v044_live_verdict_all_passed": True},
         "desktop_northbound_wired": "2/2", "desktop_track_mode": "DECOUPLED_CLIENT_TRACK",
-        "desktop_detail": "Sanbao v0.4.2 GA 与 Sage-Native-soul / Sage-2.0 / sage_workflow (e03373aa) 达成四仓 100% Epoch 1.6 (51/51) 统一锁步（向下兼容 v0.4.1 256 KiB 工作流目录硬顶与 13 键闭集 AccessPlan，公网 41 条目录 170.4 KB / 桌面 10.1 KB、余量 91.7 KB），凭 /mcp/v1 11 工具 + 五桶挂载器 + Ed25519 公钥环免升级直享 40 条云端工作流、852 款 Skill 与 7 款制品；M04/M05/M06-M13 转入非阻塞异步演进轨",
+        "desktop_detail": "Sanbao v0.4.4 双公证 GA（4837ff98 / build fb006598 · ADR-0735..0742 · 81/81 gate:strict · 96/100 计分卡）与 Sage-Native-soul / Sage-2.0 9fd921d5 / sage_workflow e03373aa 达成四仓主干 100% Epoch 1.6 (51/51) 统一锁步，现网实证 v044-live-verdict.json allPassed=true：AP-20270102-9YJK 六柱只读挂载与 Ed25519 验签通过、D-72 3 路并发撤权返回 desktop-token-revoked（0 重试风暴、重登 CTA 渲染正常），凭 /mcp/v1 11 工具 + 五桶挂载器直享 908/914 六柱资产；M04/M05/M06-M13 位于非阻塞异步演进轨",
     }
     panorama["p03_roadmap"]["sdp01_dual_track"] = dict(dual_track_status)
     rd_workbench["p10_gateway"]["sdp01_zone5_extension"]["dual_track_status"] = dict(dual_track_status)
@@ -372,11 +372,17 @@ def attach_and_index_sdp_fabric(
     pm_studio["summary"].update(store_mvp_count=8, store_wave2_count=0)
     for nd in panorama["sankey"]["nodes"]:
         if nd["id"] == "sage_store_v2":
-            nd.update(subtitle="40 云端工作流（8+32）+ 852 满血 Skill · 903/914 runnable", seal_status="listed（899 项三权五门已上架 · 903/914 可运行 · LIVE_CHARGE=False）")
-            nd["assets"][0] = "40 条云端工作流（ST-001..008 + ST-901..932 八大商业引擎 · 104 算子 · 8 积木 UI）+ ST-026..032 7 制品 + 852 款满血 Bedrock MECE Skill（53/53 席 · 117 JTBD · 50 复合剧本 · 20+53+5 三轴装机，ST-009 Gap）"
+            nd.update(subtitle="六柱全绿 908/914 runnable · 0 筹备 · 40 工作流 + 852 Skill", seal_status="listed（904 项三权五门 · 908/914 可运行 · 0 preparing · LIVE_CHARGE=False）")
+            nd["assets"][0] = "六大支柱全绿 908/914（852 满血 Bedrock Skill + 40 云端工作流 ST-001..008/ST-901..932 + 8 工具服务 + 4 知识包 + 2 工作台 + 2 扩展包 · 0 preparing / 6 explicit_gap · 904 三权 / 1,808 胜任证据）"
+        elif nd["id"] == "sanbao_desktop":
+            nd.update(name="Sanbao v0.4.4 GA", subtitle="双公证 GA · Epoch 1.6 (51/51) · 六柱只读挂载", seal_status="双公证 GA · v044-live-verdict allPassed=true · 81/81 gate:strict")
+            nd["assets"][0] = "Stitch SageOS 2.7 13 页壳层 · ADR-0735..0742 · D-72 并发撤权零重试风暴"
+            nd["assets"][1] = "五桶只读挂载（工作流/专家/知识中心/扩展/自动化锁关）· AP-20270102-9YJK 六柱验签"
     for lk in panorama["sankey"]["links"]:
         if lk["source"] == "sage_native_soul" and lk["target"] == "sage_store_v2":
-            lk["label"] = f"{bundle['pin']['count']} 契约锁 + 40 工作流 + 7 制品 + 852 Skill 蓝图"
+            lk["label"] = f"{bundle['pin']['count']} 契约锁 + 六柱 908/914（40 工作流 + 852 Skill + 16 配套）"
+        elif lk["source"] == "sage_store_v2" and lk["target"] == "sanbao_desktop":
+            lk["label"] = "AccessPlan (HMAC) + .sagepack (Ed25519) 六柱只读挂载 · v0.4.4 GA"
     wf_8 = {w["id"]: w for w in pm_studio["store_workflows"] if w["id"] != "ST-009"}
     wf_pit = _clean("注意：当前按次真实扣费开关锁定 LIVE_CHARGE=False，公开标价与上架试跑均处于零实扣保护态，严禁误认为已开启真钱扣费或外部店铺写穿透。")
     for wid, w in wf_8.items():
@@ -505,14 +511,19 @@ def verify_sdp_fabric_assets(
         assert isinstance(dt, dict) and dt.get("cloud_core_wired") == "12/12" and dt.get("cloud_transfusion_ready") is True
         assert dt.get("desktop_track_mode") == "DECOUPLED_CLIENT_TRACK" and dt.get("mounted_artifacts") == exp_tickets
         st3 = dt.get("production_stage3") or {}
-        assert _STATUS_SUMMARY in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False
-        assert st3.get("store_commit") == "813368e6" and st3.get("data_commit") == "8c44d15e" and st3.get("substrate_commit") == "8c44d15e"
-        assert (st3.get("plan_c_listed_assets"), st3.get("catalog_total"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 914, 903, 5, 6)
+        assert _STATUS_SUMMARY in str(dt.get("headline") or "") and st3.get("live_charge_enabled") is False and st3.get("public_checkout_enabled") is False
+        assert st3.get("sq4_roles_bootstrapped") is True and st3.get("v044_live_verdict_all_passed") is True and st3.get("freeze_id") == "FREEZE-D78-v0.4.4-20270102"
+        assert (st3.get("store_commit"), st3.get("store_commit_full"), st3.get("desktop_version"), st3.get("desktop_commit"), st3.get("desktop_build_commit"), st3.get("workflow_repo_commit")) == ("9fd921d5", "9fd921d5fd341b1bda8759accb7295ef1f191ff7", "0.4.4", "4837ff98", "fb006598", "e03373aa")
+        assert st3.get("data_commit") == "8c44d15e" and st3.get("substrate_commit") == "8c44d15e"
+        assert (st3.get("plan_c_listed_assets"), st3.get("catalog_total"), st3.get("catalog_runnable"), st3.get("catalog_preparing"), st3.get("catalog_explicit_gap")) == (15, 914, 908, 0, 6)
+        assert (st3.get("tool_services_runnable"), st3.get("knowledge_bases_runnable"), st3.get("workbenches_runnable"), st3.get("extension_packages_runnable")) == (8, 4, 2, 2)
         assert (st3.get("workflows_total"), st3.get("workflows_runnable"), st3.get("workflows_data_driven"), st3.get("workflows_explicit_gap"), st3.get("deterministic_decimal_ops"), st3.get("workflow_catalog_bytes"), st3.get("desktop_workflows_bytes")) == (41, 40, 32, 1, 104, 170403, 10092)
         assert (st3.get("skills_runnable"), st3.get("skills_data_driven"), st3.get("skills_legacy_runnable"), st3.get("skills_explicit_gap"), st3.get("skills_tier_s1"), st3.get("skills_tier_s2"), st3.get("skills_tier_s3"), st3.get("skills_tier_s4")) == (852, 850, 2, 1, 24, 36, 48, 48)
         assert (st3.get("seats_covered"), st3.get("seat_skills_min"), st3.get("seat_skills_max"), st3.get("capabilities_declarative_closed"), st3.get("capabilities_covered"), st3.get("jtbd_covered"), st3.get("value_streams_composite"), st3.get("combo_playbooks")) == (53, 12, 18, 69, 108, 117, 13, 50)
         assert (st3.get("starter_packs"), st3.get("role_packs"), st3.get("category_packs"), st3.get("tier_cumulative_unlocked")) == (20, 53, 5, {"free": 24, "pro": 240, "pro_plus": 540, "ultra": 852})
-        assert (st3.get("official_review_records"), st3.get("official_reviews_total"), st3.get("competency_evidence_records"), st3.get("competency_evidences_total")) == (899, 899, 1798, 1798)
+        assert (st3.get("official_review_records"), st3.get("official_reviews_total"), st3.get("competency_evidence_records"), st3.get("competency_evidences_total")) == (904, 904, 1808, 1808)
+    sankey_nodes = {n["id"]: n for n in (pano.get("sankey") or {}).get("nodes", [])}
+    assert "908/914" in str(sankey_nodes["sage_store_v2"].get("subtitle", "")) and sankey_nodes["sanbao_desktop"].get("name") == "Sanbao v0.4.4 GA"
     assert _STATUS_SUMMARY in str(p11_lin.get("status_badge") or "")
     assert pm["summary"]["store_mvp_count"] == 8 and pm["summary"]["store_wave2_count"] == 0
     ps_map = {w["id"]: w for w in pm["p06_onboarding"]["store_pricing_sheet"]}
