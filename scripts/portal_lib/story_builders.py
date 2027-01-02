@@ -515,7 +515,7 @@ def build_p09_governance(src: dict[str, Any]) -> dict[str, Any]:
         "dev10_dag": _kahn_layout(b["dev10_dag"]),
         "raci_euler": {
             "repo_plane": {"left_set": left_set, "right_set": right_set, "intersection": inter, "disjoint": not inter},
-            "store_sod_triad": {"endpoint": raci["endpoint"], "constraint": "submitted_by != verified_by != decided_by", "slots": slots, "signoff_state": "SIGNED (2026-12-25)", "prod_account_state": "PENDING_PRE_CUTOVER_PROVISIONING", "blocked_on_human_input": raci["blocked_on_human_input"], "note": raci["human_blocker_note"]},
+            "store_sod_triad": {"endpoint": raci["endpoint"], "constraint": "submitted_by != verified_by != decided_by", "slots": slots, "signoff_state": "SIGNED (2026-12-25)", "prod_account_state": "PENDING_PRE_CUTOVER_PROVISIONING" if raci["blocked_on_human_input"] else "ROLE_GROUPS_BOOTSTRAPPED (2027-01-02)", "blocked_on_human_input": raci["blocked_on_human_input"], "note": raci["human_blocker_note"]},
         },
     }
 

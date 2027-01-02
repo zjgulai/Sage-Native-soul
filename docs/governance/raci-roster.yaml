@@ -2,7 +2,7 @@
 # Enforces strict separation: interface_owners ∩ independent_verifiers == empty set per release train.
 
 schema_version: "1.0"
-updated_at: "2026-12-25"
+updated_at: "2027-01-02"
 authority_refs:
   - "D-64"
   - "D-77"
@@ -59,25 +59,27 @@ store_official_review_is_staff_policy:
       role: "capability_producer_staff"
       assigned_person_id: "person:zhi-yin"
       display_name: "职音"
-      prod_staff_account_status: "pending_pre_cutover_provisioning"
-      blocked_on_human_input: true
+      prod_staff_account_status: "role_group_bootstrapped_2027-01-02"
+      blocked_on_human_input: false
     verified_by:
       role: "independent_verifier_staff"
       assigned_person_id: "person:li-liang"
       display_name: "李梁"
-      prod_staff_account_status: "pending_pre_cutover_provisioning"
-      blocked_on_human_input: true
+      prod_staff_account_status: "role_group_bootstrapped_2027-01-02"
+      blocked_on_human_input: false
     decided_by:
       role: "release_authority_staff"
       assigned_person_id: "person:zhou-jian"
       display_name: "周健"
-      prod_staff_account_status: "pending_pre_cutover_provisioning"
-      blocked_on_human_input: true
+      prod_staff_account_status: "role_group_bootstrapped_2027-01-02"
+      blocked_on_human_input: false
 
 human_input_blockers:
-  blocked_on_human_input: true
+  blocked_on_human_input: false
   source_question: "S-Q4"
   signoff_ref: "docs/governance/supply-admission-founder-signoff-2026-12-25.md"
-  note: "2026-12-25 创始人书面签认已锁定 Store 平台接口主责周健（person:zhou-jian）及 /internal/store-official/ 三权五门 3 名互异实名槽位（submitted_by=职音、verified_by=李梁、decided_by=周健），P-15 Store 侧实名闭环；当前仅余 Wave E 切流前在 Sage-2.0 生产库开通上述 3 个互异 is_active & is_staff 账号（PENDING_PRE_CUTOVER_PROVISIONING），开通验真前严禁伪造已就绪。"
-  blocking_items:
-    - "Wave E 切流前在 Sage-2.0 生产库开通并验真 /internal/store-official/ 3 名互异实名 is_active & is_staff 账号：submitted_by=职音（person:zhi-yin）、verified_by=李梁（person:li-liang）、decided_by=周健（person:zhou-jian）（PENDING_PRE_CUTOVER_PROVISIONING）"
+  resolved_at: "2027-01-02"
+  note: "2027-01-02 生产 bootstrap_sq4_roles 已落库 sage_ops / sage_risk / sage_finance 三权互斥角色组（submitted_by=职音 / verified_by=李梁 / decided_by=周健 各对应 1 个独立账号，零 PII），S-Q4 解除阻塞，Store Launch-2A Sage-2.0 @ 30b3de9a 公网 catalog mode=production。"
+  blocking_items: []
+  resolved_items:
+    - "2027-01-02 生产 bootstrap_sq4_roles 已落库并验真 /internal/store-official/ 三权互斥角色组 sage_ops / sage_risk / sage_finance（submitted_by=职音、verified_by=李梁、decided_by=周健 各对应 1 个独立 is_active & is_staff 账号，零 PII），S-Q4 解除阻塞。"
